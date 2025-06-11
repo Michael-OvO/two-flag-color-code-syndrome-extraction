@@ -1,0 +1,5 @@
+#!/bin/bash
+
+export PYTHONPATH="."
+
+find hack src concatenated_steane -type f -o -path experiments/data -prune | cat - <(echo CMakeLists.txt) | cat - <(echo $1) | entr -r "$@"

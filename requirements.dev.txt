@@ -1,0 +1,8 @@
+cpplint
+pytest
+pytest-cov
+pymatching
+black
+ipykernel
+attrs
+py

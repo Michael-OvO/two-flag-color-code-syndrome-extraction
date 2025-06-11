@@ -1,0 +1,11 @@
+#!/bin/bash
+TARGET=$1
+set -e 
+
+
+
+[[  "$QUIET_BUILD" == "TRUE" ]] && export DEVNULL='>& /dev/null'
+
+eval cmake --build build --config RELEASE --target $TARGET $DEVNULL
+
+build/$TARGET ${@:2}

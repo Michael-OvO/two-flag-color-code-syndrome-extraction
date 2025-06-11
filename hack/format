@@ -1,0 +1,5 @@
+#!/bin/bash
+
+# skip raw.h, it's huge
+FILES=$(ls src/**/*.h src/**/*.cpp experiments/*.h experiments/*.cpp | grep -v raw.h)
+clang-format -i $FILES

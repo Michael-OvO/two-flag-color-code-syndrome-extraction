@@ -1,0 +1,1 @@
+pytest --cov=pycodez --cov-report lcov:coverage/lcov-py.info --cov-report html:coverage/pycov.html  pycodez

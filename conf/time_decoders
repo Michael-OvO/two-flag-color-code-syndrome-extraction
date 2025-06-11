@@ -1,0 +1,17 @@
+codecap
+twotail.wfa.delta_no_flags.exit_early
+twotail.bare.strong.exit_early
+twotail.sfa.delta_no_flags.exit_early
+twotail.sfa.delta_no_flags.exit_only_on_zero
+twotail.sfa.delta_flags.exit_early
+twotail.sfa.delta_flags.exit_only_on_zero
+twotail_twopart.xz.delta_no_flags.exit_early
+twotail_twopart.zx.delta_no_flags.exit_early
+twotail_twopart.xz.delta_flags.exit_early
+twotail_twopart.xz.delta_flags.exit_only_on_zero
+twotail_twopart.zx.delta_flags.exit_only_on_zero
+twotail_twopart.zx.delta_flags.exit_early
+twotail_twopart.xz.delta_no_flags.exit_only_on_zero
+twotail_twopart.zx.delta_no_flags.exit_only_on_zero
+twotail_twopart.bare.xz.exit_early
+twotail_twopart.bare.zx.exit_early

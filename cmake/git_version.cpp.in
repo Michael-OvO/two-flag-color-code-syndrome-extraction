@@ -1,0 +1,4 @@
+// based on https://jonathanhamberg.com/post/cmake-embedding-git-hash/
+// https://gitlab.com/jhamberg/cmake-examples/-/blob/master/cmake/CheckGit.cmake
+#include "git_version.h"
+const char *kGitHash = "@GIT_HASH@";

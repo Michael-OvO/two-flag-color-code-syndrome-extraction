@@ -1,0 +1,10 @@
+cirq-core
+cirq-web
+matplotlib
+numpy
+scipy
+stim
+stimcirq
+galois
+sinter
+lmfit

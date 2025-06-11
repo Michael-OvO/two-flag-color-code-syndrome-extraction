@@ -1,0 +1,62 @@
+#!/bin/bash
+
+usage() { echo "Usage: $0 [-f] [-c], -f for skip slow tests, -c to force clean" 1>&2; exit 1; }
+
+SKIP_SLOW=""
+CLEAN=""
+GTEST_FILTER="*"
+
+while getopts "fco:" o; do
+    case "${o}" in
+        f)
+            f=${OPTARG}            
+            SKIP_SLOW="1"
+            ;;
+        c)
+            c=${OPTARG}
+            CLEAN="1"            
+            ;;
+
+        o)            
+            GTEST_FILTER=${OPTARG}
+            ;;
+        *)
+            echo "Invalid option: -$OPTARG" >&2
+            usage
+            ;;
+    esac
+done
+shift $((OPTIND-1))
+
+
+SCRIPT_DIR=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )
+
+pushd $SCRIPT_DIR/..
+
+set -e
+
+COMPILE_DEFS=""
+if [ -z "${SKIP_SLOW}" ]; then 
+    echo "Including slow tests...";
+    COMPILE_DEFS="SLOW_TESTS"
+fi
+
+if [ -n "${CLEAN}" ]; then 
+    echo "Cleaning...";
+    rm -rf build/CMakeFiles
+    cmake build build -D COMPILE_DEFS=$COMPILE_DEFS
+fi 
+
+cmake  --build build  --config Debug --target steane_test | ack --passthru 'error:' || echo "Build success"
+BUILD_STATUS=${PIPESTATUS[0]}
+if [ "$BUILD_STATUS" -ne "0" ]; then 
+    echo "Build failed with exit code: $BUILD_STATUS"
+    exit $BUILD_STATUS
+fi 
+echo "Build success. Running tests..."
+pushd build
+export STEANE_CONF="../conf"
+./steane_test --gtest_filter="${GTEST_FILTER}" 
+popd
+
+popd

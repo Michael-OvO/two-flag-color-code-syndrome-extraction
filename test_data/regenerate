@@ -1,0 +1,6 @@
+#!/bin/bash
+
+set -e 
+set -x 
+
+python -m 'concatenated_steane.main' -p 0.1  -t steane_l1:single_flag:memory -noise_model iti -online true > test_data/steane_l1_test.json 

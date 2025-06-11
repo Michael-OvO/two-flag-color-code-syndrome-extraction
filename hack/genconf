@@ -1,0 +1,11 @@
+#!/bin/bash
+
+set -e
+set +x 
+
+echo "Generating lookup tables..."
+
+hack/run lookup_tables
+
+cp tccd9.dat build
+cp stl2.dat build
