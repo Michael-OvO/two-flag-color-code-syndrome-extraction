@@ -88,6 +88,10 @@ def measure_z_flag(c: stim.Circuit, qubits: List[int], anc: int, flag: int, p: f
 
 def steane_bare_ancilla_circuit(p: float = 0.001) -> stim.Circuit:
     c = stim.Circuit()
+    # Ensure all data qubits start in a known state so that the stabilizer
+    # measurements are deterministic when deriving the detector error model.
+    for q in DATA:
+        _reset(c, q, p)
     for anc, qubits in zip(ANCILLAS, X_STABS):
         measure_x_bare(c, qubits, anc, p)
     for anc, qubits in zip(ANCILLAS, Z_STABS):
@@ -96,6 +100,12 @@ def steane_bare_ancilla_circuit(p: float = 0.001) -> stim.Circuit:
 
 def steane_single_flag_circuit(p: float = 0.001) -> stim.Circuit:
     c = stim.Circuit()
+    # As with the bare-ancilla case, prepare the data qubits so that
+    # subsequent measurements have well-defined outcomes in the absence of
+    # noise.  Without this initialization ``detector_error_model`` complains
+    # about non-deterministic detectors.
+    for q in DATA:
+        _reset(c, q, p)
     for anc, flag, qubits in zip(ANCILLAS, FLAGS, X_STABS):
         measure_x_flag(c, qubits, anc, flag, p)
     for anc, flag, qubits in zip(ANCILLAS, FLAGS, Z_STABS):
