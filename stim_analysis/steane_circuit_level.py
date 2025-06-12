@@ -127,7 +127,9 @@ def create_circuit_level_bare_ancilla(error_rate: float = 0.001, measurement_err
     Args:
         error_rate: Gate error rate and measurement error rate when enabled
         measurement_error: Whether to include measurement errors
-        initial_observable: Whether to include initial observable measurement
+        initial_observable: Whether to include an initial logical measurement.
+            The observable is measured after the first stabilizer round so the
+            prepared state is projected onto a random stabilizer coset.
     """
     circuit = stim.Circuit()
     measurement_error_rate = error_rate if measurement_error else 0.0
@@ -137,7 +139,18 @@ def create_circuit_level_bare_ancilla(error_rate: float = 0.001, measurement_err
         reset_with_noise(circuit, qubit, error_rate)
     circuit.append("TICK")
     
-    # Optional initial logical observable measurements
+
+    
+    # First round of stabilizer measurements
+    for ancilla, x_qubits in zip(ANCILLA_QUBITS, X_STABILIZERS):
+        measure_x_stabilizer_bare(circuit, x_qubits, ancilla, error_rate, measurement_error_rate)
+    for ancilla, z_qubits in zip(ANCILLA_QUBITS, Z_STABILIZERS):
+        measure_z_stabilizer_bare(circuit, z_qubits, ancilla, error_rate, measurement_error_rate)
+    circuit.append("TICK")
+
+    # Optional initial logical observable measurements after the first
+    # stabilizer round. This places the observable after projection to a
+    # random stabilizer coset so that its baseline is correct.
     if initial_observable:
         z_targets = []
         for i, qubit in enumerate(LOGICAL_Z_QUBITS):
@@ -147,14 +160,7 @@ def create_circuit_level_bare_ancilla(error_rate: float = 0.001, measurement_err
         circuit.append("MPP", z_targets)
         circuit.append("OBSERVABLE_INCLUDE", [stim.target_rec(-1)], 1)
         circuit.append("TICK")
-    
-    # First round of stabilizer measurements
-    for ancilla, x_qubits in zip(ANCILLA_QUBITS, X_STABILIZERS):
-        measure_x_stabilizer_bare(circuit, x_qubits, ancilla, error_rate, measurement_error_rate)
-    for ancilla, z_qubits in zip(ANCILLA_QUBITS, Z_STABILIZERS):
-        measure_z_stabilizer_bare(circuit, z_qubits, ancilla, error_rate, measurement_error_rate)
-    circuit.append("TICK")
-    
+
     # Apply noise to data qubits
     for qubit in DATA_QUBITS:
         if error_rate > 0:
@@ -168,8 +174,16 @@ def create_circuit_level_bare_ancilla(error_rate: float = 0.001, measurement_err
         measure_z_stabilizer_bare(circuit, z_qubits, ancilla, error_rate, measurement_error_rate)
     
     # Add detectors to compare measurement rounds
+    # Adjust offsets if an initial logical observable measurement was inserted
+    first_round_offset = -12
+    if initial_observable:
+        first_round_offset -= 1
+
     for i in range(6):  # 3 X + 3 Z stabilizers
-        circuit.append("DETECTOR", [stim.target_rec(-6 + i), stim.target_rec(-12 + i)])
+        circuit.append(
+            "DETECTOR",
+            [stim.target_rec(-6 + i), stim.target_rec(first_round_offset + i)],
+        )
     circuit.append("TICK")
     
     # Final logical observable measurements
@@ -190,7 +204,9 @@ def create_circuit_level_single_flag(error_rate: float = 0.001, measurement_erro
     Args:
         error_rate: Gate error rate and measurement error rate when enabled
         measurement_error: Whether to include measurement errors
-        initial_observable: Whether to include initial observable measurement
+        initial_observable: Whether to include an initial logical measurement.
+            The observable is measured after the first stabilizer round so the
+            prepared state is projected onto a random stabilizer coset.
     """
     circuit = stim.Circuit()
     measurement_error_rate = error_rate if measurement_error else 0.0
@@ -200,7 +216,18 @@ def create_circuit_level_single_flag(error_rate: float = 0.001, measurement_erro
         reset_with_noise(circuit, qubit, error_rate)
     circuit.append("TICK")
     
-    # Optional initial logical observable measurements
+
+    
+    # First round of stabilizer measurements with flags
+    for ancilla, flag, x_qubits in zip(ANCILLA_QUBITS, FLAG_QUBITS, X_STABILIZERS):
+        measure_x_stabilizer_flag(circuit, x_qubits, ancilla, flag, error_rate, measurement_error_rate)
+    for ancilla, flag, z_qubits in zip(ANCILLA_QUBITS, FLAG_QUBITS, Z_STABILIZERS):
+        measure_z_stabilizer_flag(circuit, z_qubits, ancilla, flag, error_rate, measurement_error_rate)
+    circuit.append("TICK")
+
+    # Optional initial logical observable measurements after the first flag
+    # round. This ensures the logical baseline is measured after the state is
+    # projected into a random stabilizer coset.
     if initial_observable:
         z_targets = []
         for i, qubit in enumerate(LOGICAL_Z_QUBITS):
@@ -210,14 +237,7 @@ def create_circuit_level_single_flag(error_rate: float = 0.001, measurement_erro
         circuit.append("MPP", z_targets)
         circuit.append("OBSERVABLE_INCLUDE", [stim.target_rec(-1)], 1)
         circuit.append("TICK")
-    
-    # First round of stabilizer measurements with flags
-    for ancilla, flag, x_qubits in zip(ANCILLA_QUBITS, FLAG_QUBITS, X_STABILIZERS):
-        measure_x_stabilizer_flag(circuit, x_qubits, ancilla, flag, error_rate, measurement_error_rate)
-    for ancilla, flag, z_qubits in zip(ANCILLA_QUBITS, FLAG_QUBITS, Z_STABILIZERS):
-        measure_z_stabilizer_flag(circuit, z_qubits, ancilla, flag, error_rate, measurement_error_rate)
-    circuit.append("TICK")
-    
+
     # Apply noise to data qubits
     for qubit in DATA_QUBITS:
         if error_rate > 0:
@@ -231,8 +251,15 @@ def create_circuit_level_single_flag(error_rate: float = 0.001, measurement_erro
         measure_z_stabilizer_flag(circuit, z_qubits, ancilla, flag, error_rate, measurement_error_rate)
     
     # Add detectors to compare measurement rounds (2 measurements per stabilizer: ancilla + flag)
+    first_round_offset = -24
+    if initial_observable:
+        first_round_offset -= 1
+
     for i in range(12):  # 6 stabilizers x 2 measurements each
-        circuit.append("DETECTOR", [stim.target_rec(-12 + i), stim.target_rec(-24 + i)])
+        circuit.append(
+            "DETECTOR",
+            [stim.target_rec(-12 + i), stim.target_rec(first_round_offset + i)],
+        )
     circuit.append("TICK")
     
     # Final logical observable measurements
@@ -427,6 +454,43 @@ def compute_distance(circuit: stim.Circuit) -> int:
     except Exception as e:
         return -1
 
+
+def print_trivial_syndrome_logical_faults(circuits: dict[str, stim.Circuit]) -> None:
+    """Print single faults causing logical errors with no triggered detectors.
+
+    Args:
+        circuits: Mapping from circuit names to ``stim.Circuit`` objects.
+    """
+    print("\nSingle-fault logical errors with trivial syndrome:")
+    for name, circuit in circuits.items():
+        print(f"\n{name}:")
+        try:
+            faults = circuit.search_for_undetectable_logical_errors(
+                dont_explore_edges_increasing_symptom_degree=False,
+                dont_explore_detection_event_sets_with_size_above=0,
+                dont_explore_edges_with_degree_above=1,
+                canonicalize_circuit_errors=True,
+            )
+        except Exception as exc:  # pragma: no cover - Stim may not be installed
+            print(f"  Error during search: {exc}")
+            continue
+
+        if not faults:
+            print("  No logical faults found.")
+            continue
+
+        found = False
+        for fault in faults:
+            fault_str = str(fault)
+            tokens = fault_str.split()
+            dets = [t for t in tokens if t.startswith("D")]
+            obs = [t for t in tokens if t.startswith("L")]
+            if len(dets) == 0 and len(obs) > 0:
+                print(f"  {fault_str}")
+                found = True
+        if not found:
+            print("  None.")
+
 # ========================================================================================
 # MAIN EXECUTION
 # ========================================================================================
@@ -460,4 +524,6 @@ if __name__ == "__main__":
         diagram = circuit.diagram("timeline-svg")
         with open(os.path.join(diagrams_dir, f"{filename}.svg"), "w") as f:
             f.write(str(diagram))
+
+    print_trivial_syndrome_logical_faults(circuits)
 
