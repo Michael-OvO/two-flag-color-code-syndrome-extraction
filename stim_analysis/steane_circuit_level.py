@@ -427,6 +427,43 @@ def compute_distance(circuit: stim.Circuit) -> int:
     except Exception as e:
         return -1
 
+
+def print_trivial_syndrome_logical_faults(circuits: dict[str, stim.Circuit]) -> None:
+    """Print single faults causing logical errors with no triggered detectors.
+
+    Args:
+        circuits: Mapping from circuit names to ``stim.Circuit`` objects.
+    """
+    print("\nSingle-fault logical errors with trivial syndrome:")
+    for name, circuit in circuits.items():
+        print(f"\n{name}:")
+        try:
+            faults = circuit.search_for_undetectable_logical_errors(
+                dont_explore_edges_increasing_symptom_degree=False,
+                dont_explore_detection_event_sets_with_size_above=0,
+                dont_explore_edges_with_degree_above=1,
+                canonicalize_circuit_errors=True,
+            )
+        except Exception as exc:  # pragma: no cover - Stim may not be installed
+            print(f"  Error during search: {exc}")
+            continue
+
+        if not faults:
+            print("  No logical faults found.")
+            continue
+
+        found = False
+        for fault in faults:
+            fault_str = str(fault)
+            tokens = fault_str.split()
+            dets = [t for t in tokens if t.startswith("D")]
+            obs = [t for t in tokens if t.startswith("L")]
+            if len(dets) == 0 and len(obs) > 0:
+                print(f"  {fault_str}")
+                found = True
+        if not found:
+            print("  None.")
+
 # ========================================================================================
 # MAIN EXECUTION
 # ========================================================================================
@@ -460,4 +497,6 @@ if __name__ == "__main__":
         diagram = circuit.diagram("timeline-svg")
         with open(os.path.join(diagrams_dir, f"{filename}.svg"), "w") as f:
             f.write(str(diagram))
+
+    print_trivial_syndrome_logical_faults(circuits)
 
