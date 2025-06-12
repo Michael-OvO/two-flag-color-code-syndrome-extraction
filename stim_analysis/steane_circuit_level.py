@@ -174,8 +174,16 @@ def create_circuit_level_bare_ancilla(error_rate: float = 0.001, measurement_err
         measure_z_stabilizer_bare(circuit, z_qubits, ancilla, error_rate, measurement_error_rate)
     
     # Add detectors to compare measurement rounds
+    # Adjust offsets if an initial logical observable measurement was inserted
+    first_round_offset = -12
+    if initial_observable:
+        first_round_offset -= 1
+
     for i in range(6):  # 3 X + 3 Z stabilizers
-        circuit.append("DETECTOR", [stim.target_rec(-6 + i), stim.target_rec(-12 + i)])
+        circuit.append(
+            "DETECTOR",
+            [stim.target_rec(-6 + i), stim.target_rec(first_round_offset + i)],
+        )
     circuit.append("TICK")
     
     # Final logical observable measurements
@@ -243,8 +251,15 @@ def create_circuit_level_single_flag(error_rate: float = 0.001, measurement_erro
         measure_z_stabilizer_flag(circuit, z_qubits, ancilla, flag, error_rate, measurement_error_rate)
     
     # Add detectors to compare measurement rounds (2 measurements per stabilizer: ancilla + flag)
+    first_round_offset = -24
+    if initial_observable:
+        first_round_offset -= 1
+
     for i in range(12):  # 6 stabilizers x 2 measurements each
-        circuit.append("DETECTOR", [stim.target_rec(-12 + i), stim.target_rec(-24 + i)])
+        circuit.append(
+            "DETECTOR",
+            [stim.target_rec(-12 + i), stim.target_rec(first_round_offset + i)],
+        )
     circuit.append("TICK")
     
     # Final logical observable measurements
