@@ -1,7 +1,4 @@
 import stim
-import numpy as np
-import matplotlib.pyplot as plt
-import tqdm
 from typing import List
 
 H_Z = [
@@ -36,7 +33,7 @@ def distance_of_stabilizer_code(
         stabilizers: List[stim.PauliString],
         logical_x: stim.PauliString,
         logical_z: stim.PauliString) -> int:
-    circuit = stabilizer_code_to_phenomenological_noise_circuit(stabilizers, logical_x, logical_z)
+    circuit = stabilizer_code_to_code_capacity_circuit(stabilizers, logical_x, logical_z)
     error_mechanisms = circuit.search_for_undetectable_logical_errors(
         # For bigger codes, you will likely want to do a truncated search where these parameters
         # are tuned to only explore smaller potential errors.
@@ -49,7 +46,7 @@ def distance_of_stabilizer_code(
     return len(error_mechanisms)
 
 
-def stabilizer_code_to_phenomenological_noise_circuit(
+def stabilizer_code_to_code_capacity_circuit(
         stabilizers: List[stim.PauliString],
         logical_x: stim.PauliString,
         logical_z: stim.PauliString) -> stim.Circuit:
@@ -108,4 +105,4 @@ def measure_stabilizer(stabilizer: stim.PauliString, *, out: stim.Circuit) -> No
 
 
 if __name__ == "__main__":
-    print(distance_of_stabilizer_code(Stabilizer, logical_x, logical_z))
+    print("The distance is:",distance_of_stabilizer_code(Stabilizer, logical_x, logical_z))
