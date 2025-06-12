@@ -134,7 +134,7 @@ def create_circuit_level_bare_ancilla(error_rate: float = 0.001, measurement_err
     
     # Initialize data qubits in |0>⟩ state
     for qubit in DATA_QUBITS:
-        reset_with_noise(circuit, qubit, error_rate)
+        reset_with_noise(circuit, qubit, 0.0)
     circuit.append("TICK")
     
     # Optional initial logical observable measurements
@@ -197,7 +197,7 @@ def create_circuit_level_single_flag(error_rate: float = 0.001, measurement_erro
     
     # Initialize data qubits in |0>⟩ state
     for qubit in DATA_QUBITS:
-        reset_with_noise(circuit, qubit, error_rate)
+        reset_with_noise(circuit, qubit, 0.0)
     circuit.append("TICK")
     
     # Optional initial logical observable measurements
