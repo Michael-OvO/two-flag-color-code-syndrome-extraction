@@ -40,7 +40,6 @@ def distance_of_stabilizer_code(
         dont_explore_edges_increasing_symptom_degree=False,
         dont_explore_detection_event_sets_with_size_above=9999,
         dont_explore_edges_with_degree_above=9999,
-
         canonicalize_circuit_errors=True,
     )
     return len(error_mechanisms)

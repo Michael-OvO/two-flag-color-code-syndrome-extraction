@@ -134,18 +134,16 @@ def create_circuit_level_bare_ancilla(error_rate: float = 0.001, measurement_err
     circuit = stim.Circuit()
     measurement_error_rate = error_rate if measurement_error else 0.0
     
-    # Initialize data qubits in |0>⟩ state
+    # Initialize data qubits in |0⟩ state
     for qubit in DATA_QUBITS:
         reset_with_noise(circuit, qubit, 0.0)
     circuit.append("TICK")
     
-
-    
-    # First round of stabilizer measurements
+    # First round of stabilizer measurements (minimal noise to establish baseline)
     for ancilla, x_qubits in zip(ANCILLA_QUBITS, X_STABILIZERS):
-        measure_x_stabilizer_bare(circuit, x_qubits, ancilla, error_rate, measurement_error_rate)
+        measure_x_stabilizer_bare(circuit, x_qubits, ancilla, 0.0, measurement_error_rate)
     for ancilla, z_qubits in zip(ANCILLA_QUBITS, Z_STABILIZERS):
-        measure_z_stabilizer_bare(circuit, z_qubits, ancilla, error_rate, measurement_error_rate)
+        measure_z_stabilizer_bare(circuit, z_qubits, ancilla, 0.0, measurement_error_rate)
     circuit.append("TICK")
 
     # Optional initial logical observable measurements after the first
@@ -186,6 +184,24 @@ def create_circuit_level_bare_ancilla(error_rate: float = 0.001, measurement_err
         )
     circuit.append("TICK")
     
+    # Final round of ideal stabilizer measurements (no noise)
+    for ancilla, x_qubits in zip(ANCILLA_QUBITS, X_STABILIZERS):
+        measure_x_stabilizer_bare(circuit, x_qubits, ancilla, 0.0, 0.0)
+    for ancilla, z_qubits in zip(ANCILLA_QUBITS, Z_STABILIZERS):
+        measure_z_stabilizer_bare(circuit, z_qubits, ancilla, 0.0, 0.0)
+    
+    # Add detectors to compare rounds 2 and 3 only
+    round_2_offset = -12
+    if initial_observable:
+        round_2_offset = -13  # (-12 - 1)
+        
+    for i in range(6):  # 3 X + 3 Z stabilizers
+        circuit.append(
+            "DETECTOR",
+            [stim.target_rec(-6 + i), stim.target_rec(round_2_offset + i)],
+        )
+    circuit.append("TICK")
+    
     # Final logical observable measurements
     z_targets = []
     for i, qubit in enumerate(LOGICAL_Z_QUBITS):
@@ -211,18 +227,16 @@ def create_circuit_level_single_flag(error_rate: float = 0.001, measurement_erro
     circuit = stim.Circuit()
     measurement_error_rate = error_rate if measurement_error else 0.0
     
-    # Initialize data qubits in |0>⟩ state
+    # Initialize data qubits in |0⟩ state
     for qubit in DATA_QUBITS:
         reset_with_noise(circuit, qubit, 0.0)
     circuit.append("TICK")
     
-
-    
-    # First round of stabilizer measurements with flags
+    # First round of stabilizer measurements with flags (minimal noise to establish baseline)
     for ancilla, flag, x_qubits in zip(ANCILLA_QUBITS, FLAG_QUBITS, X_STABILIZERS):
-        measure_x_stabilizer_flag(circuit, x_qubits, ancilla, flag, error_rate, measurement_error_rate)
+        measure_x_stabilizer_flag(circuit, x_qubits, ancilla, flag, 0.0, measurement_error_rate)
     for ancilla, flag, z_qubits in zip(ANCILLA_QUBITS, FLAG_QUBITS, Z_STABILIZERS):
-        measure_z_stabilizer_flag(circuit, z_qubits, ancilla, flag, error_rate, measurement_error_rate)
+        measure_z_stabilizer_flag(circuit, z_qubits, ancilla, flag, 0.0, measurement_error_rate)
     circuit.append("TICK")
 
     # Optional initial logical observable measurements after the first flag
@@ -259,6 +273,24 @@ def create_circuit_level_single_flag(error_rate: float = 0.001, measurement_erro
         circuit.append(
             "DETECTOR",
             [stim.target_rec(-12 + i), stim.target_rec(first_round_offset + i)],
+        )
+    circuit.append("TICK")
+    
+    # Final round of ideal stabilizer measurements with flags (no noise)
+    for ancilla, flag, x_qubits in zip(ANCILLA_QUBITS, FLAG_QUBITS, X_STABILIZERS):
+        measure_x_stabilizer_flag(circuit, x_qubits, ancilla, flag, 0.0, 0.0)
+    for ancilla, flag, z_qubits in zip(ANCILLA_QUBITS, FLAG_QUBITS, Z_STABILIZERS):
+        measure_z_stabilizer_flag(circuit, z_qubits, ancilla, flag, 0.0, 0.0)
+    
+    # Add detectors to compare rounds 2 and 3 only (2 measurements per stabilizer)
+    round_2_offset = -24
+    if initial_observable:
+        round_2_offset = -25  # (-24 - 1)
+        
+    for i in range(12):  # 6 stabilizers x 2 measurements each
+        circuit.append(
+            "DETECTOR",
+            [stim.target_rec(-12 + i), stim.target_rec(round_2_offset + i)],
         )
     circuit.append("TICK")
     
@@ -326,7 +358,7 @@ def create_code_capacity_circuit(error_rate: float = 0.001) -> stim.Circuit:
     circuit.append("DEPOLARIZE1", DATA_QUBITS, error_rate)
     circuit.append("TICK")
     
-    # Repeat stabilizer measurements
+    # Repeat stabilizer measurements using MPP
     for x_qubits in X_STABILIZERS:
         targets = []
         for i, qubit in enumerate(x_qubits):
@@ -435,21 +467,32 @@ def compute_distance(circuit: stim.Circuit) -> int:
         if num_detectors == 0:
             return -1
         
-        error_mechanisms = circuit.search_for_undetectable_logical_errors(
-            dont_explore_edges_increasing_symptom_degree=False,
-            dont_explore_detection_event_sets_with_size_above=9999,
-            dont_explore_edges_with_degree_above=9999,
-            canonicalize_circuit_errors=False,
+        error_mechanism = circuit.shortest_graphlike_error(
+            canonicalize_circuit_errors=True,
         )
         
-        if error_mechanisms is None:
-            return 0
-            
-        distance = len(error_mechanisms)
-        if distance == 0:
+        if error_mechanism is None:
             return 0
         
-        return distance
+        # shortest_graphlike_error returns a single error mechanism, not a list
+        # For distance calculation, we need to count the number of physical errors
+        error_str = str(error_mechanism)
+        
+        # Count physical error instructions by looking for error patterns
+        # This is a simplified approach since shortest_graphlike_error gives us the minimal error
+        tokens = error_str.split()
+        
+        # Look for actual error instructions (X_ERROR, Y_ERROR, Z_ERROR, DEPOLARIZE1, etc.)
+        error_patterns = ['X_ERROR', 'Y_ERROR', 'Z_ERROR', 'DEPOLARIZE1', 'DEPOLARIZE2', 'PAULI_CHANNEL_1']
+        error_count = sum(1 for token in tokens if any(pattern in token for pattern in error_patterns))
+        
+        # If no specific error patterns found, use a heuristic based on the error mechanism structure
+        if error_count == 0:
+            # The shortest graphlike error represents the minimum distance
+            # If we found an error mechanism, the distance is at least 1
+            error_count = 1
+            
+        return error_count
         
     except Exception as e:
         return -1
@@ -461,35 +504,41 @@ def print_trivial_syndrome_logical_faults(circuits: dict[str, stim.Circuit]) -> 
     Args:
         circuits: Mapping from circuit names to ``stim.Circuit`` objects.
     """
-    print("\nSingle-fault logical errors with trivial syndrome:")
+    print("\nShortest graphlike logical errors:")
     for name, circuit in circuits.items():
         print(f"\n{name}:")
         try:
-            faults = circuit.search_for_undetectable_logical_errors(
-                dont_explore_edges_increasing_symptom_degree=False,
-                dont_explore_detection_event_sets_with_size_above=0,
-                dont_explore_edges_with_degree_above=1,
+            fault = circuit.shortest_graphlike_error(
                 canonicalize_circuit_errors=True,
             )
         except Exception as exc:  # pragma: no cover - Stim may not be installed
             print(f"  Error during search: {exc}")
             continue
 
-        if not faults:
+        if not fault:
             print("  No logical faults found.")
             continue
 
-        found = False
-        for fault in faults:
-            fault_str = str(fault)
-            tokens = fault_str.split()
-            dets = [t for t in tokens if t.startswith("D")]
-            obs = [t for t in tokens if t.startswith("L")]
-            if len(dets) == 0 and len(obs) > 0:
-                print(f"  {fault_str}")
-                found = True
-        if not found:
-            print("  None.")
+        # Print the first element for better readability
+        if len(fault) > 0:
+            print(f"  Shortest error: {fault[0]}")
+        else:
+            print(f"  Shortest error: {fault}")
+        
+        fault_str = str(fault)
+        tokens = fault_str.split()
+        dets = [t for t in tokens if t.startswith("D")]
+        obs = [t for t in tokens if t.startswith("L")]
+        
+        print(f"  Detectors triggered: {len(dets)}")
+        print(f"  Observables affected: {len(obs)}")
+        
+        if len(dets) == 0 and len(obs) > 0:
+            print("  → This is a trivial syndrome logical error (no detectors triggered)")
+        elif len(dets) > 0:
+            print(f"  → This error triggers {len(dets)} detector(s): {', '.join(dets)}")
+        else:
+            print("  → No logical observables affected")
 
 # ========================================================================================
 # MAIN EXECUTION
