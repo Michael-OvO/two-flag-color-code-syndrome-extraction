@@ -1,24 +1,24 @@
-<svg viewBox="0 0 11552 736"  version="1.1" xmlns="http://www.w3.org/2000/svg">
+<svg viewBox="0 0 10784 736"  version="1.1" xmlns="http://www.w3.org/2000/svg">
 <g id="qubit_lines">
-<path id="qubit_line:0" d="M64,64 L11520,64 " stroke="black"/>
+<path id="qubit_line:0" d="M64,64 L10752,64 " stroke="black"/>
 <text dominant-baseline="central" text-anchor="end" font-family="monospace" font-size="12" x="64" y="64">q0</text>
-<path id="qubit_line:1" d="M64,128 L11520,128 " stroke="black"/>
+<path id="qubit_line:1" d="M64,128 L10752,128 " stroke="black"/>
 <text dominant-baseline="central" text-anchor="end" font-family="monospace" font-size="12" x="64" y="128">q1</text>
-<path id="qubit_line:2" d="M64,192 L11520,192 " stroke="black"/>
+<path id="qubit_line:2" d="M64,192 L10752,192 " stroke="black"/>
 <text dominant-baseline="central" text-anchor="end" font-family="monospace" font-size="12" x="64" y="192">q2</text>
-<path id="qubit_line:3" d="M64,256 L11520,256 " stroke="black"/>
+<path id="qubit_line:3" d="M64,256 L10752,256 " stroke="black"/>
 <text dominant-baseline="central" text-anchor="end" font-family="monospace" font-size="12" x="64" y="256">q3</text>
-<path id="qubit_line:4" d="M64,320 L11520,320 " stroke="black"/>
+<path id="qubit_line:4" d="M64,320 L10752,320 " stroke="black"/>
 <text dominant-baseline="central" text-anchor="end" font-family="monospace" font-size="12" x="64" y="320">q4</text>
-<path id="qubit_line:5" d="M64,384 L11520,384 " stroke="black"/>
+<path id="qubit_line:5" d="M64,384 L10752,384 " stroke="black"/>
 <text dominant-baseline="central" text-anchor="end" font-family="monospace" font-size="12" x="64" y="384">q5</text>
-<path id="qubit_line:6" d="M64,448 L11520,448 " stroke="black"/>
+<path id="qubit_line:6" d="M64,448 L10752,448 " stroke="black"/>
 <text dominant-baseline="central" text-anchor="end" font-family="monospace" font-size="12" x="64" y="448">q6</text>
-<path id="qubit_line:7" d="M64,512 L11520,512 " stroke="black"/>
+<path id="qubit_line:7" d="M64,512 L10752,512 " stroke="black"/>
 <text dominant-baseline="central" text-anchor="end" font-family="monospace" font-size="12" x="64" y="512">q7</text>
-<path id="qubit_line:8" d="M64,576 L11520,576 " stroke="black"/>
+<path id="qubit_line:8" d="M64,576 L10752,576 " stroke="black"/>
 <text dominant-baseline="central" text-anchor="end" font-family="monospace" font-size="12" x="64" y="576">q8</text>
-<path id="qubit_line:9" d="M64,640 L11520,640 " stroke="black"/>
+<path id="qubit_line:9" d="M64,640 L10752,640 " stroke="black"/>
 <text dominant-baseline="central" text-anchor="end" font-family="monospace" font-size="12" x="64" y="640">q9</text>
 </g>
 <rect x="80" y="48" width="32" height="32" stroke="black" fill="black"/>
@@ -535,203 +535,183 @@
 <rect x="7440" y="624" width="32" height="32" stroke="black" fill="black"/>
 <text dominant-baseline="central" text-anchor="middle" font-family="monospace" font-size="30" x="7456" y="640" fill="white">M</text>
 <text text-anchor="middle" font-family="monospace" font-size="8" x="7456" y="620">rec[12]</text>
-<rect x="7440" y="496" width="224" height="32" stroke="black" fill="lightgray"/>
-<text dominant-baseline="central" text-anchor="middle" font-family="monospace" font-size="16" x="7552" y="512">DETECTOR</text>
-<text text-anchor="middle" font-family="monospace" font-size="8" x="7552" y="492">D0 = rec[7]*rec[0]</text>
-<rect x="7440" y="560" width="224" height="32" stroke="black" fill="lightgray"/>
-<text dominant-baseline="central" text-anchor="middle" font-family="monospace" font-size="16" x="7552" y="576">DETECTOR</text>
-<text text-anchor="middle" font-family="monospace" font-size="8" x="7552" y="556">D1 = rec[8]*rec[1]</text>
-<rect x="7696" y="624" width="224" height="32" stroke="black" fill="lightgray"/>
-<text dominant-baseline="central" text-anchor="middle" font-family="monospace" font-size="16" x="7808" y="640">DETECTOR</text>
-<text text-anchor="middle" font-family="monospace" font-size="8" x="7808" y="620">D2 = rec[9]*rec[2]</text>
-<rect x="7696" y="496" width="224" height="32" stroke="black" fill="lightgray"/>
-<text dominant-baseline="central" text-anchor="middle" font-family="monospace" font-size="16" x="7808" y="512">DETECTOR</text>
-<text text-anchor="middle" font-family="monospace" font-size="8" x="7808" y="492">D3 = rec[10]*rec[3]</text>
-<rect x="7696" y="560" width="224" height="32" stroke="black" fill="lightgray"/>
-<text dominant-baseline="central" text-anchor="middle" font-family="monospace" font-size="16" x="7808" y="576">DETECTOR</text>
-<text text-anchor="middle" font-family="monospace" font-size="8" x="7808" y="556">D4 = rec[11]*rec[4]</text>
-<rect x="7952" y="624" width="224" height="32" stroke="black" fill="lightgray"/>
-<text dominant-baseline="central" text-anchor="middle" font-family="monospace" font-size="16" x="8064" y="640">DETECTOR</text>
-<text text-anchor="middle" font-family="monospace" font-size="8" x="8064" y="620">D5 = rec[12]*rec[5]</text>
-<path d="M2820,40 L2820,32 L8188,32 L8188,40 " stroke="black" fill="none"/>
-<path d="M2820,696 L2820,704 L8188,704 L8188,696 " stroke="black" fill="none"/>
-<rect x="8208" y="496" width="32" height="32" stroke="black" fill="black"/>
-<text dominant-baseline="central" text-anchor="middle" font-family="monospace" font-size="30" x="8224" y="512" fill="white">R</text>
-<rect x="8272" y="496" width="32" height="32" stroke="black" fill="white"/>
-<text dominant-baseline="central" text-anchor="middle" font-family="monospace" font-size="30" x="8288" y="512">H</text>
-<path d="M8352,64 L8352,512 " stroke="black"/>
-<circle cx="8352" cy="512" r="12" stroke="none" fill="black"/>
-<circle cx="8352" cy="64" r="12" stroke="black" fill="white"/>
-<path d="M8340,64 L8364,64 M8352,52 L8352,76 " stroke="black"/>
-<path d="M8416,128 L8416,512 " stroke="black"/>
-<circle cx="8416" cy="512" r="12" stroke="none" fill="black"/>
-<circle cx="8416" cy="128" r="12" stroke="black" fill="white"/>
-<path d="M8404,128 L8428,128 M8416,116 L8416,140 " stroke="black"/>
-<path d="M8480,192 L8480,512 " stroke="black"/>
-<circle cx="8480" cy="512" r="12" stroke="none" fill="black"/>
-<circle cx="8480" cy="192" r="12" stroke="black" fill="white"/>
-<path d="M8468,192 L8492,192 M8480,180 L8480,204 " stroke="black"/>
-<path d="M8544,448 L8544,512 " stroke="black"/>
-<circle cx="8544" cy="512" r="12" stroke="none" fill="black"/>
-<circle cx="8544" cy="448" r="12" stroke="black" fill="white"/>
-<path d="M8532,448 L8556,448 M8544,436 L8544,460 " stroke="black"/>
-<rect x="8592" y="496" width="32" height="32" stroke="black" fill="white"/>
-<text dominant-baseline="central" text-anchor="middle" font-family="monospace" font-size="30" x="8608" y="512">H</text>
-<rect x="8656" y="496" width="32" height="32" stroke="black" fill="black"/>
-<text dominant-baseline="central" text-anchor="middle" font-family="monospace" font-size="30" x="8672" y="512" fill="white">M</text>
-<text text-anchor="middle" font-family="monospace" font-size="8" x="8672" y="492">rec[13]</text>
-<rect x="8656" y="560" width="32" height="32" stroke="black" fill="black"/>
-<text dominant-baseline="central" text-anchor="middle" font-family="monospace" font-size="30" x="8672" y="576" fill="white">R</text>
-<rect x="8720" y="560" width="32" height="32" stroke="black" fill="white"/>
-<text dominant-baseline="central" text-anchor="middle" font-family="monospace" font-size="30" x="8736" y="576">H</text>
-<path d="M8800,192 L8800,576 " stroke="black"/>
-<circle cx="8800" cy="576" r="12" stroke="none" fill="black"/>
-<circle cx="8800" cy="192" r="12" stroke="black" fill="white"/>
-<path d="M8788,192 L8812,192 M8800,180 L8800,204 " stroke="black"/>
-<path d="M8864,256 L8864,576 " stroke="black"/>
-<circle cx="8864" cy="576" r="12" stroke="none" fill="black"/>
-<circle cx="8864" cy="256" r="12" stroke="black" fill="white"/>
-<path d="M8852,256 L8876,256 M8864,244 L8864,268 " stroke="black"/>
-<path d="M8928,320 L8928,576 " stroke="black"/>
-<circle cx="8928" cy="576" r="12" stroke="none" fill="black"/>
-<circle cx="8928" cy="320" r="12" stroke="black" fill="white"/>
-<path d="M8916,320 L8940,320 M8928,308 L8928,332 " stroke="black"/>
-<path d="M8992,448 L8992,576 " stroke="black"/>
-<circle cx="8992" cy="576" r="12" stroke="none" fill="black"/>
-<circle cx="8992" cy="448" r="12" stroke="black" fill="white"/>
-<path d="M8980,448 L9004,448 M8992,436 L8992,460 " stroke="black"/>
-<rect x="9040" y="560" width="32" height="32" stroke="black" fill="white"/>
-<text dominant-baseline="central" text-anchor="middle" font-family="monospace" font-size="30" x="9056" y="576">H</text>
+<rect x="7440" y="496" width="32" height="32" stroke="black" fill="black"/>
+<text dominant-baseline="central" text-anchor="middle" font-family="monospace" font-size="30" x="7456" y="512" fill="white">R</text>
+<rect x="7504" y="496" width="32" height="32" stroke="black" fill="white"/>
+<text dominant-baseline="central" text-anchor="middle" font-family="monospace" font-size="30" x="7520" y="512">H</text>
+<path d="M7584,64 L7584,512 " stroke="black"/>
+<circle cx="7584" cy="512" r="12" stroke="none" fill="black"/>
+<circle cx="7584" cy="64" r="12" stroke="black" fill="white"/>
+<path d="M7572,64 L7596,64 M7584,52 L7584,76 " stroke="black"/>
+<path d="M7648,128 L7648,512 " stroke="black"/>
+<circle cx="7648" cy="512" r="12" stroke="none" fill="black"/>
+<circle cx="7648" cy="128" r="12" stroke="black" fill="white"/>
+<path d="M7636,128 L7660,128 M7648,116 L7648,140 " stroke="black"/>
+<path d="M7712,192 L7712,512 " stroke="black"/>
+<circle cx="7712" cy="512" r="12" stroke="none" fill="black"/>
+<circle cx="7712" cy="192" r="12" stroke="black" fill="white"/>
+<path d="M7700,192 L7724,192 M7712,180 L7712,204 " stroke="black"/>
+<path d="M7776,448 L7776,512 " stroke="black"/>
+<circle cx="7776" cy="512" r="12" stroke="none" fill="black"/>
+<circle cx="7776" cy="448" r="12" stroke="black" fill="white"/>
+<path d="M7764,448 L7788,448 M7776,436 L7776,460 " stroke="black"/>
+<rect x="7824" y="496" width="32" height="32" stroke="black" fill="white"/>
+<text dominant-baseline="central" text-anchor="middle" font-family="monospace" font-size="30" x="7840" y="512">H</text>
+<rect x="7888" y="496" width="32" height="32" stroke="black" fill="black"/>
+<text dominant-baseline="central" text-anchor="middle" font-family="monospace" font-size="30" x="7904" y="512" fill="white">M</text>
+<text text-anchor="middle" font-family="monospace" font-size="8" x="7904" y="492">rec[13]</text>
+<rect x="7888" y="560" width="32" height="32" stroke="black" fill="black"/>
+<text dominant-baseline="central" text-anchor="middle" font-family="monospace" font-size="30" x="7904" y="576" fill="white">R</text>
+<rect x="7952" y="560" width="32" height="32" stroke="black" fill="white"/>
+<text dominant-baseline="central" text-anchor="middle" font-family="monospace" font-size="30" x="7968" y="576">H</text>
+<path d="M8032,192 L8032,576 " stroke="black"/>
+<circle cx="8032" cy="576" r="12" stroke="none" fill="black"/>
+<circle cx="8032" cy="192" r="12" stroke="black" fill="white"/>
+<path d="M8020,192 L8044,192 M8032,180 L8032,204 " stroke="black"/>
+<path d="M8096,256 L8096,576 " stroke="black"/>
+<circle cx="8096" cy="576" r="12" stroke="none" fill="black"/>
+<circle cx="8096" cy="256" r="12" stroke="black" fill="white"/>
+<path d="M8084,256 L8108,256 M8096,244 L8096,268 " stroke="black"/>
+<path d="M8160,320 L8160,576 " stroke="black"/>
+<circle cx="8160" cy="576" r="12" stroke="none" fill="black"/>
+<circle cx="8160" cy="320" r="12" stroke="black" fill="white"/>
+<path d="M8148,320 L8172,320 M8160,308 L8160,332 " stroke="black"/>
+<path d="M8224,448 L8224,576 " stroke="black"/>
+<circle cx="8224" cy="576" r="12" stroke="none" fill="black"/>
+<circle cx="8224" cy="448" r="12" stroke="black" fill="white"/>
+<path d="M8212,448 L8236,448 M8224,436 L8224,460 " stroke="black"/>
+<rect x="8272" y="560" width="32" height="32" stroke="black" fill="white"/>
+<text dominant-baseline="central" text-anchor="middle" font-family="monospace" font-size="30" x="8288" y="576">H</text>
+<rect x="8336" y="560" width="32" height="32" stroke="black" fill="black"/>
+<text dominant-baseline="central" text-anchor="middle" font-family="monospace" font-size="30" x="8352" y="576" fill="white">M</text>
+<text text-anchor="middle" font-family="monospace" font-size="8" x="8352" y="556">rec[14]</text>
+<rect x="8336" y="624" width="32" height="32" stroke="black" fill="black"/>
+<text dominant-baseline="central" text-anchor="middle" font-family="monospace" font-size="30" x="8352" y="640" fill="white">R</text>
+<rect x="8400" y="624" width="32" height="32" stroke="black" fill="white"/>
+<text dominant-baseline="central" text-anchor="middle" font-family="monospace" font-size="30" x="8416" y="640">H</text>
+<path d="M8480,320 L8480,640 " stroke="black"/>
+<circle cx="8480" cy="640" r="12" stroke="none" fill="black"/>
+<circle cx="8480" cy="320" r="12" stroke="black" fill="white"/>
+<path d="M8468,320 L8492,320 M8480,308 L8480,332 " stroke="black"/>
+<path d="M8544,384 L8544,640 " stroke="black"/>
+<circle cx="8544" cy="640" r="12" stroke="none" fill="black"/>
+<circle cx="8544" cy="384" r="12" stroke="black" fill="white"/>
+<path d="M8532,384 L8556,384 M8544,372 L8544,396 " stroke="black"/>
+<path d="M8608,64 L8608,640 " stroke="black"/>
+<circle cx="8608" cy="640" r="12" stroke="none" fill="black"/>
+<circle cx="8608" cy="64" r="12" stroke="black" fill="white"/>
+<path d="M8596,64 L8620,64 M8608,52 L8608,76 " stroke="black"/>
+<path d="M8672,448 L8672,640 " stroke="black"/>
+<circle cx="8672" cy="640" r="12" stroke="none" fill="black"/>
+<circle cx="8672" cy="448" r="12" stroke="black" fill="white"/>
+<path d="M8660,448 L8684,448 M8672,436 L8672,460 " stroke="black"/>
+<rect x="8720" y="624" width="32" height="32" stroke="black" fill="white"/>
+<text dominant-baseline="central" text-anchor="middle" font-family="monospace" font-size="30" x="8736" y="640">H</text>
+<rect x="8784" y="624" width="32" height="32" stroke="black" fill="black"/>
+<text dominant-baseline="central" text-anchor="middle" font-family="monospace" font-size="30" x="8800" y="640" fill="white">M</text>
+<text text-anchor="middle" font-family="monospace" font-size="8" x="8800" y="620">rec[15]</text>
+<rect x="8784" y="496" width="32" height="32" stroke="black" fill="black"/>
+<text dominant-baseline="central" text-anchor="middle" font-family="monospace" font-size="30" x="8800" y="512" fill="white">R</text>
+<path d="M8864,64 L8864,512 " stroke="black"/>
+<circle cx="8864" cy="64" r="12" stroke="none" fill="black"/>
+<circle cx="8864" cy="512" r="12" stroke="black" fill="white"/>
+<path d="M8852,512 L8876,512 M8864,500 L8864,524 " stroke="black"/>
+<path d="M8928,128 L8928,512 " stroke="black"/>
+<circle cx="8928" cy="128" r="12" stroke="none" fill="black"/>
+<circle cx="8928" cy="512" r="12" stroke="black" fill="white"/>
+<path d="M8916,512 L8940,512 M8928,500 L8928,524 " stroke="black"/>
+<path d="M8992,192 L8992,512 " stroke="black"/>
+<circle cx="8992" cy="192" r="12" stroke="none" fill="black"/>
+<circle cx="8992" cy="512" r="12" stroke="black" fill="white"/>
+<path d="M8980,512 L9004,512 M8992,500 L8992,524 " stroke="black"/>
+<path d="M9056,448 L9056,512 " stroke="black"/>
+<circle cx="9056" cy="448" r="12" stroke="none" fill="black"/>
+<circle cx="9056" cy="512" r="12" stroke="black" fill="white"/>
+<path d="M9044,512 L9068,512 M9056,500 L9056,524 " stroke="black"/>
+<rect x="9104" y="496" width="32" height="32" stroke="black" fill="black"/>
+<text dominant-baseline="central" text-anchor="middle" font-family="monospace" font-size="30" x="9120" y="512" fill="white">M</text>
+<text text-anchor="middle" font-family="monospace" font-size="8" x="9120" y="492">rec[16]</text>
 <rect x="9104" y="560" width="32" height="32" stroke="black" fill="black"/>
-<text dominant-baseline="central" text-anchor="middle" font-family="monospace" font-size="30" x="9120" y="576" fill="white">M</text>
-<text text-anchor="middle" font-family="monospace" font-size="8" x="9120" y="556">rec[14]</text>
-<rect x="9104" y="624" width="32" height="32" stroke="black" fill="black"/>
-<text dominant-baseline="central" text-anchor="middle" font-family="monospace" font-size="30" x="9120" y="640" fill="white">R</text>
-<rect x="9168" y="624" width="32" height="32" stroke="black" fill="white"/>
-<text dominant-baseline="central" text-anchor="middle" font-family="monospace" font-size="30" x="9184" y="640">H</text>
-<path d="M9248,320 L9248,640 " stroke="black"/>
-<circle cx="9248" cy="640" r="12" stroke="none" fill="black"/>
-<circle cx="9248" cy="320" r="12" stroke="black" fill="white"/>
-<path d="M9236,320 L9260,320 M9248,308 L9248,332 " stroke="black"/>
-<path d="M9312,384 L9312,640 " stroke="black"/>
-<circle cx="9312" cy="640" r="12" stroke="none" fill="black"/>
-<circle cx="9312" cy="384" r="12" stroke="black" fill="white"/>
-<path d="M9300,384 L9324,384 M9312,372 L9312,396 " stroke="black"/>
-<path d="M9376,64 L9376,640 " stroke="black"/>
-<circle cx="9376" cy="640" r="12" stroke="none" fill="black"/>
-<circle cx="9376" cy="64" r="12" stroke="black" fill="white"/>
-<path d="M9364,64 L9388,64 M9376,52 L9376,76 " stroke="black"/>
-<path d="M9440,448 L9440,640 " stroke="black"/>
-<circle cx="9440" cy="640" r="12" stroke="none" fill="black"/>
-<circle cx="9440" cy="448" r="12" stroke="black" fill="white"/>
-<path d="M9428,448 L9452,448 M9440,436 L9440,460 " stroke="black"/>
-<rect x="9488" y="624" width="32" height="32" stroke="black" fill="white"/>
-<text dominant-baseline="central" text-anchor="middle" font-family="monospace" font-size="30" x="9504" y="640">H</text>
-<rect x="9552" y="624" width="32" height="32" stroke="black" fill="black"/>
-<text dominant-baseline="central" text-anchor="middle" font-family="monospace" font-size="30" x="9568" y="640" fill="white">M</text>
-<text text-anchor="middle" font-family="monospace" font-size="8" x="9568" y="620">rec[15]</text>
-<rect x="9552" y="496" width="32" height="32" stroke="black" fill="black"/>
-<text dominant-baseline="central" text-anchor="middle" font-family="monospace" font-size="30" x="9568" y="512" fill="white">R</text>
-<path d="M9632,64 L9632,512 " stroke="black"/>
+<text dominant-baseline="central" text-anchor="middle" font-family="monospace" font-size="30" x="9120" y="576" fill="white">R</text>
+<path d="M9184,192 L9184,576 " stroke="black"/>
+<circle cx="9184" cy="192" r="12" stroke="none" fill="black"/>
+<circle cx="9184" cy="576" r="12" stroke="black" fill="white"/>
+<path d="M9172,576 L9196,576 M9184,564 L9184,588 " stroke="black"/>
+<path d="M9248,256 L9248,576 " stroke="black"/>
+<circle cx="9248" cy="256" r="12" stroke="none" fill="black"/>
+<circle cx="9248" cy="576" r="12" stroke="black" fill="white"/>
+<path d="M9236,576 L9260,576 M9248,564 L9248,588 " stroke="black"/>
+<path d="M9312,320 L9312,576 " stroke="black"/>
+<circle cx="9312" cy="320" r="12" stroke="none" fill="black"/>
+<circle cx="9312" cy="576" r="12" stroke="black" fill="white"/>
+<path d="M9300,576 L9324,576 M9312,564 L9312,588 " stroke="black"/>
+<path d="M9376,448 L9376,576 " stroke="black"/>
+<circle cx="9376" cy="448" r="12" stroke="none" fill="black"/>
+<circle cx="9376" cy="576" r="12" stroke="black" fill="white"/>
+<path d="M9364,576 L9388,576 M9376,564 L9376,588 " stroke="black"/>
+<rect x="9424" y="560" width="32" height="32" stroke="black" fill="black"/>
+<text dominant-baseline="central" text-anchor="middle" font-family="monospace" font-size="30" x="9440" y="576" fill="white">M</text>
+<text text-anchor="middle" font-family="monospace" font-size="8" x="9440" y="556">rec[17]</text>
+<rect x="9424" y="624" width="32" height="32" stroke="black" fill="black"/>
+<text dominant-baseline="central" text-anchor="middle" font-family="monospace" font-size="30" x="9440" y="640" fill="white">R</text>
+<path d="M9504,320 L9504,640 " stroke="black"/>
+<circle cx="9504" cy="320" r="12" stroke="none" fill="black"/>
+<circle cx="9504" cy="640" r="12" stroke="black" fill="white"/>
+<path d="M9492,640 L9516,640 M9504,628 L9504,652 " stroke="black"/>
+<path d="M9568,384 L9568,640 " stroke="black"/>
+<circle cx="9568" cy="384" r="12" stroke="none" fill="black"/>
+<circle cx="9568" cy="640" r="12" stroke="black" fill="white"/>
+<path d="M9556,640 L9580,640 M9568,628 L9568,652 " stroke="black"/>
+<path d="M9632,64 L9632,640 " stroke="black"/>
 <circle cx="9632" cy="64" r="12" stroke="none" fill="black"/>
-<circle cx="9632" cy="512" r="12" stroke="black" fill="white"/>
-<path d="M9620,512 L9644,512 M9632,500 L9632,524 " stroke="black"/>
-<path d="M9696,128 L9696,512 " stroke="black"/>
-<circle cx="9696" cy="128" r="12" stroke="none" fill="black"/>
-<circle cx="9696" cy="512" r="12" stroke="black" fill="white"/>
-<path d="M9684,512 L9708,512 M9696,500 L9696,524 " stroke="black"/>
-<path d="M9760,192 L9760,512 " stroke="black"/>
-<circle cx="9760" cy="192" r="12" stroke="none" fill="black"/>
-<circle cx="9760" cy="512" r="12" stroke="black" fill="white"/>
-<path d="M9748,512 L9772,512 M9760,500 L9760,524 " stroke="black"/>
-<path d="M9824,448 L9824,512 " stroke="black"/>
-<circle cx="9824" cy="448" r="12" stroke="none" fill="black"/>
-<circle cx="9824" cy="512" r="12" stroke="black" fill="white"/>
-<path d="M9812,512 L9836,512 M9824,500 L9824,524 " stroke="black"/>
-<rect x="9872" y="496" width="32" height="32" stroke="black" fill="black"/>
-<text dominant-baseline="central" text-anchor="middle" font-family="monospace" font-size="30" x="9888" y="512" fill="white">M</text>
-<text text-anchor="middle" font-family="monospace" font-size="8" x="9888" y="492">rec[16]</text>
-<rect x="9872" y="560" width="32" height="32" stroke="black" fill="black"/>
-<text dominant-baseline="central" text-anchor="middle" font-family="monospace" font-size="30" x="9888" y="576" fill="white">R</text>
-<path d="M9952,192 L9952,576 " stroke="black"/>
-<circle cx="9952" cy="192" r="12" stroke="none" fill="black"/>
-<circle cx="9952" cy="576" r="12" stroke="black" fill="white"/>
-<path d="M9940,576 L9964,576 M9952,564 L9952,588 " stroke="black"/>
-<path d="M10016,256 L10016,576 " stroke="black"/>
-<circle cx="10016" cy="256" r="12" stroke="none" fill="black"/>
-<circle cx="10016" cy="576" r="12" stroke="black" fill="white"/>
-<path d="M10004,576 L10028,576 M10016,564 L10016,588 " stroke="black"/>
-<path d="M10080,320 L10080,576 " stroke="black"/>
-<circle cx="10080" cy="320" r="12" stroke="none" fill="black"/>
-<circle cx="10080" cy="576" r="12" stroke="black" fill="white"/>
-<path d="M10068,576 L10092,576 M10080,564 L10080,588 " stroke="black"/>
-<path d="M10144,448 L10144,576 " stroke="black"/>
-<circle cx="10144" cy="448" r="12" stroke="none" fill="black"/>
-<circle cx="10144" cy="576" r="12" stroke="black" fill="white"/>
-<path d="M10132,576 L10156,576 M10144,564 L10144,588 " stroke="black"/>
-<rect x="10192" y="560" width="32" height="32" stroke="black" fill="black"/>
-<text dominant-baseline="central" text-anchor="middle" font-family="monospace" font-size="30" x="10208" y="576" fill="white">M</text>
-<text text-anchor="middle" font-family="monospace" font-size="8" x="10208" y="556">rec[17]</text>
-<rect x="10192" y="624" width="32" height="32" stroke="black" fill="black"/>
-<text dominant-baseline="central" text-anchor="middle" font-family="monospace" font-size="30" x="10208" y="640" fill="white">R</text>
-<path d="M10272,320 L10272,640 " stroke="black"/>
-<circle cx="10272" cy="320" r="12" stroke="none" fill="black"/>
-<circle cx="10272" cy="640" r="12" stroke="black" fill="white"/>
-<path d="M10260,640 L10284,640 M10272,628 L10272,652 " stroke="black"/>
-<path d="M10336,384 L10336,640 " stroke="black"/>
-<circle cx="10336" cy="384" r="12" stroke="none" fill="black"/>
-<circle cx="10336" cy="640" r="12" stroke="black" fill="white"/>
-<path d="M10324,640 L10348,640 M10336,628 L10336,652 " stroke="black"/>
-<path d="M10400,64 L10400,640 " stroke="black"/>
-<circle cx="10400" cy="64" r="12" stroke="none" fill="black"/>
-<circle cx="10400" cy="640" r="12" stroke="black" fill="white"/>
-<path d="M10388,640 L10412,640 M10400,628 L10400,652 " stroke="black"/>
-<path d="M10464,448 L10464,640 " stroke="black"/>
-<circle cx="10464" cy="448" r="12" stroke="none" fill="black"/>
-<circle cx="10464" cy="640" r="12" stroke="black" fill="white"/>
-<path d="M10452,640 L10476,640 M10464,628 L10464,652 " stroke="black"/>
-<rect x="10512" y="624" width="32" height="32" stroke="black" fill="black"/>
-<text dominant-baseline="central" text-anchor="middle" font-family="monospace" font-size="30" x="10528" y="640" fill="white">M</text>
-<text text-anchor="middle" font-family="monospace" font-size="8" x="10528" y="620">rec[18]</text>
-<rect x="10512" y="48" width="224" height="32" stroke="black" fill="lightgray"/>
-<text dominant-baseline="central" text-anchor="middle" font-family="monospace" font-size="16" x="10624" y="64">DETECTOR</text>
-<text text-anchor="middle" font-family="monospace" font-size="8" x="10624" y="44">D6 = rec[13]*rec[6]</text>
-<rect x="10512" y="496" width="224" height="32" stroke="black" fill="lightgray"/>
-<text dominant-baseline="central" text-anchor="middle" font-family="monospace" font-size="16" x="10624" y="512">DETECTOR</text>
-<text text-anchor="middle" font-family="monospace" font-size="8" x="10624" y="492">D7 = rec[14]*rec[7]</text>
-<rect x="10512" y="560" width="224" height="32" stroke="black" fill="lightgray"/>
-<text dominant-baseline="central" text-anchor="middle" font-family="monospace" font-size="16" x="10624" y="576">DETECTOR</text>
-<text text-anchor="middle" font-family="monospace" font-size="8" x="10624" y="556">D8 = rec[15]*rec[8]</text>
-<rect x="10768" y="496" width="224" height="32" stroke="black" fill="lightgray"/>
-<text dominant-baseline="central" text-anchor="middle" font-family="monospace" font-size="16" x="10880" y="512">DETECTOR</text>
-<text text-anchor="middle" font-family="monospace" font-size="8" x="10880" y="492">D9 = rec[16]*rec[9]</text>
-<rect x="11024" y="496" width="224" height="32" stroke="black" fill="lightgray"/>
-<text dominant-baseline="central" text-anchor="middle" font-family="monospace" font-size="16" x="11136" y="512">DETECTOR</text>
-<text text-anchor="middle" font-family="monospace" font-size="8" x="11136" y="492">D10 = rec[17]*rec[10]</text>
-<rect x="11024" y="560" width="224" height="32" stroke="black" fill="lightgray"/>
-<text dominant-baseline="central" text-anchor="middle" font-family="monospace" font-size="16" x="11136" y="576">DETECTOR</text>
-<text text-anchor="middle" font-family="monospace" font-size="8" x="11136" y="556">D11 = rec[18]*rec[11]</text>
-<path d="M8196,40 L8196,32 L11260,32 L11260,40 " stroke="black" fill="none"/>
-<path d="M8196,696 L8196,704 L11260,704 L11260,696 " stroke="black" fill="none"/>
-<path d="M11296,64 L11296,448 " stroke="black"/>
-<rect x="11280" y="48" width="32" height="32" stroke="black" fill="black"/>
-<text dominant-baseline="central" text-anchor="middle" font-family="monospace" font-size="12" x="11296" y="64" fill="white">MPP<tspan baseline-shift="sub" font-size="10">Z</tspan></text>
-<text text-anchor="middle" font-family="monospace" font-size="8" x="11296" y="44">rec[19]</text>
-<rect x="11280" y="112" width="32" height="32" stroke="black" fill="black"/>
-<text dominant-baseline="central" text-anchor="middle" font-family="monospace" font-size="12" x="11296" y="128" fill="white">MPP<tspan baseline-shift="sub" font-size="10">Z</tspan></text>
-<rect x="11280" y="176" width="32" height="32" stroke="black" fill="black"/>
-<text dominant-baseline="central" text-anchor="middle" font-family="monospace" font-size="12" x="11296" y="192" fill="white">MPP<tspan baseline-shift="sub" font-size="10">Z</tspan></text>
-<rect x="11280" y="240" width="32" height="32" stroke="black" fill="black"/>
-<text dominant-baseline="central" text-anchor="middle" font-family="monospace" font-size="12" x="11296" y="256" fill="white">MPP<tspan baseline-shift="sub" font-size="10">Z</tspan></text>
-<rect x="11280" y="304" width="32" height="32" stroke="black" fill="black"/>
-<text dominant-baseline="central" text-anchor="middle" font-family="monospace" font-size="12" x="11296" y="320" fill="white">MPP<tspan baseline-shift="sub" font-size="10">Z</tspan></text>
-<rect x="11280" y="368" width="32" height="32" stroke="black" fill="black"/>
-<text dominant-baseline="central" text-anchor="middle" font-family="monospace" font-size="12" x="11296" y="384" fill="white">MPP<tspan baseline-shift="sub" font-size="10">Z</tspan></text>
-<rect x="11280" y="432" width="32" height="32" stroke="black" fill="black"/>
-<text dominant-baseline="central" text-anchor="middle" font-family="monospace" font-size="12" x="11296" y="448" fill="white">MPP<tspan baseline-shift="sub" font-size="10">Z</tspan></text>
-<rect x="11344" y="48" width="160" height="32" stroke="black" fill="lightgray"/>
-<text dominant-baseline="central" text-anchor="middle" font-family="monospace" font-size="16" x="11424" y="64">OBS_INCLUDE(1)</text>
-<text text-anchor="middle" font-family="monospace" font-size="8" x="11424" y="44">L1 *= rec[19]</text>
-<path d="M11268,40 L11268,32 L11516,32 L11516,40 " stroke="black" fill="none"/>
-<path d="M11268,696 L11268,704 L11516,704 L11516,696 " stroke="black" fill="none"/>
+<circle cx="9632" cy="640" r="12" stroke="black" fill="white"/>
+<path d="M9620,640 L9644,640 M9632,628 L9632,652 " stroke="black"/>
+<path d="M9696,448 L9696,640 " stroke="black"/>
+<circle cx="9696" cy="448" r="12" stroke="none" fill="black"/>
+<circle cx="9696" cy="640" r="12" stroke="black" fill="white"/>
+<path d="M9684,640 L9708,640 M9696,628 L9696,652 " stroke="black"/>
+<rect x="9744" y="624" width="32" height="32" stroke="black" fill="black"/>
+<text dominant-baseline="central" text-anchor="middle" font-family="monospace" font-size="30" x="9760" y="640" fill="white">M</text>
+<text text-anchor="middle" font-family="monospace" font-size="8" x="9760" y="620">rec[18]</text>
+<rect x="9744" y="496" width="224" height="32" stroke="black" fill="lightgray"/>
+<text dominant-baseline="central" text-anchor="middle" font-family="monospace" font-size="16" x="9856" y="512">DETECTOR</text>
+<text text-anchor="middle" font-family="monospace" font-size="8" x="9856" y="492">D0 = rec[13]*rec[7]</text>
+<rect x="9744" y="560" width="224" height="32" stroke="black" fill="lightgray"/>
+<text dominant-baseline="central" text-anchor="middle" font-family="monospace" font-size="16" x="9856" y="576">DETECTOR</text>
+<text text-anchor="middle" font-family="monospace" font-size="8" x="9856" y="556">D1 = rec[14]*rec[8]</text>
+<rect x="10000" y="624" width="224" height="32" stroke="black" fill="lightgray"/>
+<text dominant-baseline="central" text-anchor="middle" font-family="monospace" font-size="16" x="10112" y="640">DETECTOR</text>
+<text text-anchor="middle" font-family="monospace" font-size="8" x="10112" y="620">D2 = rec[15]*rec[9]</text>
+<rect x="10000" y="496" width="224" height="32" stroke="black" fill="lightgray"/>
+<text dominant-baseline="central" text-anchor="middle" font-family="monospace" font-size="16" x="10112" y="512">DETECTOR</text>
+<text text-anchor="middle" font-family="monospace" font-size="8" x="10112" y="492">D3 = rec[16]*rec[10]</text>
+<rect x="10000" y="560" width="224" height="32" stroke="black" fill="lightgray"/>
+<text dominant-baseline="central" text-anchor="middle" font-family="monospace" font-size="16" x="10112" y="576">DETECTOR</text>
+<text text-anchor="middle" font-family="monospace" font-size="8" x="10112" y="556">D4 = rec[17]*rec[11]</text>
+<rect x="10256" y="624" width="224" height="32" stroke="black" fill="lightgray"/>
+<text dominant-baseline="central" text-anchor="middle" font-family="monospace" font-size="16" x="10368" y="640">DETECTOR</text>
+<text text-anchor="middle" font-family="monospace" font-size="8" x="10368" y="620">D5 = rec[18]*rec[12]</text>
+<path d="M2820,40 L2820,32 L10492,32 L10492,40 " stroke="black" fill="none"/>
+<path d="M2820,696 L2820,704 L10492,704 L10492,696 " stroke="black" fill="none"/>
+<path d="M10528,64 L10528,448 " stroke="black"/>
+<rect x="10512" y="48" width="32" height="32" stroke="black" fill="black"/>
+<text dominant-baseline="central" text-anchor="middle" font-family="monospace" font-size="12" x="10528" y="64" fill="white">MPP<tspan baseline-shift="sub" font-size="10">Z</tspan></text>
+<text text-anchor="middle" font-family="monospace" font-size="8" x="10528" y="44">rec[19]</text>
+<rect x="10512" y="112" width="32" height="32" stroke="black" fill="black"/>
+<text dominant-baseline="central" text-anchor="middle" font-family="monospace" font-size="12" x="10528" y="128" fill="white">MPP<tspan baseline-shift="sub" font-size="10">Z</tspan></text>
+<rect x="10512" y="176" width="32" height="32" stroke="black" fill="black"/>
+<text dominant-baseline="central" text-anchor="middle" font-family="monospace" font-size="12" x="10528" y="192" fill="white">MPP<tspan baseline-shift="sub" font-size="10">Z</tspan></text>
+<rect x="10512" y="240" width="32" height="32" stroke="black" fill="black"/>
+<text dominant-baseline="central" text-anchor="middle" font-family="monospace" font-size="12" x="10528" y="256" fill="white">MPP<tspan baseline-shift="sub" font-size="10">Z</tspan></text>
+<rect x="10512" y="304" width="32" height="32" stroke="black" fill="black"/>
+<text dominant-baseline="central" text-anchor="middle" font-family="monospace" font-size="12" x="10528" y="320" fill="white">MPP<tspan baseline-shift="sub" font-size="10">Z</tspan></text>
+<rect x="10512" y="368" width="32" height="32" stroke="black" fill="black"/>
+<text dominant-baseline="central" text-anchor="middle" font-family="monospace" font-size="12" x="10528" y="384" fill="white">MPP<tspan baseline-shift="sub" font-size="10">Z</tspan></text>
+<rect x="10512" y="432" width="32" height="32" stroke="black" fill="black"/>
+<text dominant-baseline="central" text-anchor="middle" font-family="monospace" font-size="12" x="10528" y="448" fill="white">MPP<tspan baseline-shift="sub" font-size="10">Z</tspan></text>
+<rect x="10576" y="48" width="160" height="32" stroke="black" fill="lightgray"/>
+<text dominant-baseline="central" text-anchor="middle" font-family="monospace" font-size="16" x="10656" y="64">OBS_INCLUDE(1)</text>
+<text text-anchor="middle" font-family="monospace" font-size="8" x="10656" y="44">L1 *= rec[19]</text>
+<path d="M10500,40 L10500,32 L10748,32 L10748,40 " stroke="black" fill="none"/>
+<path d="M10500,696 L10500,704 L10748,704 L10748,696 " stroke="black" fill="none"/>
 </svg>

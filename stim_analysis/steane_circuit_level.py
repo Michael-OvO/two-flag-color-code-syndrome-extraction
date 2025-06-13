@@ -139,11 +139,11 @@ def create_circuit_level_bare_ancilla(error_rate: float = 0.001, measurement_err
         reset_with_noise(circuit, qubit, 0.0)
     circuit.append("TICK")
     
-    # First round of stabilizer measurements (minimal noise to establish baseline)
+    # First round of stabilizer measurements (no noise to establish baseline)
     for ancilla, x_qubits in zip(ANCILLA_QUBITS, X_STABILIZERS):
-        measure_x_stabilizer_bare(circuit, x_qubits, ancilla, 0.0, measurement_error_rate)
+        measure_x_stabilizer_bare(circuit, x_qubits, ancilla, 0.0, 0.0)
     for ancilla, z_qubits in zip(ANCILLA_QUBITS, Z_STABILIZERS):
-        measure_z_stabilizer_bare(circuit, z_qubits, ancilla, 0.0, measurement_error_rate)
+        measure_z_stabilizer_bare(circuit, z_qubits, ancilla, 0.0, 0.0)
     circuit.append("TICK")
 
     # Optional initial logical observable measurements after the first
@@ -171,19 +171,6 @@ def create_circuit_level_bare_ancilla(error_rate: float = 0.001, measurement_err
     for ancilla, z_qubits in zip(ANCILLA_QUBITS, Z_STABILIZERS):
         measure_z_stabilizer_bare(circuit, z_qubits, ancilla, error_rate, measurement_error_rate)
     
-    # Add detectors to compare measurement rounds
-    # Adjust offsets if an initial logical observable measurement was inserted
-    first_round_offset = -12
-    if initial_observable:
-        first_round_offset -= 1
-
-    for i in range(6):  # 3 X + 3 Z stabilizers
-        circuit.append(
-            "DETECTOR",
-            [stim.target_rec(-6 + i), stim.target_rec(first_round_offset + i)],
-        )
-    circuit.append("TICK")
-    
     # Final round of ideal stabilizer measurements (no noise)
     for ancilla, x_qubits in zip(ANCILLA_QUBITS, X_STABILIZERS):
         measure_x_stabilizer_bare(circuit, x_qubits, ancilla, 0.0, 0.0)
@@ -192,8 +179,8 @@ def create_circuit_level_bare_ancilla(error_rate: float = 0.001, measurement_err
     
     # Add detectors to compare rounds 2 and 3 only
     round_2_offset = -12
-    if initial_observable:
-        round_2_offset = -13  # (-12 - 1)
+    # No adjustment needed for initial_observable because Round 2 position doesn't change
+    # Round 2 is always at positions [-12 to -7] regardless of initial_observable
         
     for i in range(6):  # 3 X + 3 Z stabilizers
         circuit.append(
@@ -234,9 +221,9 @@ def create_circuit_level_single_flag(error_rate: float = 0.001, measurement_erro
     
     # First round of stabilizer measurements with flags (minimal noise to establish baseline)
     for ancilla, flag, x_qubits in zip(ANCILLA_QUBITS, FLAG_QUBITS, X_STABILIZERS):
-        measure_x_stabilizer_flag(circuit, x_qubits, ancilla, flag, 0.0, measurement_error_rate)
+        measure_x_stabilizer_flag(circuit, x_qubits, ancilla, flag, 0.0, 0.0)
     for ancilla, flag, z_qubits in zip(ANCILLA_QUBITS, FLAG_QUBITS, Z_STABILIZERS):
-        measure_z_stabilizer_flag(circuit, z_qubits, ancilla, flag, 0.0, measurement_error_rate)
+        measure_z_stabilizer_flag(circuit, z_qubits, ancilla, flag, 0.0, 0.0)
     circuit.append("TICK")
 
     # Optional initial logical observable measurements after the first flag
@@ -284,8 +271,8 @@ def create_circuit_level_single_flag(error_rate: float = 0.001, measurement_erro
     
     # Add detectors to compare rounds 2 and 3 only (2 measurements per stabilizer)
     round_2_offset = -24
-    if initial_observable:
-        round_2_offset = -25  # (-24 - 1)
+    # No adjustment needed for initial_observable because Round 2 position doesn't change
+    # Round 2 is always at positions [-24 to -13] regardless of initial_observable
         
     for i in range(12):  # 6 stabilizers x 2 measurements each
         circuit.append(
@@ -529,16 +516,6 @@ def print_trivial_syndrome_logical_faults(circuits: dict[str, stim.Circuit]) -> 
         tokens = fault_str.split()
         dets = [t for t in tokens if t.startswith("D")]
         obs = [t for t in tokens if t.startswith("L")]
-        
-        print(f"  Detectors triggered: {len(dets)}")
-        print(f"  Observables affected: {len(obs)}")
-        
-        if len(dets) == 0 and len(obs) > 0:
-            print("  → This is a trivial syndrome logical error (no detectors triggered)")
-        elif len(dets) > 0:
-            print(f"  → This error triggers {len(dets)} detector(s): {', '.join(dets)}")
-        else:
-            print("  → No logical observables affected")
 
 # ========================================================================================
 # MAIN EXECUTION
@@ -554,6 +531,8 @@ if __name__ == "__main__":
         "Bare (no meas, with init obs)": create_circuit_level_bare_ancilla(measurement_error=False, initial_observable=True),
         "Flag (no meas, no init obs)": create_circuit_level_single_flag(measurement_error=False, initial_observable=False),
         "Flag (no meas, with init obs)": create_circuit_level_single_flag(measurement_error=False, initial_observable=True),
+        "Flag (meas, no init obs)": create_circuit_level_single_flag(measurement_error=True, initial_observable=False),
+        "Flag (meas, with init obs)": create_circuit_level_single_flag(measurement_error=True, initial_observable=True),
         "Phenomenological": create_phenomenological_circuit(),
         "Code capacity": create_code_capacity_circuit(),
     }
