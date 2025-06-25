@@ -28,6 +28,38 @@ LOGICAL_X_QUBITS = list(range(7))
 LOGICAL_Z_QUBITS = list(range(7))
 
 # ========================================================================================
+# DISTANCE 5 [[488]] CODE CONFIGURATION  
+# ========================================================================================
+
+# Qubit assignments for distance 5 code
+D5_DATA_QUBITS = list(range(17))           # Data qubits: 0-16
+D5_ANCILLA_QUBITS = list(range(17, 25))    # Ancilla qubits: 17-24 (8 stabilizers)
+D5_FLAG_QUBITS = list(range(25, 33))       # Flag qubits: 25-32 (8 flags)
+
+# Stabilizer groups from the parity check matrix
+# From OrderedParityCheckMatrix: {{0,1,3,2}, {0,2,5,4}, {4,5,9,8}, {8,9,13,12}, 
+#                                 {7,16,15,11}, {6,7,11,10}, {10,11,15,14}, {2,6,14,9,3,10,13,5}}
+D5_STABILIZERS = [
+    [0, 1, 2, 3],           # Stabilizer 1
+    [0, 2, 4, 5],           # Stabilizer 2
+    [4, 5, 8, 9],           # Stabilizer 3
+    [8, 9, 12, 13],         # Stabilizer 4
+    [7, 11, 15, 16],        # Stabilizer 5
+    [6, 7, 10, 11],         # Stabilizer 6
+    [10, 11, 14, 15],       # Stabilizer 7
+    [2, 3, 5, 6, 9, 10, 13, 14],  # Stabilizer 8 (weight 8)
+]
+
+# For distance 5 code, we'll use the same stabilizers for both X and Z measurements
+# This code has the same stabilizer structure for X and Z (but it's not a CSS code)
+D5_X_STABILIZERS = D5_STABILIZERS
+D5_Z_STABILIZERS = D5_STABILIZERS
+
+# Logical operators for distance 5 code (weight 5: qubits {0,1,4,8,12})
+D5_LOGICAL_X_QUBITS = [0, 1, 4, 8, 12]
+D5_LOGICAL_Z_QUBITS = [0, 1, 4, 8, 12]
+
+# ========================================================================================
 # BASIC CIRCUIT OPERATIONS
 # ========================================================================================
 
@@ -90,8 +122,16 @@ def measure_x_stabilizer_flag(circuit: stim.Circuit, data_qubits: List[int], anc
     reset_with_noise(circuit, ancilla, gate_error_rate)
     hadamard_with_noise(circuit, ancilla, gate_error_rate)
     
-    # Flag-based measurement sequence
-    cnot_sequence = [data_qubits[0], flag, data_qubits[1], data_qubits[2], flag, data_qubits[3]]
+    # Handle different stabilizer weights
+    if len(data_qubits) == 4:
+        # Standard weight-4 stabilizer: flag after position 0 and before position 3
+        cnot_sequence = [data_qubits[0], flag, data_qubits[1], data_qubits[2], flag, data_qubits[3]]
+    elif len(data_qubits) == 8:
+        # Weight-8 stabilizer: use HACK from C++ code - flag after position 0 and before position 7
+        cnot_sequence = [data_qubits[0], flag] + data_qubits[1:7] + [flag, data_qubits[7]]
+    else:
+        raise ValueError(f"Unsupported stabilizer weight: {len(data_qubits)}. Only weights 4 and 8 are supported.")
+    
     for target in cnot_sequence:
         cnot_with_noise(circuit, ancilla, target, gate_error_rate)
     
@@ -106,9 +146,19 @@ def measure_z_stabilizer_flag(circuit: stim.Circuit, data_qubits: List[int], anc
     hadamard_with_noise(circuit, flag, gate_error_rate)
     reset_with_noise(circuit, ancilla, gate_error_rate)
     
-    # Flag-based measurement sequence  
-    cnot_sequence = [(data_qubits[0], ancilla), (flag, ancilla), (data_qubits[1], ancilla), 
-                    (data_qubits[2], ancilla), (flag, ancilla), (data_qubits[3], ancilla)]
+    # Handle different stabilizer weights
+    if len(data_qubits) == 4:
+        # Standard weight-4 stabilizer: flag after position 0 and before position 3
+        cnot_sequence = [(data_qubits[0], ancilla), (flag, ancilla), (data_qubits[1], ancilla), 
+                        (data_qubits[2], ancilla), (flag, ancilla), (data_qubits[3], ancilla)]
+    elif len(data_qubits) == 8:
+        # Weight-8 stabilizer: use HACK from C++ code - flag after position 0 and before position 7
+        cnot_sequence = [(data_qubits[0], ancilla), (flag, ancilla)]
+        cnot_sequence.extend([(qubit, ancilla) for qubit in data_qubits[1:7]])
+        cnot_sequence.extend([(flag, ancilla), (data_qubits[7], ancilla)])
+    else:
+        raise ValueError(f"Unsupported stabilizer weight: {len(data_qubits)}. Only weights 4 and 8 are supported.")
+    
     for control, target in cnot_sequence:
         cnot_with_noise(circuit, control, target, gate_error_rate)
     
@@ -302,6 +352,182 @@ def create_single_flag_circuit(error_rate: float = 0.001, measurement_error: boo
     return create_circuit_level_single_flag(error_rate, measurement_error)
 
 # ========================================================================================
+# DISTANCE 5 [[488]] CODE CIRCUIT CONSTRUCTORS
+# ========================================================================================
+
+def create_d5_circuit_level_bare_ancilla(error_rate: float = 0.001, measurement_error: bool = True, initial_observable: bool = False) -> stim.Circuit:
+    """
+    Create distance 5 [[488]] code circuit using bare ancilla measurements (circuit-level model).
+    
+    Args:
+        error_rate: Gate error rate and measurement error rate when enabled
+        measurement_error: Whether to include measurement errors
+        initial_observable: Whether to include an initial logical measurement.
+            The observable is measured after the first stabilizer round so the
+            prepared state is projected onto a random stabilizer coset.
+    """
+    circuit = stim.Circuit()
+    measurement_error_rate = error_rate if measurement_error else 0.0
+    
+    # Initialize data qubits in |0⟩ state
+    for qubit in D5_DATA_QUBITS:
+        reset_with_noise(circuit, qubit, 0.0)
+    circuit.append("TICK")
+    
+    # First round of stabilizer measurements (no noise to establish baseline)
+    for ancilla, x_qubits in zip(D5_ANCILLA_QUBITS, D5_X_STABILIZERS):
+        measure_x_stabilizer_bare(circuit, x_qubits, ancilla, 0.0, 0.0)
+    for ancilla, z_qubits in zip(D5_ANCILLA_QUBITS, D5_Z_STABILIZERS):
+        measure_z_stabilizer_bare(circuit, z_qubits, ancilla, 0.0, 0.0)
+    circuit.append("TICK")
+
+    # Optional initial logical observable measurements after the first
+    # stabilizer round. This places the observable after projection to a
+    # random stabilizer coset so that its baseline is correct.
+    if initial_observable:
+        z_targets = []
+        for i, qubit in enumerate(D5_LOGICAL_Z_QUBITS):
+            z_targets.append(stim.target_z(qubit))
+            if i < len(D5_LOGICAL_Z_QUBITS) - 1:
+                z_targets.append(stim.target_combiner())
+        circuit.append("MPP", z_targets)
+        circuit.append("OBSERVABLE_INCLUDE", [stim.target_rec(-1)], 1)
+        circuit.append("TICK")
+
+    # Apply noise to data qubits
+    for qubit in D5_DATA_QUBITS:
+        if error_rate > 0:
+            circuit.append("DEPOLARIZE1", [qubit], error_rate)
+    circuit.append("TICK")
+    
+    # Second round of stabilizer measurements  
+    for ancilla, x_qubits in zip(D5_ANCILLA_QUBITS, D5_X_STABILIZERS):
+        measure_x_stabilizer_bare(circuit, x_qubits, ancilla, error_rate, measurement_error_rate)
+    for ancilla, z_qubits in zip(D5_ANCILLA_QUBITS, D5_Z_STABILIZERS):
+        measure_z_stabilizer_bare(circuit, z_qubits, ancilla, error_rate, measurement_error_rate)
+    
+    # Final round of ideal stabilizer measurements (no noise)
+    for ancilla, x_qubits in zip(D5_ANCILLA_QUBITS, D5_X_STABILIZERS):
+        measure_x_stabilizer_bare(circuit, x_qubits, ancilla, 0.0, 0.0)
+    for ancilla, z_qubits in zip(D5_ANCILLA_QUBITS, D5_Z_STABILIZERS):
+        measure_z_stabilizer_bare(circuit, z_qubits, ancilla, 0.0, 0.0)
+    
+    # Add detectors to compare rounds 2 and 3 only
+    round_2_offset = -16  # 8 X + 8 Z stabilizers = 16 measurements
+    # No adjustment needed for initial_observable because Round 2 position doesn't change
+    # Round 2 is always at positions [-16 to -1] regardless of initial_observable
+        
+    for i in range(16):  # 8 X + 8 Z stabilizers
+        circuit.append(
+            "DETECTOR",
+            [stim.target_rec(-16 + i), stim.target_rec(round_2_offset + i)],
+        )
+    circuit.append("TICK")
+    
+    # Final logical observable measurements
+    z_targets = []
+    for i, qubit in enumerate(D5_LOGICAL_Z_QUBITS):
+        z_targets.append(stim.target_z(qubit))
+        if i < len(D5_LOGICAL_Z_QUBITS) - 1:
+            z_targets.append(stim.target_combiner())
+    circuit.append("MPP", z_targets)
+    circuit.append("OBSERVABLE_INCLUDE", [stim.target_rec(-1)], 1)
+    
+    return circuit
+
+def create_d5_circuit_level_single_flag(error_rate: float = 0.001, measurement_error: bool = True, initial_observable: bool = False) -> stim.Circuit:
+    """
+    Create distance 5 [[488]] code circuit using single flag measurements (circuit-level model).
+    
+    Args:
+        error_rate: Gate error rate and measurement error rate when enabled
+        measurement_error: Whether to include measurement errors
+        initial_observable: Whether to include an initial logical measurement.
+            The observable is measured after the first stabilizer round so the
+            prepared state is projected onto a random stabilizer coset.
+    """
+    circuit = stim.Circuit()
+    measurement_error_rate = error_rate if measurement_error else 0.0
+    
+    # Initialize data qubits in |0⟩ state
+    for qubit in D5_DATA_QUBITS:
+        reset_with_noise(circuit, qubit, 0.0)
+    circuit.append("TICK")
+    
+    # First round of stabilizer measurements with flags (no noise to establish baseline)
+    for ancilla, flag, x_qubits in zip(D5_ANCILLA_QUBITS, D5_FLAG_QUBITS, D5_X_STABILIZERS):
+        measure_x_stabilizer_flag(circuit, x_qubits, ancilla, flag, 0.0, 0.0)
+    for ancilla, flag, z_qubits in zip(D5_ANCILLA_QUBITS, D5_FLAG_QUBITS, D5_Z_STABILIZERS):
+        measure_z_stabilizer_flag(circuit, z_qubits, ancilla, flag, 0.0, 0.0)
+    circuit.append("TICK")
+
+    # Optional initial logical observable measurements after the first
+    # stabilizer round. This places the observable after projection to a
+    # random stabilizer coset so that its baseline is correct.
+    if initial_observable:
+        z_targets = []
+        for i, qubit in enumerate(D5_LOGICAL_Z_QUBITS):
+            z_targets.append(stim.target_z(qubit))
+            if i < len(D5_LOGICAL_Z_QUBITS) - 1:
+                z_targets.append(stim.target_combiner())
+        circuit.append("MPP", z_targets)
+        circuit.append("OBSERVABLE_INCLUDE", [stim.target_rec(-1)], 1)
+        circuit.append("TICK")
+
+    # Apply noise to data qubits
+    for qubit in D5_DATA_QUBITS:
+        if error_rate > 0:
+            circuit.append("DEPOLARIZE1", [qubit], error_rate)
+    circuit.append("TICK")
+    
+    # Second round of stabilizer measurements with flags
+    for ancilla, flag, x_qubits in zip(D5_ANCILLA_QUBITS, D5_FLAG_QUBITS, D5_X_STABILIZERS):
+        measure_x_stabilizer_flag(circuit, x_qubits, ancilla, flag, error_rate, measurement_error_rate)
+    for ancilla, flag, z_qubits in zip(D5_ANCILLA_QUBITS, D5_FLAG_QUBITS, D5_Z_STABILIZERS):
+        measure_z_stabilizer_flag(circuit, z_qubits, ancilla, flag, error_rate, measurement_error_rate)
+    
+    # Add detectors to compare first and second rounds (2 measurements per stabilizer)
+    # We have 8 X stabilizers + 8 Z stabilizers = 16 total, each producing 2 measurements = 32 measurements per round
+    first_round_offset = -64  # First round is 64 positions back (32 from round 2 + 32 from round 1)
+    if initial_observable:
+        first_round_offset -= 1  # Account for the initial observable measurement
+    
+    for i in range(32):  # 16 stabilizers x 2 measurements each
+        circuit.append(
+            "DETECTOR",
+            [stim.target_rec(-32 + i), stim.target_rec(first_round_offset + i)],
+        )
+    circuit.append("TICK")
+    
+    # Final round of ideal stabilizer measurements with flags (no noise)
+    for ancilla, flag, x_qubits in zip(D5_ANCILLA_QUBITS, D5_FLAG_QUBITS, D5_X_STABILIZERS):
+        measure_x_stabilizer_flag(circuit, x_qubits, ancilla, flag, 0.0, 0.0)
+    for ancilla, flag, z_qubits in zip(D5_ANCILLA_QUBITS, D5_FLAG_QUBITS, D5_Z_STABILIZERS):
+        measure_z_stabilizer_flag(circuit, z_qubits, ancilla, flag, 0.0, 0.0)
+    
+    # Add detectors to compare rounds 2 and 3 only (2 measurements per stabilizer)
+    round_2_offset = -64  # Round 2 is 64 positions back from round 3
+    # No adjustment needed for initial_observable because Round 2 position is relative to Round 3
+        
+    for i in range(32):  # 16 stabilizers x 2 measurements each
+        circuit.append(
+            "DETECTOR",
+            [stim.target_rec(-32 + i), stim.target_rec(round_2_offset + i)],
+        )
+    circuit.append("TICK")
+    
+    # Final logical observable measurements
+    z_targets = []
+    for i, qubit in enumerate(D5_LOGICAL_Z_QUBITS):
+        z_targets.append(stim.target_z(qubit))
+        if i < len(D5_LOGICAL_Z_QUBITS) - 1:
+            z_targets.append(stim.target_combiner())
+    circuit.append("MPP", z_targets)
+    circuit.append("OBSERVABLE_INCLUDE", [stim.target_rec(-1)], 1)
+    
+    return circuit
+
+# ========================================================================================
 # DISTANCE ANALYSIS CIRCUITS
 # ========================================================================================
 
@@ -441,6 +667,141 @@ def create_phenomenological_circuit(error_rate: float = 0.001) -> stim.Circuit:
     
     return circuit
 
+def create_d5_code_capacity_circuit(error_rate: float = 0.001) -> stim.Circuit:
+    """
+    Create distance 5 [[488]] code circuit for distance analysis using code capacity model.
+    Uses direct MPP measurements with only data qubit noise - no measurement errors.
+    """
+    circuit = stim.Circuit()
+    
+    # Logical Z observable (Z on logical qubits)
+    z_targets = []
+    for i, qubit in enumerate(D5_LOGICAL_Z_QUBITS):
+        z_targets.append(stim.target_z(qubit))
+        if i < len(D5_LOGICAL_Z_QUBITS) - 1:
+            z_targets.append(stim.target_combiner())
+    circuit.append("MPP", z_targets)
+    circuit.append("OBSERVABLE_INCLUDE", [stim.target_rec(-1)], 1)
+    circuit.append("TICK")
+    
+    # Stabilizer measurements using MPP
+    for x_qubits in D5_X_STABILIZERS:
+        targets = []
+        for i, qubit in enumerate(x_qubits):
+            targets.append(stim.target_x(qubit))
+            if i < len(x_qubits) - 1:
+                targets.append(stim.target_combiner())
+        circuit.append("MPP", targets)
+    
+    for z_qubits in D5_Z_STABILIZERS:
+        targets = []
+        for i, qubit in enumerate(z_qubits):
+            targets.append(stim.target_z(qubit))
+            if i < len(z_qubits) - 1:
+                targets.append(stim.target_combiner())
+        circuit.append("MPP", targets)
+    circuit.append("TICK")
+    
+    # Apply noise to data qubits only
+    circuit.append("DEPOLARIZE1", D5_DATA_QUBITS, error_rate)
+    circuit.append("TICK")
+    
+    # Repeat stabilizer measurements using MPP
+    for x_qubits in D5_X_STABILIZERS:
+        targets = []
+        for i, qubit in enumerate(x_qubits):
+            targets.append(stim.target_x(qubit))
+            if i < len(x_qubits) - 1:
+                targets.append(stim.target_combiner())
+        circuit.append("MPP", targets)
+    
+    for z_qubits in D5_Z_STABILIZERS:
+        targets = []
+        for i, qubit in enumerate(z_qubits):
+            targets.append(stim.target_z(qubit))
+            if i < len(z_qubits) - 1:
+                targets.append(stim.target_combiner())
+        circuit.append("MPP", targets)
+    
+    # Add detectors
+    for i in range(16):  # 8 X + 8 Z stabilizers
+        circuit.append("DETECTOR", [stim.target_rec(-16 + i), stim.target_rec(-32 + i)])
+    circuit.append("TICK")
+    
+    # Final logical measurements
+    circuit.append("MPP", z_targets)
+    circuit.append("OBSERVABLE_INCLUDE", [stim.target_rec(-1)], 1)
+    
+    return circuit
+
+def create_d5_phenomenological_circuit(error_rate: float = 0.001) -> stim.Circuit:
+    """
+    Create distance 5 [[488]] code circuit for distance analysis using phenomenological model.
+    Uses direct MPP measurements with measurement errors included.
+    This includes both data qubit noise and measurement errors.
+    """
+    circuit = stim.Circuit()
+    
+    # Logical Z observable (Z on logical qubits)
+    z_targets = []
+    for i, qubit in enumerate(D5_LOGICAL_Z_QUBITS):
+        z_targets.append(stim.target_z(qubit))
+        if i < len(D5_LOGICAL_Z_QUBITS) - 1:
+            z_targets.append(stim.target_combiner())
+    circuit.append("MPP", z_targets, error_rate)  # Add measurement error
+    circuit.append("OBSERVABLE_INCLUDE", [stim.target_rec(-1)], 1)
+    circuit.append("TICK")
+    
+    # Stabilizer measurements using MPP with measurement errors
+    for x_qubits in D5_X_STABILIZERS:
+        targets = []
+        for i, qubit in enumerate(x_qubits):
+            targets.append(stim.target_x(qubit))
+            if i < len(x_qubits) - 1:
+                targets.append(stim.target_combiner())
+        circuit.append("MPP", targets, error_rate)  # Add measurement error
+    
+    for z_qubits in D5_Z_STABILIZERS:
+        targets = []
+        for i, qubit in enumerate(z_qubits):
+            targets.append(stim.target_z(qubit))
+            if i < len(z_qubits) - 1:
+                targets.append(stim.target_combiner())
+        circuit.append("MPP", targets, error_rate)  # Add measurement error
+    circuit.append("TICK")
+    
+    # Apply noise to data qubits
+    circuit.append("DEPOLARIZE1", D5_DATA_QUBITS, error_rate)
+    circuit.append("TICK")
+    
+    # Repeat stabilizer measurements with measurement errors
+    for x_qubits in D5_X_STABILIZERS:
+        targets = []
+        for i, qubit in enumerate(x_qubits):
+            targets.append(stim.target_x(qubit))
+            if i < len(x_qubits) - 1:
+                targets.append(stim.target_combiner())
+        circuit.append("MPP", targets, error_rate)  # Add measurement error
+    
+    for z_qubits in D5_Z_STABILIZERS:
+        targets = []
+        for i, qubit in enumerate(z_qubits):
+            targets.append(stim.target_z(qubit))
+            if i < len(z_qubits) - 1:
+                targets.append(stim.target_combiner())
+        circuit.append("MPP", targets, error_rate)  # Add measurement error
+    
+    # Add detectors
+    for i in range(16):  # 8 X + 8 Z stabilizers
+        circuit.append("DETECTOR", [stim.target_rec(-16 + i), stim.target_rec(-32 + i)])
+    circuit.append("TICK")
+    
+    # Final logical measurements with measurement errors
+    circuit.append("MPP", z_targets, error_rate)  # Add measurement error
+    circuit.append("OBSERVABLE_INCLUDE", [stim.target_rec(-1)], 1)
+    
+    return circuit
+
 def compute_distance(circuit: stim.Circuit) -> int:
     """Compute the minimum number of errors that cause undetectable logical errors."""
     try:
@@ -454,9 +815,15 @@ def compute_distance(circuit: stim.Circuit) -> int:
         if num_detectors == 0:
             return -1
         
-        error_mechanism = circuit.shortest_graphlike_error(
-            canonicalize_circuit_errors=True,
-        )
+        error_mechanism = circuit.search_for_undetectable_logical_errors(
+        # For bigger codes, you will likely want to do a truncated search where these parameters
+        # are tuned to only explore smaller potential errors.
+        dont_explore_edges_increasing_symptom_degree=False,
+        dont_explore_detection_event_sets_with_size_above=9999,
+        dont_explore_edges_with_degree_above=9999,
+
+        canonicalize_circuit_errors=True,
+    )
         
         if error_mechanism is None:
             return 0
@@ -484,7 +851,6 @@ def compute_distance(circuit: stim.Circuit) -> int:
     except Exception as e:
         return -1
 
-
 def print_trivial_syndrome_logical_faults(circuits: dict[str, stim.Circuit]) -> None:
     """Print single faults causing logical errors with no triggered detectors.
 
@@ -497,6 +863,7 @@ def print_trivial_syndrome_logical_faults(circuits: dict[str, stim.Circuit]) -> 
         try:
             fault = circuit.shortest_graphlike_error(
                 canonicalize_circuit_errors=True,
+                ignore_ungraphlike_errors=True
             )
         except Exception as exc:  # pragma: no cover - Stim may not be installed
             print(f"  Error during search: {exc}")
@@ -506,11 +873,7 @@ def print_trivial_syndrome_logical_faults(circuits: dict[str, stim.Circuit]) -> 
             print("  No logical faults found.")
             continue
 
-        # Print the first element for better readability
-        if len(fault) > 0:
-            print(f"  Shortest error: {fault[0]}")
-        else:
-            print(f"  Shortest error: {fault}")
+        print(f"  Shortest error: {len(fault)}")
         
         fault_str = str(fault)
         tokens = fault_str.split()
@@ -537,8 +900,32 @@ if __name__ == "__main__":
         "Code capacity": create_code_capacity_circuit(),
     }
     
+    print("\nDISTANCE 5 [[488]] CODE: PARAMETER TESTING")
+    print("=" * 60)
+    
+    # Test distance 5 parameter combinations
+    d5_circuits = {
+        "D5 Bare (no meas, no init obs)": create_d5_circuit_level_bare_ancilla(measurement_error=False, initial_observable=False),
+        "D5 Bare (no meas, with init obs)": create_d5_circuit_level_bare_ancilla(measurement_error=False, initial_observable=True),
+        "D5 Flag (no meas, no init obs)": create_d5_circuit_level_single_flag(measurement_error=False, initial_observable=False),
+        "D5 Flag (no meas, with init obs)": create_d5_circuit_level_single_flag(measurement_error=False, initial_observable=True),
+        "D5 Flag (meas, no init obs)": create_d5_circuit_level_single_flag(measurement_error=True, initial_observable=False),
+        "D5 Flag (meas, with init obs)": create_d5_circuit_level_single_flag(measurement_error=True, initial_observable=True),
+        "D5 Phenomenological": create_d5_phenomenological_circuit(),
+        "D5 Code capacity": create_d5_code_capacity_circuit(),
+    }
+    
+    # Combine all circuits for analysis
+    all_circuits = {**circuits, **d5_circuits}
+    
     print("\nDistance Analysis:")
+    print("\nSteane [[7,1,3]] Code:")
     for name, circuit in circuits.items():
+        distance = compute_distance(circuit)
+        print(f"  {name}: {distance}")
+    
+    print("\nDistance 5 [[488]] Code:")
+    for name, circuit in d5_circuits.items():
         distance = compute_distance(circuit)
         print(f"  {name}: {distance}")
     
@@ -547,11 +934,29 @@ if __name__ == "__main__":
     diagrams_dir = os.path.join(os.path.dirname(__file__), "diagrams")
     os.makedirs(diagrams_dir, exist_ok=True)
     
-    for name, circuit in circuits.items():
+    for name, circuit in all_circuits.items():
         filename = name.lower().replace(" ", "_").replace("(", "").replace(")", "").replace(",", "")
         diagram = circuit.diagram("timeline-svg")
         with open(os.path.join(diagrams_dir, f"{filename}.svg"), "w") as f:
             f.write(str(diagram))
 
-    print_trivial_syndrome_logical_faults(circuits)
+    print_trivial_syndrome_logical_faults(all_circuits)
+    
+    # Generate circuit diagrams in separate directory
+    print("\nGenerating circuit diagrams...")
+    circuit_diagrams_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), "circuit_diagrams")
+    os.makedirs(circuit_diagrams_dir, exist_ok=True)
+    
+    for name, circuit in all_circuits.items():
+        try:
+            filename = name.lower().replace(" ", "_").replace("(", "").replace(")", "").replace(",", "")
+            diagram = circuit.diagram("timeline-svg")
+            filepath = os.path.join(circuit_diagrams_dir, f"{filename}.svg")
+            with open(filepath, "w") as f:
+                f.write(str(diagram))
+            print(f"Generated: {filename}.svg")
+        except Exception as e:
+            print(f"Failed to generate {name}: {e}")
+    
+    print(f"\nCircuit diagrams saved to: {circuit_diagrams_dir}")
 

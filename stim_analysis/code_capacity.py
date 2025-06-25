@@ -45,6 +45,20 @@ def distance_of_stabilizer_code(
     return len(error_mechanisms)
 
 
+def distance_of_stabilizer_code_graphlike(
+        stabilizers: List[stim.PauliString],
+        logical_x: stim.PauliString,
+        logical_z: stim.PauliString) -> int:
+    circuit = stabilizer_code_to_code_capacity_circuit(stabilizers, logical_x, logical_z)
+    error_mechanism = circuit.shortest_graphlike_error(
+        ignore_ungraphlike_errors=True,
+        canonicalize_circuit_errors=True,
+    )
+    print(str(error_mechanism[0]))
+    if error_mechanism is None:
+        return 0
+    return len(error_mechanism)
+
 def stabilizer_code_to_code_capacity_circuit(
         stabilizers: List[stim.PauliString],
         logical_x: stim.PauliString,
@@ -105,3 +119,4 @@ def measure_stabilizer(stabilizer: stim.PauliString, *, out: stim.Circuit) -> No
 
 if __name__ == "__main__":
     print("The distance is:",distance_of_stabilizer_code(Stabilizer, logical_x, logical_z))
+    print("The distance is:",distance_of_stabilizer_code_graphlike(Stabilizer, logical_x, logical_z))
