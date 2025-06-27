@@ -2,7 +2,7 @@
 #SBATCH --job-name=d7_d9_comprehensive
 #SBATCH --output=/hpc/group/brownlab/jw927/logs/d7_d9_comprehensive_%j.out
 #SBATCH --error=/hpc/group/brownlab/jw927/logs/d7_d9_comprehensive_%j.err
-#SBATCH --mem=2G
+#SBATCH --mem=5G
 #SBATCH --cpus-per-task=1
 #SBATCH --partition=common,scavenger
 
@@ -32,7 +32,7 @@ echo "========================================="
 
 # Change to stim_analysis directory and run the test
 cd stim_analysis
-python test_d7_d9_comprehensive.py
+python test_d7_d9_comprehensive.py --test_d9
 
 # Print completion information
 echo "========================================="
