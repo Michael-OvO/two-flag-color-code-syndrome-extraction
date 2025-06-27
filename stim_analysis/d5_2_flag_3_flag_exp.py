@@ -2,7 +2,11 @@ import stim
 from typing import List
 from steane_circuit_level import (
     compute_distance, 
-    print_trivial_syndrome_logical_faults
+    print_trivial_syndrome_logical_faults,
+    reset_with_noise,
+    hadamard_with_noise,
+    cnot_with_noise,
+    measure_with_noise
 )
 
 # ========================================================================================
@@ -33,77 +37,6 @@ D5_Z_STABILIZERS = D5_STABILIZERS
 D5_LOGICAL_X_QUBITS = [0, 1, 4, 8, 12]
 D5_LOGICAL_Z_QUBITS = [0, 1, 4, 8, 12]
 
-# ========================================================================================
-# FUNDAMENTAL QUANTUM CIRCUIT OPERATIONS WITH NOISE MODELING
-# ========================================================================================
-
-def reset_with_noise(circuit: stim.Circuit, qubit: int, error_rate: float) -> None:
-    """
-    Reset a qubit to the |0⟩ state with optional post-reset bit-flip noise.
-    
-    The reset operation is fundamental for initializing ancilla and flag qubits
-    at the beginning of each stabilizer measurement round.
-    
-    Args:
-        circuit: The quantum circuit to append operations to
-        qubit: Index of the qubit to reset
-        error_rate: Probability of bit-flip error after reset
-    """
-    circuit.append("R", [qubit])
-    if error_rate > 0:
-        circuit.append("X_ERROR", [qubit], error_rate)
-
-def hadamard_with_noise(circuit: stim.Circuit, qubit: int, error_rate: float) -> None:
-    """
-    Apply Hadamard gate with optional single-qubit depolarizing noise.
-    
-    Hadamard gates are used to:
-    - Change measurement basis from Z to X (for X-type stabilizers)
-    - Prepare ancilla qubits in superposition states
-    - Transform between computational and Hadamard bases
-    
-    Args:
-        circuit: The quantum circuit to append operations to
-        qubit: Index of the target qubit
-        error_rate: Probability of single-qubit depolarizing error
-    """
-    circuit.append("H", [qubit])
-    if error_rate > 0:
-        circuit.append("DEPOLARIZE1", [qubit], error_rate)
-
-def cnot_with_noise(circuit: stim.Circuit, control: int, target: int, error_rate: float) -> None:
-    """
-    Apply CNOT gate with optional two-qubit depolarizing noise.
-    
-    CNOT gates are the primary entangling operations used in stabilizer measurements.
-    This implementation uses a unified direction: data/flag qubits control, ancilla target.
-    
-    Args:
-        circuit: The quantum circuit to append operations to
-        control: Index of the control qubit (always data or flag qubit)
-        target: Index of the target qubit (always ancilla qubit)
-        error_rate: Probability of two-qubit depolarizing error
-    """
-    circuit.append("CX", [control, target])
-    if error_rate > 0:
-        circuit.append("DEPOLARIZE2", [control, target], error_rate)
-
-def measure_with_noise(circuit: stim.Circuit, qubit: int, measurement_error_rate: float) -> None:
-    """
-    Measure qubit in Z-basis with optional pre-measurement bit-flip error.
-    
-    Measurement errors can cause syndrome extraction failures, leading to
-    incorrect error diagnosis. The error is applied before measurement
-    to simulate readout errors.
-    
-    Args:
-        circuit: The quantum circuit to append operations to
-        qubit: Index of the qubit to measure
-        measurement_error_rate: Probability of measurement error
-    """
-    if measurement_error_rate > 0:
-        circuit.append("X_ERROR", [qubit], measurement_error_rate)
-    circuit.append("M", [qubit])
 
 # ========================================================================================
 # FAULT-TOLERANT STABILIZER MEASUREMENT PROTOCOLS
@@ -296,6 +229,87 @@ def measure_weight8_stabilizer_2flag(
     measure_with_noise(circuit, ancilla, measurement_error_rate)
     measure_with_noise(circuit, flag1, measurement_error_rate)
     measure_with_noise(circuit, flag2, measurement_error_rate)
+
+def measure_weight8_stabilizer_1flag(
+    circuit: stim.Circuit, 
+    data_qubits: List[int], 
+    ancilla: int, 
+    flag: int,
+    gate_error_rate: float, 
+    measurement_error_rate: float,
+    stabilizer_type: str = 'X'
+) -> None:
+    """
+    Measure a weight-8 stabilizer using the 1-flag fault-tolerant protocol.
+    
+    The 1-flag protocol provides basic error detection for weight-8 stabilizers
+    using a single flag qubit strategically placed within the CNOT sequence.
+    This follows the pattern from steane_circuit_level.py for weight-8 stabilizers.
+    
+    Protocol Structure:
+    1. Reset ancilla and flag qubit to |0⟩
+    2. Apply basis rotation if measuring X-type stabilizer
+    3. Execute CNOT sequence with strategic flag placement
+    4. Measure ancilla and flag
+    
+    CNOT Pattern for weight-8 (1-flag):
+    For X: A → D0, A → F, A → D1, ..., A → D6, A → F, A → D7
+    For Z: D0 → A, F → A, D1 → A, ..., D6 → A, F → A, D7 → A
+    
+    Flag Placement Strategy (from steane_circuit_level.py):
+    - Flag after position 0 and before position 7
+    - This is the "HACK from C++ code" pattern that works for weight-8
+    
+    Args:
+        circuit: Quantum circuit to append operations to
+        data_qubits: List of 8 data qubits participating in this stabilizer
+        ancilla: Ancilla qubit for syndrome measurement
+        flag: Flag qubit for error detection
+        gate_error_rate: Probability of gate errors during CNOTs
+        measurement_error_rate: Probability of measurement readout errors
+        stabilizer_type: 'X' for X-type stabilizer, 'Z' for Z-type stabilizer
+    
+    Returns:
+        None (modifies circuit in-place)
+        
+    Measurements Generated:
+        - ancilla measurement (syndrome bit)
+        - flag measurement (error detection bit)
+    """
+    assert len(data_qubits) == 8, f"Expected 8 data qubits, got {len(data_qubits)}"
+    
+    if stabilizer_type == 'X':
+        # X stabilizer pattern (from steane_circuit_level.py)
+        reset_with_noise(circuit, flag, gate_error_rate)
+        reset_with_noise(circuit, ancilla, gate_error_rate)
+        hadamard_with_noise(circuit, ancilla, gate_error_rate)
+        
+        # Weight-8 stabilizer: use HACK from C++ code - flag after position 0 and before position 7
+        cnot_sequence = [data_qubits[0], flag] + data_qubits[1:7] + [flag, data_qubits[7]]
+        
+        for target in cnot_sequence:
+            cnot_with_noise(circuit, ancilla, target, gate_error_rate)
+        
+        hadamard_with_noise(circuit, ancilla, gate_error_rate)
+        measure_with_noise(circuit, ancilla, measurement_error_rate)
+        measure_with_noise(circuit, flag, measurement_error_rate)
+        
+    else:  # Z stabilizer pattern (from steane_circuit_level.py)
+        reset_with_noise(circuit, flag, gate_error_rate)
+        hadamard_with_noise(circuit, flag, gate_error_rate)
+        reset_with_noise(circuit, ancilla, gate_error_rate)
+        
+        # Weight-8 stabilizer: use HACK from C++ code - flag after position 0 and before position 7
+        cnot_sequence = [(data_qubits[0], ancilla), (flag, ancilla)]
+        cnot_sequence.extend([(qubit, ancilla) for qubit in data_qubits[1:7]])
+        cnot_sequence.extend([(flag, ancilla), (data_qubits[7], ancilla)])
+        
+        for control, target in cnot_sequence:
+            cnot_with_noise(circuit, control, target, gate_error_rate)
+        
+        measure_with_noise(circuit, ancilla, measurement_error_rate)
+        hadamard_with_noise(circuit, flag, gate_error_rate)
+        measure_with_noise(circuit, flag, measurement_error_rate)
 
 def measure_weight8_stabilizer_3flag(
     circuit: stim.Circuit, 
@@ -586,6 +600,163 @@ def create_d5_circuit_level_2flag(
     
     return circuit
 
+def create_d5_circuit_level_1flag(
+    error_rate: float = 0.001, 
+    measurement_error: bool = True, 
+    initial_observable: bool = False
+) -> stim.Circuit:
+    """
+    Construct a complete distance-5 [[488]] quantum error correction circuit using 1-flag protocol.
+    
+    This basic version uses a 1-flag protocol for the weight-8 stabilizer, providing
+    minimal fault-tolerance for higher-weight stabilizers while keeping resource
+    requirements low.
+    
+    Circuit Architecture:
+    - 7 weight-4 stabilizers measured with single-flag protocol  
+    - 1 weight-8 stabilizer measured with 1-flag protocol (basic)
+    - Both X and Z type measurements (CSS code structure)
+    - Basic detector network for syndrome comparison
+    
+    Features:
+    - Minimal resource overhead for weight-8 stabilizer
+    - Basic error detection capability
+    - Lowest complexity flag protocol
+    
+    Args:
+        error_rate: Physical error rate for gates and measurements (default: 0.1%)
+        measurement_error: Whether to include measurement errors (default: True)
+        initial_observable: Whether to measure logical observable initially (default: False)
+    
+    Returns:
+        stim.Circuit: Complete QEC circuit with basic 1-flag protocol
+        
+    Comparison with multi-flag:
+        - Fewer measurements per round: 32 vs 34/36 (fewer flag measurements)
+        - Basic error detection for weight-8 stabilizer
+        - Lower resource requirements
+    """
+    circuit = stim.Circuit()
+    measurement_error_rate = error_rate if measurement_error else 0.0
+    
+    # Initialize data qubits
+    for qubit in D5_DATA_QUBITS:
+        reset_with_noise(circuit, qubit, 0.0)
+    circuit.append("TICK")
+    
+    # First round (no noise)
+    for i in range(7):
+        ancilla = D5_ANCILLA_QUBITS[i]
+        flag = D5_FLAG_QUBITS[i]
+        x_qubits = D5_X_STABILIZERS[i]
+        measure_weight4_stabilizer_single_flag(circuit, x_qubits, ancilla, flag, 0.0, 0.0, 'X')
+    
+    weight8_ancilla = D5_ANCILLA_QUBITS[7]
+    weight8_flag = D5_FLAG_QUBITS[7]  # Only 1 flag
+    weight8_data = D5_X_STABILIZERS[7]
+    measure_weight8_stabilizer_1flag(circuit, weight8_data, weight8_ancilla, 
+                                   weight8_flag, 0.0, 0.0, 'X')
+    
+    for i in range(7):
+        ancilla = D5_ANCILLA_QUBITS[i]
+        flag = D5_FLAG_QUBITS[i]
+        z_qubits = D5_Z_STABILIZERS[i]
+        measure_weight4_stabilizer_single_flag(circuit, z_qubits, ancilla, flag, 0.0, 0.0, 'Z')
+    
+    measure_weight8_stabilizer_1flag(circuit, weight8_data, weight8_ancilla,
+                                   weight8_flag, 0.0, 0.0, 'Z')
+    circuit.append("TICK")
+
+    if initial_observable:
+        z_targets = []
+        for i, qubit in enumerate(D5_LOGICAL_Z_QUBITS):
+            z_targets.append(stim.target_z(qubit))
+            if i < len(D5_LOGICAL_Z_QUBITS) - 1:
+                z_targets.append(stim.target_combiner())
+        circuit.append("MPP", z_targets)
+        circuit.append("OBSERVABLE_INCLUDE", [stim.target_rec(-1)], 1)
+        circuit.append("TICK")
+
+    # Apply noise
+    for qubit in D5_DATA_QUBITS:
+        if error_rate > 0:
+            circuit.append("DEPOLARIZE1", [qubit], error_rate)
+    circuit.append("TICK")
+    
+    # Second round with noise
+    for i in range(7):
+        ancilla = D5_ANCILLA_QUBITS[i]
+        flag = D5_FLAG_QUBITS[i]
+        x_qubits = D5_X_STABILIZERS[i]
+        measure_weight4_stabilizer_single_flag(circuit, x_qubits, ancilla, flag, 
+                                             error_rate, measurement_error_rate, 'X')
+    
+    measure_weight8_stabilizer_1flag(circuit, weight8_data, weight8_ancilla,
+                                   weight8_flag, error_rate, measurement_error_rate, 'X')
+    
+    for i in range(7):
+        ancilla = D5_ANCILLA_QUBITS[i]
+        flag = D5_FLAG_QUBITS[i]
+        z_qubits = D5_Z_STABILIZERS[i]
+        measure_weight4_stabilizer_single_flag(circuit, z_qubits, ancilla, flag, 
+                                             error_rate, measurement_error_rate, 'Z')
+    
+    measure_weight8_stabilizer_1flag(circuit, weight8_data, weight8_ancilla,
+                                   weight8_flag, error_rate, measurement_error_rate, 'Z')
+    
+    # Add detectors
+    # Total: 7×2 + 1×2 = 16 for X, 16 for Z = 32 total
+    first_round_offset = -32
+    if initial_observable:
+        first_round_offset -= 1
+    
+    for i in range(32):
+        circuit.append(
+            "DETECTOR",
+            [stim.target_rec(-32 + i), stim.target_rec(first_round_offset - 32 + i)],
+        )
+    
+    circuit.append("TICK")
+    
+    # Final round (no noise)
+    for i in range(7):
+        ancilla = D5_ANCILLA_QUBITS[i]
+        flag = D5_FLAG_QUBITS[i]
+        x_qubits = D5_X_STABILIZERS[i]
+        measure_weight4_stabilizer_single_flag(circuit, x_qubits, ancilla, flag, 0.0, 0.0, 'X')
+    
+    measure_weight8_stabilizer_1flag(circuit, weight8_data, weight8_ancilla,
+                                   weight8_flag, 0.0, 0.0, 'X')
+    
+    for i in range(7):
+        ancilla = D5_ANCILLA_QUBITS[i]
+        flag = D5_FLAG_QUBITS[i]
+        z_qubits = D5_Z_STABILIZERS[i]
+        measure_weight4_stabilizer_single_flag(circuit, z_qubits, ancilla, flag, 0.0, 0.0, 'Z')
+    
+    measure_weight8_stabilizer_1flag(circuit, weight8_data, weight8_ancilla,
+                                   weight8_flag, 0.0, 0.0, 'Z')
+    
+    # Add detectors comparing rounds 2 and 3
+    for i in range(32):
+        circuit.append(
+            "DETECTOR",
+            [stim.target_rec(-32 + i), stim.target_rec(-64 + i)],
+        )
+    
+    circuit.append("TICK")
+    
+    # Final logical observable
+    z_targets = []
+    for i, qubit in enumerate(D5_LOGICAL_Z_QUBITS):
+        z_targets.append(stim.target_z(qubit))
+        if i < len(D5_LOGICAL_Z_QUBITS) - 1:
+            z_targets.append(stim.target_combiner())
+    circuit.append("MPP", z_targets)
+    circuit.append("OBSERVABLE_INCLUDE", [stim.target_rec(-1)], 1)
+    
+    return circuit
+
 def create_d5_circuit_level_3flag(
     error_rate: float = 0.001, 
     measurement_error: bool = True, 
@@ -771,11 +942,27 @@ def main() -> None:
     = 8 total circuit configurations tested
     """
     print("Distance-5 [[488]] Quantum Error Correction Code Analysis")
-    print("Multi-Flag Protocol Comparison")
+    print("Multi-Flag Protocol Comparison (1-Flag, 2-Flag, 3-Flag)")
     print("-" * 60)
     
     # Generate circuit configurations
     print("Generating circuit configurations...")
+    
+    # 1-Flag Protocol Test Suite
+    d5_1flag_circuits = {
+        "D5 1-Flag (no meas err, no init obs)": create_d5_circuit_level_1flag(
+            measurement_error=False, initial_observable=False
+        ),
+        "D5 1-Flag (no meas err, with init obs)": create_d5_circuit_level_1flag(
+            measurement_error=False, initial_observable=True
+        ),
+        "D5 1-Flag (with meas err, no init obs)": create_d5_circuit_level_1flag(
+            measurement_error=True, initial_observable=False
+        ),
+        "D5 1-Flag (with meas err, with init obs)": create_d5_circuit_level_1flag(
+            measurement_error=True, initial_observable=True
+        ),
+    }
     
     # 2-Flag Protocol Test Suite
     d5_2flag_circuits = {
@@ -810,12 +997,19 @@ def main() -> None:
     }
     
     # Combine all circuits
-    all_circuits = {**d5_2flag_circuits, **d5_3flag_circuits}
+    all_circuits = {**d5_1flag_circuits, **d5_2flag_circuits, **d5_3flag_circuits}
     print(f"Generated {len(all_circuits)} circuit configurations")
     
     # Distance calculations
     print("\nDistance Analysis:")
     print("-" * 30)
+    
+    print("\n1-Flag Protocol:")
+    flag1_distances = {}
+    for name, circuit in d5_1flag_circuits.items():
+        distance = compute_distance(circuit)
+        flag1_distances[name] = distance
+        print(f"  {name}: {distance}")
     
     print("\n2-Flag Protocol:")
     flag2_distances = {}

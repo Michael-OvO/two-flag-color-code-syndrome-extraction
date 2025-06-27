@@ -63,26 +63,70 @@ D5_LOGICAL_Z_QUBITS = [0, 1, 4, 8, 12]
 # BASIC CIRCUIT OPERATIONS
 # ========================================================================================
 
-def reset_with_noise(circuit: stim.Circuit, qubit: int, error_rate: float):
-    """Reset a qubit to |0>> with optional bit-flip error."""
+def reset_with_noise(circuit: stim.Circuit, qubit: int, error_rate: float) -> None:
+    """
+    Reset a qubit to the |0⟩ state with optional post-reset bit-flip noise.
+    
+    The reset operation is fundamental for initializing ancilla and flag qubits
+    at the beginning of each stabilizer measurement round.
+    
+    Args:
+        circuit: The quantum circuit to append operations to
+        qubit: Index of the qubit to reset
+        error_rate: Probability of bit-flip error after reset
+    """
     circuit.append("R", [qubit])
     if error_rate > 0:
         circuit.append("X_ERROR", [qubit], error_rate)
 
-def hadamard_with_noise(circuit: stim.Circuit, qubit: int, error_rate: float):
-    """Apply Hadamard gate with optional depolarizing noise."""
+def hadamard_with_noise(circuit: stim.Circuit, qubit: int, error_rate: float) -> None:
+    """
+    Apply Hadamard gate with optional single-qubit depolarizing noise.
+    
+    Hadamard gates are used to:
+    - Change measurement basis from Z to X (for X-type stabilizers)
+    - Prepare ancilla qubits in superposition states
+    - Transform between computational and Hadamard bases
+    
+    Args:
+        circuit: The quantum circuit to append operations to
+        qubit: Index of the target qubit
+        error_rate: Probability of single-qubit depolarizing error
+    """
     circuit.append("H", [qubit])
     if error_rate > 0:
         circuit.append("DEPOLARIZE1", [qubit], error_rate)
 
-def cnot_with_noise(circuit: stim.Circuit, control: int, target: int, error_rate: float):
-    """Apply CNOT gate with optional two-qubit depolarizing noise."""
+def cnot_with_noise(circuit: stim.Circuit, control: int, target: int, error_rate: float) -> None:
+    """
+    Apply CNOT gate with optional two-qubit depolarizing noise.
+    
+    CNOT gates are the primary entangling operations used in stabilizer measurements.
+    This implementation uses a unified direction: data/flag qubits control, ancilla target.
+    
+    Args:
+        circuit: The quantum circuit to append operations to
+        control: Index of the control qubit (always data or flag qubit)
+        target: Index of the target qubit (always ancilla qubit)
+        error_rate: Probability of two-qubit depolarizing error
+    """
     circuit.append("CX", [control, target])
     if error_rate > 0:
         circuit.append("DEPOLARIZE2", [control, target], error_rate)
 
-def measure_with_noise(circuit: stim.Circuit, qubit: int, measurement_error_rate: float):
-    """Measure qubit in Z basis with optional measurement error."""
+def measure_with_noise(circuit: stim.Circuit, qubit: int, measurement_error_rate: float) -> None:
+    """
+    Measure qubit in Z-basis with optional pre-measurement bit-flip error.
+    
+    Measurement errors can cause syndrome extraction failures, leading to
+    incorrect error diagnosis. The error is applied before measurement
+    to simulate readout errors.
+    
+    Args:
+        circuit: The quantum circuit to append operations to
+        qubit: Index of the qubit to measure
+        measurement_error_rate: Probability of measurement error
+    """
     if measurement_error_rate > 0:
         circuit.append("X_ERROR", [qubit], measurement_error_rate)
     circuit.append("M", [qubit])
