@@ -199,64 +199,57 @@ def test_parameter_combinations(config: TestConfig) -> Dict[str, Any]:
     return results
 
 
-def test_flag_permutations_subset(config: TestConfig) -> Dict[str, Any]:
-    """Test flag permutation subset for selected codes."""
-    print_header("FLAG PERMUTATION TESTING")
+def test_complete_flag_permutations(config: TestConfig) -> Dict[str, Any]:
+    """Test complete flag permutations for selected codes (all possible combinations)."""
+    print_header("COMPLETE FLAG PERMUTATION TESTING")
     results = {}
-    
-    # Curated high-value positions
-    interesting_positions = [
-        [1, 5, 3, 7],  # Default baseline  
-        [0, 6, 2, 4],  # Early/late split
-        [1, 7, 2, 6],  # Alternating
-        [0, 4, 3, 7],  # Symmetric
-        [2, 6, 1, 5],  # Middle-weighted
-        [6, 7, 3, 4],  # High-performing from D5
-    ]
     
     test_cases = []
     if config.test_d7:
-        test_cases.append(("D7", create_circuit_with_flag_positions_d7))
+        test_cases.append(("D7", test_all_flag_positions_d7))
     if config.test_d9:
-        test_cases.append(("D9", create_circuit_with_flag_positions_d9))
+        test_cases.append(("D9", test_all_flag_positions_d9))
     
-    total_tests = len(test_cases) * len(interesting_positions)
-    progress = ProgressTracker(total_tests, "Testing flag permutations")
+    progress = ProgressTracker(len(test_cases), "Testing complete flag permutations")
     
-    for code_name, create_func in test_cases:
-        perm_results = {}
-        best_distance = 0
-        best_config = None
-        
-        for positions in interesting_positions:
-            try:
-                with timer(f"{code_name} pos {positions}"):
-                    circuit = create_func(positions)
-                    distance = compute_distance(circuit)
-                
-                perm_results[tuple(positions)] = {
+    for code_name, test_func in test_cases:
+        try:
+            print(f"\nStarting COMPLETE {code_name} flag permutation testing...")
+            print(f"Warning: This will test ALL possible flag combinations (computationally intensive)")
+            
+            with timer(f"{code_name} complete flag testing"):
+                # Run the complete flag position testing
+                perm_results = test_func()
+            
+            # Convert results to match expected format
+            formatted_results = {}
+            for positions, distance in perm_results.items():
+                formatted_results[positions] = {
                     "distance": distance,
-                    "success": True
+                    "success": distance > 0
                 }
-                
-                if distance > best_distance:
-                    best_distance = distance
-                    best_config = positions
-                
-                progress.update(1, f"{code_name} pos {positions}: d={distance}")
-                
-            except Exception as e:
-                perm_results[tuple(positions)] = {
-                    "distance": -1,
-                    "success": False,
-                    "error": str(e)
-                }
-                progress.update(1, f"{code_name} pos {positions}: FAILED")
-        
-        results[f"{code_name}_permutations"] = perm_results
-        
-        success_count = sum(1 for r in perm_results.values() if r.get("success", False))
-        print(f"SUCCESS {code_name}: {success_count}/{len(interesting_positions)} passed, best={best_config} d={best_distance}")
+            
+            results[f"{code_name}_permutations"] = formatted_results
+            
+            # Analysis
+            successful_results = {k: v for k, v in formatted_results.items() if v["success"]}
+            best_distance = max([v["distance"] for v in successful_results.values()], default=0)
+            best_configs = [k for k, v in successful_results.items() if v["distance"] == best_distance]
+            
+            print(f"SUCCESS {code_name}: {len(successful_results)}/{len(perm_results)} passed")
+            print(f"  Best distance: {best_distance}")
+            print(f"  Best configs: {len(best_configs)} found")
+            if best_configs:
+                print(f"  Top 3 best configs:")
+                for i, flag_config in enumerate(best_configs[:3]):
+                    print(f"    {i+1}. {list(flag_config)}")
+            
+            progress.update(1)
+            
+        except Exception as e:
+            print(f"FAILED {code_name} complete flag testing: {str(e)[:100]}")
+            results[f"{code_name}_permutations"] = {"error": str(e)}
+            progress.update(1)
     
     progress.close()
     return results
@@ -358,17 +351,36 @@ def generate_summary_report(all_results: Dict[str, Any], output_dir: Path, confi
         if d7_successful:
             best_d7_distance = max([v["distance"] for v in d7_successful.values()])
             best_d7_configs = [k for k, v in d7_successful.items() if v["distance"] == best_d7_distance]
-            summary["summary"]["D7_best_flag_configs"] = [list(config) for config in best_d7_configs]
+            summary["summary"]["D7_best_flag_configs"] = [list(flag_config) for flag_config in best_d7_configs]
         
         if d9_successful:
             best_d9_distance = max([v["distance"] for v in d9_successful.values()])
             best_d9_configs = [k for k, v in d9_successful.items() if v["distance"] == best_d9_distance]
-            summary["summary"]["D9_best_flag_configs"] = [list(config) for config in best_d9_configs]
+            summary["summary"]["D9_best_flag_configs"] = [list(flag_config) for flag_config in best_d9_configs]
     
-    # Save summary report
+    # Save summary report (convert tuple keys to strings for JSON compatibility)
     summary_file = output_dir / "comprehensive_test_summary.json"
+    
+    def convert_tuple_keys_to_strings(obj):
+        """Recursively convert tuple keys to strings for JSON serialization."""
+        if isinstance(obj, dict):
+            new_dict = {}
+            for key, value in obj.items():
+                if isinstance(key, tuple):
+                    new_key = str(list(key))  # Convert tuple to string representation of list
+                else:
+                    new_key = key
+                new_dict[new_key] = convert_tuple_keys_to_strings(value)
+            return new_dict
+        elif isinstance(obj, list):
+            return [convert_tuple_keys_to_strings(item) for item in obj]
+        else:
+            return obj
+    
+    json_compatible_summary = convert_tuple_keys_to_strings(summary)
+    
     with open(summary_file, 'w') as f:
-        json.dump(summary, f, indent=2)
+        json.dump(json_compatible_summary, f, indent=2)
     
     # Create human-readable report
     report_file = output_dir / "test_report.txt"
@@ -414,13 +426,13 @@ def generate_summary_report(all_results: Dict[str, Any], output_dir: Path, confi
             
             if "D7_best_flag_configs" in summary["summary"]:
                 f.write(f"\nBest D7 flag configurations:\n")
-                for config in summary["summary"]["D7_best_flag_configs"]:
-                    f.write(f"  - {config}\n")
+                for flag_config in summary["summary"]["D7_best_flag_configs"]:
+                    f.write(f"  - {flag_config}\n")
             
             if "D9_best_flag_configs" in summary["summary"]:
                 f.write(f"\nBest D9 flag configurations:\n")
-                for config in summary["summary"]["D9_best_flag_configs"]:
-                    f.write(f"  - {config}\n")
+                for flag_config in summary["summary"]["D9_best_flag_configs"]:
+                    f.write(f"  - {flag_config}\n")
     
     print(f"Report saved: {summary_file}")
     print(f"Summary saved: {report_file}")
@@ -491,7 +503,7 @@ def main():
             'basic': ('Basic circuit creation', test_basic_circuit_creation),
             'structure': ('Stabilizer structure analysis', analyze_stabilizer_structures),
             'params': ('Parameter combinations', test_parameter_combinations),
-            'flags': ('Flag permutations', test_flag_permutations_subset)
+            'flags': ('Complete flag permutations', test_complete_flag_permutations)
         }
         
         for module_key in config.modules:
@@ -512,8 +524,8 @@ def main():
         print("\nFiles generated:")
         print(f"  {output_dir}/comprehensive_test_summary.json")
         print(f"  {output_dir}/test_report.txt")
-        if any('flags' in config.modules for _ in [1]):
-            print(f"  circuit_diagrams/*.svg")
+        if 'flags' in config.modules:
+            print(f"  circuit_diagrams/*.svg (generated by flag testing)")
         
     except Exception as e:
         print(f"\nFAILED: {e}")
@@ -524,8 +536,27 @@ def main():
         # Save partial results
         if all_results:
             error_file = output_dir / "partial_results.json"
+            
+            def convert_tuple_keys_to_strings(obj):
+                """Recursively convert tuple keys to strings for JSON serialization."""
+                if isinstance(obj, dict):
+                    new_dict = {}
+                    for key, value in obj.items():
+                        if isinstance(key, tuple):
+                            new_key = str(list(key))  # Convert tuple to string representation of list
+                        else:
+                            new_key = key
+                        new_dict[new_key] = convert_tuple_keys_to_strings(value)
+                    return new_dict
+                elif isinstance(obj, list):
+                    return [convert_tuple_keys_to_strings(item) for item in obj]
+                else:
+                    return obj
+            
+            json_compatible_results = convert_tuple_keys_to_strings(all_results)
+            
             with open(error_file, 'w') as f:
-                json.dump(all_results, f, indent=2)
+                json.dump(json_compatible_results, f, indent=2)
             print(f"Partial results: {error_file}")
 
 
