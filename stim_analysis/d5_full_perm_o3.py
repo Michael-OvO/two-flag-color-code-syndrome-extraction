@@ -11,6 +11,7 @@ import gc
 import psutil
 import signal
 import sys
+import platform
 from contextlib import contextmanager
 import logging
 from datetime import datetime
@@ -48,16 +49,25 @@ class ResourceMonitor:
 
 @contextmanager
 def timeout(seconds):
-    """为函数调用设置超时"""
-    def signal_handler(signum, frame):
-        raise TimeoutError("Timed out!")
-    
-    signal.signal(signal.SIGALRM, signal_handler)
-    signal.alarm(seconds)
-    try:
-        yield
-    finally:
-        signal.alarm(0)
+    """为函数调用设置超时（跨平台兼容）"""
+    if platform.system() == "Windows":
+        # On Windows, we'll rely on the ProcessPoolExecutor timeout instead
+        # This context manager becomes a no-op on Windows
+        try:
+            yield
+        finally:
+            pass
+    else:
+        # Unix/Linux systems can use SIGALRM
+        def signal_handler(signum, frame):
+            raise TimeoutError("Timed out!")
+        
+        signal.signal(signal.SIGALRM, signal_handler)
+        signal.alarm(seconds)
+        try:
+            yield
+        finally:
+            signal.alarm(0)
 
 def measure_weight8_stabilizer_comprehensive(
     circuit: stim.Circuit, 
