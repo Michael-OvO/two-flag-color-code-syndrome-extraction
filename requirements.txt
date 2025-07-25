@@ -8,3 +8,4 @@ stimcirq
 galois
 sinter
 lmfit
+python-sat

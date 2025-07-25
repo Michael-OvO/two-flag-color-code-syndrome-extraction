@@ -867,7 +867,7 @@ def compute_distance(circuit: stim.Circuit) -> int:
         #   - dont_explore_detection_event_sets_with_size_above=8: This limits the search to error sets that produce at most 8 detection events, which matches the code's stabilizer structure and avoids exploring unnecessarily large error sets.
         #   - dont_explore_edges_with_degree_above=8: This restricts the search to edges (errors) that affect at most 8 detection events, again matching the code's structure and focusing on relevant errors.
         #   - canonicalize_circuit_errors=True: This ensures that only one representative is returned for each unique error syndrome, making the results concise and easier to interpret.
-        dont_explore_edges_increasing_symptom_degree=False,
+        dont_explore_edges_increasing_symptom_degree=True,
         dont_explore_detection_event_sets_with_size_above=9999,
         dont_explore_edges_with_degree_above=9999,
         canonicalize_circuit_errors=True,

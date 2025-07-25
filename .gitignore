@@ -6,3 +6,5 @@ build
 *.json
 *.csv
 *.csv.dist
+/circuit_diagrams
+/circuit_diagrams

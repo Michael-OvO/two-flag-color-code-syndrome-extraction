@@ -59,15 +59,15 @@ def timeout(seconds):
             pass
     else:
         # Unix/Linux systems can use SIGALRM
-        def signal_handler(signum, frame):
-            raise TimeoutError("Timed out!")
-        
-        signal.signal(signal.SIGALRM, signal_handler)
-        signal.alarm(seconds)
-        try:
-            yield
-        finally:
-            signal.alarm(0)
+    def signal_handler(signum, frame):
+        raise TimeoutError("Timed out!")
+    
+    signal.signal(signal.SIGALRM, signal_handler)
+    signal.alarm(seconds)
+    try:
+        yield
+    finally:
+        signal.alarm(0)
 
 def measure_weight8_stabilizer_comprehensive(
     circuit: stim.Circuit, 
