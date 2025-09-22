@@ -111,12 +111,12 @@ def measure_weight4_stabilizer_single_flag(
         hadamard_with_noise(circuit, ancilla, gate_error_rate)
 
         # X stabilizer flag protocol: data is control for CNOTs to ancilla (unified direction)
-        cnot_with_noise(circuit, data_qubits[0], ancilla, gate_error_rate)
-        cnot_with_noise(circuit, flag, ancilla, gate_error_rate)
-        cnot_with_noise(circuit, data_qubits[1], ancilla, gate_error_rate)
-        cnot_with_noise(circuit, data_qubits[2], ancilla, gate_error_rate)
-        cnot_with_noise(circuit, flag, ancilla, gate_error_rate)
-        cnot_with_noise(circuit, data_qubits[3], ancilla, gate_error_rate)
+        cnot_with_noise(circuit, ancilla, data_qubits[0], gate_error_rate)
+        cnot_with_noise(circuit, ancilla, flag, gate_error_rate)
+        cnot_with_noise(circuit, ancilla, data_qubits[1], gate_error_rate)
+        cnot_with_noise(circuit, ancilla, data_qubits[2], gate_error_rate)
+        cnot_with_noise(circuit, ancilla, flag, gate_error_rate)
+        cnot_with_noise(circuit, ancilla, data_qubits[3], gate_error_rate)
 
         # Final H on ancilla
         hadamard_with_noise(circuit, ancilla, gate_error_rate)
@@ -205,18 +205,18 @@ def measure_weight8_stabilizer_2flag(
         hadamard_with_noise(circuit, ancilla, gate_error_rate)
 
         # X stabilizer pattern: data/flags control CNOTs to ancilla (unified direction)
-        cnot_with_noise(circuit, data_qubits[0], ancilla, gate_error_rate)
-        cnot_with_noise(circuit, flag1, ancilla, gate_error_rate)
-        cnot_with_noise(circuit, data_qubits[1], ancilla, gate_error_rate)
-        cnot_with_noise(circuit, data_qubits[2], ancilla, gate_error_rate)
-        cnot_with_noise(circuit, flag2, ancilla, gate_error_rate)
-        cnot_with_noise(circuit, data_qubits[3], ancilla, gate_error_rate)
-        cnot_with_noise(circuit, data_qubits[4], ancilla, gate_error_rate)
-        cnot_with_noise(circuit, data_qubits[5], ancilla, gate_error_rate)
-        cnot_with_noise(circuit, flag1, ancilla, gate_error_rate)
-        cnot_with_noise(circuit, data_qubits[6], ancilla, gate_error_rate)
-        cnot_with_noise(circuit, flag2, ancilla, gate_error_rate)
-        cnot_with_noise(circuit, data_qubits[7], ancilla, gate_error_rate)
+        cnot_with_noise(circuit, ancilla, data_qubits[0], gate_error_rate)
+        cnot_with_noise(circuit, ancilla, flag1, gate_error_rate)
+        cnot_with_noise(circuit, ancilla, data_qubits[1], gate_error_rate)
+        cnot_with_noise(circuit, ancilla, data_qubits[2], gate_error_rate)
+        cnot_with_noise(circuit, ancilla, flag2, gate_error_rate)
+        cnot_with_noise(circuit, ancilla, data_qubits[3], gate_error_rate)
+        cnot_with_noise(circuit, ancilla, data_qubits[4], gate_error_rate)
+        cnot_with_noise(circuit, ancilla, data_qubits[5], gate_error_rate)
+        cnot_with_noise(circuit, ancilla, flag1, gate_error_rate)
+        cnot_with_noise(circuit, ancilla, data_qubits[6], gate_error_rate)
+        cnot_with_noise(circuit, ancilla, flag2, gate_error_rate)
+        cnot_with_noise(circuit, ancilla, data_qubits[7], gate_error_rate)
 
         # Final H on ancilla
         hadamard_with_noise(circuit, ancilla, gate_error_rate)
@@ -1573,7 +1573,7 @@ def test_ken_configuration():
 
 
 if __name__ == "__main__":
-    main()
+    # main()
     c = create_d5_circuit_level_2flag(
         error_rate=0.001,
         measurement_error=True,
