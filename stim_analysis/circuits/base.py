@@ -859,7 +859,7 @@ def compute_distance(circuit: stim.Circuit) -> int:
         if num_detectors == 0:
             return -1
         
-        error_mechanism = circuit.search_for_undetectable_logical_errors(
+        error_mechanism: List[stim.ExplainedError] = circuit.search_for_undetectable_logical_errors(
         # For bigger codes, you will likely want to do a truncated search where these parameters
         # are tuned to only explore smaller potential errors.
         # For the 9 4 8 8 code, the best parameters found are:
@@ -868,8 +868,8 @@ def compute_distance(circuit: stim.Circuit) -> int:
         #   - dont_explore_edges_with_degree_above=8: This restricts the search to edges (errors) that affect at most 8 detection events, again matching the code's structure and focusing on relevant errors.
         #   - canonicalize_circuit_errors=True: This ensures that only one representative is returned for each unique error syndrome, making the results concise and easier to interpret.
         dont_explore_edges_increasing_symptom_degree=False,
-        dont_explore_detection_event_sets_with_size_above=9999,
-        dont_explore_edges_with_degree_above=9999,
+        dont_explore_detection_event_sets_with_size_above=99999,
+        dont_explore_edges_with_degree_above=99999,
         canonicalize_circuit_errors=True,
     )
         
@@ -893,10 +893,13 @@ def compute_distance(circuit: stim.Circuit) -> int:
             # The shortest graphlike error represents the minimum distance
             # If we found an error mechanism, the distance is at least 1
             error_count = 1
-            
+
+        assert len(error_mechanism) == error_count, f"Mismatch in error count calculation: {len(error_mechanism)} vs {error_count} - {error_mechanism}"
+
         return error_count
         
     except Exception as e:
+        print(f"Error computing distance: {e}")
         return -1
 
 def print_trivial_syndrome_logical_faults(circuits: dict[str, stim.Circuit]) -> None:

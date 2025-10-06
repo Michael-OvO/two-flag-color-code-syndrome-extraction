@@ -463,6 +463,8 @@ def create_d5_circuit_level_2flag(
     measurement_error: bool = True,
     initial_observable: bool = False,
     experiment_type_logical_z: bool = True,
+    skip_x_stabilizers: bool = False,
+    construct_full: bool = False,
 ) -> stim.Circuit:
     """
     Construct a complete distance-5 [[488]] quantum error correction circuit using 2-flag protocol.
@@ -487,6 +489,9 @@ def create_d5_circuit_level_2flag(
         error_rate: Physical error rate for gates and measurements (default: 0.1%)
         measurement_error: Whether to include measurement errors (default: True)
         initial_observable: Whether to measure logical observable initially (default: False)
+        experiment_type_logical_z: Whether to perform Z-type or X-type experiment (default: True)
+        skip_x_stabilizers: Whether to skip X stabilizer measurements (default: False)
+        construct_full: When True, ensures both logical X and Z are not skipped (overrides skip_x_stabilizers) (default: False)
 
     Returns:
         stim.Circuit: Complete QEC circuit ready for distance calculation
@@ -496,6 +501,9 @@ def create_d5_circuit_level_2flag(
     """
     circuit = stim.Circuit()
     measurement_error_rate = error_rate if measurement_error else 0.0
+    
+    # If construct_full is True, override skip_x_stabilizers to False
+    effective_skip_x = False if construct_full else skip_x_stabilizers
 
     # Initialize data qubits in |0⟩ state
     for qubit in D5_DATA_QUBITS:
@@ -508,28 +516,30 @@ def create_d5_circuit_level_2flag(
 
     # First round of stabilizer measurements (no noise)
     # Weight-4 stabilizers with single flag
-    for i in range(7):
-        ancilla = D5_ANCILLA_QUBITS[i]
-        flag = D5_FLAG_QUBITS[i]
-        x_qubits = D5_X_STABILIZERS[i]
-        measure_weight4_stabilizer_single_flag(
-            circuit, x_qubits, ancilla, flag, 0.0, 0.0, "X"
-        )
+    if not effective_skip_x:
+        for i in range(7):
+            ancilla = D5_ANCILLA_QUBITS[i]
+            flag = D5_FLAG_QUBITS[i]
+            x_qubits = D5_X_STABILIZERS[i]
+            measure_weight4_stabilizer_single_flag(
+                circuit, x_qubits, ancilla, flag, 0.0, 0.0, "X"
+            )
 
     # Weight-8 stabilizer with 2-flag protocol
     weight8_ancilla = D5_ANCILLA_QUBITS[7]
     weight8_flags = D5_FLAG_QUBITS[7:9]
     weight8_data = D5_X_STABILIZERS[7]
-    measure_weight8_stabilizer_2flag(
-        circuit,
-        weight8_data,
-        weight8_ancilla,
-        weight8_flags[0],
-        weight8_flags[1],
-        0.0,
-        0.0,
-        "X",
-    )
+    if not effective_skip_x:
+        measure_weight8_stabilizer_2flag(
+            circuit,
+            weight8_data,
+            weight8_ancilla,
+            weight8_flags[0],
+            weight8_flags[1],
+            0.0,
+            0.0,
+            "X",
+        )
 
     # Z stabilizers
     for i in range(7):
@@ -569,25 +579,27 @@ def create_d5_circuit_level_2flag(
             circuit.append("DEPOLARIZE1", [qubit], error_rate)
     circuit.append("TICK")
 
-    # Second round with noise (same structure as first round)
-    for i in range(7):
-        ancilla = D5_ANCILLA_QUBITS[i]
-        flag = D5_FLAG_QUBITS[i]
-        x_qubits = D5_X_STABILIZERS[i]
-        measure_weight4_stabilizer_single_flag(
-            circuit, x_qubits, ancilla, flag, error_rate, measurement_error_rate, "X"
-        )
 
-    measure_weight8_stabilizer_2flag(
-        circuit,
-        weight8_data,
-        weight8_ancilla,
-        weight8_flags[0],
-        weight8_flags[1],
-        error_rate,
-        measurement_error_rate,
-        "X",
-    )
+    # # Second round with noise (same structure as first round)
+    if not effective_skip_x:
+        for i in range(7):
+            ancilla = D5_ANCILLA_QUBITS[i]
+            flag = D5_FLAG_QUBITS[i]
+            x_qubits = D5_X_STABILIZERS[i]
+            measure_weight4_stabilizer_single_flag(
+                circuit, x_qubits, ancilla, flag, error_rate, measurement_error_rate, "X"
+            )
+
+        measure_weight8_stabilizer_2flag(
+            circuit,
+            weight8_data,
+            weight8_ancilla,
+            weight8_flags[0],
+            weight8_flags[1],
+            error_rate,
+            measurement_error_rate,
+            "X",
+        )
 
     for i in range(7):
         ancilla = D5_ANCILLA_QUBITS[i]
@@ -610,37 +622,39 @@ def create_d5_circuit_level_2flag(
 
     # Add detectors
     # Total measurements per round: 7×2 + 1×3 = 17 for X, 17 for Z = 34 total
-    first_round_offset = -34
+    measurements_per_round = 17 if effective_skip_x else 34
+    first_round_offset = -measurements_per_round
     if initial_observable:
         first_round_offset -= 1
 
-    for i in range(34):
+    for i in range(measurements_per_round):
         circuit.append(
             "DETECTOR",
-            [stim.target_rec(-34 + i), stim.target_rec(first_round_offset - 34 + i)],
+            [stim.target_rec(-measurements_per_round + i), stim.target_rec(first_round_offset - measurements_per_round + i)],
         )
 
     circuit.append("TICK")
 
-    # Final round (no noise)
-    for i in range(7):
-        ancilla = D5_ANCILLA_QUBITS[i]
-        flag = D5_FLAG_QUBITS[i]
-        x_qubits = D5_X_STABILIZERS[i]
-        measure_weight4_stabilizer_single_flag(
-            circuit, x_qubits, ancilla, flag, 0.0, 0.0, "X"
-        )
+    if not effective_skip_x:
+    # # Final round (no noise)
+        for i in range(7):
+            ancilla = D5_ANCILLA_QUBITS[i]
+            flag = D5_FLAG_QUBITS[i]
+            x_qubits = D5_X_STABILIZERS[i]
+            measure_weight4_stabilizer_single_flag(
+                circuit, x_qubits, ancilla, flag, 0.0, 0.0, "X"
+            )
 
-    measure_weight8_stabilizer_2flag(
-        circuit,
-        weight8_data,
-        weight8_ancilla,
-        weight8_flags[0],
-        weight8_flags[1],
-        0.0,
-        0.0,
-        "X",
-    )
+        measure_weight8_stabilizer_2flag(
+            circuit,
+            weight8_data,
+            weight8_ancilla,
+            weight8_flags[0],
+            weight8_flags[1],
+            0.0,
+            0.0,
+            "X",
+        )
 
     for i in range(7):
         ancilla = D5_ANCILLA_QUBITS[i]
@@ -662,10 +676,10 @@ def create_d5_circuit_level_2flag(
     )
 
     # Add detectors comparing rounds 2 and 3
-    for i in range(34):
+    for i in range(measurements_per_round):
         circuit.append(
             "DETECTOR",
-            [stim.target_rec(-34 + i), stim.target_rec(-68 + i)],
+            [stim.target_rec(-measurements_per_round + i), stim.target_rec(-2*measurements_per_round + i)],
         )
 
     circuit.append("TICK")
@@ -1573,13 +1587,25 @@ def test_ken_configuration():
 
 
 if __name__ == "__main__":
+
+    skipx = True  # Set to True to skip X stabilizers and test only Z stabilizers
     # main()
     c = create_d5_circuit_level_2flag(
         error_rate=0.001,
         measurement_error=True,
         initial_observable=False,
         experiment_type_logical_z=False,
+        skip_x_stabilizers=skipx
     )
+
+
+    if not skipx:
+        with open("d5_2flag_circuit_z_error_no_skipx.svg", "w") as f:
+            f.write(str(c.diagram("timeline-svg")))
+    else: 
+        with open("d5_2flag_circuit_z_error_skipx.svg", "w") as f:
+            f.write(str(c.diagram("timeline-svg")))
+    
     # print(c)
     print("Z Distance (X type experiment): ", compute_distance(c))  # Expected output: 5
     c = create_d5_circuit_level_2flag(
@@ -1587,10 +1613,30 @@ if __name__ == "__main__":
         measurement_error=True,
         initial_observable=False,
         experiment_type_logical_z=True,
+        skip_x_stabilizers=skipx
     )
     # print(c)
     print("X Distance (Z type experiment): ", compute_distance(c))  # Expected output: 5
 
+    c = create_d5_circuit_level_2flag(
+        error_rate=0.001,
+        measurement_error=True,
+        initial_observable=False,
+        #experiment_type_logical_z=True,
+        #skip_x_stabilizers=skipx,
+        construct_full=True
+    )
+
+    print("Distance for Full Construction: ", compute_distance(c))
+
+    if not skipx:
+        with open("d5_2flag_circuit_x_error_no_skipx.svg", "w") as f:
+            f.write(str(c.diagram("timeline-svg")))
+    else: 
+        with open("d5_2flag_circuit_x_error_skipx.svg", "w") as f:
+            f.write(str(c.diagram("timeline-svg")))
+
     # Test Ken configuration
     print("\n" + "=" * 80)
+
     # test_ken_configuration()

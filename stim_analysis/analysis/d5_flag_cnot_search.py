@@ -320,31 +320,40 @@ def measure_weight8_stabilizer_comprehensive(
     reset_with_noise(circuit, flag1, gate_error_rate)
     reset_with_noise(circuit, flag2, gate_error_rate)
     
-    # flag_positions specifies gaps where flags are placed
-    # With 8 CNOTs, there are 9 gaps: before CNOT0, between each pair, and after CNOT7
-    # flag_positions[0:2] are gaps for flag1, flag_positions[2:4] are gaps for flag2
-    flag1_gaps = set(flag_positions[:2]) if len(flag_positions) >= 2 else set()
-    flag2_gaps = set(flag_positions[2:4]) if len(flag_positions) >= 4 else set()
+    # Preserve duplicate gaps: apply both toggles if a flag has the same gap twice
+    # Gaps are 0..8 (0..7 before CNOT i, 8 after last CNOT)
+    f1a = flag_positions[0] if len(flag_positions) >= 1 else None
+    f1b = flag_positions[1] if len(flag_positions) >= 2 else None
+    f2a = flag_positions[2] if len(flag_positions) >= 3 else None
+    f2b = flag_positions[3] if len(flag_positions) >= 4 else None
 
     if stabilizer_type == 'X':
         # X stabilizer: H on ancilla; CNOTs ancilla -> (flags/data)
         hadamard_with_noise(circuit, ancilla, gate_error_rate)
 
         for i in range(8):
-            # Insert flags before the i-th data CNOT if requested
-            if i in flag1_gaps:
+            # Insert flag toggles before the i-th data CNOT; duplicates apply twice
+            if f1a is not None and i == f1a:
                 cnot_with_noise(circuit, ancilla, flag1, gate_error_rate)
-            if i in flag2_gaps:
+            if f1b is not None and i == f1b:
+                cnot_with_noise(circuit, ancilla, flag1, gate_error_rate)
+            if f2a is not None and i == f2a:
+                cnot_with_noise(circuit, ancilla, flag2, gate_error_rate)
+            if f2b is not None and i == f2b:
                 cnot_with_noise(circuit, ancilla, flag2, gate_error_rate)
 
             # Apply ancilla -> data CNOT in specified order
             k = cnot_ordering[i]
             cnot_with_noise(circuit, ancilla, data_qubits[k], gate_error_rate)
 
-        # Flags after the final CNOT (gap 8)
-        if 8 in flag1_gaps:
+        # Flags after the final CNOT (gap 8), duplicates applied
+        if f1a == 8:
             cnot_with_noise(circuit, ancilla, flag1, gate_error_rate)
-        if 8 in flag2_gaps:
+        if f1b == 8:
+            cnot_with_noise(circuit, ancilla, flag1, gate_error_rate)
+        if f2a == 8:
+            cnot_with_noise(circuit, ancilla, flag2, gate_error_rate)
+        if f2b == 8:
             cnot_with_noise(circuit, ancilla, flag2, gate_error_rate)
 
         hadamard_with_noise(circuit, ancilla, gate_error_rate)
@@ -355,20 +364,28 @@ def measure_weight8_stabilizer_comprehensive(
         hadamard_with_noise(circuit, flag2, gate_error_rate)
 
         for i in range(8):
-            # Insert flags before the i-th data CNOT if requested
-            if i in flag1_gaps:
+            # Insert flag toggles before the i-th data CNOT; duplicates apply twice
+            if f1a is not None and i == f1a:
                 cnot_with_noise(circuit, flag1, ancilla, gate_error_rate)
-            if i in flag2_gaps:
+            if f1b is not None and i == f1b:
+                cnot_with_noise(circuit, flag1, ancilla, gate_error_rate)
+            if f2a is not None and i == f2a:
+                cnot_with_noise(circuit, flag2, ancilla, gate_error_rate)
+            if f2b is not None and i == f2b:
                 cnot_with_noise(circuit, flag2, ancilla, gate_error_rate)
 
             # Apply data -> ancilla CNOT in specified order
             k = cnot_ordering[i]
             cnot_with_noise(circuit, data_qubits[k], ancilla, gate_error_rate)
 
-        # Flags after the final CNOT (gap 8)
-        if 8 in flag1_gaps:
+        # Flags after the final CNOT (gap 8), duplicates applied
+        if f1a == 8:
             cnot_with_noise(circuit, flag1, ancilla, gate_error_rate)
-        if 8 in flag2_gaps:
+        if f1b == 8:
+            cnot_with_noise(circuit, flag1, ancilla, gate_error_rate)
+        if f2a == 8:
+            cnot_with_noise(circuit, flag2, ancilla, gate_error_rate)
+        if f2b == 8:
             cnot_with_noise(circuit, flag2, ancilla, gate_error_rate)
 
         hadamard_with_noise(circuit, flag1, gate_error_rate)
@@ -379,31 +396,90 @@ def measure_weight8_stabilizer_comprehensive(
     measure_with_noise(circuit, flag2, measurement_error_rate)
 
 
+def _measure_weight4_consistent(
+    circuit: stim.Circuit,
+    data_qubits: List[int],
+    ancilla: int,
+    flag: int,
+    gate_error_rate: float,
+    measurement_error_rate: float,
+    stabilizer_type: str = 'X'
+) -> None:
+    """Weight-4 check with correct CNOT directions for X vs Z, and a single flag toggle pair."""
+    # use the same helpers imported from circuits.d5_circuits:
+    reset_with_noise(circuit, ancilla, gate_error_rate)
+    reset_with_noise(circuit, flag, gate_error_rate)
+
+    if stabilizer_type == 'X':
+        # ancilla as control (correct for X); no H on flag
+        hadamard_with_noise(circuit, ancilla, gate_error_rate)
+
+        # Example sequence ancilla→(d0,flag,d1,d2,flag,d3).
+        cnot_with_noise(circuit, ancilla, data_qubits[0], gate_error_rate)
+        cnot_with_noise(circuit, ancilla, flag, gate_error_rate)
+        cnot_with_noise(circuit, ancilla, data_qubits[1], gate_error_rate)
+        cnot_with_noise(circuit, ancilla, data_qubits[2], gate_error_rate)
+        cnot_with_noise(circuit, ancilla, flag, gate_error_rate)
+        cnot_with_noise(circuit, ancilla, data_qubits[3], gate_error_rate)
+
+        hadamard_with_noise(circuit, ancilla, gate_error_rate)
+
+    else:  # 'Z'
+        # flags in X-basis; couplings flow into ancilla
+        hadamard_with_noise(circuit, flag, gate_error_rate)
+
+        cnot_with_noise(circuit, data_qubits[0], ancilla, gate_error_rate)
+        cnot_with_noise(circuit, flag, ancilla, gate_error_rate)
+        cnot_with_noise(circuit, data_qubits[1], ancilla, gate_error_rate)
+        cnot_with_noise(circuit, data_qubits[2], ancilla, gate_error_rate)
+        cnot_with_noise(circuit, flag, ancilla, gate_error_rate)
+        cnot_with_noise(circuit, data_qubits[3], ancilla, gate_error_rate)
+
+        hadamard_with_noise(circuit, flag, gate_error_rate)
+
+    measure_with_noise(circuit, ancilla, measurement_error_rate)
+    measure_with_noise(circuit, flag, measurement_error_rate)
+
+
 def create_circuit_with_comprehensive_config(
     flag_positions: List[int], 
     cnot_ordering: List[int],
     error_rate: float = 0.001
 ) -> stim.Circuit:
-    """Create D5 circuit with specified configuration."""
+    """
+    Build a full D5 round with:
+      - X rounds: ancilla→data/flag
+      - Z rounds: data/flag→ancilla
+      - weight-8 measured by the configurable builder you already have
+    """
     import circuits.d5_circuits as d5_circuits
     
-    original_func = d5_circuits.measure_weight8_stabilizer_2flag
-    
-    def custom_measure(circuit, data_qubits, ancilla, flag1, flag2, 
-                      gate_error_rate, measurement_error_rate, stabilizer_type):
+    # Save originals
+    orig_w8 = d5_circuits.measure_weight8_stabilizer_2flag
+    # Your d5_circuits likely exposes one of these names; adjust the attribute to your actual file:
+    orig_w4 = getattr(d5_circuits, 'measure_weight4_stabilizer_single_flag', None)
+
+    def custom_weight8(circuit, data_qubits, ancilla, flag1, flag2,
+                       gate_error_rate, measurement_error_rate, stabilizer_type):
         return measure_weight8_stabilizer_comprehensive(
             circuit, data_qubits, ancilla, flag1, flag2,
             gate_error_rate, measurement_error_rate, stabilizer_type,
             flag_positions=flag_positions,
             cnot_ordering=cnot_ordering
         )
-    
-    d5_circuits.measure_weight8_stabilizer_2flag = custom_measure
+
+    # Monkey-patch both builders consistently
+    d5_circuits.measure_weight8_stabilizer_2flag = custom_weight8
+    if orig_w4 is not None:
+        d5_circuits.measure_weight4_stabilizer_single_flag = _measure_weight4_consistent
     
     try:
         circuit = create_d5_circuit_level_2flag(error_rate, measurement_error=True, initial_observable=False)
     finally:
-        d5_circuits.measure_weight8_stabilizer_2flag = original_func
+        # Restore originals
+        d5_circuits.measure_weight8_stabilizer_2flag = orig_w8
+        if orig_w4 is not None:
+            d5_circuits.measure_weight4_stabilizer_single_flag = orig_w4
     
     return circuit
 
