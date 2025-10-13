@@ -1,3 +1,4 @@
+#!/bin/bash
 # Job Name
 #SBATCH --job-name=flag
 # Output and error files
