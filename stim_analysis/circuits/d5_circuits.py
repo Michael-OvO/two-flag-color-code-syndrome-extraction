@@ -402,20 +402,20 @@ def measure_weight8_stabilizer_3flag(
         hadamard_with_noise(circuit, ancilla, gate_error_rate)
 
         # X stabilizer pattern with 3 flags (unified direction)
-        cnot_with_noise(circuit, data_qubits[0], ancilla, gate_error_rate)
-        cnot_with_noise(circuit, flag1, ancilla, gate_error_rate)
-        cnot_with_noise(circuit, data_qubits[1], ancilla, gate_error_rate)
-        cnot_with_noise(circuit, flag2, ancilla, gate_error_rate)
-        cnot_with_noise(circuit, data_qubits[2], ancilla, gate_error_rate)
-        cnot_with_noise(circuit, data_qubits[3], ancilla, gate_error_rate)
-        cnot_with_noise(circuit, flag3, ancilla, gate_error_rate)
-        cnot_with_noise(circuit, data_qubits[4], ancilla, gate_error_rate)
-        cnot_with_noise(circuit, data_qubits[5], ancilla, gate_error_rate)
-        cnot_with_noise(circuit, flag1, ancilla, gate_error_rate)
-        cnot_with_noise(circuit, data_qubits[6], ancilla, gate_error_rate)
-        cnot_with_noise(circuit, flag3, ancilla, gate_error_rate)
-        cnot_with_noise(circuit, flag2, ancilla, gate_error_rate)
-        cnot_with_noise(circuit, data_qubits[7], ancilla, gate_error_rate)
+        cnot_with_noise(circuit, ancilla, data_qubits[0], gate_error_rate)
+        cnot_with_noise(circuit, ancilla, flag1, gate_error_rate)
+        cnot_with_noise(circuit, ancilla, data_qubits[1], gate_error_rate)
+        cnot_with_noise(circuit, ancilla, flag2, gate_error_rate)
+        cnot_with_noise(circuit, ancilla, data_qubits[2], gate_error_rate)
+        cnot_with_noise(circuit, ancilla, data_qubits[3], gate_error_rate)
+        cnot_with_noise(circuit, ancilla, flag3, gate_error_rate)
+        cnot_with_noise(circuit, ancilla, data_qubits[4], gate_error_rate)
+        cnot_with_noise(circuit, ancilla, data_qubits[5], gate_error_rate)
+        cnot_with_noise(circuit, ancilla, flag1, gate_error_rate)
+        cnot_with_noise(circuit, ancilla, data_qubits[6], gate_error_rate)
+        cnot_with_noise(circuit, ancilla, flag3, gate_error_rate)
+        cnot_with_noise(circuit, ancilla, flag2, gate_error_rate)
+        cnot_with_noise(circuit, ancilla, data_qubits[7], gate_error_rate)
 
         # Final H on ancilla
         hadamard_with_noise(circuit, ancilla, gate_error_rate)
@@ -1221,10 +1221,10 @@ def main() -> None:
     print("\nGenerating circuit diagrams...")
     import os
 
+    # Use diagrams folder in root directory
     circuit_diagrams_dir = os.path.join(
         os.path.dirname(os.path.dirname(os.path.dirname(__file__))),
-        "circuit_diagrams",
-        "circuits_base",
+        "diagrams",
     )
     os.makedirs(circuit_diagrams_dir, exist_ok=True)
 
@@ -1587,9 +1587,16 @@ def test_ken_configuration():
 
 
 if __name__ == "__main__":
-
+    import os
+    
+    # Create diagrams directory in root
+    root_dir = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
+    # diagrams_dir = os.path.join(root_dir, "diagrams")
+    # os.makedirs(diagrams_dir, exist_ok=True)
+    
     skipx = True  # Set to True to skip X stabilizers and test only Z stabilizers
-    # main()
+    
+    # Create circuit for Z error experiment (X type experiment)
     c = create_d5_circuit_level_2flag(
         error_rate=0.001,
         measurement_error=True,
@@ -1598,16 +1605,16 @@ if __name__ == "__main__":
         skip_x_stabilizers=skipx
     )
 
-
-    if not skipx:
-        with open("d5_2flag_circuit_z_error_no_skipx.svg", "w") as f:
-            f.write(str(c.diagram("timeline-svg")))
-    else: 
-        with open("d5_2flag_circuit_z_error_skipx.svg", "w") as f:
-            f.write(str(c.diagram("timeline-svg")))
+    # Save circuit diagram
+    filename_suffix = "no_skipx" if not skipx else "skipx"
+    # diagram_path = os.path.join(diagrams_dir, f"d5_2flag_circuit_z_error_{filename_suffix}.svg")
+    # with open(diagram_path, "w") as f:
+    #     f.write(str(c.diagram("timeline-svg")))
+    # print(f"Saved diagram: {diagram_path}")
     
-    # print(c)
-    print("Z Distance (X type experiment): ", compute_distance(c))  # Expected output: 5
+    print(f"Z Distance (X type experiment): {compute_distance(c)}")  # Expected output: 5
+    
+    # Create circuit for X error experiment (Z type experiment)
     c = create_d5_circuit_level_2flag(
         error_rate=0.001,
         measurement_error=True,
@@ -1615,28 +1622,39 @@ if __name__ == "__main__":
         experiment_type_logical_z=True,
         skip_x_stabilizers=skipx
     )
-    # print(c)
-    print("X Distance (Z type experiment): ", compute_distance(c))  # Expected output: 5
+    
+    print(f"X Distance (Z type experiment): {compute_distance(c)}")  # Expected output: 5
 
+    # Create circuit for full construction
     c = create_d5_circuit_level_2flag(
         error_rate=0.001,
         measurement_error=True,
         initial_observable=False,
-        #experiment_type_logical_z=True,
-        #skip_x_stabilizers=skipx,
         construct_full=True
     )
 
-    print("Distance for Full Construction: ", compute_distance(c))
+    print(f"Distance for Full Construction: {compute_distance(c)}")
 
-    if not skipx:
-        with open("d5_2flag_circuit_x_error_no_skipx.svg", "w") as f:
-            f.write(str(c.diagram("timeline-svg")))
-    else: 
-        with open("d5_2flag_circuit_x_error_skipx.svg", "w") as f:
-            f.write(str(c.diagram("timeline-svg")))
+    # # Save circuit diagram for full construction
+    # diagram_path = os.path.join(diagrams_dir, f"d5_2flag_circuit_full.svg")
+    # with open(diagram_path, "w") as f:
+    #     f.write(str(c.diagram("timeline-svg")))
+    # print(f"Saved diagram: {diagram_path}")
 
     # Test Ken configuration
     print("\n" + "=" * 80)
-
     # test_ken_configuration()
+
+    c = create_d5_circuit_level_3flag(
+        error_rate=0.001,
+        measurement_error=True,
+        initial_observable=False,
+    )
+
+    print(f"Distance for 3-Flag Construction: {compute_distance(c)}")
+
+    # # Save circuit diagram for 3-Flag Construction
+    # diagram_path = os.path.join(diagrams_dir, "d5_3flag_circuit_construction.svg")
+    # with open(diagram_path, "w") as f:
+    #     f.write(str(c.diagram("timeline-svg")))
+    # print(f"Saved diagram: {diagram_path}")
