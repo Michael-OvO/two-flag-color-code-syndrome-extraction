@@ -16,8 +16,9 @@ import sys
 import time
 from typing import Dict, List
 
-# Add parent directory to path for imports
-sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+# Add current directory to path for imports (where d5_weight8_exhaustive_search.py is)
+current_dir = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, current_dir)
 
 from d5_weight8_exhaustive_search import (
     create_search_config,
