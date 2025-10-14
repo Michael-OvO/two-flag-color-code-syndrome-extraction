@@ -29,8 +29,11 @@ cd /hpc/group/brownlab/jw927/proj/concatenated_steane-main
 mkdir -p /hpc/group/brownlab/jw927/results
 mkdir -p /hpc/group/brownlab/jw927/logs
 
-# Run worker script
-python stim_analysis/analysis/d5_slurm_worker.py \
+# Change to the analysis directory where the scripts are located
+cd stim_analysis/analysis
+
+# Run worker script from the same directory (so imports work)
+python d5_slurm_worker.py \
     --job-id $SLURM_ARRAY_TASK_ID \
     --output-dir /hpc/group/brownlab/jw927/results \
     --error-rate 0.001
