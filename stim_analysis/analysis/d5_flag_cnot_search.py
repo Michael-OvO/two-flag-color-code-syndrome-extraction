@@ -288,20 +288,21 @@ def signal_handler(_signum: int, _frame) -> None:
 
 
 def measure_weight8_stabilizer_comprehensive(
-    circuit: stim.Circuit, 
-    data_qubits: List[int], 
-    ancilla: int, 
-    flag1: int, 
+    circuit: stim.Circuit,
+    data_qubits: List[int],
+    ancilla: int,
+    flag1: int,
     flag2: int,
-    gate_error_rate: float, 
+    gate_error_rate: float,
     measurement_error_rate: float,
     stabilizer_type: str = 'X',
     flag_positions: List[int] = [1, 5, 3, 7],
-    cnot_ordering: List[int] = [0, 1, 2, 3, 4, 5, 6, 7]
+    cnot_ordering: List[int] = [0, 1, 2, 3, 4, 5, 6, 7],
+    twist_at_gap: Optional[int] = None
 ) -> None:
     """
     Measure weight-8 stabilizer with configurable flag placement and CNOT ordering.
-    
+
     Args:
         circuit: Quantum circuit
         data_qubits: List of 8 data qubits
@@ -312,6 +313,7 @@ def measure_weight8_stabilizer_comprehensive(
         stabilizer_type: 'X' or 'Z'
         flag_positions: [d1, d2, d3, d4] where flags follow data qubits d1,d2 (flag1) and d3,d4 (flag2)
         cnot_ordering: Permutation specifying data qubit access order
+        twist_at_gap: If specified, swap flag order at this gap (for intersecting pairs)
     """
     if not validate_configuration(flag_positions, cnot_ordering):
         raise ValueError("Invalid configuration")
@@ -332,29 +334,55 @@ def measure_weight8_stabilizer_comprehensive(
         hadamard_with_noise(circuit, ancilla, gate_error_rate)
 
         for i in range(8):
-            # Insert flag toggles before the i-th data CNOT; duplicates apply twice
-            if f1a is not None and i == f1a:
-                cnot_with_noise(circuit, ancilla, flag1, gate_error_rate)
-            if f1b is not None and i == f1b:
-                cnot_with_noise(circuit, ancilla, flag1, gate_error_rate)
-            if f2a is not None and i == f2a:
-                cnot_with_noise(circuit, ancilla, flag2, gate_error_rate)
-            if f2b is not None and i == f2b:
-                cnot_with_noise(circuit, ancilla, flag2, gate_error_rate)
+            # Insert flag toggles before the i-th data CNOT
+            # Standard order: f1a, f1b, f2a, f2b
+            # Twisted order at twist_at_gap: f1a, f2a, f2b, f1b (swap middle two)
+            if twist_at_gap is not None and i == twist_at_gap:
+                # Twisted order: apply f2 before f1 at the intersection
+                if f1a is not None and i == f1a:
+                    cnot_with_noise(circuit, ancilla, flag1, gate_error_rate)
+                if f2a is not None and i == f2a:
+                    cnot_with_noise(circuit, ancilla, flag2, gate_error_rate)
+                if f2b is not None and i == f2b:
+                    cnot_with_noise(circuit, ancilla, flag2, gate_error_rate)
+                if f1b is not None and i == f1b:
+                    cnot_with_noise(circuit, ancilla, flag1, gate_error_rate)
+            else:
+                # Standard order
+                if f1a is not None and i == f1a:
+                    cnot_with_noise(circuit, ancilla, flag1, gate_error_rate)
+                if f1b is not None and i == f1b:
+                    cnot_with_noise(circuit, ancilla, flag1, gate_error_rate)
+                if f2a is not None and i == f2a:
+                    cnot_with_noise(circuit, ancilla, flag2, gate_error_rate)
+                if f2b is not None and i == f2b:
+                    cnot_with_noise(circuit, ancilla, flag2, gate_error_rate)
 
             # Apply ancilla -> data CNOT in specified order
             k = cnot_ordering[i]
             cnot_with_noise(circuit, ancilla, data_qubits[k], gate_error_rate)
 
         # Flags after the final CNOT (gap 8), duplicates applied
-        if f1a == 8:
-            cnot_with_noise(circuit, ancilla, flag1, gate_error_rate)
-        if f1b == 8:
-            cnot_with_noise(circuit, ancilla, flag1, gate_error_rate)
-        if f2a == 8:
-            cnot_with_noise(circuit, ancilla, flag2, gate_error_rate)
-        if f2b == 8:
-            cnot_with_noise(circuit, ancilla, flag2, gate_error_rate)
+        if twist_at_gap == 8:
+            # Twisted order at gap 8
+            if f1a == 8:
+                cnot_with_noise(circuit, ancilla, flag1, gate_error_rate)
+            if f2a == 8:
+                cnot_with_noise(circuit, ancilla, flag2, gate_error_rate)
+            if f2b == 8:
+                cnot_with_noise(circuit, ancilla, flag2, gate_error_rate)
+            if f1b == 8:
+                cnot_with_noise(circuit, ancilla, flag1, gate_error_rate)
+        else:
+            # Standard order at gap 8
+            if f1a == 8:
+                cnot_with_noise(circuit, ancilla, flag1, gate_error_rate)
+            if f1b == 8:
+                cnot_with_noise(circuit, ancilla, flag1, gate_error_rate)
+            if f2a == 8:
+                cnot_with_noise(circuit, ancilla, flag2, gate_error_rate)
+            if f2b == 8:
+                cnot_with_noise(circuit, ancilla, flag2, gate_error_rate)
 
         hadamard_with_noise(circuit, ancilla, gate_error_rate)
 
@@ -364,29 +392,55 @@ def measure_weight8_stabilizer_comprehensive(
         hadamard_with_noise(circuit, flag2, gate_error_rate)
 
         for i in range(8):
-            # Insert flag toggles before the i-th data CNOT; duplicates apply twice
-            if f1a is not None and i == f1a:
-                cnot_with_noise(circuit, flag1, ancilla, gate_error_rate)
-            if f1b is not None and i == f1b:
-                cnot_with_noise(circuit, flag1, ancilla, gate_error_rate)
-            if f2a is not None and i == f2a:
-                cnot_with_noise(circuit, flag2, ancilla, gate_error_rate)
-            if f2b is not None and i == f2b:
-                cnot_with_noise(circuit, flag2, ancilla, gate_error_rate)
+            # Insert flag toggles before the i-th data CNOT
+            # Standard order: f1a, f1b, f2a, f2b
+            # Twisted order at twist_at_gap: f1a, f2a, f2b, f1b (swap middle two)
+            if twist_at_gap is not None and i == twist_at_gap:
+                # Twisted order: apply f2 before f1 at the intersection
+                if f1a is not None and i == f1a:
+                    cnot_with_noise(circuit, flag1, ancilla, gate_error_rate)
+                if f2a is not None and i == f2a:
+                    cnot_with_noise(circuit, flag2, ancilla, gate_error_rate)
+                if f2b is not None and i == f2b:
+                    cnot_with_noise(circuit, flag2, ancilla, gate_error_rate)
+                if f1b is not None and i == f1b:
+                    cnot_with_noise(circuit, flag1, ancilla, gate_error_rate)
+            else:
+                # Standard order
+                if f1a is not None and i == f1a:
+                    cnot_with_noise(circuit, flag1, ancilla, gate_error_rate)
+                if f1b is not None and i == f1b:
+                    cnot_with_noise(circuit, flag1, ancilla, gate_error_rate)
+                if f2a is not None and i == f2a:
+                    cnot_with_noise(circuit, flag2, ancilla, gate_error_rate)
+                if f2b is not None and i == f2b:
+                    cnot_with_noise(circuit, flag2, ancilla, gate_error_rate)
 
             # Apply data -> ancilla CNOT in specified order
             k = cnot_ordering[i]
             cnot_with_noise(circuit, data_qubits[k], ancilla, gate_error_rate)
 
         # Flags after the final CNOT (gap 8), duplicates applied
-        if f1a == 8:
-            cnot_with_noise(circuit, flag1, ancilla, gate_error_rate)
-        if f1b == 8:
-            cnot_with_noise(circuit, flag1, ancilla, gate_error_rate)
-        if f2a == 8:
-            cnot_with_noise(circuit, flag2, ancilla, gate_error_rate)
-        if f2b == 8:
-            cnot_with_noise(circuit, flag2, ancilla, gate_error_rate)
+        if twist_at_gap == 8:
+            # Twisted order at gap 8
+            if f1a == 8:
+                cnot_with_noise(circuit, flag1, ancilla, gate_error_rate)
+            if f2a == 8:
+                cnot_with_noise(circuit, flag2, ancilla, gate_error_rate)
+            if f2b == 8:
+                cnot_with_noise(circuit, flag2, ancilla, gate_error_rate)
+            if f1b == 8:
+                cnot_with_noise(circuit, flag1, ancilla, gate_error_rate)
+        else:
+            # Standard order at gap 8
+            if f1a == 8:
+                cnot_with_noise(circuit, flag1, ancilla, gate_error_rate)
+            if f1b == 8:
+                cnot_with_noise(circuit, flag1, ancilla, gate_error_rate)
+            if f2a == 8:
+                cnot_with_noise(circuit, flag2, ancilla, gate_error_rate)
+            if f2b == 8:
+                cnot_with_noise(circuit, flag2, ancilla, gate_error_rate)
 
         hadamard_with_noise(circuit, flag1, gate_error_rate)
         hadamard_with_noise(circuit, flag2, gate_error_rate)
@@ -442,18 +496,25 @@ def _measure_weight4_consistent(
 
 
 def create_circuit_with_comprehensive_config(
-    flag_positions: List[int], 
+    flag_positions: List[int],
     cnot_ordering: List[int],
-    error_rate: float = 0.001
+    error_rate: float = 0.001,
+    twist_at_gap: Optional[int] = None
 ) -> stim.Circuit:
     """
     Build a full D5 round with:
       - X rounds: ancilla→data/flag
       - Z rounds: data/flag→ancilla
       - weight-8 measured by the configurable builder you already have
+
+    Args:
+        flag_positions: List of 4 gap positions for flag insertions
+        cnot_ordering: CNOT permutation (0-7)
+        error_rate: Physical error rate
+        twist_at_gap: If specified, swap flag order at this gap (for intersecting pairs)
     """
     import circuits.d5_circuits as d5_circuits
-    
+
     # Save originals
     orig_w8 = d5_circuits.measure_weight8_stabilizer_2flag
     # Your d5_circuits likely exposes one of these names; adjust the attribute to your actual file:
@@ -465,14 +526,15 @@ def create_circuit_with_comprehensive_config(
             circuit, data_qubits, ancilla, flag1, flag2,
             gate_error_rate, measurement_error_rate, stabilizer_type,
             flag_positions=flag_positions,
-            cnot_ordering=cnot_ordering
+            cnot_ordering=cnot_ordering,
+            twist_at_gap=twist_at_gap
         )
 
     # Monkey-patch both builders consistently
     d5_circuits.measure_weight8_stabilizer_2flag = custom_weight8
     if orig_w4 is not None:
         d5_circuits.measure_weight4_stabilizer_single_flag = _measure_weight4_consistent
-    
+
     try:
         circuit = create_d5_circuit_level_2flag(error_rate, measurement_error=True, initial_observable=False)
     finally:
@@ -480,7 +542,7 @@ def create_circuit_with_comprehensive_config(
         d5_circuits.measure_weight8_stabilizer_2flag = orig_w8
         if orig_w4 is not None:
             d5_circuits.measure_weight4_stabilizer_single_flag = orig_w4
-    
+
     return circuit
 
 

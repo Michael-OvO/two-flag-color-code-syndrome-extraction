@@ -62,6 +62,7 @@ def write_csv_header(output_file: str) -> None:
             'flag1_gaps',
             'flag2_gaps',
             'cnot_order',
+            'twist_gap',
             'distance',
             'execution_time_ms',
             'error_message'
@@ -77,6 +78,7 @@ def append_result_to_csv(output_file: str, job_id: int, config_index: int, resul
         flag1_str = str(result['flag1_gaps'])
         flag2_str = str(result['flag2_gaps'])
         cnot_str = str(result['cnot_order'])
+        twist_gap = result.get('twist_gap', None)
 
         writer.writerow([
             job_id,
@@ -84,6 +86,7 @@ def append_result_to_csv(output_file: str, job_id: int, config_index: int, resul
             flag1_str,
             flag2_str,
             cnot_str,
+            twist_gap if twist_gap is not None else '',
             result['distance'],
             f"{result['execution_time_ms']:.2f}",
             result['error_message'] or ''
@@ -159,10 +162,10 @@ def process_job(
 
     for idx in range(start_idx_offset, end_index):
         # Get configuration
-        flag_positions, cnot_ordering = config.get_config(idx)
+        flag_positions, cnot_ordering, twist_gap = config.get_config(idx)
 
         # Evaluate configuration
-        result = evaluate_configuration((flag_positions, cnot_ordering, error_rate))
+        result = evaluate_configuration((flag_positions, cnot_ordering, error_rate, twist_gap))
 
         # Track statistics
         dist = result['distance']

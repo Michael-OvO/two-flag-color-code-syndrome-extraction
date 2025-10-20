@@ -129,14 +129,18 @@ def generate_flag_pairs(
     return pairs
 
 
-def generate_intersecting_flag_pairs(num_gaps: int = 9) -> List[Tuple[Tuple[int, ...], Tuple[int, ...]]]:
+def generate_intersecting_flag_pairs(num_gaps: int = 9) -> List[Tuple[Tuple[int, ...], Tuple[int, ...], int]]:
     """
     Generate intersecting/overlapping flag pairs where two 2-gap flags share an endpoint.
 
     For flag1=(a,b) and flag2=(b,c) where they overlap at gap b, we create an
-    intersecting configuration by switching the order of endpoints at the shared gap.
-    This is represented as the 4-tuple (a, b, b, c) where the two middle positions
-    represent the crossed/interleaved insertions at gap b.
+    intersecting configuration with TWISTED order at the shared gap.
+
+    The twist means at gap b, we apply flag2 BEFORE flag1, creating a different
+    circuit topology than the standard configuration (which is already in the 630 pairs).
+
+    Standard (already in 630): flag order at gap b is f1, then f2
+    Twisted (NEW 84 configs): flag order at gap b is f2, then f1
 
     Combinatorics:
     - Choose 3 distinct gaps a < b < c from {0, 1, ..., num_gaps-1}
@@ -147,17 +151,17 @@ def generate_intersecting_flag_pairs(num_gaps: int = 9) -> List[Tuple[Tuple[int,
         num_gaps: Number of available gaps (default: 9 for weight-8)
 
     Returns:
-        List of (flag1, flag2) tuples representing intersecting configurations
-        Each tuple has the form ((a, b), (b, c)) which maps to 4-tuple (a, b, b, c)
+        List of (flag1, flag2, twist_gap) tuples representing intersecting configurations
+        Each tuple has the form ((a, b), (b, c), b) where b is the gap to twist at
     """
     pairs = []
 
     # Generate all 3-combinations of gaps
     for a, b, c in itertools.combinations(range(num_gaps), 3):
         # a < b < c by construction from combinations
-        # Create intersecting pair: flag1=(a,b), flag2=(b,c)
-        # This will be converted to 4-tuple (a, b, b, c)
-        pairs.append(((a, b), (b, c)))
+        # Create intersecting pair: flag1=(a,b), flag2=(b,c) with twist at gap b
+        # The twist marker indicates we should apply flag2 before flag1 at gap b
+        pairs.append(((a, b), (b, c), b))
 
     return pairs
 
@@ -206,7 +210,7 @@ def sample_cnot_permutations(
 class SearchConfig:
     """Configuration for the exhaustive search."""
     flag_placements: List[Tuple[int, ...]]
-    flag_pairs: List[Tuple[Tuple[int, ...], Tuple[int, ...]]]
+    flag_pairs: List  # Can be 2-tuple (flag1, flag2) or 3-tuple (flag1, flag2, twist_gap)
     cnot_permutations: List[Tuple[int, ...]]
     total_configs: int
 
@@ -222,26 +226,35 @@ class SearchConfig:
     def num_cnot_perms(self) -> int:
         return len(self.cnot_permutations)
 
-    def get_config(self, index: int) -> Tuple[Tuple[int, int, int, int], Tuple[int, ...]]:
+    def get_config(self, index: int) -> Tuple[Tuple[int, int, int, int], Tuple[int, ...], Optional[int]]:
         """
-        Get the (flag_positions, cnot_ordering) tuple for a given linear index.
+        Get the (flag_positions, cnot_ordering, twist_gap) tuple for a given linear index.
 
         Args:
             index: Linear index into the configuration space
 
         Returns:
-            Tuple of (flag_positions_4tuple, cnot_ordering)
+            Tuple of (flag_positions_4tuple, cnot_ordering, twist_gap)
+            twist_gap is None for standard pairs, or the gap number for twisted pairs
         """
         pair_idx = index // self.num_cnot_perms
         cnot_idx = index % self.num_cnot_perms
 
-        flag1, flag2 = self.flag_pairs[pair_idx]
+        pair_data = self.flag_pairs[pair_idx]
+
+        # Check if this is a twisted pair (3-tuple) or standard pair (2-tuple)
+        if len(pair_data) == 3:
+            flag1, flag2, twist_gap = pair_data
+        else:
+            flag1, flag2 = pair_data
+            twist_gap = None
+
         cnot_order = self.cnot_permutations[cnot_idx]
 
         # Convert to 4-tuple format expected by circuit builder
         flag_positions = self._to_4tuple(flag1, flag2)
 
-        return flag_positions, cnot_order
+        return flag_positions, cnot_order, twist_gap
 
     @staticmethod
     def _to_4tuple(
@@ -401,18 +414,18 @@ def load_checkpoint(checkpoint_file: str) -> Optional[Dict]:
 # ============================================================================
 
 def evaluate_configuration(
-    args: Tuple[Tuple[int, int, int, int], Tuple[int, ...], float]
+    args: Tuple[Tuple[int, int, int, int], Tuple[int, ...], float, Optional[int]]
 ) -> Dict:
     """
     Evaluate a single configuration (runs in worker process).
 
     Args:
-        args: Tuple of (flag_positions, cnot_ordering, error_rate)
+        args: Tuple of (flag_positions, cnot_ordering, error_rate, twist_gap)
 
     Returns:
         Dictionary with results
     """
-    flag_positions, cnot_ordering, error_rate = args
+    flag_positions, cnot_ordering, error_rate, twist_gap = args
 
     start_time = time.time()
 
@@ -421,7 +434,8 @@ def evaluate_configuration(
         circuit = create_circuit_with_comprehensive_config(
             list(flag_positions),
             list(cnot_ordering),
-            error_rate=error_rate
+            error_rate=error_rate,
+            twist_at_gap=twist_gap
         )
 
         # Calculate distance
@@ -433,6 +447,7 @@ def evaluate_configuration(
             'flag1_gaps': list(flag_positions[:2]),
             'flag2_gaps': list(flag_positions[2:]),
             'cnot_order': list(cnot_ordering),
+            'twist_gap': twist_gap,
             'distance': distance,
             'execution_time_ms': execution_time,
             'error_message': None
@@ -445,6 +460,7 @@ def evaluate_configuration(
             'flag1_gaps': list(flag_positions[:2]),
             'flag2_gaps': list(flag_positions[2:]),
             'cnot_order': list(cnot_ordering),
+            'twist_gap': twist_gap,
             'distance': -1,
             'execution_time_ms': execution_time,
             'error_message': str(e)
@@ -463,6 +479,7 @@ def write_csv_header(output_file: str) -> None:
             'flag1_gaps',
             'flag2_gaps',
             'cnot_order',
+            'twist_gap',
             'distance',
             'execution_time_ms',
             'error_message'
@@ -478,6 +495,7 @@ def append_results_to_csv(output_file: str, results: List[Dict]) -> None:
                 json.dumps(result['flag1_gaps']),
                 json.dumps(result['flag2_gaps']),
                 json.dumps(result['cnot_order']),
+                result['twist_gap'] if result['twist_gap'] is not None else '',
                 result['distance'],
                 f"{result['execution_time_ms']:.2f}",
                 result['error_message'] or ''
@@ -584,7 +602,7 @@ def run_exhaustive_search(
     # Validate Ken's configuration first
     if validate_ken and start_index == 0:
         print("\nValidating Ken's configuration...")
-        ken_result = evaluate_configuration((KEN_FLAGS, KEN_CNOT, error_rate))
+        ken_result = evaluate_configuration((KEN_FLAGS, KEN_CNOT, error_rate, None))
         print(f"  Ken distance: {ken_result['distance']}")
         print(f"  Ken time: {ken_result['execution_time_ms']:.2f} ms")
         if ken_result['distance'] != 5:
@@ -611,8 +629,8 @@ def run_exhaustive_search(
             if INTERRUPT_RECEIVED:
                 break
 
-            flag_pos, cnot_ord = config.get_config(idx)
-            future = executor.submit(evaluate_configuration, (flag_pos, cnot_ord, error_rate))
+            flag_pos, cnot_ord, twist_gap = config.get_config(idx)
+            future = executor.submit(evaluate_configuration, (flag_pos, cnot_ord, error_rate, twist_gap))
             futures[future] = idx
 
         # Process results as they complete
