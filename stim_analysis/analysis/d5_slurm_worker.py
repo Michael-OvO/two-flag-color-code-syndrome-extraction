@@ -116,7 +116,7 @@ def process_job(
     output_file = os.path.join(output_dir, f"d5_job_{job_id:03d}.csv")
 
     print("=" * 80)
-    print(f"D5 WEIGHT-8 EXHAUSTIVE SEARCH - JOB {job_id}")
+    print(f"D5 WEIGHT-8 EXHAUSTIVE SEARCH WITH TWIST - JOB {job_id}")
     print("=" * 80)
     print(f"Configuration range: {start_index:,} to {end_index:,} (exclusive)")
     print(f"Total configurations: {total_configs:,}")
