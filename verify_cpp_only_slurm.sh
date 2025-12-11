@@ -2,15 +2,15 @@
 #SBATCH --job-name=verify_cpp
 #SBATCH --output=/hpc/group/brownlab/jw927/logs/verify_cpp_%j.out
 #SBATCH --error=/hpc/group/brownlab/jw927/logs/verify_cpp_%j.err
-#SBATCH --mem=16G
-#SBATCH --time=2:00:00
-#SBATCH --cpus-per-task=48
+#SBATCH --mem=32G
+#SBATCH --time=4:00:00
+#SBATCH --cpus-per-task=16
 #SBATCH --partition=common
 
 # Verify C++-only configs with Python
-# Uses 48 parallel workers to verify all 29,048 configs
-# Expected time: ~1 hour with 48 workers
-# Memory: ~16GB for 48 parallel Stim processes
+# Uses 16 parallel workers to verify all 29,048 configs
+# Expected time: ~2-3 hours with 16 workers
+# Memory: ~32GB for 16 parallel Stim processes (~2GB each)
 
 echo "================================================================"
 echo "VERIFY C++-ONLY CONFIGS WITH PYTHON"
@@ -26,9 +26,9 @@ cd /hpc/group/brownlab/jw927/proj/concatenated_steane-main
 # source ~/.bashrc
 # conda activate stim
 
-# Run verification with 48 workers
+# Run verification with 16 workers
 python verify_cpp_only_configs.py \
-    --workers 48 \
+    --workers 16 \
     --base-path /hpc/group/brownlab/jw927/proj/concatenated_steane-main \
     --output cpp_only_verification.csv
 
