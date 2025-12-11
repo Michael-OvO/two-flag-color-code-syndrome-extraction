@@ -1,8 +1,8 @@
 cmake_minimum_required(VERSION 3.20)
 set(CMAKE_MAKE_PROGRAM, "../hack/ninja")
 set(CXX, "/usr/bin/g++-11")
-set(CMAKE_C_COMPILER "gcc-11")
-set(CMAKE_CXX_COMPILER "g++-11")
+# set(CMAKE_C_COMPILER "gcc-11")
+# set(CMAKE_CXX_COMPILER "g++-11")
 project(steane)
 
 SET(CMAKE_SHARED_LIBRARY_LINK_C_FLAGS "-rdynamic")
@@ -211,6 +211,7 @@ entrypoint(online_decode src/experiments/online_decode.cpp)
 entrypoint(offline_decode src/experiments/offline_decode.cpp)
 entrypoint(find_488_d5_logicals src/experiments/find_488_d5_logicals.cpp)
 entrypoint(lookup_tables src/experiments/lookup_tables.cpp)
+entrypoint(verify_d5_configs src/experiments/verify_d5_configs.cpp)
 
 # ###################### Test ##############################
 
@@ -253,7 +254,12 @@ enable_testing()
 
 add_executable(steane_test ${TEST} ${SRC})
 
-target_link_libraries(steane_test gmock_main gtest_main ${LIBS} gcov)
+# gcov only available on Linux, skip on Apple
+if(APPLE)
+    target_link_libraries(steane_test gmock_main gtest_main ${LIBS})
+else()
+    target_link_libraries(steane_test gmock_main gtest_main ${LIBS} gcov)
+endif()
 target_compile_definitions(steane_test PUBLIC ${COMPILE_DEFS})
 
 set_compile_opts(steane_test)

@@ -22,8 +22,8 @@ public:
   long long total = 0;
   std::function<void()> fun;
   bool verbose;
-  chrono::time_point<std::chrono::_V2::system_clock> start_time;
-  chrono::time_point<std::chrono::_V2::system_clock> last_print_time;
+  chrono::time_point<std::chrono::high_resolution_clock> start_time;
+  chrono::time_point<std::chrono::high_resolution_clock> last_print_time;
 
   void start();
   void done();
