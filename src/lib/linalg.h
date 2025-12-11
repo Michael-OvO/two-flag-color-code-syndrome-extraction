@@ -26,6 +26,15 @@ inline static Matrix<GF2, Dynamic, Dynamic> lower_triangle(int n) {
   return res;
 }
 
+inline static Matrix<GF2, Dynamic, Dynamic> upper_triangle(int n) {
+  Matrix<GF2, Dynamic, Dynamic> res(n, n);
+  res.setZero();
+  for (int i = 0; i < n; i++) {
+    res.row(i).tail(n - i).setOnes();
+  }
+  return res;
+}
+
 static inline Matrix<GF2, Dynamic, Dynamic>
 pseudoinverse(Matrix<GF2, Dynamic, Dynamic> m) {
   size_t c = m.cols();
@@ -77,7 +86,7 @@ pseudoinverse(Matrix<GF2, Dynamic, Dynamic> m) {
 // The code is from `hash_combine` function of the Boost library. See
 // http://www.boost.org/doc/libs/1_55_0/doc/html/hash/reference.html#boost.hash_combine
 // .
-template <typename T> struct gf2_matrix_hash : std::unary_function<T, size_t> {
+template <typename T> struct gf2_matrix_hash {
   std::size_t operator()(T const &matrix) const {
     // Note that it is oblivious to the storage order of Eigen matrix (column-
     // or row-major). It will give you the same hash value for two different
@@ -132,7 +141,191 @@ static inline size_t spark(Matrix<GF2, Dynamic, Dynamic> m) {
   return result;
 }
 
-// finds the minimum number of linearly dependent columns, that also cause a
+// Computes the minimum weight of columns that XOR to zero syndrome+flags but
+// non-zero logical. This is the code distance for fault-tolerant QEC.
+//
+// Algorithm:
+// 1. Single pass to extract signatures and check distance-1 and distance-2
+// 2. Meet-in-the-middle for distance > 2
+//
+// Returns 0 if no undetectable logical error exists within max_distance.
+template <int NUM_BITS, int NUM_COLS>
+static inline size_t compute_code_distance(Matrix<GF2, NUM_BITS, NUM_COLS> m,
+                                           int max_distance = -1,
+                                           bool verbose = false) {
+  using Signature = std::bitset<NUM_BITS - 1>;
+
+  const size_t num_cols = m.cols();
+  const size_t num_rows = m.rows();
+  if (max_distance == -1) {
+    max_distance = num_cols;
+  }
+
+  // Single pass: extract signatures, check distance-1 and distance-2,
+  // and build deduplicated column list for meet-in-the-middle
+  struct ColInfo {
+    Signature sig;
+    bool logical;
+    size_t original_col;
+  };
+
+  // For distance-2 detection: track which signatures have been seen with each logical value
+  std::unordered_map<Signature, std::pair<int, int>> sig_to_cols;  // sig -> (col_with_0, col_with_1), -1 if not seen
+
+  // Deduplicated columns for meet-in-the-middle (keyed by signature + logical)
+  std::vector<ColInfo> unique_cols;
+  unique_cols.reserve(num_cols);
+  std::unordered_set<Signature> seen_sig_logical0;
+  std::unordered_set<Signature> seen_sig_logical1;
+
+  for (size_t i = 0; i < num_cols; i++) {
+    // Extract signature (all rows except last)
+    Signature sig(0);
+    for (size_t j = 0; j < num_rows - 1; j++) {
+      if (m.coeff(j, i)) {
+        sig.set(j);
+      }
+    }
+    bool logical = m.coeff(num_rows - 1, i);
+
+    // Distance-1 check: zero signature with logical=1
+    if (sig.none() && logical) {
+      if (verbose) {
+        std::cout << "Distance-1 found at column " << i << "\n";
+      }
+      return 1;
+    }
+
+    // Distance-2 check: same signature with different logical
+    auto it = sig_to_cols.find(sig);
+    if (it == sig_to_cols.end()) {
+      sig_to_cols[sig] = logical ? std::make_pair(-1, (int)i) : std::make_pair((int)i, -1);
+    } else {
+      auto& [col0, col1] = it->second;
+      if (logical) {
+        if (col0 != -1) {  // Already have logical=0 for this sig
+          if (verbose) {
+            std::cout << "Distance-2 found: columns " << col0 << " (logical=0) and "
+                      << i << " (logical=1) have identical syndrome+flags\n";
+          }
+          return 2;
+        }
+        col1 = i;
+      } else {
+        if (col1 != -1) {  // Already have logical=1 for this sig
+          if (verbose) {
+            std::cout << "Distance-2 found: columns " << i << " (logical=0) and "
+                      << col1 << " (logical=1) have identical syndrome+flags\n";
+          }
+          return 2;
+        }
+        col0 = i;
+      }
+    }
+
+    // Add to deduplicated list (by signature + logical pair)
+    auto& seen = logical ? seen_sig_logical1 : seen_sig_logical0;
+    if (seen.find(sig) == seen.end()) {
+      seen.insert(sig);
+      unique_cols.push_back({sig, logical, i});
+    }
+  }
+
+  if (max_distance <= 2) {
+    return 0;  // No distance-1 or distance-2 found, and we're not checking higher
+  }
+
+  // Step 2: Meet-in-the-middle for distance > 2
+  // Cache maps signature -> (weight, logical) encoded as: weight | (logical << 7)
+  // This limits weight to 127, which is fine for practical codes
+  std::unordered_map<Signature, uint8_t> cache;
+  int best_distance = 0;
+
+  const size_t n = unique_cols.size();
+  const int half_max = (max_distance + 1) / 2;
+
+  if (verbose) {
+    long long total = 0;
+    for (int t = 1; t <= half_max; t++) {
+      total += n_choose_k(n, t);
+    }
+    std::cout << "Unique (signature, logical) pairs: " << n << "\n";
+    std::cout << "Searching up to t=" << half_max << " combinations, total: " << N(total) << "\n";
+  }
+
+  std::unordered_map<size_t, long long> combo_counter;
+  long long total_combos = 0;
+  for (int t = 1; t <= half_max; t++) {
+    total_combos += n_choose_k(n, t);
+  }
+
+  ProgressBar pb(total_combos,
+      [&combo_counter, &cache] {
+        std::cout << "cache size: " << N(cache.size()) << "\n";
+        std::cout << "Combination stats:\n";
+        for (auto& [weight, count] : combo_counter) {
+          std::cout << "\t" << weight << ":" << N(count) << "\n";
+        }
+      },
+      verbose);
+  pb.start();
+
+  for (int t = 1; t <= half_max; t++) {
+    for_each_combination_with_stop(
+        n, t,
+        [&](int const* inds, int size) {
+          // Compute XOR of selected columns
+          Signature sum(0);
+          bool logical = false;
+          for (int i = 1; i <= size; i++) {
+            sum ^= unique_cols[inds[i]].sig;
+            logical ^= unique_cols[inds[i]].logical;
+          }
+
+          // Check if complement exists in cache
+          auto it = cache.find(sum);
+          if (it != cache.end()) {
+            uint8_t stored = it->second;
+            bool stored_logical = (stored >> 7) & 1;
+            int stored_weight = stored & 0x7F;
+
+            if (stored_logical != logical) {
+              // Found a match! XOR gives zero syndrome with logical=1
+              int distance = stored_weight + size;
+              if (best_distance == 0 || distance < best_distance) {
+                best_distance = distance;
+              }
+              if (best_distance <= max_distance) {
+                pb.done();
+                return true;  // Early exit
+              }
+            } else if (size < stored_weight) {
+              // Update with smaller weight
+              it->second = static_cast<uint8_t>(size | (logical << 7));
+            }
+          } else {
+            cache[sum] = static_cast<uint8_t>(size | (logical << 7));
+          }
+
+          combo_counter[size]++;
+          pb.progress();
+          return false;
+        });
+
+    if (best_distance > 0) {
+      pb.done();
+      return best_distance;
+    }
+  }
+
+  pb.done();
+  return best_distance;
+}
+
+// DEPRECATED: Use compute_code_distance instead.
+// This function has a bug where it discards columns with duplicate signatures,
+// even if they have different logical values, causing it to miss distance-2 errors.
+//
 // logical operator returns 0 if the columns are linearly independent or always
 // result in a logical identity (only single bit logical operators are supported
 // for now)
