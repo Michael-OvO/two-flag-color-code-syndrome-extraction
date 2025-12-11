@@ -1,5 +1,5 @@
 __pycache__
-build 
+build
 *.dat
 .tmp
 .vscode
@@ -7,7 +7,12 @@ build
 *.csv
 *.csv.dist
 /circuit_diagrams
-/circuit_diagrams
 .DS_Store
-CLAUDE.md
-.DS_Store
+
+# Generated/temporary files
+verification*.txt
+debug_*.stim
+debug_*.svg
+
+# External dependencies (install separately)
+/open-wbo/
