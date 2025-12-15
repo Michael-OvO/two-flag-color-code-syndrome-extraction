@@ -597,3 +597,91 @@ TEST_F(FlagsTests, KenConfigTest)
   EXPECT_EQ(distance, 2) << "Ken's counterexample should have distance 2";
   std::cout << "=== Ken's config correctly has distance " << distance << " ===\n";
 }
+
+// ============================================================================
+// D7 Tests
+// ============================================================================
+
+// Test that effective_parity_d7 produces correct dimensions
+TEST_F(FlagsTests, D7HeffDimensionsTest)
+{
+  std::cout << "\n=== D7 H_eff Dimensions Test ===\n";
+
+  // Use default sequential ordering for all W8 stabilizers
+  std::vector<uint32_t> g8_ordering = {0, 1, 2, 3, 4, 5, 6, 7};
+  std::vector<int> flag1_gaps = {0, 1};
+  std::vector<int> flag2_gaps = {4, 5};
+
+  auto h_eff = effective_parity_d7(g8_ordering, flag1_gaps, flag2_gaps);
+
+  std::cout << "H_eff dimensions: " << h_eff.rows() << " x " << h_eff.cols() << "\n";
+
+  // Expected: 34 rows x 157 cols
+  // Rows: 15 syndromes + 18 flags + 1 logical = 34
+  // Cols: 31 data + 18 flag meas + 108 circuit faults = 157
+  ASSERT_EQ(h_eff.rows(), 34) << "Expected 34 rows (15 syn + 18 flags + 1 logical)";
+  ASSERT_EQ(h_eff.cols(), 157) << "Expected 157 cols (31 data + 18 flag + 108 circuit)";
+
+  std::cout << "=== D7 dimensions correct: 34 x 157 ===\n";
+}
+
+// Test D7 with default configuration and compute distance
+TEST_F(FlagsTests, D7DefaultConfigTest)
+{
+  std::cout << "\n=== D7 Default Config Distance Test ===\n";
+
+  // Use default sequential ordering for all W8 stabilizers
+  std::vector<uint32_t> g8_ordering = {0, 1, 2, 3, 4, 5, 6, 7};
+  std::vector<int> flag1_gaps = {0, 1};
+  std::vector<int> flag2_gaps = {4, 5};
+
+  auto h_eff = effective_parity_d7(g8_ordering, flag1_gaps, flag2_gaps);
+
+  std::cout << "H_eff dimensions: " << h_eff.rows() << " x " << h_eff.cols() << "\n";
+
+  // Convert to fixed size for compute_code_distance
+  Matrix<GF2, 34, 157> h_eff_fixed = h_eff;
+
+  // Compute distance (max_distance=8 since we're looking for d=7)
+  int distance = compute_code_distance<34, 157>(h_eff_fixed, 8, false);
+  std::cout << "D7 default config distance: " << distance << "\n";
+
+  // For now, just verify computation completes and returns a reasonable value
+  EXPECT_GE(distance, 1) << "Distance should be at least 1";
+  EXPECT_LE(distance, 7) << "Distance should be at most 7 for D7 code";
+
+  std::cout << "=== D7 default config has distance " << distance << " ===\n";
+}
+
+// Test varying W8#1 while keeping W8#2 and W8#3 at defaults
+TEST_F(FlagsTests, D7SingleW8VariationTest)
+{
+  std::cout << "\n=== D7 Single W8 Variation Test ===\n";
+
+  // Test a few different W8#1 configurations
+  std::vector<std::pair<std::vector<uint32_t>, std::string>> test_orderings = {
+      {{0, 1, 2, 3, 4, 5, 6, 7}, "sequential"},
+      {{7, 6, 5, 4, 3, 2, 1, 0}, "reversed"},
+      {{0, 2, 4, 6, 1, 3, 5, 7}, "evens-first"},
+  };
+
+  std::vector<int> flag1_gaps = {0, 1};
+  std::vector<int> flag2_gaps = {4, 5};
+
+  for (const auto& [ordering, name] : test_orderings) {
+    std::cout << "Testing W8#1 ordering: " << name << "\n";
+
+    auto h_eff = effective_parity_d7(ordering, flag1_gaps, flag2_gaps);
+
+    ASSERT_EQ(h_eff.rows(), 34) << "Dimensions should remain 34 x 157";
+    ASSERT_EQ(h_eff.cols(), 157);
+
+    Matrix<GF2, 34, 157> h_eff_fixed = h_eff;
+    int distance = compute_code_distance<34, 157>(h_eff_fixed, 8, false);
+    std::cout << "  Distance: " << distance << "\n";
+
+    EXPECT_GE(distance, 1);
+  }
+
+  std::cout << "=== D7 W8#1 variation test complete ===\n";
+}

@@ -49,6 +49,7 @@ set(SRC
     src/lib/file.h
     src/lib/flags.h
     src/lib/bare_ancilla.h
+    src/lib/code_definitions.h
 
     src/lib/progress.cpp
     src/lib/progress.h
@@ -212,7 +213,9 @@ entrypoint(offline_decode src/experiments/offline_decode.cpp)
 entrypoint(find_488_d5_logicals src/experiments/find_488_d5_logicals.cpp)
 entrypoint(lookup_tables src/experiments/lookup_tables.cpp)
 entrypoint(verify_d5_configs src/experiments/verify_d5_configs.cpp)
-entrypoint(d5_exhaustive_search src/experiments/d5_exhaustive_search.cpp)
+
+# Unified exhaustive search (replaces d5_exhaustive_search and d7_exhaustive_search)
+entrypoint(exhaustive_search src/experiments/exhaustive_search.cpp)
 
 # ###################### Test ##############################
 

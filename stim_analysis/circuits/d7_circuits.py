@@ -69,107 +69,174 @@ D7_LOGICAL_Z_QUBITS = [0, 3, 5, 9, 15, 21, 27]
 # ========================================================================================
 
 def measure_weight4_stabilizer_single_flag_d7(
-    circuit: stim.Circuit, 
-    data_qubits: List[int], 
-    ancilla: int, 
+    circuit: stim.Circuit,
+    data_qubits: List[int],
+    ancilla: int,
     flag: int,
-    gate_error_rate: float, 
+    gate_error_rate: float,
     measurement_error_rate: float,
-    stabilizer_type: str = 'X'
+    stabilizer_type: str = "X",
 ) -> None:
     """
     Measure a weight-4 stabilizer using the single-flag fault-tolerant protocol for D7.
-    Same implementation as D5 but adapted for D7 qubit indices.
+
+    The single-flag protocol can detect single-qubit errors that occur during
+    stabilizer measurement, preventing them from propagating into logical errors.
+    The flag qubit detects when an error has occurred during measurement.
+
+    Protocol Structure:
+    1. Reset ancilla and flag qubits to |0⟩
+    2. Apply basis rotation (H gate) if measuring X-type stabilizer
+    3. Entangle data qubits with ancilla using CNOT chain with flag insertions
+    4. Measure ancilla (syndrome) and flag (error detection)
+
+    CNOT Pattern for weight-4:
+    For X: A → D0, A → F, A → D1, A → D2, A → F, A → D3
+    For Z: D0 → A, F → A, D1 → A, D2 → A, F → A, D3 → A
+
+    Args:
+        circuit: Quantum circuit to append operations to
+        data_qubits: List of 4 data qubits participating in this stabilizer
+        ancilla: Ancilla qubit for syndrome measurement
+        flag: Flag qubit for error detection
+        gate_error_rate: Probability of gate errors during CNOTs
+        measurement_error_rate: Probability of measurement readout errors
+        stabilizer_type: 'X' for X-type stabilizer, 'Z' for Z-type stabilizer
+
+    Returns:
+        None (modifies circuit in-place)
+
+    Measurements Generated:
+        - ancilla measurement (syndrome bit)
+        - flag measurement (error detection bit)
     """
     assert len(data_qubits) == 4, f"Expected 4 data qubits, got {len(data_qubits)}"
-    
+
     # Reset qubits
     reset_with_noise(circuit, ancilla, gate_error_rate)
     reset_with_noise(circuit, flag, gate_error_rate)
-    
-    if stabilizer_type == 'X':
+
+    if stabilizer_type == "X":
         # For X stabilizer, apply H to ancilla
         hadamard_with_noise(circuit, ancilla, gate_error_rate)
-        
-        # X stabilizer flag protocol: data is control for CNOTs to ancilla (unified direction)
-        cnot_with_noise(circuit, data_qubits[0], ancilla, gate_error_rate)
-        cnot_with_noise(circuit, flag, ancilla, gate_error_rate)
-        cnot_with_noise(circuit, data_qubits[1], ancilla, gate_error_rate)
-        cnot_with_noise(circuit, data_qubits[2], ancilla, gate_error_rate)
-        cnot_with_noise(circuit, flag, ancilla, gate_error_rate)
-        cnot_with_noise(circuit, data_qubits[3], ancilla, gate_error_rate)
-        
+
+        # X stabilizer flag protocol: ancilla controls CNOTs to data/flag
+        cnot_with_noise(circuit, ancilla, data_qubits[0], gate_error_rate)
+        cnot_with_noise(circuit, ancilla, flag, gate_error_rate)
+        cnot_with_noise(circuit, ancilla, data_qubits[1], gate_error_rate)
+        cnot_with_noise(circuit, ancilla, data_qubits[2], gate_error_rate)
+        cnot_with_noise(circuit, ancilla, flag, gate_error_rate)
+        cnot_with_noise(circuit, ancilla, data_qubits[3], gate_error_rate)
+
         # Final H on ancilla
         hadamard_with_noise(circuit, ancilla, gate_error_rate)
     else:  # Z stabilizer
         # For Z stabilizer, apply H to flag
         hadamard_with_noise(circuit, flag, gate_error_rate)
-        
-        # Z stabilizer flag protocol: data is control for CNOTs to ancilla
+
+        # Z stabilizer flag protocol: data/flag control CNOTs to ancilla
         cnot_with_noise(circuit, data_qubits[0], ancilla, gate_error_rate)
         cnot_with_noise(circuit, flag, ancilla, gate_error_rate)
         cnot_with_noise(circuit, data_qubits[1], ancilla, gate_error_rate)
         cnot_with_noise(circuit, data_qubits[2], ancilla, gate_error_rate)
         cnot_with_noise(circuit, flag, ancilla, gate_error_rate)
         cnot_with_noise(circuit, data_qubits[3], ancilla, gate_error_rate)
-        
+
         # Final H on flag
         hadamard_with_noise(circuit, flag, gate_error_rate)
-    
+
     # Measurements: always ancilla first, then flag
     measure_with_noise(circuit, ancilla, measurement_error_rate)
     measure_with_noise(circuit, flag, measurement_error_rate)
 
 
 def measure_weight8_stabilizer_2flag_d7(
-    circuit: stim.Circuit, 
-    data_qubits: List[int], 
-    ancilla: int, 
-    flag1: int, 
+    circuit: stim.Circuit,
+    data_qubits: List[int],
+    ancilla: int,
+    flag1: int,
     flag2: int,
-    gate_error_rate: float, 
+    gate_error_rate: float,
     measurement_error_rate: float,
-    stabilizer_type: str = 'X'
+    stabilizer_type: str = "X",
 ) -> None:
     """
     Measure a weight-8 stabilizer using the 2-flag fault-tolerant protocol for D7.
-    Uses the same CNOT pattern as D5 implementation.
+
+    For higher-weight stabilizers, multiple flag qubits are needed to achieve
+    fault-tolerance. The 2-flag protocol uses two flag qubits strategically
+    placed within the CNOT sequence to detect errors that could propagate
+    to logical errors.
+
+    Protocol Structure:
+    1. Reset ancilla and both flag qubits to |0⟩
+    2. Apply basis rotation if measuring X-type stabilizer
+    3. Execute CNOT sequence with strategic flag placements
+    4. Measure ancilla and both flags
+
+    CNOT Pattern for weight-8 (2-flag):
+    For X: A → D0, A → F1, A → D1, A → D2, A → F2, A → D3,
+           A → D4, A → D5, A → F1, A → D6, A → F2, A → D7
+    For Z: D0 → A, F1 → A, D1 → A, D2 → A, F2 → A, D3 → A,
+           D4 → A, D5 → A, F1 → A, D6 → A, F2 → A, D7 → A
+
+    Flag Placement Strategy:
+    - Flag1: Early detection after D0, late detection after D5
+    - Flag2: Mid-sequence detection after D2, late detection after D6
+    - This pattern ensures comprehensive error detection coverage
+
+    Args:
+        circuit: Quantum circuit to append operations to
+        data_qubits: List of 8 data qubits participating in this stabilizer
+        ancilla: Ancilla qubit for syndrome measurement
+        flag1: First flag qubit for error detection
+        flag2: Second flag qubit for error detection
+        gate_error_rate: Probability of gate errors during CNOTs
+        measurement_error_rate: Probability of measurement readout errors
+        stabilizer_type: 'X' for X-type stabilizer, 'Z' for Z-type stabilizer
+
+    Returns:
+        None (modifies circuit in-place)
+
+    Measurements Generated:
+        - ancilla measurement (syndrome bit)
+        - flag1 measurement (error detection bit)
+        - flag2 measurement (error detection bit)
     """
     assert len(data_qubits) == 8, f"Expected 8 data qubits, got {len(data_qubits)}"
-    
+
     # Reset ancilla
     reset_with_noise(circuit, ancilla, gate_error_rate)
-    
+
     # Reset and prepare flags
     reset_with_noise(circuit, flag1, gate_error_rate)
     reset_with_noise(circuit, flag2, gate_error_rate)
-    
-    if stabilizer_type == 'X':
+
+    if stabilizer_type == "X":
         # For X stabilizer, apply H to ancilla
         hadamard_with_noise(circuit, ancilla, gate_error_rate)
-        
-        # X stabilizer pattern: data/flags control CNOTs to ancilla (unified direction)
-        # Default flag positions: [1, 5, 3, 7] -> flag1 after pos 1,5 and flag2 after pos 3,7
-        cnot_with_noise(circuit, data_qubits[0], ancilla, gate_error_rate)
-        cnot_with_noise(circuit, flag1, ancilla, gate_error_rate)  # After D0
-        cnot_with_noise(circuit, data_qubits[1], ancilla, gate_error_rate)
-        cnot_with_noise(circuit, data_qubits[2], ancilla, gate_error_rate)
-        cnot_with_noise(circuit, flag2, ancilla, gate_error_rate)  # After D2
-        cnot_with_noise(circuit, data_qubits[3], ancilla, gate_error_rate)
-        cnot_with_noise(circuit, data_qubits[4], ancilla, gate_error_rate)
-        cnot_with_noise(circuit, data_qubits[5], ancilla, gate_error_rate)
-        cnot_with_noise(circuit, flag1, ancilla, gate_error_rate)  # After D5
-        cnot_with_noise(circuit, data_qubits[6], ancilla, gate_error_rate)
-        cnot_with_noise(circuit, flag2, ancilla, gate_error_rate)  # After D6
-        cnot_with_noise(circuit, data_qubits[7], ancilla, gate_error_rate)
-        
+
+        # X stabilizer pattern: ancilla controls CNOTs to data/flags
+        cnot_with_noise(circuit, ancilla, data_qubits[0], gate_error_rate)
+        cnot_with_noise(circuit, ancilla, flag1, gate_error_rate)  # After D0
+        cnot_with_noise(circuit, ancilla, data_qubits[1], gate_error_rate)
+        cnot_with_noise(circuit, ancilla, data_qubits[2], gate_error_rate)
+        cnot_with_noise(circuit, ancilla, flag2, gate_error_rate)  # After D2
+        cnot_with_noise(circuit, ancilla, data_qubits[3], gate_error_rate)
+        cnot_with_noise(circuit, ancilla, data_qubits[4], gate_error_rate)
+        cnot_with_noise(circuit, ancilla, data_qubits[5], gate_error_rate)
+        cnot_with_noise(circuit, ancilla, flag1, gate_error_rate)  # After D5
+        cnot_with_noise(circuit, ancilla, data_qubits[6], gate_error_rate)
+        cnot_with_noise(circuit, ancilla, flag2, gate_error_rate)  # After D6
+        cnot_with_noise(circuit, ancilla, data_qubits[7], gate_error_rate)
+
         # Final H on ancilla
         hadamard_with_noise(circuit, ancilla, gate_error_rate)
     else:  # Z stabilizer
         # For Z stabilizer, apply H to flags
         hadamard_with_noise(circuit, flag1, gate_error_rate)
         hadamard_with_noise(circuit, flag2, gate_error_rate)
-        
+
         # Z stabilizer pattern: data/flags control CNOTs to ancilla
         cnot_with_noise(circuit, data_qubits[0], ancilla, gate_error_rate)
         cnot_with_noise(circuit, flag1, ancilla, gate_error_rate)  # After D0
@@ -183,11 +250,11 @@ def measure_weight8_stabilizer_2flag_d7(
         cnot_with_noise(circuit, data_qubits[6], ancilla, gate_error_rate)
         cnot_with_noise(circuit, flag2, ancilla, gate_error_rate)  # After D6
         cnot_with_noise(circuit, data_qubits[7], ancilla, gate_error_rate)
-        
+
         # Final H on flags
         hadamard_with_noise(circuit, flag1, gate_error_rate)
         hadamard_with_noise(circuit, flag2, gate_error_rate)
-    
+
     # Measurements: always ancilla first, then flags
     measure_with_noise(circuit, ancilla, measurement_error_rate)
     measure_with_noise(circuit, flag1, measurement_error_rate)
@@ -195,53 +262,89 @@ def measure_weight8_stabilizer_2flag_d7(
 
 
 def measure_weight8_stabilizer_flexible_d7(
-    circuit: stim.Circuit, 
-    data_qubits: List[int], 
-    ancilla: int, 
-    flag1: int, 
+    circuit: stim.Circuit,
+    data_qubits: List[int],
+    ancilla: int,
+    flag1: int,
     flag2: int,
-    gate_error_rate: float, 
+    gate_error_rate: float,
     measurement_error_rate: float,
-    stabilizer_type: str = 'X',
-    flag_positions: List[int] = [1, 5, 3, 7]  # [flag1_after_D1, flag1_after_D5, flag2_after_D3, flag2_after_D7]
+    stabilizer_type: str = "X",
+    flag_positions: List[int] = [0, 5, 2, 6],  # [flag1_after_D0, flag1_after_D5, flag2_after_D2, flag2_after_D6]
 ) -> None:
     """
     Measure weight-8 stabilizer with flexible flag placement for D7.
-    flag_positions: [pos1, pos2, pos3, pos4] where flag1 appears after pos1,pos2 and flag2 after pos3,pos4
+
+    This function allows configurable flag positions for exploring different
+    fault-tolerant measurement strategies. The flag positions specify after
+    which data qubit index each flag CNOT is inserted.
+
+    CNOT Pattern (configurable):
+    For X: A → D[i], A → F (at configured positions)
+    For Z: D[i] → A, F → A (at configured positions)
+
+    Args:
+        circuit: Quantum circuit to append operations to
+        data_qubits: List of 8 data qubits participating in this stabilizer
+        ancilla: Ancilla qubit for syndrome measurement
+        flag1: First flag qubit for error detection
+        flag2: Second flag qubit for error detection
+        gate_error_rate: Probability of gate errors during CNOTs
+        measurement_error_rate: Probability of measurement readout errors
+        stabilizer_type: 'X' for X-type stabilizer, 'Z' for Z-type stabilizer
+        flag_positions: [pos1, pos2, pos3, pos4] where flag1 appears after pos1,pos2
+                       and flag2 after pos3,pos4
+
+    Returns:
+        None (modifies circuit in-place)
+
+    Measurements Generated:
+        - ancilla measurement (syndrome bit)
+        - flag1 measurement (error detection bit)
+        - flag2 measurement (error detection bit)
     """
     # Reset qubits
     reset_with_noise(circuit, ancilla, gate_error_rate)
     reset_with_noise(circuit, flag1, gate_error_rate)
     reset_with_noise(circuit, flag2, gate_error_rate)
-    
+
     # Setup for X or Z stabilizer
-    if stabilizer_type == 'X':
+    if stabilizer_type == "X":
         hadamard_with_noise(circuit, ancilla, gate_error_rate)
     else:  # Z stabilizer
         hadamard_with_noise(circuit, flag1, gate_error_rate)
         hadamard_with_noise(circuit, flag2, gate_error_rate)
-    
+
     # Apply CNOTs with flags at specified positions
     flag1_positions = set(flag_positions[:2])
     flag2_positions = set(flag_positions[2:])
-    
+
     for i in range(8):
-        # Data qubit CNOT
-        cnot_with_noise(circuit, data_qubits[i], ancilla, gate_error_rate)
-        
+        # Data qubit CNOT - direction depends on stabilizer type
+        if stabilizer_type == "X":
+            cnot_with_noise(circuit, ancilla, data_qubits[i], gate_error_rate)
+        else:
+            cnot_with_noise(circuit, data_qubits[i], ancilla, gate_error_rate)
+
         # Check if we need to insert flags after this data qubit
         if i in flag1_positions:
-            cnot_with_noise(circuit, flag1, ancilla, gate_error_rate)
+            if stabilizer_type == "X":
+                cnot_with_noise(circuit, ancilla, flag1, gate_error_rate)
+            else:
+                cnot_with_noise(circuit, flag1, ancilla, gate_error_rate)
         if i in flag2_positions:
-            cnot_with_noise(circuit, flag2, ancilla, gate_error_rate)
-    
+            if stabilizer_type == "X":
+                cnot_with_noise(circuit, ancilla, flag2, gate_error_rate)
+            else:
+                cnot_with_noise(circuit, flag2, ancilla, gate_error_rate)
+
     # Finish X or Z stabilizer
-    if stabilizer_type == 'X':
+    if stabilizer_type == "X":
         hadamard_with_noise(circuit, ancilla, gate_error_rate)
     else:  # Z stabilizer
         hadamard_with_noise(circuit, flag1, gate_error_rate)
         hadamard_with_noise(circuit, flag2, gate_error_rate)
-    
+
     # Measure all qubits
     measure_with_noise(circuit, ancilla, measurement_error_rate)
     measure_with_noise(circuit, flag1, measurement_error_rate)
@@ -292,28 +395,28 @@ def create_d7_circuit_level_2flag(
         ancilla = D7_ANCILLA_QUBITS[i]
         flag = D7_FLAG_QUBITS[i]
         x_qubits = D7_X_STABILIZERS[i]
-        measure_weight4_stabilizer_single_flag_d7(circuit, x_qubits, ancilla, flag, 0.0, 0.0, 'X')
-    
+        measure_weight4_stabilizer_single_flag_d7(circuit, x_qubits, ancilla, flag, 0.0, 0.0, "X")
+
     for i in weight8_indices:
         ancilla = D7_ANCILLA_QUBITS[i]
         flag1 = D7_FLAG_QUBITS[i * 2]
         flag2 = D7_FLAG_QUBITS[i * 2 + 1]
         x_qubits = D7_X_STABILIZERS[i]
-        measure_weight8_stabilizer_2flag_d7(circuit, x_qubits, ancilla, flag1, flag2, 0.0, 0.0, 'X')
-    
+        measure_weight8_stabilizer_2flag_d7(circuit, x_qubits, ancilla, flag1, flag2, 0.0, 0.0, "X")
+
     # Z stabilizers
     for i in weight4_indices:
         ancilla = D7_ANCILLA_QUBITS[i]
         flag = D7_FLAG_QUBITS[i]
         z_qubits = D7_Z_STABILIZERS[i]
-        measure_weight4_stabilizer_single_flag_d7(circuit, z_qubits, ancilla, flag, 0.0, 0.0, 'Z')
-    
+        measure_weight4_stabilizer_single_flag_d7(circuit, z_qubits, ancilla, flag, 0.0, 0.0, "Z")
+
     for i in weight8_indices:
         ancilla = D7_ANCILLA_QUBITS[i]
         flag1 = D7_FLAG_QUBITS[i * 2]
         flag2 = D7_FLAG_QUBITS[i * 2 + 1]
         z_qubits = D7_Z_STABILIZERS[i]
-        measure_weight8_stabilizer_2flag_d7(circuit, z_qubits, ancilla, flag1, flag2, 0.0, 0.0, 'Z')
+        measure_weight8_stabilizer_2flag_d7(circuit, z_qubits, ancilla, flag1, flag2, 0.0, 0.0, "Z")
     
     circuit.append("TICK")
 
@@ -339,31 +442,35 @@ def create_d7_circuit_level_2flag(
         ancilla = D7_ANCILLA_QUBITS[i]
         flag = D7_FLAG_QUBITS[i]
         x_qubits = D7_X_STABILIZERS[i]
-        measure_weight4_stabilizer_single_flag_d7(circuit, x_qubits, ancilla, flag, 
-                                                error_rate, measurement_error_rate, 'X')
-    
+        measure_weight4_stabilizer_single_flag_d7(
+            circuit, x_qubits, ancilla, flag, error_rate, measurement_error_rate, "X"
+        )
+
     for i in weight8_indices:
         ancilla = D7_ANCILLA_QUBITS[i]
         flag1 = D7_FLAG_QUBITS[i * 2]
         flag2 = D7_FLAG_QUBITS[i * 2 + 1]
         x_qubits = D7_X_STABILIZERS[i]
-        measure_weight8_stabilizer_2flag_d7(circuit, x_qubits, ancilla, flag1, flag2, 
-                                          error_rate, measurement_error_rate, 'X')
-    
+        measure_weight8_stabilizer_2flag_d7(
+            circuit, x_qubits, ancilla, flag1, flag2, error_rate, measurement_error_rate, "X"
+        )
+
     for i in weight4_indices:
         ancilla = D7_ANCILLA_QUBITS[i]
         flag = D7_FLAG_QUBITS[i]
         z_qubits = D7_Z_STABILIZERS[i]
-        measure_weight4_stabilizer_single_flag_d7(circuit, z_qubits, ancilla, flag, 
-                                                error_rate, measurement_error_rate, 'Z')
-    
+        measure_weight4_stabilizer_single_flag_d7(
+            circuit, z_qubits, ancilla, flag, error_rate, measurement_error_rate, "Z"
+        )
+
     for i in weight8_indices:
         ancilla = D7_ANCILLA_QUBITS[i]
         flag1 = D7_FLAG_QUBITS[i * 2]
         flag2 = D7_FLAG_QUBITS[i * 2 + 1]
         z_qubits = D7_Z_STABILIZERS[i]
-        measure_weight8_stabilizer_2flag_d7(circuit, z_qubits, ancilla, flag1, flag2, 
-                                          error_rate, measurement_error_rate, 'Z')
+        measure_weight8_stabilizer_2flag_d7(
+            circuit, z_qubits, ancilla, flag1, flag2, error_rate, measurement_error_rate, "Z"
+        )
     
     # Add detectors
     # Total measurements per round: 11×2 + 4×3 = 34 for X, 34 for Z = 68 total
@@ -387,27 +494,27 @@ def create_d7_circuit_level_2flag(
         ancilla = D7_ANCILLA_QUBITS[i]
         flag = D7_FLAG_QUBITS[i]
         x_qubits = D7_X_STABILIZERS[i]
-        measure_weight4_stabilizer_single_flag_d7(circuit, x_qubits, ancilla, flag, 0.0, 0.0, 'X')
-    
+        measure_weight4_stabilizer_single_flag_d7(circuit, x_qubits, ancilla, flag, 0.0, 0.0, "X")
+
     for i in weight8_indices:
         ancilla = D7_ANCILLA_QUBITS[i]
         flag1 = D7_FLAG_QUBITS[i * 2]
         flag2 = D7_FLAG_QUBITS[i * 2 + 1]
         x_qubits = D7_X_STABILIZERS[i]
-        measure_weight8_stabilizer_2flag_d7(circuit, x_qubits, ancilla, flag1, flag2, 0.0, 0.0, 'X')
-    
+        measure_weight8_stabilizer_2flag_d7(circuit, x_qubits, ancilla, flag1, flag2, 0.0, 0.0, "X")
+
     for i in weight4_indices:
         ancilla = D7_ANCILLA_QUBITS[i]
         flag = D7_FLAG_QUBITS[i]
         z_qubits = D7_Z_STABILIZERS[i]
-        measure_weight4_stabilizer_single_flag_d7(circuit, z_qubits, ancilla, flag, 0.0, 0.0, 'Z')
-    
+        measure_weight4_stabilizer_single_flag_d7(circuit, z_qubits, ancilla, flag, 0.0, 0.0, "Z")
+
     for i in weight8_indices:
         ancilla = D7_ANCILLA_QUBITS[i]
         flag1 = D7_FLAG_QUBITS[i * 2]
         flag2 = D7_FLAG_QUBITS[i * 2 + 1]
         z_qubits = D7_Z_STABILIZERS[i]
-        measure_weight8_stabilizer_2flag_d7(circuit, z_qubits, ancilla, flag1, flag2, 0.0, 0.0, 'Z')
+        measure_weight8_stabilizer_2flag_d7(circuit, z_qubits, ancilla, flag1, flag2, 0.0, 0.0, "Z")
     
     # Add detectors comparing rounds 2 and 3
     for i in range(total_measurements):
@@ -434,30 +541,38 @@ def create_d7_circuit_level_2flag(
 # FLAG PERMUTATION TESTING FRAMEWORK
 # ========================================================================================
 
-def create_circuit_with_flag_positions_d7(flag_positions: List[int], 
-                                         error_rate: float = 0.001) -> stim.Circuit:
+def create_circuit_with_flag_positions_d7(
+    flag_positions: List[int], error_rate: float = 0.001
+) -> stim.Circuit:
     """Create a D7 circuit with custom flag positions for weight-8 stabilizers."""
-    
+
     # Store original function
-    original_func = globals().get('measure_weight8_stabilizer_2flag_d7')
-    
-    def custom_measure(circuit, data_qubits, ancilla, flag1, flag2, 
-                      gate_error_rate, measurement_error_rate, stabilizer_type):
+    original_func = globals().get("measure_weight8_stabilizer_2flag_d7")
+
+    def custom_measure(
+        circuit, data_qubits, ancilla, flag1, flag2, gate_error_rate, measurement_error_rate, stabilizer_type
+    ):
         return measure_weight8_stabilizer_flexible_d7(
-            circuit, data_qubits, ancilla, flag1, flag2,
-            gate_error_rate, measurement_error_rate, stabilizer_type,
-            flag_positions=flag_positions
+            circuit,
+            data_qubits,
+            ancilla,
+            flag1,
+            flag2,
+            gate_error_rate,
+            measurement_error_rate,
+            stabilizer_type,
+            flag_positions=flag_positions,
         )
-    
+
     # Temporarily replace the function
-    globals()['measure_weight8_stabilizer_2flag_d7'] = custom_measure
-    
+    globals()["measure_weight8_stabilizer_2flag_d7"] = custom_measure
+
     try:
         circuit = create_d7_circuit_level_2flag(error_rate, measurement_error=True, initial_observable=False)
     finally:
         # Restore original function
-        globals()['measure_weight8_stabilizer_2flag_d7'] = original_func
-    
+        globals()["measure_weight8_stabilizer_2flag_d7"] = original_func
+
     return circuit
 
 

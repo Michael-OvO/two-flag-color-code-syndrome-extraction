@@ -1,0 +1,64 @@
+#!/bin/bash
+#SBATCH --job-name=exhaustive_search
+#SBATCH --array=0-399
+#SBATCH --mem=16G
+#SBATCH --time=48:00:00
+#SBATCH --output=logs/search_%A_%a.out
+#SBATCH --error=logs/search_%A_%a.err
+
+# Unified Exhaustive Search SLURM Script
+# Usage:
+#   sbatch --export=DISTANCE=5,OUTPUT_DIR=/path/to/results scripts/slurm_exhaustive_search.sh
+#   sbatch --export=DISTANCE=7,OUTPUT_DIR=/path/to/results scripts/slurm_exhaustive_search.sh
+#
+# Or edit defaults below and run:
+#   sbatch scripts/slurm_exhaustive_search.sh
+
+# Configuration (can be overridden via --export)
+DISTANCE=${DISTANCE:-7}
+OUTPUT_DIR=${OUTPUT_DIR:-./results_d${DISTANCE}}
+TOTAL_JOBS=${TOTAL_JOBS:-400}
+PROGRESS_INTERVAL=${PROGRESS_INTERVAL:-5000}
+
+# Paths
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
+EXECUTABLE="${PROJECT_DIR}/build/exhaustive_search"
+
+echo "========================================"
+echo "Exhaustive Search - Job ${SLURM_ARRAY_TASK_ID}/${TOTAL_JOBS}"
+echo "========================================"
+echo "Distance: ${DISTANCE}"
+echo "Output dir: ${OUTPUT_DIR}"
+echo "Executable: ${EXECUTABLE}"
+echo "Start time: $(date)"
+echo ""
+
+# Check executable exists
+if [ ! -f "$EXECUTABLE" ]; then
+    echo "ERROR: Executable not found at ${EXECUTABLE}"
+    echo "Run 'cmake --build build' first"
+    exit 1
+fi
+
+# Create output directory
+mkdir -p "$OUTPUT_DIR"
+mkdir -p "$(dirname "$0")/../logs"
+
+# Run the search
+"$EXECUTABLE" \
+    --distance "$DISTANCE" \
+    --job-id "$SLURM_ARRAY_TASK_ID" \
+    --total-jobs "$TOTAL_JOBS" \
+    --output-dir "$OUTPUT_DIR" \
+    --progress-interval "$PROGRESS_INTERVAL"
+
+EXIT_CODE=$?
+
+echo ""
+echo "========================================"
+echo "End time: $(date)"
+echo "Exit code: ${EXIT_CODE}"
+echo "========================================"
+
+exit $EXIT_CODE
