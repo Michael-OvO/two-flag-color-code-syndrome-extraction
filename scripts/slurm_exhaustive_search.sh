@@ -1,7 +1,7 @@
 #!/bin/bash
 #SBATCH --job-name=exhaustive_search
 #SBATCH --array=0-399
-#SBATCH --mem=16G
+#SBATCH --mem=8G
 #SBATCH --time=48:00:00
 #SBATCH --output=/hpc/group/brownlab/jw927/logs/search_%A_%a.out
 #SBATCH --error=/hpc/group/brownlab/jw927/logs/search_%A_%a.err
