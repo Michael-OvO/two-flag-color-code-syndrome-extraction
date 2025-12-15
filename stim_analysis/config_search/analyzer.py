@@ -151,18 +151,20 @@ def find_duplicates(df: pd.DataFrame) -> Dict:
     Returns:
         Dict with duplicate analysis
     """
+    # Convert all columns to strings for duplicate checking (handles list columns)
+    df_str = df.copy()
+    for col in df_str.columns:
+        if df_str[col].dtype == object:
+            df_str[col] = df_str[col].astype(str)
+
     # Check for exact row duplicates
-    n_exact_dups = df.duplicated().sum()
+    n_exact_dups = df_str.duplicated().sum()
 
     # Check for config duplicates (same flags+cnot, different job_id)
     config_cols = ["flag1_gaps", "flag2_gaps", "cnot_order", "twist_gap"]
     available_cols = [c for c in config_cols if c in df.columns]
 
     if available_cols:
-        # Convert to strings for comparison
-        df_str = df.copy()
-        for col in available_cols:
-            df_str[col] = df_str[col].astype(str)
         n_config_dups = df_str.duplicated(subset=available_cols).sum()
     else:
         n_config_dups = 0
@@ -170,7 +172,7 @@ def find_duplicates(df: pd.DataFrame) -> Dict:
     # Check for config_index duplicates
     n_index_dups = 0
     if "config_index" in df.columns:
-        n_index_dups = df.duplicated(subset=["config_index"]).sum()
+        n_index_dups = df_str.duplicated(subset=["config_index"]).sum()
 
     return {
         "exact_row_duplicates": int(n_exact_dups),
