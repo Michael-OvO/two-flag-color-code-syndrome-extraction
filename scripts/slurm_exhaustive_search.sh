@@ -3,8 +3,8 @@
 #SBATCH --array=0-399
 #SBATCH --mem=16G
 #SBATCH --time=48:00:00
-#SBATCH --output=logs/search_%A_%a.out
-#SBATCH --error=logs/search_%A_%a.err
+#SBATCH --output=/hpc/group/brownlab/jw927/logs/search_%A_%a.out
+#SBATCH --error=/hpc/group/brownlab/jw927/logs/search_%A_%a.err
 
 # Unified Exhaustive Search SLURM Script
 # Usage:
@@ -20,9 +20,8 @@ OUTPUT_DIR=${OUTPUT_DIR:-./results_d${DISTANCE}}
 TOTAL_JOBS=${TOTAL_JOBS:-400}
 PROGRESS_INTERVAL=${PROGRESS_INTERVAL:-5000}
 
-# Paths
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
+# Paths - hardcoded for SLURM (script gets copied to /var/spool/slurmd/)
+PROJECT_DIR="/hpc/group/brownlab/jw927/proj/concatenated_steane-main"
 EXECUTABLE="${PROJECT_DIR}/build/exhaustive_search"
 
 echo "========================================"
@@ -43,7 +42,6 @@ fi
 
 # Create output directory
 mkdir -p "$OUTPUT_DIR"
-mkdir -p "$(dirname "$0")/../logs"
 
 # Run the search
 "$EXECUTABLE" \
