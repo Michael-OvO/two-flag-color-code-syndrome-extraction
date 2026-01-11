@@ -1,6 +1,6 @@
 // Code Definitions - Centralized distance-specific constants
 // This file defines configuration structs for different code distances (D5, D7, D9)
-// Used by exhaustive search and other experiments for compile-time template parameters.
+// Used by config_search and other experiments for compile-time template parameters.
 
 #ifndef STEANE_CODE_DEFINITIONS_H
 #define STEANE_CODE_DEFINITIONS_H

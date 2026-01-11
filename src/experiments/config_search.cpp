@@ -341,7 +341,7 @@ int main(int argc, char **argv) {
     TCLAP::ValueArg<int> jobIdArg("j", "job-id",
                                   "SLURM job ID (0 to total-jobs-1)", true, 0, "int");
     TCLAP::ValueArg<int> totalJobsArg("t", "total-jobs",
-                                      "Total number of SLURM jobs", false, 800, "int");
+                                      "Total number of SLURM jobs", false, 400, "int");
     TCLAP::ValueArg<string> outputDirArg("o", "output-dir",
                                          "Output directory for CSV files", false, ".", "string");
     TCLAP::ValueArg<int> progressIntervalArg("p", "progress-interval",

@@ -1,7 +1,7 @@
 """
 Configuration Analysis Functions
 
-Provides statistical analysis of exhaustive search results including:
+Provides statistical analysis of configuration search results including:
 - Flag pattern analysis
 - CNOT ordering analysis
 - Twist distribution

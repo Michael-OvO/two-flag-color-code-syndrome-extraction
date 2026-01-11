@@ -135,8 +135,8 @@ Examples:
                               help="Directory containing job CSV files")
     merge_parser.add_argument("-o", "--output", required=True,
                               help="Output merged CSV path")
-    merge_parser.add_argument("-t", "--total-jobs", type=int, default=800,
-                              help="Expected number of jobs (default: 800)")
+    merge_parser.add_argument("-t", "--total-jobs", type=int, default=400,
+                              help="Expected number of jobs (default: 400)")
     merge_parser.add_argument("--no-validate", action="store_true",
                               help="Skip validation of job completeness")
     merge_parser.add_argument("--stats", action="store_true",
