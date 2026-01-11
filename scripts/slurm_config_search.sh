@@ -1,18 +1,18 @@
 #!/bin/bash
-#SBATCH --job-name=exhaustive_search
+#SBATCH --job-name=config_search
 #SBATCH --array=0-399
 #SBATCH --mem=8G
 #SBATCH --time=48:00:00
 #SBATCH --output=/hpc/group/brownlab/jw927/logs/search_%A_%a.out
 #SBATCH --error=/hpc/group/brownlab/jw927/logs/search_%A_%a.err
 
-# Unified Exhaustive Search SLURM Script
+# Configuration Search SLURM Script
 # Usage:
-#   sbatch --export=DISTANCE=5,OUTPUT_DIR=/path/to/results scripts/slurm_exhaustive_search.sh
-#   sbatch --export=DISTANCE=7,OUTPUT_DIR=/path/to/results scripts/slurm_exhaustive_search.sh
+#   sbatch --export=DISTANCE=5,OUTPUT_DIR=/path/to/results scripts/slurm_config_search.sh
+#   sbatch --export=DISTANCE=7,OUTPUT_DIR=/path/to/results scripts/slurm_config_search.sh
 #
 # Or edit defaults below and run:
-#   sbatch scripts/slurm_exhaustive_search.sh
+#   sbatch scripts/slurm_config_search.sh
 
 # Configuration (can be overridden via --export)
 DISTANCE=${DISTANCE:-7}
@@ -22,10 +22,10 @@ PROGRESS_INTERVAL=${PROGRESS_INTERVAL:-5000}
 
 # Paths - hardcoded for SLURM (script gets copied to /var/spool/slurmd/)
 PROJECT_DIR="/hpc/group/brownlab/jw927/proj/concatenated_steane-main"
-EXECUTABLE="${PROJECT_DIR}/build/exhaustive_search"
+EXECUTABLE="${PROJECT_DIR}/build/config_search"
 
 echo "========================================"
-echo "Exhaustive Search - Job ${SLURM_ARRAY_TASK_ID}/${TOTAL_JOBS}"
+echo "Config Search - Job ${SLURM_ARRAY_TASK_ID}/${TOTAL_JOBS}"
 echo "========================================"
 echo "Distance: ${DISTANCE}"
 echo "Output dir: ${OUTPUT_DIR}"

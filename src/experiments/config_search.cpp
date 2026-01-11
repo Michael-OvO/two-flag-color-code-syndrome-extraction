@@ -1,5 +1,5 @@
-// Unified Exhaustive Search - C++ Implementation
-// Exhaustively enumerates CNOT+flag configurations for concatenated Steane codes.
+// Configuration Search - C++ Implementation
+// Enumerates CNOT+flag configurations for concatenated Steane codes.
 // Supports multiple code distances (D5, D7) via --distance parameter.
 //
 // Configuration space (same for all distances):
@@ -8,11 +8,11 @@
 // - Total: 28,788,480 configurations
 //
 // Usage:
-//   ./exhaustive_search --distance 5 --job-id 0 --total-jobs 800 --output-dir /path/to/results
-//   ./exhaustive_search --distance 7 --job-id 0 --total-jobs 800 --output-dir /path/to/results
+//   ./config_search --distance 5 --job-id 0 --total-jobs 400 --output-dir /path/to/results
+//   ./config_search --distance 7 --job-id 0 --total-jobs 400 --output-dir /path/to/results
 //
 // For SLURM:
-//   ./exhaustive_search --distance 7 --job-id $SLURM_ARRAY_TASK_ID --total-jobs 800 \
+//   ./config_search --distance 7 --job-id $SLURM_ARRAY_TASK_ID --total-jobs 400 \
 //       --output-dir /hpc/group/brownlab/results
 
 #include "../lib/code_definitions.h"
@@ -219,11 +219,11 @@ string format_duration(double seconds) {
 }
 
 // ============================================================================
-// TEMPLATED EXHAUSTIVE SEARCH
+// TEMPLATED CONFIGURATION SEARCH
 // ============================================================================
 
 template <typename CodeConfig>
-int run_exhaustive_search(int job_id, int total_jobs, const string &output_dir,
+int run_config_search(int job_id, int total_jobs, const string &output_dir,
                           int progress_interval) {
   // Generate all flag pair configurations
   cout << "Generating configuration space...\n";
@@ -240,7 +240,7 @@ int run_exhaustive_search(int job_id, int total_jobs, const string &output_dir,
   auto range = get_job_range(job_id, total_jobs);
 
   cout << "================================================================\n";
-  cout << CodeConfig::NAME << " EXHAUSTIVE SEARCH - Job " << job_id
+  cout << CodeConfig::NAME << " CONFIG SEARCH - Job " << job_id
        << "/" << total_jobs << "\n";
   cout << "================================================================\n";
   cout << "Config range: " << range.start << " to " << range.end << "\n";
@@ -334,7 +334,7 @@ int run_exhaustive_search(int job_id, int total_jobs, const string &output_dir,
 
 int main(int argc, char **argv) {
   try {
-    TCLAP::CmdLine cmd("Unified Exhaustive Search - Concatenated Steane Codes", ' ', "2.0");
+    TCLAP::CmdLine cmd("Configuration Search - Concatenated Steane Codes", ' ', "2.0");
 
     TCLAP::ValueArg<int> distanceArg("d", "distance",
                                      "Code distance (5 or 7)", true, 5, "int");
@@ -370,9 +370,9 @@ int main(int argc, char **argv) {
     // Dispatch to appropriate template instantiation
     switch (distance) {
       case 5:
-        return run_exhaustive_search<D5Config>(job_id, total_jobs, output_dir, progress_interval);
+        return run_config_search<D5Config>(job_id, total_jobs, output_dir, progress_interval);
       case 7:
-        return run_exhaustive_search<D7Config>(job_id, total_jobs, output_dir, progress_interval);
+        return run_config_search<D7Config>(job_id, total_jobs, output_dir, progress_interval);
       default:
         cerr << "Error: Unsupported distance " << distance << ". Supported: 5, 7\n";
         return 1;

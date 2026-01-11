@@ -214,8 +214,8 @@ entrypoint(find_488_d5_logicals src/experiments/find_488_d5_logicals.cpp)
 entrypoint(lookup_tables src/experiments/lookup_tables.cpp)
 entrypoint(verify_d5_configs src/experiments/verify_d5_configs.cpp)
 
-# Unified exhaustive search (replaces d5_exhaustive_search and d7_exhaustive_search)
-entrypoint(exhaustive_search src/experiments/exhaustive_search.cpp)
+# Configuration search (supports D5, D7 via --distance parameter)
+entrypoint(config_search src/experiments/config_search.cpp)
 
 # ###################### Test ##############################
 
