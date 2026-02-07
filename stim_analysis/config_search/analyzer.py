@@ -289,3 +289,138 @@ def full_analysis_report(df: pd.DataFrame) -> str:
     lines.append("\n" + "=" * 70)
 
     return "\n".join(lines)
+
+
+def compare_configs(df1: pd.DataFrame, df2: pd.DataFrame,
+                    label1: str = "File1", label2: str = "File2") -> str:
+    """Compare two configuration DataFrames.
+
+    Args:
+        df1: First DataFrame
+        df2: Second DataFrame
+        label1: Label for first file
+        label2: Label for second file
+
+    Returns:
+        Formatted comparison report string
+    """
+    lines = []
+    lines.append("=" * 70)
+    lines.append("CONFIGURATION COMPARISON REPORT")
+    lines.append("=" * 70)
+    lines.append(f"\n{label1}: {len(df1):,} configurations")
+    lines.append(f"{label2}: {len(df2):,} configurations")
+
+    # Distance distribution comparison
+    lines.append("\n" + "-" * 40)
+    lines.append("DISTANCE DISTRIBUTION COMPARISON")
+    lines.append("-" * 40)
+
+    dist1 = analyze_distance_distribution(df1)
+    dist2 = analyze_distance_distribution(df2)
+
+    all_distances = set()
+    if "error" not in dist1:
+        all_distances.update(dist1["distribution"].keys())
+    if "error" not in dist2:
+        all_distances.update(dist2["distribution"].keys())
+
+    lines.append(f"\n{'Distance':<10} {label1:>15} {label2:>15}")
+    lines.append("-" * 42)
+    for d in sorted(all_distances):
+        count1 = dist1.get("distribution", {}).get(d, 0)
+        count2 = dist2.get("distribution", {}).get(d, 0)
+        pct1 = dist1.get("percentages", {}).get(d, 0)
+        pct2 = dist2.get("percentages", {}).get(d, 0)
+        lines.append(f"    {d:<6} {count1:>10,} ({pct1:>5.2f}%) {count2:>10,} ({pct2:>5.2f}%)")
+
+    # Flag pattern comparison
+    lines.append("\n" + "-" * 40)
+    lines.append("FLAG PATTERN COMPARISON")
+    lines.append("-" * 40)
+
+    flags1 = analyze_flag_patterns(df1)
+    flags2 = analyze_flag_patterns(df2)
+
+    # Get all flag patterns from both
+    flag1_patterns_1 = set(_ensure_parsed(df1, "flag1_gaps").apply(tuple))
+    flag1_patterns_2 = set(_ensure_parsed(df2, "flag1_gaps").apply(tuple))
+    flag2_patterns_1 = set(_ensure_parsed(df1, "flag2_gaps").apply(tuple))
+    flag2_patterns_2 = set(_ensure_parsed(df2, "flag2_gaps").apply(tuple))
+
+    combined1 = set(zip(
+        _ensure_parsed(df1, "flag1_gaps").apply(tuple),
+        _ensure_parsed(df1, "flag2_gaps").apply(tuple)
+    ))
+    combined2 = set(zip(
+        _ensure_parsed(df2, "flag1_gaps").apply(tuple),
+        _ensure_parsed(df2, "flag2_gaps").apply(tuple)
+    ))
+
+    lines.append(f"\n{'Metric':<30} {label1:>15} {label2:>15}")
+    lines.append("-" * 62)
+    lines.append(f"{'Unique flag1 patterns':<30} {flags1['flag1_unique']:>15} {flags2['flag1_unique']:>15}")
+    lines.append(f"{'Unique flag2 patterns':<30} {flags1['flag2_unique']:>15} {flags2['flag2_unique']:>15}")
+    lines.append(f"{'Unique combined patterns':<30} {flags1['combined_unique']:>15} {flags2['combined_unique']:>15}")
+
+    # Overlap analysis
+    flag1_overlap = flag1_patterns_1 & flag1_patterns_2
+    flag2_overlap = flag2_patterns_1 & flag2_patterns_2
+    combined_overlap = combined1 & combined2
+
+    lines.append(f"\n{'Flag1 patterns overlap':<30} {len(flag1_overlap):>15}")
+    lines.append(f"{'Flag2 patterns overlap':<30} {len(flag2_overlap):>15}")
+    lines.append(f"{'Combined patterns overlap':<30} {len(combined_overlap):>15}")
+
+    flag1_only1 = flag1_patterns_1 - flag1_patterns_2
+    flag1_only2 = flag1_patterns_2 - flag1_patterns_1
+    lines.append(f"\n{'Flag1 only in ' + label1:<30} {len(flag1_only1):>15}")
+    lines.append(f"{'Flag1 only in ' + label2:<30} {len(flag1_only2):>15}")
+
+    # CNOT ordering comparison
+    lines.append("\n" + "-" * 40)
+    lines.append("CNOT ORDERING COMPARISON")
+    lines.append("-" * 40)
+
+    cnot1 = analyze_cnot_patterns(df1)
+    cnot2 = analyze_cnot_patterns(df2)
+
+    cnot_patterns_1 = set(_ensure_parsed(df1, "cnot_order").apply(tuple))
+    cnot_patterns_2 = set(_ensure_parsed(df2, "cnot_order").apply(tuple))
+    cnot_overlap = cnot_patterns_1 & cnot_patterns_2
+
+    lines.append(f"\n{'Metric':<30} {label1:>15} {label2:>15}")
+    lines.append("-" * 62)
+    lines.append(f"{'Unique CNOT orderings':<30} {cnot1['unique_orderings']:>15} {cnot2['unique_orderings']:>15}")
+    lines.append(f"{'CNOT orderings overlap':<30} {len(cnot_overlap):>15}")
+    lines.append(f"{'Only in ' + label1:<30} {len(cnot_patterns_1 - cnot_patterns_2):>15}")
+    lines.append(f"{'Only in ' + label2:<30} {len(cnot_patterns_2 - cnot_patterns_1):>15}")
+
+    # Top CNOT orderings comparison
+    lines.append(f"\nTop 5 CNOT orderings in {label1}:")
+    for order, count in cnot1["top10"][:5]:
+        in_other = "Y" if order in cnot_patterns_2 else "N"
+        lines.append(f"  {list(order)}: {count:,} [in {label2}: {in_other}]")
+
+    lines.append(f"\nTop 5 CNOT orderings in {label2}:")
+    for order, count in cnot2["top10"][:5]:
+        in_other = "Y" if order in cnot_patterns_1 else "N"
+        lines.append(f"  {list(order)}: {count:,} [in {label1}: {in_other}]")
+
+    # Twist distribution comparison
+    lines.append("\n" + "-" * 40)
+    lines.append("TWIST DISTRIBUTION COMPARISON")
+    lines.append("-" * 40)
+
+    twist1 = analyze_twist_distribution(df1)
+    twist2 = analyze_twist_distribution(df2)
+
+    if "error" not in twist1 and "error" not in twist2:
+        lines.append(f"\n{'Metric':<30} {label1:>15} {label2:>15}")
+        lines.append("-" * 62)
+        lines.append(f"{'Standard (no twist)':<30} {twist1['standard_count']:>10,} ({twist1['standard_pct']:>5.1f}%) {twist2['standard_count']:>10,} ({twist2['standard_pct']:>5.1f}%)")
+        lines.append(f"{'Twisted':<30} {twist1['twisted_count']:>10,} ({twist1['twisted_pct']:>5.1f}%) {twist2['twisted_count']:>10,} ({twist2['twisted_pct']:>5.1f}%)")
+
+    lines.append("\n" + "=" * 70)
+
+    return "\n".join(lines)

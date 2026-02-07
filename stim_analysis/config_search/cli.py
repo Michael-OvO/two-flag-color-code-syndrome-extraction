@@ -13,7 +13,7 @@ import json
 import sys
 from pathlib import Path
 
-from .analyzer import full_analysis_report
+from .analyzer import compare_configs, full_analysis_report
 from .code_config import get_config, list_supported_distances
 from .csv_handler import merge_job_csvs, read_config_csv
 from .verifier import compare_results, verify_configs_parallel, verify_cpp_only_configs
@@ -104,6 +104,28 @@ def cmd_compare(args):
     return 0
 
 
+def cmd_diff(args):
+    """Compare two configuration CSV files."""
+    print(f"Comparing {args.file1} vs {args.file2}")
+
+    df1 = read_config_csv(args.file1)
+    df2 = read_config_csv(args.file2)
+
+    label1 = args.label1 or Path(args.file1).stem
+    label2 = args.label2 or Path(args.file2).stem
+
+    report = compare_configs(df1, df2, label1, label2)
+
+    if args.output:
+        with open(args.output, "w") as f:
+            f.write(report)
+        print(f"Report saved to {args.output}")
+    else:
+        print(report)
+
+    return 0
+
+
 def main():
     parser = argparse.ArgumentParser(
         description="Unified Configuration Search & Analysis Tool",
@@ -186,6 +208,15 @@ Examples:
     compare_parser.add_argument("-l", "--limit", type=int,
                                 help="Limit verification count")
     compare_parser.set_defaults(func=cmd_compare)
+
+    # Diff command
+    diff_parser = subparsers.add_parser("diff", help="Compare two configuration CSV files")
+    diff_parser.add_argument("file1", help="First CSV file")
+    diff_parser.add_argument("file2", help="Second CSV file")
+    diff_parser.add_argument("--label1", help="Label for first file (default: filename)")
+    diff_parser.add_argument("--label2", help="Label for second file (default: filename)")
+    diff_parser.add_argument("-o", "--output", help="Output report file (default: print to stdout)")
+    diff_parser.set_defaults(func=cmd_diff)
 
     args = parser.parse_args()
 
