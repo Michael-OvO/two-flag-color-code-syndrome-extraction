@@ -136,13 +136,44 @@ hack/tests -c        # Force clean build
 hack/e2e.py
 ```
 
-### Python Environment
+### Python Environment (Local)
 ```bash
 # Activate virtual environment
 source ~/.virtualenvs/conc_steane/bin/activate
 
 # Install dependencies
 pip install -r requirements.txt -r requirements.dev.txt
+```
+
+### DCC SLURM Server Setup
+```bash
+# SSH to DCC
+ssh jw927@dcc-login.oit.duke.edu
+
+# Navigate to project
+cd /hpc/group/brownlab/jw927/proj/concatenated_steane-main
+
+# Load modules and activate venv
+module load Python/3.10.8-GCCcore-12.2.0
+source .venv/bin/activate
+
+# Build C++ (first time or after changes)
+module load CMake/3.24.3-GCCcore-12.2.0
+cmake -S . -B build
+cmake --build build --target config_search
+
+# Run D7 config search
+sbatch --export=DISTANCE=7,OUTPUT_DIR=/hpc/group/brownlab/jw927/results_d7 scripts/slurm_config_search.sh
+
+# After jobs complete, merge results
+python -m stim_analysis.config_search merge \
+    -d 7 \
+    -i /hpc/group/brownlab/jw927/results_d7 \
+    -o d7_distance7_configs.csv \
+    -t 400
+
+# Analyze results
+python -m stim_analysis.config_search analyze -i d7_distance7_configs.csv
 ```
 
 ### Key Executables (via `hack/run`)
