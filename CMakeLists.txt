@@ -67,6 +67,7 @@ set(SRC
     src/error_correction/decoder.h
     src/error_correction/lut_decoder.h
     src/error_correction/single_flag_time_decoder.h
+    src/error_correction/two_flag_time_decoder.h
     src/error_correction/time_decoder.h
     src/error_correction/time_decoder.cpp
 
@@ -82,6 +83,10 @@ set(SRC
     src/experiments/output.h
     src/experiments/experiment.h
 
+    src/experiments/d5_decoder_layout.h
+    src/experiments/d7_decoder_layout.h
+    src/experiments/distance_profiles.h
+    src/experiments/generic_monte_carlo_sim.h
     src/experiments/online_circuit_experiment.h
     src/experiments/online_circuit_experiment.tpp
 )
@@ -105,6 +110,9 @@ set(TEST
 
     src/error_correction/lut_decoder_test.cpp
     src/error_correction/time_decoder_test.cpp
+
+    src/experiments/d5_decoder_layout_test.cpp
+    src/experiments/d7_decoder_layout_test.cpp
 )
 
 if(CMAKE_CXX_COMPILER_VERSION VERSION_LESS 9.1)
@@ -216,6 +224,10 @@ entrypoint(verify_d5_configs src/experiments/verify_d5_configs.cpp)
 
 # Configuration search (supports D5, D7 via --distance parameter)
 entrypoint(config_search src/experiments/config_search.cpp)
+
+# D5 Monte Carlo simulation
+entrypoint(d5_simulate src/experiments/d5_simulate.cpp)
+entrypoint(d7_simulate src/experiments/d7_simulate.cpp)
 
 # ###################### Test ##############################
 

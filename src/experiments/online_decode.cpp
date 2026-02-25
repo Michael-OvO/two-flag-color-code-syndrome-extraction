@@ -178,7 +178,29 @@ int main(int argc, char *argv[]) {
   params.debug_measurement_histogram = false;
   params.debug_errors = debugErrorsArg.getValue();
 
-  if (codeArg.getValue() == "steane_l2") {
+  if (codeArg.getValue() == "steane_l1") {
+    SyndromeMeasurerWithSchema schema(inputFileArg.getValue());
+    auto ordering = schema.sparse_parity_with_ordering();
+    auto h = schema.dense_parity_check_matrix();
+    auto h_eff = effective_parity_single_flag<3, 7, 18>(h, ordering);
+    SpaceDecoder<7> *space_decoder = new StrongCSSLutDecoder<3, 7, 7, 28>(
+        h, h_eff, 1, meetInTheMiddleArg.getValue() ? 1 : 0, "");
+
+    vector<thread> threads;
+    for (int t = 0; t < n_threads; t++) {
+      threads.emplace_back(
+          experiment<7>, t, filename, inputFileArg.getValue(), experiment_type,
+          params, space_decoder, timeDecoderArg.getValue(), 1, pArg.getValue(),
+          nArg.getValue(), maxErrorsArg.getValue(), seedArg.getValue(),
+          overcountingProtection.getValue());
+      // hack to stagger thread starting logs
+      this_thread::sleep_for(100ms);
+    }
+    for (auto &th : threads) {
+      th.join();
+    }
+
+  } else if (codeArg.getValue() == "steane_l2") {
     SyndromeMeasurerWithSchema schema(inputFileArg.getValue());
     auto ordering = schema.sparse_parity_with_ordering();
     auto h = schema.dense_parity_check_matrix();
