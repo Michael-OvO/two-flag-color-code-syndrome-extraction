@@ -13,6 +13,7 @@ build
 verification*.txt
 debug_*.stim
 debug_*.svg
+/tmp/
 
 # External dependencies (install separately)
 /open-wbo/
