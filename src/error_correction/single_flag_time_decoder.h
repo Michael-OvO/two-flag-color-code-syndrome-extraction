@@ -170,15 +170,234 @@ public:
     return ZeroSequenceIterator(delta, flags);
   }
 
+protected:
+  virtual vector<int> generator_bit_indices(size_t axis_bits) const {
+    vector<int> indices;
+    indices.reserve((axis_bits + 1) / 2);
+    for (size_t i = 0; i < axis_bits; i += 2) {
+      indices.emplace_back(i);
+    }
+    return indices;
+  }
+
+  virtual vector<int> flag_bit_indices(size_t axis_bits) const {
+    vector<int> indices;
+    indices.reserve(axis_bits / 2);
+    for (size_t i = 1; i < axis_bits; i += 2) {
+      indices.emplace_back(i);
+    }
+    return indices;
+  }
+
+  virtual vector<int> z_tail_flag_bit_indices(size_t axis_bits) const {
+    return flag_bit_indices(axis_bits);
+  }
+
+  virtual vector<int> ignored_bit_indices(size_t axis_bits) const {
+    (void)axis_bits;
+    return {};
+  }
+
+  size_t bits_per_axis(size_t total_bits) {
+    if ((total_bits & 1) != 0) {
+      throw logic_error("Syndrome has odd number of bits: " +
+                        to_string(total_bits));
+    }
+    size_t axis_bits = total_bits / 2;
+    if (!bit_layout_validated) {
+      validate_bit_layout(axis_bits);
+      bit_layout_axis_bits = axis_bits;
+      bit_layout_validated = true;
+    } else if (bit_layout_axis_bits != axis_bits) {
+      throw logic_error("Syndrome width changed from " +
+                        to_string(bit_layout_axis_bits * 2) + " to " +
+                        to_string(total_bits));
+    }
+    return axis_bits;
+  }
+
+  int count_generator_bits(const vector<bool> &syn) {
+    size_t axis_bits = bits_per_axis(syn.size());
+    auto generators = generator_bit_indices(axis_bits);
+    return count_role_bits(syn, axis_bits, generators);
+  }
+
+  int count_flag_bits(const vector<bool> &syn) {
+    size_t axis_bits = bits_per_axis(syn.size());
+    auto flags = flag_bit_indices(axis_bits);
+    return count_role_bits(syn, axis_bits, flags);
+  }
+
+  vector<bool> delta_with_current_flags(const vector<bool> &syn) {
+    assert(syn.size() == last_syndrome.size());
+    vector<bool> delta = syn;
+    size_t axis_bits = bits_per_axis(syn.size());
+    auto generators = generator_bit_indices(axis_bits);
+    for (size_t axis = 0; axis < 2; axis++) {
+      size_t offset = axis * axis_bits;
+      for (int idx : generators) {
+        size_t bit = offset + idx;
+        delta[bit] = syn[bit] ^ last_syndrome[bit];
+      }
+    }
+    return delta;
+  }
+
+  vector<bool> clear_generator_role_bits(const vector<bool> &syn) {
+    vector<bool> result = syn;
+    size_t axis_bits = bits_per_axis(result.size());
+    auto generators = generator_bit_indices(axis_bits);
+    for (size_t axis = 0; axis < 2; axis++) {
+      size_t offset = axis * axis_bits;
+      for (int idx : generators) {
+        result[offset + idx] = false;
+      }
+    }
+    return result;
+  }
+
+  vector<bool> clear_flag_role_bits(const vector<bool> &syn) {
+    vector<bool> result = syn;
+    size_t axis_bits = bits_per_axis(result.size());
+    auto flags = flag_bit_indices(axis_bits);
+    for (size_t axis = 0; axis < 2; axis++) {
+      size_t offset = axis * axis_bits;
+      for (int idx : flags) {
+        result[offset + idx] = false;
+      }
+    }
+    return result;
+  }
+
+  vector<bool> add_generator_role_bits(const vector<bool> &left,
+                                       const vector<bool> &right) {
+    assert(left.size() == right.size());
+    vector<bool> result = left;
+    size_t axis_bits = bits_per_axis(left.size());
+    auto generators = generator_bit_indices(axis_bits);
+    for (size_t axis = 0; axis < 2; axis++) {
+      size_t offset = axis * axis_bits;
+      for (int idx : generators) {
+        size_t bit = offset + idx;
+        result[bit] = left[bit] ^ right[bit];
+      }
+    }
+    return result;
+  }
+
+  void merge_ideal_with_recovery(vector<bool> &ideal_syndrome,
+                                 const vector<bool> &noisy_syndrome,
+                                 const vector<bool> &tail_syndrome) {
+    assert(ideal_syndrome.size() == noisy_syndrome.size());
+    assert(ideal_syndrome.size() == tail_syndrome.size());
+    size_t axis_bits = bits_per_axis(ideal_syndrome.size());
+    auto generators = generator_bit_indices(axis_bits);
+    auto flags = flag_bit_indices(axis_bits);
+    for (size_t axis = 0; axis < 2; axis++) {
+      size_t offset = axis * axis_bits;
+      for (int idx : generators) {
+        size_t bit = offset + idx;
+        ideal_syndrome[bit] = ideal_syndrome[bit] ^ noisy_syndrome[bit];
+      }
+      for (int idx : flags) {
+        size_t bit = offset + idx;
+        ideal_syndrome[bit] = ideal_syndrome[bit] ^ tail_syndrome[bit];
+      }
+    }
+  }
+
+  void patch_without_flags_noisy_syndrome(vector<bool> &noisy_syndrome) {
+    if (syndromes.size() < 2) {
+      return;
+    }
+    size_t axis_bits = bits_per_axis(noisy_syndrome.size());
+    auto z_tail_flags = z_tail_flag_bit_indices(axis_bits);
+    const auto &previous = syndromes[syndromes.size() - 2];
+    for (int idx : z_tail_flags) {
+      noisy_syndrome[axis_bits + idx] = previous[axis_bits + idx];
+    }
+  }
+
+private:
+  static void validate_bit_indices(const vector<int> &indices, size_t axis_bits,
+                                   const string &label, vector<bool> *used) {
+    vector<bool> seen(axis_bits, false);
+    for (int idx : indices) {
+      if (idx < 0 || (size_t)idx >= axis_bits) {
+        throw logic_error("Invalid " + label + " bit index " + to_string(idx) +
+                          " for axis bits " + to_string(axis_bits));
+      }
+      if (seen[idx]) {
+        throw logic_error("Duplicate " + label + " bit index " +
+                          to_string(idx));
+      }
+      seen[idx] = true;
+      if (used != nullptr) {
+        if ((*used)[idx]) {
+          throw logic_error("Bit index " + to_string(idx) +
+                            " is assigned to multiple bit roles");
+        }
+        (*used)[idx] = true;
+      }
+    }
+  }
+
+  void validate_bit_layout(size_t axis_bits) const {
+    auto generators = generator_bit_indices(axis_bits);
+    auto flags = flag_bit_indices(axis_bits);
+    auto ignored = ignored_bit_indices(axis_bits);
+    vector<bool> used(axis_bits, false);
+    validate_bit_indices(generators, axis_bits, "generator", &used);
+    validate_bit_indices(flags, axis_bits, "flag", &used);
+
+    validate_bit_indices(ignored, axis_bits, "ignored", nullptr);
+    for (int idx : ignored) {
+      if (used[idx]) {
+        throw logic_error("Ignored bit index " + to_string(idx) +
+                          " is assigned to generator or flag role");
+      }
+      used[idx] = true;
+    }
+
+    for (size_t i = 0; i < axis_bits; i++) {
+      if (!used[i]) {
+        throw logic_error("Bit index " + to_string(i) +
+                          " is not assigned to generator, flag, or ignored role");
+      }
+    }
+
+    auto z_tail_flags = z_tail_flag_bit_indices(axis_bits);
+    validate_bit_indices(z_tail_flags, axis_bits, "z-tail flag", nullptr);
+    vector<bool> flag_lookup(axis_bits, false);
+    for (int idx : flags) {
+      flag_lookup[idx] = true;
+    }
+    for (int idx : z_tail_flags) {
+      if (!flag_lookup[idx]) {
+        throw logic_error("z-tail flag bit index " + to_string(idx) +
+                          " is not marked as a flag bit");
+      }
+    }
+  }
+
+  static int count_role_bits(const vector<bool> &syn, size_t axis_bits,
+                             const vector<int> &role_bits) {
+    int total = 0;
+    for (size_t axis = 0; axis < 2; axis++) {
+      size_t offset = axis * axis_bits;
+      for (int idx : role_bits) {
+        total += syn[offset + idx];
+      }
+    }
+    return total;
+  }
+
+public:
+
   virtual vector<bool> accumulate(const vector<bool> syn_diff) override {
     DetectorTimeDecoder::accumulate(syn_diff);
-    int n_flag_bits = 0;
-    int n_syndrome_bits = 0;
-
-    for (size_t i = 0; i < syn_diff.size(); i += 2) {
-      n_syndrome_bits += syn_diff[i];
-      n_flag_bits += syn_diff[i + 1];
-    }
+    int n_syndrome_bits = count_generator_bits(syn_diff);
+    int n_flag_bits = count_flag_bits(syn_diff);
     if (empty()) {
       int max_rounds = (n_faults + 1) * (n_faults + 1);
       difference.reserve(max_rounds);
@@ -362,7 +581,8 @@ public:
     // the actual ideal syndrome is adjusted by adding the last_syndrome's
     // generator bits into the detector result that compares the generator
     // bits of the last noisy syndrome with the ideal bits
-    auto ideal_syndrome = add_evens(round.ideal_syndrome, last_syndrome);
+    auto ideal_syndrome = add_generator_role_bits(round.ideal_syndrome,
+                                                  last_syndrome);
     auto noisy_syndrome = last_syndrome;
     bool accepted_logical = logical;
     bool true_logical = logical;
@@ -383,21 +603,13 @@ public:
 
     // due to recovery, we need to adjust the ideal syndrome with the accepted
     // round's syndrome
-    for (size_t i = 0; i < ideal_syndrome.size(); i += 2) {
-      // so, 1.) recover from the noisy syndrome - only generator bits
-      ideal_syndrome[i] = ideal_syndrome[i] ^ noisy_syndrome[i];
-      // so, 2.) add in the flags from the tail syndrome
-      ideal_syndrome[i + 1] = ideal_syndrome[i + 1] ^ last_syndrome[i + 1];
-    }
+    merge_ideal_with_recovery(ideal_syndrome, noisy_syndrome, last_syndrome);
 
     if (delta_bits == DeltaBits::WithoutFlags) {
       // second, the noisy decoder needs to deal with the Z flags of the
       // previous syndrome as we measure X (so X flags are usable from this
       // round) and then Z (Z flags from this round can't be trusted)
-      size_t n = noisy_syndrome.size();
-      for (size_t i = n / 2 + 1; i < n; i += 2) {
-        noisy_syndrome[i] = syndromes[syndromes.size() - 2][i];
-      }
+      patch_without_flags_noisy_syndrome(noisy_syndrome);
     }
 
     // otherwise we'll just return the last round's as usual
@@ -454,12 +666,7 @@ public:
     concat(syn_x, syn_z, syn);
 
     // from there after we need to calculate delta
-    std::vector<bool> delta;
-    delta.reserve(syn.size());
-    for (size_t i = 0; i < syn.size(); i += 2) {
-      delta.emplace_back(last_syndrome[i] ^ syn[i]);
-      delta.emplace_back(syn[i + 1]);
-    }
+    auto delta = delta_with_current_flags(syn);
 
     accumulate(delta);
     merge_fault_counts(measurer);
@@ -514,7 +721,7 @@ public:
       concat(syn_x, syn_z, syn);
 
       // from there after we need to calculate delta
-      std::vector<bool> delta = add_evens(syn, last_syndrome);
+      std::vector<bool> delta = delta_with_current_flags(syn);
 
       accumulate(delta);
       merge_fault_counts(measurer);
@@ -557,21 +764,13 @@ public:
     }
     auto noisy_syndrome = syndromes[noisy_index];
 
-    for (size_t i = 0; i < ideal_syndrome.size(); i += 2) {
-      // so, 1.) recover from the noisy syndrome - only generator bits
-      ideal_syndrome[i] = ideal_syndrome[i] ^ noisy_syndrome[i];
-      // so, 2.) add in the flags from the tail syndrome
-      ideal_syndrome[i + 1] = ideal_syndrome[i + 1] ^ last_syndrome[i + 1];
-    }
+    merge_ideal_with_recovery(ideal_syndrome, noisy_syndrome, last_syndrome);
 
     if (delta_bits == DeltaBits::WithoutFlags) {
       // second, the noisy decoder needs to deal with the Z flags of the
       // previous syndrome as we measure X (so X flags are usable from this
       // round) and then Z (Z flags from this round can't be trusted)
-      size_t n = noisy_syndrome.size();
-      for (size_t i = n / 2 + 1; i < n; i += 2) {
-        noisy_syndrome[i] = syndromes[syndromes.size() - 2][i];
-      }
+      patch_without_flags_noisy_syndrome(noisy_syndrome);
     }
 
     return {{noisy_syndrome},
@@ -689,6 +888,8 @@ public:
   DeltaBits delta_bits;
   bool trivial_first_syndrome;
   ExitType exit_type;
+  bool bit_layout_validated = false;
+  size_t bit_layout_axis_bits = 0;
 };
 
 /// @brief Tailed SFA with separated X and then Z measurements
@@ -823,12 +1024,7 @@ public:
     while (!accepted && i < (n_faults + 1) * (n_faults + 1)) {
       syn = measure_padded_first(measurer);
       // from there after we need to calculate delta
-      std::vector<bool> delta;
-      delta.reserve(syn.size());
-      for (size_t k = 0; k < syn.size(); k += 2) {
-        delta.emplace_back(last_syndrome[k] ^ syn[k]);
-        delta.emplace_back(syn[k + 1]);
-      }
+      std::vector<bool> delta = delta_with_current_flags(syn);
 
       accumulate(delta);
       accepted = accept();
@@ -855,16 +1051,9 @@ public:
     }
 
     // s_first is the x_syndrome without the flags
-    auto s_first = first_syndrome;
+    auto s_first = clear_flag_role_bits(first_syndrome);
     // f_first is the tail x syndrome without the generator bits
-    auto f_first = x_tail_syndrome;
-
-    for (size_t i = 1; i < s_first.size(); i += 2) {
-      // clear the flags from s_first
-      s_first[i] = 0;
-      // clear the generator bits from f_first
-      f_first[i - 1] = 0;
-    }
+    auto f_first = clear_generator_role_bits(x_tail_syndrome);
     return {s_first, f_first};
   }
 
@@ -920,12 +1109,7 @@ public:
       while (!accepted && i < (n_faults + 1) * (n_faults + 1)) {
         syn = measure_padded_second(measurer);
         // from there after we need to calculate delta
-        std::vector<bool> delta;
-        delta.reserve(syn.size());
-        for (size_t k = 0; k < syn.size(); k += 2) {
-          delta.emplace_back(last_syndrome[k] ^ syn[k]);
-          delta.emplace_back(syn[k + 1]);
-        }
+        std::vector<bool> delta = delta_with_current_flags(syn);
 
         accumulate(delta);
         accepted = accept();
@@ -952,13 +1136,9 @@ public:
     }
 
     // s_second is the second_syndrome without the flags
-    auto s_second = second_syndrome;
+    auto s_second = clear_flag_role_bits(second_syndrome);
     // f_second is the tail second syndrome without the generator bits
-    auto f_second = second_tail_syndrome;
-    for (size_t i = 1; i < s_second.size(); i += 2) {
-      s_second[i] = 0;
-      f_second[i - 1] = 0;
-    }
+    auto f_second = clear_generator_role_bits(second_tail_syndrome);
 
     // we measure the ideal syndrome, which we can trust
     auto syn_x = measure(measurer, "ideal_measure_x");

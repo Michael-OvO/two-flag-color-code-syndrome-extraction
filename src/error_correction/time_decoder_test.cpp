@@ -11,8 +11,10 @@
 #include "../testing/fake_syndrome_measurer.h"
 #include "./single_flag_time_decoder.h"
 #include "./time_decoder.h"
+#include "./two_flag_time_decoder.h"
 #include "stim.h"
 #include <gtest/gtest.h>
+#include <algorithm>
 
 using namespace std;
 using namespace codez;
@@ -249,6 +251,99 @@ TEST_F(TimeDecoderTests, TailedSFAEmpty) {
 
   acc.clear();
   ASSERT_TRUE(acc.empty());
+}
+
+TEST_F(TimeDecoderTests, TwoFlagDecoderFactoryRegistration) {
+  auto ids = supportedDecoderIds();
+  ASSERT_NE(find(ids.begin(), ids.end(),
+                 "twotail2.sfa.delta_no_flags.exit_early"),
+            ids.end());
+  ASSERT_NE(find(ids.begin(), ids.end(), "twotail2.sfa.delta_flags.exit_early"),
+            ids.end());
+
+  auto *decoder = newTimeDecoder(2, "twotail2.sfa.delta_no_flags.exit_early");
+  ASSERT_EQ(decoder->decoderId(), "twotail2.sfa.delta_no_flags.exit_early");
+  delete decoder;
+}
+
+TEST_F(TimeDecoderTests, TwoFlagDecoderFactoryAcceptsCustomLayout) {
+  TwoFlagBitLayoutSpec custom_layout{
+      {0}, // generator bits
+      {1}, // flag bits
+      {},  // z-tail defaults to flag bits
+      {2}, // ignored bits
+  };
+
+  auto *decoder =
+      newTimeDecoder(2, "twotail2.sfa.delta_no_flags.exit_early", custom_layout);
+  ASSERT_EQ(decoder->decoderId(), "twotail2.sfa.delta_no_flags.exit_early");
+
+  // axis_bits = 3 for this custom layout, so total syndrome length is 6.
+  EXPECT_NO_THROW(decoder->accumulate({0, 0, 0, 0, 0, 0}));
+  EXPECT_NO_THROW(decoder->accumulate({1, 1, 0, 0, 0, 0}));
+  delete decoder;
+}
+
+TEST_F(TimeDecoderTests, CodeCapacityDecoderUsesRequestedTolerance) {
+  auto *decoder = newTimeDecoder(2, "codecap");
+  ASSERT_EQ(decoder->tolerance(), 2);
+  delete decoder;
+}
+
+TEST_F(TimeDecoderTests, TwoFlagAccumulatorUsesConfiguredBitRoles) {
+  TwoFlagTwoTailedSFATimeDecoder acc(2, false, DeltaBits::WithoutFlags,
+                                     ExitType::Early, {0, 2}, {1, 3, 4});
+  acc.accumulate({0, 0, 0, 0, 0, 0, 0, 0, 0, 0});
+  acc.accumulate({0, 0, 0, 0, 1, 0, 0, 0, 0, 1});
+
+  ASSERT_EQ(acc.flag_bits, (vector<int>{0, 2}));
+  ASSERT_EQ(acc.difference, (vector<bool>{false}));
+
+  TwoFlagTwoTailedSFATimeDecoder with_flags(2, false, DeltaBits::WithFlags,
+                                            ExitType::Early, {0, 2},
+                                            {1, 3, 4});
+  with_flags.accumulate({0, 0, 0, 0, 0, 0, 0, 0, 0, 0});
+  with_flags.accumulate({0, 0, 0, 0, 1, 0, 0, 0, 0, 1});
+  ASSERT_EQ(with_flags.difference, (vector<bool>{true}));
+}
+
+TEST_F(TimeDecoderTests, TwoFlagSyndromeFlowUsesCustomLayout) {
+  TwoFlagTwoTailedSFATimeDecoder acc(1, false, DeltaBits::WithoutFlags,
+                                     ExitType::Early, {0, 2}, {1, 3, 4});
+
+  SyndromeMeasurer *measurer = new FakeSyndromeMeasurer(
+      {
+          {0, 0, 0, 0, 1},
+          {0, 1, 0, 1, 1},
+      },
+      {
+          {0, 1, 0, 0, 1},
+          {0, 1, 0, 1, 1},
+      },
+      {
+          {0, 0, 0, 0, 0},
+      },
+      {
+          {0, 0, 0, 0, 0},
+      });
+
+  auto result = acc.syndromes_for_css_measurer(measurer);
+  OnlineTimeDecoderResult expected(
+      {
+          {0, 1, 0, 1, 0, 0, 1, 0, 0, 1},
+      },
+      {
+          {0, 1, 0, 1, 0, 0, 0, 0, 1, 0},
+      },
+      {
+          {"rounds", 2},
+          {"faults", 0},
+          {"bitflips", 0},
+          {"depol1", 0},
+          {"depol2", 0},
+      },
+      "round 1\nround 2\n");
+  ASSERT_EQ(result, expected);
 }
 
 using ZS = TwoTailedSFATimeDecoder::ZeroSequence;
@@ -869,7 +964,7 @@ TEST_F(TimeDecoderTests, TailedSFACSSMeasurerSyndromesExitEarly) {
           {0, 0, 0, 0, 0, 0, 1, 0},      
           {                
             {"rounds", 4},    
-                    {"bitflips", 0},
+            {"bitflips", 0},
             {"depol1", 0},
             {"depol2", 0},
             {"faults", 0},             

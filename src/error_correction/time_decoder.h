@@ -204,6 +204,15 @@ public:
   }
 };
 
+// Bit-role layout used by the generalized two-flag time decoder.
+// Indices are per-axis positions within one syndrome measurement round.
+struct TwoFlagBitLayoutSpec {
+  vector<int> generator_layout_bits;
+  vector<int> flag_layout_bits;
+  vector<int> z_tail_flag_layout_bits;
+  vector<int> ignored_layout_bits;
+};
+
 // A class to decode from a series of detector data a trustworthy one or
 // more syndromes to apply the space decoder for recovery.
 class DetectorTimeDecoder {
@@ -366,7 +375,8 @@ class CodeCapacityShotDecoder : public DetectorTimeDecoder {
   // "TimeDecoder" for decoding a single round of error correction.
   // This is only useful for code capacity level simulations.
 public:
-  CodeCapacityShotDecoder() : DetectorTimeDecoder(1) {}
+  explicit CodeCapacityShotDecoder(int n_faults = 1)
+      : DetectorTimeDecoder(n_faults) {}
   virtual ~CodeCapacityShotDecoder(){};
   virtual bool accept() { return true; }
   virtual string decoderId() {
@@ -380,6 +390,8 @@ public:
 };
 
 extern DetectorTimeDecoder *newTimeDecoder(int t, const std::string &value);
+extern DetectorTimeDecoder *newTimeDecoder(int t, const std::string &value,
+                                           const TwoFlagBitLayoutSpec &layout);
 extern vector<string> supportedDecoderIds();
 } // namespace codez
 

@@ -5,6 +5,7 @@
 
 #include "time_decoder.h"
 #include "single_flag_time_decoder.h"
+#include "two_flag_time_decoder.h"
 
 namespace codez {
 
@@ -16,9 +17,25 @@ static size_t count_odd(vector<bool> syn) {
   return sum;
 }
 
-vector<DetectorTimeDecoder *> supportedDecoders(int t) {
+static TwoFlagBitLayoutSpec default_d5_two_flag_layout() {
+  return {
+      {0, 2, 4, 6, 8, 10, 12, 14},          // generator bits
+      {1, 3, 5, 7, 9, 11, 13, 15, 17},      // flag bits
+      {},                                   // z-tail defaults to flag bits
+      {16},                                 // ignored bits
+  };
+}
+
+static vector<DetectorTimeDecoder *>
+supportedDecoders(int t, const TwoFlagBitLayoutSpec &two_flag_layout) {
+  const vector<int> &generator_layout_bits = two_flag_layout.generator_layout_bits;
+  const vector<int> &flag_layout_bits = two_flag_layout.flag_layout_bits;
+  const vector<int> &z_tail_flag_layout_bits =
+      two_flag_layout.z_tail_flag_layout_bits;
+  const vector<int> &ignored_layout_bits = two_flag_layout.ignored_layout_bits;
+
   vector<DetectorTimeDecoder *> supported_decoders{
-      new CodeCapacityShotDecoder(),
+      new CodeCapacityShotDecoder(t),
       new TwoTailedSFATimeDecoder(t,                       //
                                   true,                    //
                                   DeltaBits::WithoutFlags, //
@@ -47,6 +64,53 @@ vector<DetectorTimeDecoder *> supportedDecoders(int t) {
                                   DeltaBits::WithFlags, //
                                   ExitType::OnlyZeros   //
                                   ),
+
+      // Two-tailed one part - strong/weak, general 2-flag layout
+      new TwoFlagTwoTailedSFATimeDecoder(t,                  //
+                                         true,               //
+                                         DeltaBits::WithoutFlags,
+                                         ExitType::Early,    //
+                                         generator_layout_bits,
+                                         flag_layout_bits,
+                                         z_tail_flag_layout_bits,
+                                         ignored_layout_bits //
+                                         ),
+      new TwoFlagTwoTailedSFATimeDecoder(t,                  //
+                                         false,              //
+                                         DeltaBits::WithoutFlags,
+                                         ExitType::Early,    //
+                                         generator_layout_bits,
+                                         flag_layout_bits,
+                                         z_tail_flag_layout_bits,
+                                         ignored_layout_bits //
+                                         ),
+      new TwoFlagTwoTailedSFATimeDecoder(t,                  //
+                                         false,              //
+                                         DeltaBits::WithoutFlags,
+                                         ExitType::OnlyZeros, //
+                                         generator_layout_bits,
+                                         flag_layout_bits,
+                                         z_tail_flag_layout_bits,
+                                         ignored_layout_bits //
+                                         ),
+      new TwoFlagTwoTailedSFATimeDecoder(t,                 //
+                                         false,             //
+                                         DeltaBits::WithFlags,
+                                         ExitType::Early,   //
+                                         generator_layout_bits,
+                                         flag_layout_bits,
+                                         z_tail_flag_layout_bits,
+                                         ignored_layout_bits //
+                                         ),
+      new TwoFlagTwoTailedSFATimeDecoder(t,                 //
+                                         false,             //
+                                         DeltaBits::WithFlags,
+                                         ExitType::OnlyZeros, //
+                                         generator_layout_bits,
+                                         flag_layout_bits,
+                                         z_tail_flag_layout_bits,
+                                         ignored_layout_bits //
+                                         ),
 
       // Two tailed two part
 
@@ -106,7 +170,7 @@ vector<DetectorTimeDecoder *> supportedDecoders(int t) {
 
 vector<string> supportedDecoderIds() {
   vector<string> res;
-  auto decs = supportedDecoders(1);
+  auto decs = supportedDecoders(1, default_d5_two_flag_layout());
   res.reserve(decs.size());
   for (auto decoder : decs) {
     res.emplace_back(decoder->decoderId());
@@ -115,8 +179,13 @@ vector<string> supportedDecoderIds() {
 }
 
 DetectorTimeDecoder *newTimeDecoder(int t, const std::string &value) {
+  return newTimeDecoder(t, value, default_d5_two_flag_layout());
+}
+
+DetectorTimeDecoder *newTimeDecoder(int t, const std::string &value,
+                                    const TwoFlagBitLayoutSpec &layout) {
   unordered_map<std::string, DetectorTimeDecoder *> resolver{};
-  auto decoders = supportedDecoders(t);
+  auto decoders = supportedDecoders(t, layout);
   for (auto decoder : decoders) {
     resolver[decoder->decoderId()] = decoder;
   }
