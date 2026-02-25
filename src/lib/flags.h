@@ -184,6 +184,24 @@ struct DoubleFlagPropagator {
   int f0_start, f0_end, f1_start, f1_end;
 };
 
+// Configuration for a two-flag stabilizer block (typically weight-8).
+struct TwoFlagPlacementConfig {
+  std::vector<uint32_t> ordering;
+  std::vector<int> flag1_gaps;
+  std::vector<int> flag2_gaps;
+  int twist_gap = -1;
+};
+
+// Topology for building a full-code H_eff with mixed single-flag and two-flag
+// stabilizers.
+struct TwoFlagCodeTopology {
+  int n_qubits;
+  // Stabilizers in syndrome-row order.
+  std::vector<std::vector<uint32_t>> stabilizers;
+  // Indices within `stabilizers` that use two flags.
+  std::vector<int> two_flag_stabilizer_indices;
+};
+
 // Builds the propagator matrix for a weight-w stabilizer with 2 flags.
 //
 // The propagator records which qubit each CNOT in the circuit touches.
@@ -286,128 +304,228 @@ effective_parity_double_flag(Matrix<GF2, 1, N_QUBITS> h,
   return h_eff;
 }
 
-// Computes the effective parity matrix for the full 4.8.8 d5 code.
 inline static Matrix<GF2, Dynamic, Dynamic>
-effective_parity_488_d5(std::vector<uint32_t> g8_ordering,
-                        std::vector<int> flag1_gaps,
-                        std::vector<int> flag2_gaps,
-                        int twist_gap = -1) {
+effective_parity_two_flag_code(const TwoFlagCodeTopology &topology,
+                               const std::vector<TwoFlagPlacementConfig> &w8_configs) {
+  const int n_qubits = topology.n_qubits;
+  const int n_stabs = static_cast<int>(topology.stabilizers.size());
+  const int n_w8 = static_cast<int>(topology.two_flag_stabilizer_indices.size());
 
-  // Define the 4.8.8 code structure
-  // Original C++ ordering (from OrderedParityCheckMatrix):
-  // {0, 1, 3, 2}, {0, 2, 5, 4}, {4, 5, 9, 8}, {8, 9, 13, 12},
-  // {7, 16, 15, 11}, {6, 7, 11, 10}, {10, 11, 15, 14}
-  // Python ordering (sequential/sorted):
-  std::vector<std::vector<uint32_t>> w4_stabs = {
-      {0, 1, 2, 3},
-      {0, 2, 4, 5},
-      {4, 5, 8, 9},
-      {8, 9, 12, 13},
-      {7, 11, 15, 16},
-      {6, 7, 10, 11},
-      {10, 11, 14, 15}
-  };
+  if (n_qubits <= 0) {
+    throw std::logic_error("effective_parity_two_flag_code: n_qubits must be positive");
+  }
+  if (n_stabs <= 0) {
+    throw std::logic_error("effective_parity_two_flag_code: at least one stabilizer is required");
+  }
+  if (n_w8 != static_cast<int>(w8_configs.size())) {
+    throw std::logic_error(
+        "effective_parity_two_flag_code: two_flag_stabilizer_indices size (" +
+        std::to_string(n_w8) + ") does not match w8_configs size (" +
+        std::to_string(w8_configs.size()) + ")");
+  }
 
-  std::vector<uint32_t> g8_support = {2, 3, 5, 6, 9, 10, 13, 14};
+  std::vector<bool> is_w8(n_stabs, false);
+  for (int idx : topology.two_flag_stabilizer_indices) {
+    if (idx < 0 || idx >= n_stabs) {
+      throw std::logic_error("effective_parity_two_flag_code: two-flag stabilizer index " +
+                             std::to_string(idx) + " out of range");
+    }
+    if (is_w8[idx]) {
+      throw std::logic_error("effective_parity_two_flag_code: duplicate two-flag stabilizer index " +
+                             std::to_string(idx));
+    }
+    is_w8[idx] = true;
+  }
 
-  const int N_QUBITS = 17;
-  const int N_STABS = 8;
-  const int N_W4_LOCS = 42;
-  const int N_W8_LOCS = 12;
-  const int N_LOCATIONS = N_W4_LOCS + N_W8_LOCS;
-  const int N_FLAGS = 9;
-
-  // Build parity check matrix
-  Matrix<GF2, Dynamic, Dynamic> h(N_STABS, N_QUBITS);
-  h.setZero();
-
-  for (int s = 0; s < 7; s++) {
-    for (uint32_t q : w4_stabs[s]) {
-      h(s, q) = 1;
+  std::vector<int> w4_indices;
+  w4_indices.reserve(n_stabs);
+  for (int s = 0; s < n_stabs; s++) {
+    if (!is_w8[s]) {
+      w4_indices.push_back(s);
     }
   }
-  for (uint32_t q : g8_support) {
-    h(7, q) = 1;
+  const int n_w4 = static_cast<int>(w4_indices.size());
+  const int n_flags = n_w4 + 2 * n_w8;
+
+  Matrix<GF2, Dynamic, Dynamic> h(n_stabs, n_qubits);
+  h.setZero();
+  for (int s = 0; s < n_stabs; s++) {
+    if (topology.stabilizers[s].empty()) {
+      throw std::logic_error("effective_parity_two_flag_code: stabilizer " +
+                             std::to_string(s) + " has empty support");
+    }
+    for (uint32_t q : topology.stabilizers[s]) {
+      if ((int)q < 0 || (int)q >= n_qubits) {
+        throw std::logic_error("effective_parity_two_flag_code: stabilizer " +
+                               std::to_string(s) + " references out-of-range qubit " +
+                               std::to_string(q));
+      }
+      h(s, (int)q) = 1;
+    }
   }
 
-  // Weight-4 stabilizers
-  Matrix<GF2, Dynamic, Dynamic> h_w4(7, N_QUBITS);
-  for (int i = 0; i < 7; i++) {
-    h_w4.row(i) = h.row(i);
+  Matrix<GF2, Dynamic, Dynamic> ff_w4;
+  int n_w4_locs = 0;
+  if (n_w4 > 0) {
+    Matrix<GF2, Dynamic, Dynamic> h_w4(n_w4, n_qubits);
+    h_w4.setZero();
+    std::vector<std::vector<uint32_t>> w4_orderings;
+    w4_orderings.reserve(n_w4);
+    for (int i = 0; i < n_w4; i++) {
+      const int stab_idx = w4_indices[i];
+      h_w4.row(i) = h.row(stab_idx);
+      w4_orderings.push_back(topology.stabilizers[stab_idx]);
+    }
+    Matrix<GF2, Dynamic, Dynamic> prop_w4 = propagator_single_flag(h_w4, w4_orderings);
+    Matrix<GF2, Dynamic, Dynamic> agg_w4 = aggregator_single_flag(h_w4);
+    ff_w4 = prop_w4 * agg_w4;
+    n_w4_locs = static_cast<int>(agg_w4.cols());
+  } else {
+    ff_w4 = Matrix<GF2, Dynamic, Dynamic>(n_qubits, 0);
+    ff_w4.setZero();
   }
-  Matrix<GF2, Dynamic, Dynamic> prop_w4 = propagator_single_flag(h_w4, w4_stabs);
-  Matrix<GF2, Dynamic, Dynamic> agg_w4 = aggregator_single_flag(h_w4);
 
-  // Weight-8 stabilizer with double flags
-  auto prop_result = propagator_double_flag(8, g8_ordering, flag1_gaps, flag2_gaps, twist_gap);
+  std::vector<Matrix<GF2, Dynamic, Dynamic>> ff_w8;
+  std::vector<int> w8_locs;
+  ff_w8.reserve(n_w8);
+  w8_locs.reserve(n_w8);
+  int n_w8_total_locs = 0;
 
-  // Map local to global qubit indices
-  Matrix<GF2, Dynamic, Dynamic> prop_w8(N_QUBITS + 2, N_W8_LOCS);
-  prop_w8.setZero();
+  for (int i = 0; i < n_w8; i++) {
+    const int stab_idx = topology.two_flag_stabilizer_indices[i];
+    const auto &support = topology.stabilizers[stab_idx];
+    const auto &cfg = w8_configs[i];
+    const int weight = static_cast<int>(support.size());
 
-  for (int local_q = 0; local_q < 8; local_q++) {
-    int global_q = g8_support[local_q];
-    prop_w8.row(global_q) = prop_result.matrix.row(local_q);
+    if (weight <= 0) {
+      throw std::logic_error("effective_parity_two_flag_code: two-flag stabilizer " +
+                             std::to_string(stab_idx) + " has empty support");
+    }
+    if (weight != static_cast<int>(cfg.ordering.size())) {
+      throw std::logic_error("effective_parity_two_flag_code: ordering size for two-flag stabilizer " +
+                             std::to_string(stab_idx) + " is " +
+                             std::to_string(cfg.ordering.size()) + ", expected " +
+                             std::to_string(weight));
+    }
+    if (cfg.flag1_gaps.size() != 2 || cfg.flag2_gaps.size() != 2) {
+      throw std::logic_error(
+          "effective_parity_two_flag_code: each two-flag stabilizer requires exactly 2 gaps per flag");
+    }
+    for (uint32_t idx : cfg.ordering) {
+      if ((int)idx < 0 || (int)idx >= weight) {
+        throw std::logic_error(
+            "effective_parity_two_flag_code: ordering index out of range in two-flag stabilizer " +
+            std::to_string(stab_idx));
+      }
+    }
+
+    auto prop_result = propagator_double_flag(weight, cfg.ordering, cfg.flag1_gaps,
+                                              cfg.flag2_gaps, cfg.twist_gap);
+    Matrix<GF2, Dynamic, Dynamic> prop_w8(n_qubits + 2, weight + 4);
+    prop_w8.setZero();
+    for (int local_q = 0; local_q < weight; local_q++) {
+      prop_w8.row((int)support[local_q]) = prop_result.matrix.row(local_q);
+    }
+    prop_w8.row(n_qubits) = prop_result.matrix.row(weight);
+    prop_w8.row(n_qubits + 1) = prop_result.matrix.row(weight + 1);
+
+    Matrix<GF2, Dynamic, Dynamic> agg_w8 = aggregator_double_flag(weight);
+    ff_w8.push_back(prop_w8 * agg_w8);
+    const int locs = static_cast<int>(agg_w8.cols());
+    w8_locs.push_back(locs);
+    n_w8_total_locs += locs;
   }
-  prop_w8.row(N_QUBITS) = prop_result.matrix.row(8);
-  prop_w8.row(N_QUBITS + 1) = prop_result.matrix.row(9);
 
-  Matrix<GF2, Dynamic, Dynamic> agg_w8 = aggregator_double_flag(8);
+  const int n_locations = n_w4_locs + n_w8_total_locs;
 
-  // Compute frames
-  Matrix<GF2, Dynamic, Dynamic> ff_w4 = prop_w4 * agg_w4;
-  Matrix<GF2, Dynamic, Dynamic> ff_w8 = prop_w8 * agg_w8;
-
-  Matrix<GF2, Dynamic, Dynamic> frames(N_QUBITS, N_LOCATIONS);
+  Matrix<GF2, Dynamic, Dynamic> frames(n_qubits, n_locations);
   frames.setZero();
-  frames.leftCols(N_W4_LOCS) = ff_w4.topRows(N_QUBITS);
-  frames.rightCols(N_W8_LOCS) = ff_w8.topRows(N_QUBITS);
 
-  // Compute syndromes, recovery, residual
+  int col_offset = 0;
+  if (n_w4_locs > 0) {
+    frames.block(0, col_offset, n_qubits, n_w4_locs) = ff_w4.topRows(n_qubits);
+    col_offset += n_w4_locs;
+  }
+  for (int i = 0; i < n_w8; i++) {
+    const int locs = w8_locs[i];
+    frames.block(0, col_offset, n_qubits, locs) = ff_w8[i].topRows(n_qubits);
+    col_offset += locs;
+  }
+
   Matrix<GF2, Dynamic, Dynamic> syns = h * frames;
   Matrix<GF2, Dynamic, Dynamic> pinv = pseudoinverse(h);
   Matrix<GF2, Dynamic, Dynamic> recoveries =
       Transpose(Transpose(syns) * Transpose(pinv));
   Matrix<GF2, Dynamic, Dynamic> residuals = recoveries + frames;
 
-  Matrix<GF2, 1, Dynamic> logical_op(1, N_QUBITS);
+  Matrix<GF2, 1, Dynamic> logical_op(1, n_qubits);
   logical_op.setOnes();
   Matrix<GF2, Dynamic, Dynamic> logicals = logical_op * residuals;
 
-  // Build flag rows
-  Matrix<GF2, Dynamic, Dynamic> flag_rows(N_FLAGS, N_LOCATIONS);
+  Matrix<GF2, Dynamic, Dynamic> flag_rows(n_flags, n_locations);
   flag_rows.setZero();
 
-  // Weight-4 flags from ff_w4
-  for (int i = 0; i < 7; i++) {
-    flag_rows.row(i).head(N_W4_LOCS) = ff_w4.row(N_QUBITS + i);
+  col_offset = 0;
+  if (n_w4_locs > 0) {
+    for (int i = 0; i < n_w4; i++) {
+      flag_rows.row(i).segment(0, n_w4_locs) = ff_w4.row(n_qubits + i);
+    }
+    col_offset += n_w4_locs;
+  }
+  for (int i = 0; i < n_w8; i++) {
+    const int locs = w8_locs[i];
+    const int flag_row = n_w4 + 2 * i;
+    flag_rows.row(flag_row).segment(col_offset, locs) = ff_w8[i].row(n_qubits);
+    flag_rows.row(flag_row + 1).segment(col_offset, locs) =
+        ff_w8[i].row(n_qubits + 1);
+    col_offset += locs;
   }
 
-  // Weight-8 flags using propagator * aggregator approach (like weight-4 above)
-  flag_rows.row(7).tail(N_W8_LOCS) = ff_w8.row(N_QUBITS);
-  flag_rows.row(8).tail(N_W8_LOCS) = ff_w8.row(N_QUBITS + 1);
-
-  // Build H_eff
-  const int N_ROWS = N_STABS + N_FLAGS + 1;
-  const int N_COLS = N_QUBITS + N_FLAGS + N_LOCATIONS;
-
-  Matrix<GF2, Dynamic, Dynamic> h_eff(N_ROWS, N_COLS);
+  const int n_rows = n_stabs + n_flags + 1;
+  const int n_cols = n_qubits + n_flags + n_locations;
+  Matrix<GF2, Dynamic, Dynamic> h_eff(n_rows, n_cols);
   h_eff.setZero();
 
-  h_eff.topRows(N_STABS).leftCols(N_QUBITS) = h;
-  h_eff.row(N_ROWS - 1).head(N_QUBITS) =
+  h_eff.topRows(n_stabs).leftCols(n_qubits) = h;
+  h_eff.row(n_rows - 1).head(n_qubits) =
       logical_op * (Transpose(Transpose(h) * Transpose(pinv)) +
-                    Matrix<GF2, Dynamic, Dynamic>::Identity(N_QUBITS, N_QUBITS));
+                    Matrix<GF2, Dynamic, Dynamic>::Identity(n_qubits, n_qubits));
 
-  for (int i = 0; i < N_FLAGS; i++) {
-    h_eff(N_STABS + i, N_QUBITS + i) = 1;
+  for (int i = 0; i < n_flags; i++) {
+    h_eff(n_stabs + i, n_qubits + i) = 1;
   }
 
-  h_eff.topRows(N_STABS).rightCols(N_LOCATIONS) = syns;
-  h_eff.middleRows(N_STABS, N_FLAGS).rightCols(N_LOCATIONS) = flag_rows;
-  h_eff.row(N_ROWS - 1).tail(N_LOCATIONS) = logicals;
+  h_eff.topRows(n_stabs).rightCols(n_locations) = syns;
+  h_eff.middleRows(n_stabs, n_flags).rightCols(n_locations) = flag_rows;
+  h_eff.row(n_rows - 1).tail(n_locations) = logicals;
 
   return h_eff;
+}
+
+// Computes the effective parity matrix for the full 4.8.8 d5 code.
+inline static Matrix<GF2, Dynamic, Dynamic>
+effective_parity_488_d5(std::vector<uint32_t> g8_ordering,
+                        std::vector<int> flag1_gaps,
+                        std::vector<int> flag2_gaps,
+                        int twist_gap = -1) {
+  const TwoFlagCodeTopology topology{
+      17,
+      {
+          {0, 1, 2, 3},
+          {0, 2, 4, 5},
+          {4, 5, 8, 9},
+          {8, 9, 12, 13},
+          {7, 11, 15, 16},
+          {6, 7, 10, 11},
+          {10, 11, 14, 15},
+          {2, 3, 5, 6, 9, 10, 13, 14},
+      },
+      {7},
+  };
+  const std::vector<TwoFlagPlacementConfig> w8_configs = {{
+      g8_ordering, flag1_gaps, flag2_gaps, twist_gap,
+  }};
+  return effective_parity_two_flag_code(topology, w8_configs);
 }
 
 // ============================================================================
@@ -441,168 +559,33 @@ effective_parity_d7(
     std::vector<int> flag1_gaps_3 = {0, 1},
     std::vector<int> flag2_gaps_3 = {4, 5},
     int twist_gap_3 = -1) {
-
-  // D7 constants
-  const int N_QUBITS = 31;
-  const int N_STABS = 15;
-  const int N_W4_STABS = 12;
-  const int N_W4_LOCS = 72;       // 12 weight-4 stabilizers × 6 locations each
-  const int N_W8_LOCS_EACH = 12;  // Each weight-8 has 12 locations
-  const int N_LOCATIONS = 108;    // 72 + 36
-  const int N_FLAGS = 18;         // 12 + 6
-
-  // D7 stabilizers (from d7_circuits.py)
-  // All 15 stabilizers in physical index order
-  std::vector<std::vector<uint32_t>> all_stabs = {
-      {0, 1, 2, 3},                          // 0: W4
-      {0, 2, 4, 5},                          // 1: W4
-      {2, 3, 5, 6, 9, 10, 14, 15},           // 2: W8 (g8_support_1)
-      {4, 5, 8, 9},                          // 3: W4
-      {8, 9, 13, 14, 19, 20, 26, 27},        // 4: W8 (g8_support_2)
-      {6, 7, 10, 11},                        // 5: W4
-      {10, 11, 15, 16, 21, 22, 28, 29},      // 6: W8 (g8_support_3)
-      {7, 11, 16, 17},                       // 7: W4
-      {14, 15, 20, 21},                      // 8: W4
-      {12, 13, 18, 19},                      // 9: W4
-      {12, 18, 24, 25},                      // 10: W4
-      {16, 17, 22, 23},                      // 11: W4
-      {18, 19, 25, 26},                      // 12: W4
-      {20, 21, 27, 28},                      // 13: W4
-      {22, 23, 29, 30}                       // 14: W4
+  const TwoFlagCodeTopology topology{
+      31,
+      {
+          {0, 1, 2, 3},
+          {0, 2, 4, 5},
+          {2, 3, 5, 6, 9, 10, 14, 15},
+          {4, 5, 8, 9},
+          {8, 9, 13, 14, 19, 20, 26, 27},
+          {6, 7, 10, 11},
+          {10, 11, 15, 16, 21, 22, 28, 29},
+          {7, 11, 16, 17},
+          {14, 15, 20, 21},
+          {12, 13, 18, 19},
+          {12, 18, 24, 25},
+          {16, 17, 22, 23},
+          {18, 19, 25, 26},
+          {20, 21, 27, 28},
+          {22, 23, 29, 30},
+      },
+      {2, 4, 6},
   };
-
-  // Weight-8 stabilizer supports
-  std::vector<uint32_t> g8_support_1 = {2, 3, 5, 6, 9, 10, 14, 15};
-  std::vector<uint32_t> g8_support_2 = {8, 9, 13, 14, 19, 20, 26, 27};
-  std::vector<uint32_t> g8_support_3 = {10, 11, 15, 16, 21, 22, 28, 29};
-
-  // Weight-4 stabilizer indices (excluding W8 at indices 2, 4, 6)
-  std::vector<int> w4_indices = {0, 1, 3, 5, 7, 8, 9, 10, 11, 12, 13, 14};
-
-  // Build full parity check matrix H
-  Matrix<GF2, Dynamic, Dynamic> h(N_STABS, N_QUBITS);
-  h.setZero();
-  for (int s = 0; s < N_STABS; s++) {
-    for (uint32_t q : all_stabs[s]) {
-      h(s, q) = 1;
-    }
-  }
-
-  // Build weight-4 parity check matrix (12 stabilizers)
-  Matrix<GF2, Dynamic, Dynamic> h_w4(N_W4_STABS, N_QUBITS);
-  h_w4.setZero();
-  std::vector<std::vector<uint32_t>> w4_orderings;
-  for (int i = 0; i < N_W4_STABS; i++) {
-    int stab_idx = w4_indices[i];
-    for (uint32_t q : all_stabs[stab_idx]) {
-      h_w4(i, q) = 1;
-    }
-    w4_orderings.push_back(all_stabs[stab_idx]);
-  }
-
-  // Weight-4 propagator and aggregator
-  Matrix<GF2, Dynamic, Dynamic> prop_w4 = propagator_single_flag(h_w4, w4_orderings);
-  Matrix<GF2, Dynamic, Dynamic> agg_w4 = aggregator_single_flag(h_w4);
-
-  // Weight-8 propagators (3 separate stabilizers)
-  auto prop_result_1 = propagator_double_flag(8, g8_ordering_1, flag1_gaps_1, flag2_gaps_1, twist_gap_1);
-  auto prop_result_2 = propagator_double_flag(8, g8_ordering_2, flag1_gaps_2, flag2_gaps_2, twist_gap_2);
-  auto prop_result_3 = propagator_double_flag(8, g8_ordering_3, flag1_gaps_3, flag2_gaps_3, twist_gap_3);
-
-  // Map local W8 indices to global qubit indices
-  Matrix<GF2, Dynamic, Dynamic> prop_w8_1(N_QUBITS + 2, N_W8_LOCS_EACH);
-  Matrix<GF2, Dynamic, Dynamic> prop_w8_2(N_QUBITS + 2, N_W8_LOCS_EACH);
-  Matrix<GF2, Dynamic, Dynamic> prop_w8_3(N_QUBITS + 2, N_W8_LOCS_EACH);
-  prop_w8_1.setZero();
-  prop_w8_2.setZero();
-  prop_w8_3.setZero();
-
-  for (int local_q = 0; local_q < 8; local_q++) {
-    prop_w8_1.row(g8_support_1[local_q]) = prop_result_1.matrix.row(local_q);
-    prop_w8_2.row(g8_support_2[local_q]) = prop_result_2.matrix.row(local_q);
-    prop_w8_3.row(g8_support_3[local_q]) = prop_result_3.matrix.row(local_q);
-  }
-  // Flag rows (last 2 rows of each propagator)
-  prop_w8_1.row(N_QUBITS) = prop_result_1.matrix.row(8);
-  prop_w8_1.row(N_QUBITS + 1) = prop_result_1.matrix.row(9);
-  prop_w8_2.row(N_QUBITS) = prop_result_2.matrix.row(8);
-  prop_w8_2.row(N_QUBITS + 1) = prop_result_2.matrix.row(9);
-  prop_w8_3.row(N_QUBITS) = prop_result_3.matrix.row(8);
-  prop_w8_3.row(N_QUBITS + 1) = prop_result_3.matrix.row(9);
-
-  Matrix<GF2, Dynamic, Dynamic> agg_w8 = aggregator_double_flag(8);
-
-  // Compute frames_and_flags for each stabilizer group
-  Matrix<GF2, Dynamic, Dynamic> ff_w4 = prop_w4 * agg_w4;
-  Matrix<GF2, Dynamic, Dynamic> ff_w8_1 = prop_w8_1 * agg_w8;
-  Matrix<GF2, Dynamic, Dynamic> ff_w8_2 = prop_w8_2 * agg_w8;
-  Matrix<GF2, Dynamic, Dynamic> ff_w8_3 = prop_w8_3 * agg_w8;
-
-  // Combine frames (top N_QUBITS rows of each ff matrix)
-  Matrix<GF2, Dynamic, Dynamic> frames(N_QUBITS, N_LOCATIONS);
-  frames.setZero();
-  frames.block(0, 0, N_QUBITS, N_W4_LOCS) = ff_w4.topRows(N_QUBITS);
-  frames.block(0, N_W4_LOCS, N_QUBITS, N_W8_LOCS_EACH) = ff_w8_1.topRows(N_QUBITS);
-  frames.block(0, N_W4_LOCS + N_W8_LOCS_EACH, N_QUBITS, N_W8_LOCS_EACH) = ff_w8_2.topRows(N_QUBITS);
-  frames.block(0, N_W4_LOCS + 2 * N_W8_LOCS_EACH, N_QUBITS, N_W8_LOCS_EACH) = ff_w8_3.topRows(N_QUBITS);
-
-  // Compute syndromes, recovery, residual
-  Matrix<GF2, Dynamic, Dynamic> syns = h * frames;
-  Matrix<GF2, Dynamic, Dynamic> pinv = pseudoinverse(h);
-  Matrix<GF2, Dynamic, Dynamic> recoveries =
-      Transpose(Transpose(syns) * Transpose(pinv));
-  Matrix<GF2, Dynamic, Dynamic> residuals = recoveries + frames;
-
-  Matrix<GF2, 1, Dynamic> logical_op(1, N_QUBITS);
-  logical_op.setOnes();
-  Matrix<GF2, Dynamic, Dynamic> logicals = logical_op * residuals;
-
-  // Build flag rows (18 total: 12 from W4, 6 from W8)
-  Matrix<GF2, Dynamic, Dynamic> flag_rows(N_FLAGS, N_LOCATIONS);
-  flag_rows.setZero();
-
-  // Weight-4 flags from ff_w4 (rows N_QUBITS to N_QUBITS + 11)
-  for (int i = 0; i < N_W4_STABS; i++) {
-    flag_rows.row(i).head(N_W4_LOCS) = ff_w4.row(N_QUBITS + i);
-  }
-
-  // Weight-8 flags (2 flags per W8 stabilizer)
-  // W8#1 flags at rows 12, 13
-  flag_rows.row(12).segment(N_W4_LOCS, N_W8_LOCS_EACH) = ff_w8_1.row(N_QUBITS);
-  flag_rows.row(13).segment(N_W4_LOCS, N_W8_LOCS_EACH) = ff_w8_1.row(N_QUBITS + 1);
-  // W8#2 flags at rows 14, 15
-  flag_rows.row(14).segment(N_W4_LOCS + N_W8_LOCS_EACH, N_W8_LOCS_EACH) = ff_w8_2.row(N_QUBITS);
-  flag_rows.row(15).segment(N_W4_LOCS + N_W8_LOCS_EACH, N_W8_LOCS_EACH) = ff_w8_2.row(N_QUBITS + 1);
-  // W8#3 flags at rows 16, 17
-  flag_rows.row(16).segment(N_W4_LOCS + 2 * N_W8_LOCS_EACH, N_W8_LOCS_EACH) = ff_w8_3.row(N_QUBITS);
-  flag_rows.row(17).segment(N_W4_LOCS + 2 * N_W8_LOCS_EACH, N_W8_LOCS_EACH) = ff_w8_3.row(N_QUBITS + 1);
-
-  // Build H_eff
-  // Rows: 15 syndromes + 18 flags + 1 logical = 34
-  // Cols: 31 data + 18 flag meas errors + 108 circuit faults = 157
-  const int N_ROWS = N_STABS + N_FLAGS + 1;  // 34
-  const int N_COLS = N_QUBITS + N_FLAGS + N_LOCATIONS;  // 157
-
-  Matrix<GF2, Dynamic, Dynamic> h_eff(N_ROWS, N_COLS);
-  h_eff.setZero();
-
-  // Data qubit errors: syndromes from H, logical from recovery
-  h_eff.topRows(N_STABS).leftCols(N_QUBITS) = h;
-  h_eff.row(N_ROWS - 1).head(N_QUBITS) =
-      logical_op * (Transpose(Transpose(h) * Transpose(pinv)) +
-                    Matrix<GF2, Dynamic, Dynamic>::Identity(N_QUBITS, N_QUBITS));
-
-  // Flag measurement errors: identity in flag rows
-  for (int i = 0; i < N_FLAGS; i++) {
-    h_eff(N_STABS + i, N_QUBITS + i) = 1;
-  }
-
-  // Circuit fault columns
-  h_eff.topRows(N_STABS).rightCols(N_LOCATIONS) = syns;
-  h_eff.middleRows(N_STABS, N_FLAGS).rightCols(N_LOCATIONS) = flag_rows;
-  h_eff.row(N_ROWS - 1).tail(N_LOCATIONS) = logicals;
-
-  return h_eff;
+  const std::vector<TwoFlagPlacementConfig> w8_configs = {
+      {g8_ordering_1, flag1_gaps_1, flag2_gaps_1, twist_gap_1},
+      {g8_ordering_2, flag1_gaps_2, flag2_gaps_2, twist_gap_2},
+      {g8_ordering_3, flag1_gaps_3, flag2_gaps_3, twist_gap_3},
+  };
+  return effective_parity_two_flag_code(topology, w8_configs);
 }
 
 } // namespace codez
