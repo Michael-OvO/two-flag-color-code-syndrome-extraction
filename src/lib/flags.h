@@ -588,6 +588,62 @@ effective_parity_d7(
   return effective_parity_two_flag_code(topology, w8_configs);
 }
 
+// ============================================================================
+// Distance-9 (D9) 4.8.8.8.8 Code Implementation
+// ============================================================================
+//
+// D9 code structure:
+//   - 49 data qubits
+//   - 24 stabilizers: 18 weight-4, 6 weight-8
+//   - 30 flags: 18 for weight-4 (single flag each), 12 for weight-8 (2 each)
+//   - H_eff dimensions: 55 rows x 259 cols
+//     Rows: 24 syndromes + 30 flags + 1 logical = 55
+//     Cols: 49 data + 30 flag meas + 180 circuit faults = 259
+//
+// This variant applies the same two-flag placement to each weight-8
+// stabilizer (matching the D7 search pattern).
+inline static Matrix<GF2, Dynamic, Dynamic>
+effective_parity_d9(std::vector<uint32_t> g8_ordering,
+                    std::vector<int> flag1_gaps,
+                    std::vector<int> flag2_gaps,
+                    int twist_gap = -1) {
+  const TwoFlagCodeTopology topology{
+      49,
+      {
+          {0, 1, 2, 3},
+          {0, 2, 4, 5},
+          {2, 3, 5, 6, 9, 10, 14, 15},
+          {4, 5, 8, 9},
+          {8, 9, 13, 14, 19, 20, 26, 27},
+          {6, 7, 10, 11},
+          {10, 11, 15, 16, 21, 22, 28, 29},
+          {7, 11, 16, 17},
+          {14, 15, 20, 21},
+          {12, 13, 18, 19},
+          {12, 18, 24, 25},
+          {16, 17, 22, 23},
+          {18, 19, 25, 26, 33, 34, 41, 42},
+          {20, 21, 27, 28, 35, 36, 43, 44},
+          {22, 23, 29, 30, 37, 38, 45, 46},
+          {24, 25, 32, 33},
+          {28, 29, 36, 37},
+          {26, 27, 34, 35},
+          {30, 31, 38, 39},
+          {32, 33, 40, 41},
+          {36, 37, 44, 45},
+          {34, 35, 42, 43},
+          {38, 39, 46, 47},
+          {31, 39, 47, 48},
+      },
+      {2, 4, 6, 12, 13, 14},
+  };
+
+  std::vector<TwoFlagPlacementConfig> w8_configs(6, {
+      g8_ordering, flag1_gaps, flag2_gaps, twist_gap,
+  });
+  return effective_parity_two_flag_code(topology, w8_configs);
+}
+
 } // namespace codez
 
 #endif // STEANE_FLAGS_H

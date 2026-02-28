@@ -107,17 +107,17 @@ namespace codez
   };
 
   // ============================================================================
-  // DISTANCE-9 CODE CONFIGURATION (placeholder for future use)
+  // DISTANCE-9 CODE CONFIGURATION (4.8.8.8.8 code)
   // ============================================================================
 
   struct D9Config
   {
-    // Matrix dimensions (estimated)
+    // Matrix dimensions
     static constexpr int N_QUBITS = 49;
     static constexpr int N_STABS = 24;
-    static constexpr int N_FLAGS = 28;
-    static constexpr int H_EFF_ROWS = 53;  // N_STABS + N_FLAGS + 1 (logical)
-    static constexpr int H_EFF_COLS = 250; // Estimated
+    static constexpr int N_FLAGS = 30;
+    static constexpr int H_EFF_ROWS = N_STABS + N_FLAGS + 1; // 55
+    static constexpr int H_EFF_COLS = 259;                   // 49 + 30 + 180
 
     // Search parameters
     static constexpr int TARGET_DISTANCE = 9;
@@ -127,8 +127,22 @@ namespace codez
     static constexpr const char *NAME = "D9";
     static constexpr const char *OUTPUT_PREFIX = "d9";
 
-    // Note: compute_h_eff and compute_distance not yet implemented
-    // Will need effective_parity_d9() in flags.h first
+    // Compute effective parity matrix for given configuration
+    static Eigen::Matrix<GF2, Eigen::Dynamic, Eigen::Dynamic>
+    compute_h_eff(const std::vector<uint32_t> &cnot_order,
+                  const std::vector<int> &flag1_gaps,
+                  const std::vector<int> &flag2_gaps,
+                  int twist_gap)
+    {
+      return effective_parity_d9(cnot_order, flag1_gaps, flag2_gaps, twist_gap);
+    }
+
+    // Compute distance from H_eff matrix
+    static int compute_distance(const Eigen::Matrix<GF2, Eigen::Dynamic, Eigen::Dynamic> &h_eff)
+    {
+      Eigen::Matrix<GF2, H_EFF_ROWS, H_EFF_COLS> h_eff_fixed = h_eff;
+      return compute_code_distance<H_EFF_ROWS, H_EFF_COLS>(h_eff_fixed, MAX_DISTANCE, false);
+    }
   };
 
 } // namespace codez

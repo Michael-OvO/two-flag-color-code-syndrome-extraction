@@ -685,3 +685,28 @@ TEST_F(FlagsTests, D7SingleW8VariationTest)
 
   std::cout << "=== D7 W8#1 variation test complete ===\n";
 }
+
+// ============================================================================
+// D9 Tests
+// ============================================================================
+
+TEST_F(FlagsTests, D9HeffDimensionsTest)
+{
+  std::cout << "\n=== D9 H_eff Dimensions Test ===\n";
+
+  std::vector<uint32_t> g8_ordering = {0, 1, 2, 3, 4, 5, 6, 7};
+  std::vector<int> flag1_gaps = {0, 1};
+  std::vector<int> flag2_gaps = {4, 5};
+
+  auto h_eff = effective_parity_d9(g8_ordering, flag1_gaps, flag2_gaps);
+
+  std::cout << "H_eff dimensions: " << h_eff.rows() << " x " << h_eff.cols() << "\n";
+
+  // Expected:
+  // Rows: 24 syndromes + 30 flags + 1 logical = 55
+  // Cols: 49 data + 30 flag meas + 180 circuit faults = 259
+  ASSERT_EQ(h_eff.rows(), 55) << "Expected 55 rows (24 syn + 30 flags + 1 logical)";
+  ASSERT_EQ(h_eff.cols(), 259) << "Expected 259 cols (49 data + 30 flag + 180 circuit)";
+
+  std::cout << "=== D9 dimensions correct: 55 x 259 ===\n";
+}
