@@ -22,12 +22,110 @@
 #include <fstream>
 #include <map>
 #include <nlohmann/json.hpp>
+#include <set>
 
 using json = nlohmann::json;
 using namespace std;
 using namespace codez;
 using namespace stim;
 namespace codez {
+
+enum class SchemaCompatibilityMode {
+  StrictCurrent,
+  BridgeLegacy,
+};
+
+struct ParsedSchema {
+  vector<vector<uint32_t>> checks;
+  map<string, string> circuits;
+  string input_noise;
+  map<string, vector<int>> indices;
+  bool has_indices = false;
+  json metadata;
+};
+
+inline const std::vector<std::string> &required_schema_circuit_keys() {
+  static const std::vector<std::string> keys{
+      "noisy_measure_x",
+      "noisy_measure_z",
+      "ideal_measure_x",
+      "ideal_measure_z",
+  };
+  return keys;
+}
+
+inline std::string join_with_comma(const std::set<std::string> &items) {
+  std::stringstream ss;
+  bool first = true;
+  for (const auto &item : items) {
+    if (!first) {
+      ss << ", ";
+    }
+    ss << item;
+    first = false;
+  }
+  return ss.str();
+}
+
+inline ParsedSchema parse_schema_file(const std::string &filename,
+                                      SchemaCompatibilityMode mode) {
+  if (!file_exists(filename)) {
+    throw logic_error("Schema file not found: " + filename);
+  }
+
+  std::ifstream f(filename);
+  json schema = json::parse(f);
+  f.close();
+
+  ParsedSchema parsed;
+
+  if (!schema.contains("checks")) {
+    throw logic_error("Schema '" + filename + "' is missing required key: checks");
+  }
+  parsed.checks = schema["checks"].get<vector<vector<uint32_t>>>();
+
+  std::set<std::string> consumed_keys{"checks"};
+  for (const auto &key : required_schema_circuit_keys()) {
+    if (!schema.contains(key)) {
+      throw logic_error("Schema '" + filename + "' is missing required key: " +
+                        key);
+    }
+    parsed.circuits[key] = schema[key].get<std::string>();
+    consumed_keys.insert(key);
+  }
+
+  if (schema.contains("input_noise")) {
+    parsed.input_noise = schema["input_noise"].get<std::string>();
+    consumed_keys.insert("input_noise");
+  } else if (mode == SchemaCompatibilityMode::BridgeLegacy) {
+    static bool warned_once = false;
+    if (!warned_once) {
+      cerr << "Warning: schema '" << filename
+           << "' is missing input_noise. Using empty input_noise in compatibility "
+              "mode.\n";
+      warned_once = true;
+    }
+    parsed.input_noise = "";
+  } else {
+    throw logic_error("Schema '" + filename +
+                      "' is missing required key in strict mode: input_noise");
+  }
+  parsed.circuits["input_noise"] = parsed.input_noise;
+
+  if (schema.contains("indices")) {
+    parsed.indices = schema["indices"].get<map<string, vector<int>>>();
+    parsed.has_indices = true;
+    consumed_keys.insert("indices");
+  }
+
+  for (auto it = schema.begin(); it != schema.end(); ++it) {
+    if (!consumed_keys.count(it.key())) {
+      parsed.metadata[it.key()] = it.value();
+    }
+  }
+
+  return parsed;
+}
 
 class OrderedParityCheckMatrix {
 public:
@@ -63,20 +161,36 @@ class SyndromeMeasurerWithSchema : public SyndromeMeasurer,
                                    public OrderedParityCheckMatrix {
 public:
   SyndromeMeasurerWithSchema(string filename, QuantumDevice *dev = NULL)
-      : OrderedParityCheckMatrix({}), dev(dev) {
-    if (!file_exists(filename)) {
-      throw logic_error("File not found " + filename);
-    }
-    std::ifstream f(filename);
-    schema = json::parse(f);
-    f.close();
-    ordering = schema["checks"];
+      : SyndromeMeasurerWithSchema(filename, SchemaCompatibilityMode::BridgeLegacy,
+                                   dev) {}
+
+  SyndromeMeasurerWithSchema(string filename, SchemaCompatibilityMode mode,
+                             QuantumDevice *dev = NULL)
+      : OrderedParityCheckMatrix({}), filename(std::move(filename)),
+        parsed_schema(parse_schema_file(this->filename, mode)), dev(dev) {
+    ordering = parsed_schema.checks;
   }
 
   virtual vector<bool> measure(string function_name) override {
+    if (dev == NULL) {
+      throw logic_error("Schema '" + filename +
+                        "' cannot execute circuit '" + function_name +
+                        "' without a quantum device.");
+    }
+
+    auto circuit_it = parsed_schema.circuits.find(function_name);
+    if (circuit_it == parsed_schema.circuits.end()) {
+      std::set<std::string> names;
+      for (const auto &kv : parsed_schema.circuits) {
+        names.insert(kv.first);
+      }
+      throw logic_error("Schema '" + filename + "' does not define circuit '" +
+                        function_name + "'. Available keys: [" +
+                        join_with_comma(names) + "]");
+    }
+
     if (circuits.find(function_name) == circuits.end()) {
-      circuits[function_name] =
-          Circuit(schema[function_name].get<std::string>().c_str());
+      circuits[function_name] = Circuit(circuit_it->second.c_str());
     }
     auto c = circuits[function_name];
     dev->run(c);
@@ -86,15 +200,25 @@ public:
   }
 
   virtual vector<int> indices(string label) override {
-    return schema["indices"][label];
+    if (!parsed_schema.has_indices) {
+      throw logic_error("Schema '" + filename +
+                        "' does not define 'indices' metadata.");
+    }
+    auto it = parsed_schema.indices.find(label);
+    if (it == parsed_schema.indices.end()) {
+      throw logic_error("Schema '" + filename +
+                        "' does not define indices for label '" + label + "'.");
+    }
+    return it->second;
   }
 
-  virtual bool supports_fault_counting() { return false; }
+  virtual bool supports_fault_counting() override { return false; }
 
   virtual ~SyndromeMeasurerWithSchema() {}
 
 private:
-  json schema;
+  string filename;
+  ParsedSchema parsed_schema;
   map<string, Circuit> circuits;
 
 protected:

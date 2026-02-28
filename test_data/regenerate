@@ -3,4 +3,5 @@
 set -e 
 set -x 
 
-python -m 'concatenated_steane.main' -p 0.1  -t steane_l1:single_flag:memory -noise_model iti -online true > test_data/steane_l1_test.json 
+# Keep legacy fixture path in sync with canonical repository schema.
+cp conf/stl1.json test_data/steane_l1_test.json
