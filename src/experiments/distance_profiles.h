@@ -3,6 +3,7 @@
 
 #include "../error_correction/lut_decoder.h"
 #include "../error_correction/time_decoder.h"
+#include "../error_correction/two_flag_layouts.h"
 #include "../lib/flags.h"
 #include "./d5_decoder_layout.h"
 #include "./d7_decoder_layout.h"
@@ -103,20 +104,7 @@ struct D5DistanceProfile {
   }
 
   static TwoFlagBitLayoutSpec two_flag_time_layout(bool f7b_at_17) {
-    if (f7b_at_17) {
-      return {
-          {0, 2, 4, 6, 8, 10, 12, 14},
-          {1, 3, 5, 7, 9, 11, 13, 15, 17},
-          {},
-          {16},
-      };
-    }
-    return {
-        {0, 2, 4, 6, 8, 10, 12, 14},
-        {1, 3, 5, 7, 9, 11, 13, 15, 16},
-        {},
-        {17},
-    };
+    return d5_two_flag_time_layout(f7b_at_17);
   }
 };
 

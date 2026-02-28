@@ -5,6 +5,7 @@
 
 #include "time_decoder.h"
 #include "single_flag_time_decoder.h"
+#include "two_flag_layouts.h"
 #include "two_flag_time_decoder.h"
 
 namespace codez {
@@ -18,12 +19,8 @@ static size_t count_odd(vector<bool> syn) {
 }
 
 static TwoFlagBitLayoutSpec default_d5_two_flag_layout() {
-  return {
-      {0, 2, 4, 6, 8, 10, 12, 14},          // generator bits
-      {1, 3, 5, 7, 9, 11, 13, 15, 17},      // flag bits
-      {},                                   // z-tail defaults to flag bits
-      {16},                                 // ignored bits
-  };
+  // Compatibility default when callers do not provide an explicit layout.
+  return d5_two_flag_time_layout(true);
 }
 
 static vector<DetectorTimeDecoder *>

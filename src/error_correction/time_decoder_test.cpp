@@ -7,10 +7,12 @@
 #include "../lib/config.h"
 #include "../lib/flags.h"
 #include "../lib/r8.h"
+#include "../experiments/distance_profiles.h"
 #include "../schema/schema.h"
 #include "../testing/fake_syndrome_measurer.h"
 #include "./single_flag_time_decoder.h"
 #include "./time_decoder.h"
+#include "./two_flag_layouts.h"
 #include "./two_flag_time_decoder.h"
 #include "stim.h"
 #include <gtest/gtest.h>
@@ -282,6 +284,34 @@ TEST_F(TimeDecoderTests, TwoFlagDecoderFactoryAcceptsCustomLayout) {
   EXPECT_NO_THROW(decoder->accumulate({0, 0, 0, 0, 0, 0}));
   EXPECT_NO_THROW(decoder->accumulate({1, 1, 0, 0, 0, 0}));
   delete decoder;
+}
+
+TEST_F(TimeDecoderTests, D5LayoutConstantsSharedAcrossRuntimePaths) {
+  auto default_layout = d5_two_flag_time_layout(true);
+  auto profile_layout = D5DistanceProfile::two_flag_time_layout(true);
+
+  ASSERT_EQ(default_layout.generator_layout_bits,
+            profile_layout.generator_layout_bits);
+  ASSERT_EQ(default_layout.flag_layout_bits, profile_layout.flag_layout_bits);
+  ASSERT_EQ(default_layout.z_tail_flag_layout_bits,
+            profile_layout.z_tail_flag_layout_bits);
+  ASSERT_EQ(default_layout.ignored_layout_bits,
+            profile_layout.ignored_layout_bits);
+
+  auto legacy_layout = d5_two_flag_time_layout(false);
+  auto profile_legacy_layout = D5DistanceProfile::two_flag_time_layout(false);
+  ASSERT_EQ(legacy_layout.flag_layout_bits,
+            profile_legacy_layout.flag_layout_bits);
+  ASSERT_EQ(legacy_layout.ignored_layout_bits,
+            profile_legacy_layout.ignored_layout_bits);
+}
+
+TEST_F(TimeDecoderTests, SteaneL1LayoutConstantMatchesExpectedBits) {
+  auto layout = steane_l1_two_flag_time_layout();
+  ASSERT_EQ(layout.generator_layout_bits, (vector<int>{0, 2, 4}));
+  ASSERT_EQ(layout.flag_layout_bits, (vector<int>{1, 3, 5}));
+  ASSERT_TRUE(layout.z_tail_flag_layout_bits.empty());
+  ASSERT_TRUE(layout.ignored_layout_bits.empty());
 }
 
 TEST_F(TimeDecoderTests, CodeCapacityDecoderUsesRequestedTolerance) {
