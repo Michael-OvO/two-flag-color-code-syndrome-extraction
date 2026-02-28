@@ -5,45 +5,66 @@
 #SBATCH --cpus-per-task=1
 #SBATCH --array=0-399
 
-# Run full d5_distance5_configs.csv Monte Carlo at p=0.0003 by sharding a
-# pre-generated manifest across 400 SLURM array jobs.
+# Run full d5_distance5_configs.csv Monte Carlo at p=0.0003 by sharding source
+# CSV rows directly across 400 SLURM array jobs (no global manifest build).
 #
 # Required exports:
-#   MANIFEST=/abs/path/to/manifest.csv
+#   PROJECT_DIR=/abs/path/to/repo
 # Optional exports:
+#   INPUT_CSV=/abs/path/to/d5_distance5_configs.csv
+#   OUTPUT_DIR=/abs/path/to/run_dir
+#   P_VALUE=0.0003
 #   PROJECT_DIR=/abs/path/to/repo
 #   EXECUTABLE=/abs/path/to/build/d5_simulate
+#   PYTHON_BIN=python
+#   VENV_ACTIVATE=/path/to/venv/bin/activate
 #   TIME_DECODER=twotail2.sfa.delta_flags.exit_early
 #   THREADS=1
 #   SEED=-1
+#   NSHOTS=100000
+#   MAX_ERRORS=100
 #   TOTAL_ARRAY_JOBS=400
+#   KEEP_SHARD_FILES=0
 #
 # Example:
 #   sbatch \
-#     --export=MANIFEST=/hpc/group/brownlab/jw927/proj/concatenated_steane-main/tmp/d5_all_rows_p0003/manifest.csv,PROJECT_DIR=/hpc/group/brownlab/jw927/proj/concatenated_steane-main \
+#     --export=PROJECT_DIR=/hpc/group/brownlab/jw927/proj/concatenated_steane-main,INPUT_CSV=/hpc/group/brownlab/jw927/proj/concatenated_steane-main/d5_distance5_configs.csv,OUTPUT_DIR=/hpc/group/brownlab/jw927/proj/concatenated_steane-main/tmp/d5_all_rows_p0003,TOTAL_ARRAY_JOBS=400 \
 #     --array=0-399 \
 #     scripts/slurm_d5_allrows_400.sh
 
-set -u
-set -o pipefail
+set -euo pipefail
 
-MANIFEST=${MANIFEST:?"MANIFEST is required"}
 PROJECT_DIR=${PROJECT_DIR:-"/hpc/group/brownlab/jw927/proj/concatenated_steane-main"}
+INPUT_CSV=${INPUT_CSV:-"${PROJECT_DIR}/d5_distance5_configs.csv"}
+OUTPUT_DIR=${OUTPUT_DIR:-"${PROJECT_DIR}/tmp/d5_all_rows_p0003"}
+RESULTS_DIR=${OUTPUT_DIR}/results
+SHARDS_DIR=${OUTPUT_DIR}/shards
+P_VALUE=${P_VALUE:-0.0003}
 EXECUTABLE=${EXECUTABLE:-"${PROJECT_DIR}/build/d5_simulate"}
+PYTHON_BIN=${PYTHON_BIN:-python}
+VENV_ACTIVATE=${VENV_ACTIVATE:-}
 TIME_DECODER=${TIME_DECODER:-"twotail2.sfa.delta_flags.exit_early"}
 THREADS=${THREADS:-1}
 SEED=${SEED:--1}
+NSHOTS=${NSHOTS:-100000}
+MAX_ERRORS=${MAX_ERRORS:-100}
 TOTAL_ARRAY_JOBS=${TOTAL_ARRAY_JOBS:-400}
+KEEP_SHARD_FILES=${KEEP_SHARD_FILES:-0}
 
 echo "========================================"
 echo "D5 Full-Run Shard - Task ${SLURM_ARRAY_TASK_ID}"
 echo "========================================"
-echo "Manifest: ${MANIFEST}"
 echo "Project:  ${PROJECT_DIR}"
+echo "Input CSV:${INPUT_CSV}"
+echo "Output:   ${OUTPUT_DIR}"
+echo "p:        ${P_VALUE}"
 echo "Exec:     ${EXECUTABLE}"
+echo "Python:   ${PYTHON_BIN}"
 echo "Decoder:  ${TIME_DECODER}"
 echo "Threads:  ${THREADS}"
 echo "Seed:     ${SEED}"
+echo "Shots:    ${NSHOTS}"
+echo "MaxErr:   ${MAX_ERRORS}"
 echo "Start:    $(date)"
 echo ""
 
@@ -51,61 +72,72 @@ if [ ! -f "$EXECUTABLE" ]; then
     echo "ERROR: executable not found: $EXECUTABLE"
     exit 1
 fi
-if [ ! -f "$MANIFEST" ]; then
-    echo "ERROR: manifest not found: $MANIFEST"
+if [ ! -f "$INPUT_CSV" ]; then
+    echo "ERROR: input CSV not found: $INPUT_CSV"
     exit 1
 fi
 
-TOTAL_TASKS=$(( $(wc -l < "$MANIFEST") - 1 ))
-if [ "$TOTAL_TASKS" -le 0 ]; then
-    echo "ERROR: empty manifest: $MANIFEST"
+if [ -n "$VENV_ACTIVATE" ] && [ -f "$VENV_ACTIVATE" ]; then
+    # shellcheck disable=SC1090
+    source "$VENV_ACTIVATE"
+fi
+
+mkdir -p "$RESULTS_DIR" "$SHARDS_DIR"
+
+TOTAL_ROWS=$(( $(wc -l < "$INPUT_CSV") - 1 ))
+if [ "$TOTAL_ROWS" -le 0 ]; then
+    echo "ERROR: empty input CSV: $INPUT_CSV"
     exit 1
 fi
 
 JOB_INDEX=${SLURM_ARRAY_TASK_ID}
-CHUNK_SIZE=$(( (TOTAL_TASKS + TOTAL_ARRAY_JOBS - 1) / TOTAL_ARRAY_JOBS ))
-START_TASK=$(( JOB_INDEX * CHUNK_SIZE ))
-END_TASK=$(( START_TASK + CHUNK_SIZE - 1 ))
-MAX_TASK_INDEX=$(( TOTAL_TASKS - 1 ))
+CHUNK_SIZE=$(( (TOTAL_ROWS + TOTAL_ARRAY_JOBS - 1) / TOTAL_ARRAY_JOBS ))
+START_ROW=$(( JOB_INDEX * CHUNK_SIZE ))
+END_ROW=$(( START_ROW + CHUNK_SIZE - 1 ))
+MAX_ROW=$(( TOTAL_ROWS - 1 ))
 
-if [ "$START_TASK" -gt "$MAX_TASK_INDEX" ]; then
-    echo "No work for shard ${JOB_INDEX} (start=${START_TASK} > max=${MAX_TASK_INDEX})"
+if [ "$START_ROW" -gt "$MAX_ROW" ]; then
+    echo "No work for shard ${JOB_INDEX} (start=${START_ROW} > max=${MAX_ROW})"
     exit 0
 fi
-if [ "$END_TASK" -gt "$MAX_TASK_INDEX" ]; then
-    END_TASK=$MAX_TASK_INDEX
+if [ "$END_ROW" -gt "$MAX_ROW" ]; then
+    END_ROW=$MAX_ROW
 fi
 
-LINE_START=$(( START_TASK + 2 ))  # +1 for header, +1 for 1-indexed sed/awk lines
-LINE_END=$(( END_TASK + 2 ))
+COUNT_ROWS=$(( END_ROW - START_ROW + 1 ))
+SHARD_BASE="${SHARDS_DIR}/shard_${SLURM_ARRAY_TASK_ID}"
+BATCH_JSON="${SHARD_BASE}.json"
+TASKS_CSV="${SHARD_BASE}_tasks.csv"
 
-echo "Total tasks: ${TOTAL_TASKS}"
+echo "Total CSV rows: ${TOTAL_ROWS}"
 echo "Chunk size:  ${CHUNK_SIZE}"
-echo "Task range:  [${START_TASK}, ${END_TASK}]"
-echo "CSV lines:   [${LINE_START}, ${LINE_END}]"
+echo "Row range:   [${START_ROW}, ${END_ROW}]"
+echo "Row count:   ${COUNT_ROWS}"
 echo ""
 
-TMP_SHARD="${TMPDIR:-/tmp}/d5_manifest_shard_${SLURM_JOB_ID}_${SLURM_ARRAY_TASK_ID}.csv"
-awk -v s="$LINE_START" -v e="$LINE_END" 'NR>=s && NR<=e' "$MANIFEST" > "$TMP_SHARD"
-
-if [ ! -s "$TMP_SHARD" ]; then
-    echo "No shard lines extracted. Exiting."
-    exit 0
-fi
+"$PYTHON_BIN" "${PROJECT_DIR}/scripts/build_d5_shard_batch.py" \
+    --input-csv "$INPUT_CSV" \
+    --start "$START_ROW" \
+    --count "$COUNT_ROWS" \
+    --p "$P_VALUE" \
+    --output-json "$BATCH_JSON" \
+    --output-tasks "$TASKS_CSV" \
+    --results-dir "$RESULTS_DIR"
 
 RUN_OK=0
 RUN_FAIL=0
 RUN_SKIP=0
 RUN_TOTAL=0
 
-while IFS=',' read -r TASK_ID BATCH_FILE CONFIG_IDX P NSHOTS MAX_ERRORS RESULT_PATH; do
+while IFS=',' read -r LOCAL_IDX CONFIG_INDEX P RESULT_PATH; do
+    if [ "$LOCAL_IDX" = "local_idx" ]; then
+        continue
+    fi
+
     RUN_TOTAL=$((RUN_TOTAL + 1))
-    TASK_ID=${TASK_ID//$'\r'/}
-    BATCH_FILE=${BATCH_FILE//$'\r'/}
-    CONFIG_IDX=${CONFIG_IDX//$'\r'/}
+    LOCAL_IDX=${LOCAL_IDX//$'\r'/}
+    CONFIG_INDEX=${CONFIG_INDEX//$'\r'/}
     P=${P//$'\r'/}
-    NSHOTS=${NSHOTS//$'\r'/}
-    MAX_ERRORS=${MAX_ERRORS//$'\r'/}
     RESULT_PATH=${RESULT_PATH//$'\r'/}
 
     # d5_simulate writes <result_path><thread_id>.csv for each thread.
@@ -116,8 +148,8 @@ while IFS=',' read -r TASK_ID BATCH_FILE CONFIG_IDX P NSHOTS MAX_ERRORS RESULT_P
     fi
 
     "$EXECUTABLE" \
-        -i "$BATCH_FILE" \
-        --config-idx "$CONFIG_IDX" \
+        -i "$BATCH_JSON" \
+        --config-idx "$LOCAL_IDX" \
         -o "$RESULT_PATH" \
         -p "$P" \
         -n "$NSHOTS" \
@@ -130,11 +162,17 @@ while IFS=',' read -r TASK_ID BATCH_FILE CONFIG_IDX P NSHOTS MAX_ERRORS RESULT_P
         RUN_OK=$((RUN_OK + 1))
     else
         RUN_FAIL=$((RUN_FAIL + 1))
-        echo "FAILED task_id=${TASK_ID} cfg_idx=${CONFIG_IDX} p=${P} result=${RESULT_PATH}"
+        echo "FAILED local_idx=${LOCAL_IDX} config_index=${CONFIG_INDEX} p=${P} result=${RESULT_PATH}"
     fi
-done < "$TMP_SHARD"
 
-rm -f "$TMP_SHARD"
+    if [ $((RUN_TOTAL % 100)) -eq 0 ]; then
+        echo "Progress: processed=${RUN_TOTAL} ok=${RUN_OK} skip=${RUN_SKIP} fail=${RUN_FAIL}"
+    fi
+done < "$TASKS_CSV"
+
+if [ "$KEEP_SHARD_FILES" != "1" ]; then
+    rm -f "$BATCH_JSON" "$TASKS_CSV"
+fi
 
 echo ""
 echo "----------------------------------------"
