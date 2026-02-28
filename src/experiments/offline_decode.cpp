@@ -167,8 +167,8 @@ int main(int argc, char *argv[]) {
 
     TCLAP::ValueArg<long double> pArg(
         "p", "p",
-        "physical error rate for depolarizing model - this is purely for "
-        "convenience, only used in the output CSV",
+        "reported physical error rate metadata for CSV/progress output. "
+        "Runtime noise comes from schema circuits / sampled input.",
         true, -1, "double", cmd);
 
     TCLAP::ValueArg<long> nArg("n", "nshots",
@@ -193,7 +193,7 @@ int main(int argc, char *argv[]) {
 
     TCLAP::ValueArg<string> timeDecoderArg(
         "a", "time_decoder",
-        "time_decoder scheme, supported items:\n" + ss.str(), false, "shor",
+        "time_decoder scheme, supported items:\n" + ss.str(), false, "codecap",
         "string", cmd);
 
     TCLAP::ValueArg<std::string> inputFileArg(
@@ -209,6 +209,9 @@ int main(int argc, char *argv[]) {
                                          "int", cmd);
 
     cmd.parse(argc, argv);
+
+    cout << "Noise source: schema circuits / sampled input data; -p is reported "
+            "metadata only.\n";
 
     if (codeArg.getValue() == "steane_l2") {
 
