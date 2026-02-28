@@ -16,7 +16,12 @@ from pathlib import Path
 from .analyzer import compare_configs, full_analysis_report
 from .code_config import get_config, list_supported_distances
 from .csv_handler import merge_job_csvs, read_config_csv
-from .verifier import compare_results, verify_configs_parallel, verify_cpp_only_configs
+from .verifier import (
+    compare_results,
+    supported_verification_distances,
+    verify_configs_parallel,
+    verify_cpp_only_configs,
+)
 
 
 def cmd_merge(args):
@@ -178,8 +183,9 @@ Examples:
     verify_parser.add_argument("-i", "--input", required=True,
                                help="Input CSV file with configurations")
     verify_parser.add_argument("-d", "--distance", type=int, required=True,
-                               choices=list_supported_distances(),
-                               help="Code distance (5, 7, or 9)")
+                               choices=supported_verification_distances(),
+                               help=f"Code distance for Python verification "
+                                    f"(supported: {supported_verification_distances()})")
     verify_parser.add_argument("-o", "--output", default="verified.csv",
                                help="Output CSV path (default: verified.csv)")
     verify_parser.add_argument("-w", "--workers", type=int, default=16,
@@ -197,8 +203,9 @@ Examples:
     compare_parser.add_argument("-o", "--output",
                                 help="Output comparison JSON")
     compare_parser.add_argument("-d", "--distance", type=int, default=5,
-                                choices=list_supported_distances(),
-                                help="Code distance for verification (default: 5)")
+                                choices=supported_verification_distances(),
+                                help=f"Code distance for Python verification "
+                                     f"(default: 5, supported: {supported_verification_distances()})")
     compare_parser.add_argument("--verify-cpp-only", action="store_true",
                                 help="Verify C++-only configs with Stim")
     compare_parser.add_argument("--verify-output", default="cpp_only_verified.csv",

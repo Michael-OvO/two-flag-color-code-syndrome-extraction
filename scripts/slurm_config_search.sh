@@ -10,6 +10,7 @@
 # Usage:
 #   sbatch --export=DISTANCE=5,OUTPUT_DIR=/path/to/results scripts/slurm_config_search.sh
 #   sbatch --export=DISTANCE=7,OUTPUT_DIR=/path/to/results scripts/slurm_config_search.sh
+#   sbatch --export=DISTANCE=9,OUTPUT_DIR=/path/to/results scripts/slurm_config_search.sh
 #
 # Or edit defaults below and run:
 #   sbatch scripts/slurm_config_search.sh

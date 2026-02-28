@@ -33,23 +33,6 @@ from .code_config import (
     TOTAL_CONFIGS,
 )
 
-from .csv_handler import (
-    COLUMNS,
-    read_config_csv,
-    write_config_csv,
-    merge_job_csvs,
-    parse_array_column,
-)
-
-from .analyzer import (
-    analyze_flag_patterns,
-    analyze_cnot_patterns,
-    analyze_twist_distribution,
-    analyze_distance_distribution,
-    find_duplicates,
-    full_analysis_report,
-)
-
 __all__ = [
     # Code configurations
     "CodeConfig",
@@ -62,17 +45,44 @@ __all__ = [
     "NUM_FLAG_PAIRS",
     "NUM_CNOT_PERMS",
     "TOTAL_CONFIGS",
-    # CSV handling
-    "COLUMNS",
-    "read_config_csv",
-    "write_config_csv",
-    "merge_job_csvs",
-    "parse_array_column",
-    # Analysis
-    "analyze_flag_patterns",
-    "analyze_cnot_patterns",
-    "analyze_twist_distribution",
-    "analyze_distance_distribution",
-    "find_duplicates",
-    "full_analysis_report",
 ]
+
+try:
+    from .csv_handler import (
+        COLUMNS,
+        read_config_csv,
+        write_config_csv,
+        merge_job_csvs,
+        parse_array_column,
+    )
+
+    __all__ += [
+        "COLUMNS",
+        "read_config_csv",
+        "write_config_csv",
+        "merge_job_csvs",
+        "parse_array_column",
+    ]
+except ModuleNotFoundError:
+    pass
+
+try:
+    from .analyzer import (
+        analyze_flag_patterns,
+        analyze_cnot_patterns,
+        analyze_twist_distribution,
+        analyze_distance_distribution,
+        find_duplicates,
+        full_analysis_report,
+    )
+
+    __all__ += [
+        "analyze_flag_patterns",
+        "analyze_cnot_patterns",
+        "analyze_twist_distribution",
+        "analyze_distance_distribution",
+        "find_duplicates",
+        "full_analysis_report",
+    ]
+except ModuleNotFoundError:
+    pass

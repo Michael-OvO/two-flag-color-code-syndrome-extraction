@@ -16,6 +16,11 @@ from .code_config import get_config
 from .csv_handler import configs_to_signatures, parse_array_column, read_config_csv
 
 
+def supported_verification_distances() -> List[int]:
+    """Distances supported by Python-side Stim verification."""
+    return [5]
+
+
 def _compute_distance_stim(
     cnot_order: List[int],
     flag1_gaps: List[int],
@@ -30,25 +35,24 @@ def _compute_distance_stim(
         flag1_gaps: Flag 1 gap positions [start, end]
         flag2_gaps: Flag 2 gap positions [start, end]
         twist_gap: Twist gap position or None
-        distance: Target code distance (5 or 7)
+        distance: Target code distance (currently only 5 is implemented)
 
     Returns:
         Tuple of (computed_distance, error_message)
     """
     try:
-        if distance == 5:
-            from ..analysis.d5_flag_cnot_search import test_single_configuration
-            result = test_single_configuration(
-                flag_positions=flag1_gaps + flag2_gaps,
-                cnot_order=cnot_order,
-                twist_gap=twist_gap if twist_gap is not None else -1,
+        if distance not in supported_verification_distances():
+            raise NotImplementedError(
+                f"Verification for distance {distance} is not implemented. "
+                f"Supported distances: {supported_verification_distances()}"
             )
-            return result["distance"], ""
-        elif distance == 7:
-            # D7 verification not yet implemented in Python
-            return -1, "D7 verification not implemented"
-        else:
-            return -1, f"Unsupported distance: {distance}"
+        from ..analysis.d5_flag_cnot_search import test_single_configuration
+        result = test_single_configuration(
+            flag_positions=flag1_gaps + flag2_gaps,
+            cnot_order=cnot_order,
+            twist_gap=twist_gap if twist_gap is not None else -1,
+        )
+        return result["distance"], ""
     except Exception as e:
         return -1, str(e)
 
@@ -61,7 +65,7 @@ def verify_single_config(
 
     Args:
         config: Dict with flag1_gaps, flag2_gaps, cnot_order, twist_gap
-        distance: Code distance (5 or 7)
+        distance: Code distance (currently only 5 is implemented)
 
     Returns:
         Dict with verification results
@@ -110,7 +114,7 @@ def verify_configs_parallel(
 
     Args:
         configs: List of config dicts
-        distance: Code distance (5 or 7)
+        distance: Code distance (currently only 5 is implemented)
         workers: Number of parallel workers
         progress_interval: Print progress every N configs
 

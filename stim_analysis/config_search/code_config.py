@@ -74,16 +74,16 @@ D7_CONFIG = CodeConfig(
     max_distance=8,
 )
 
-# Distance-9 Code Configuration (placeholder)
+# Distance-9 Code Configuration (4.8.8.8.8 code)
 D9_CONFIG = CodeConfig(
     distance=9,
     name="D9",
     output_prefix="d9",
     n_qubits=49,
     n_stabs=24,
-    n_flags=28,
-    h_eff_rows=53,   # Estimated
-    h_eff_cols=250,  # Estimated
+    n_flags=30,
+    h_eff_rows=55,   # N_STABS + N_FLAGS + 1 (logical)
+    h_eff_cols=259,  # N_QUBITS + N_FLAGS + N_LOCATIONS
     target_distance=9,
     max_distance=10,
 )

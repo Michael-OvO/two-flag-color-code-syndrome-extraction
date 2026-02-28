@@ -1,6 +1,6 @@
 // Configuration Search - C++ Implementation
 // Enumerates CNOT+flag configurations for concatenated Steane codes.
-// Supports multiple code distances (D5, D7) via --distance parameter.
+// Supports multiple code distances (D5, D7, D9) via --distance parameter.
 //
 // Configuration space (same for all distances):
 // - 714 flag pairs (630 standard + 84 intersecting with twist)
@@ -10,6 +10,7 @@
 // Usage:
 //   ./config_search --distance 5 --job-id 0 --total-jobs 400 --output-dir /path/to/results
 //   ./config_search --distance 7 --job-id 0 --total-jobs 400 --output-dir /path/to/results
+//   ./config_search --distance 9 --job-id 0 --total-jobs 400 --output-dir /path/to/results
 //
 // For SLURM:
 //   ./config_search --distance 7 --job-id $SLURM_ARRAY_TASK_ID --total-jobs 400 \
@@ -337,7 +338,7 @@ int main(int argc, char **argv) {
     TCLAP::CmdLine cmd("Configuration Search - Concatenated Steane Codes", ' ', "2.0");
 
     TCLAP::ValueArg<int> distanceArg("d", "distance",
-                                     "Code distance (5 or 7)", true, 5, "int");
+                                     "Code distance (5, 7, or 9)", true, 5, "int");
     TCLAP::ValueArg<int> jobIdArg("j", "job-id",
                                   "SLURM job ID (0 to total-jobs-1)", true, 0, "int");
     TCLAP::ValueArg<int> totalJobsArg("t", "total-jobs",
@@ -373,8 +374,10 @@ int main(int argc, char **argv) {
         return run_config_search<D5Config>(job_id, total_jobs, output_dir, progress_interval);
       case 7:
         return run_config_search<D7Config>(job_id, total_jobs, output_dir, progress_interval);
+      case 9:
+        return run_config_search<D9Config>(job_id, total_jobs, output_dir, progress_interval);
       default:
-        cerr << "Error: Unsupported distance " << distance << ". Supported: 5, 7\n";
+        cerr << "Error: Unsupported distance " << distance << ". Supported: 5, 7, 9\n";
         return 1;
     }
 

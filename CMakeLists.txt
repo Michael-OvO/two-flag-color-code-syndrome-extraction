@@ -222,7 +222,7 @@ entrypoint(find_488_d5_logicals src/experiments/find_488_d5_logicals.cpp)
 entrypoint(lookup_tables src/experiments/lookup_tables.cpp)
 entrypoint(verify_d5_configs src/experiments/verify_d5_configs.cpp)
 
-# Configuration search (supports D5, D7 via --distance parameter)
+# Configuration search (supports D5, D7, D9 via --distance parameter)
 entrypoint(config_search src/experiments/config_search.cpp)
 
 # D5 Monte Carlo simulation
