@@ -60,6 +60,12 @@ def parse_args() -> argparse.Namespace:
         default=200,
         help="Maximum rows allowed before auto-switching to rank x-axis.",
     )
+    parser.add_argument(
+        "--yscale",
+        choices=["linear", "log"],
+        default="linear",
+        help="Y-axis scaling.",
+    )
     return parser.parse_args()
 
 
@@ -77,10 +83,22 @@ def main() -> int:
     output_csv = Path(args.output_csv)
     output_png = Path(args.output_png)
 
-    summary_df = pd.read_csv(summary_path)
-    config_df = pd.read_csv(config_path)
-
-    summary_df["config_index"] = summary_df["config"].map(extract_config_index)
+    summary_cols = ["config_index", "config", "p", "errors", "samples", "p_logical"]
+    summary_df = pd.read_csv(
+        summary_path,
+        usecols=lambda c: c in summary_cols,
+    )
+    if "config_index" not in summary_df.columns:
+        summary_df["config_index"] = summary_df["config"].map(extract_config_index)
+    else:
+        summary_df["config_index"] = pd.to_numeric(
+            summary_df["config_index"], errors="coerce"
+        ).astype("Int64")
+        missing_idx = summary_df["config_index"].isna()
+        if missing_idx.any():
+            summary_df.loc[missing_idx, "config_index"] = summary_df.loc[
+                missing_idx, "config"
+            ].map(extract_config_index)
 
     keep_cols = [
         "config_index",
@@ -90,12 +108,15 @@ def main() -> int:
         "twist_gap",
         "distance",
     ]
-    available_keep_cols = [c for c in keep_cols if c in config_df.columns]
+    config_header_cols = pd.read_csv(config_path, nrows=0).columns.tolist()
+    available_keep_cols = [c for c in keep_cols if c in config_header_cols]
+    config_df = pd.read_csv(config_path, usecols=available_keep_cols)
+
     merged = summary_df.merge(
-        config_df[available_keep_cols],
+        config_df,
         how="left",
         on="config_index",
-        validate="one_to_one",
+        validate="many_to_one",
     )
 
     merged = merged.sort_values(
@@ -114,17 +135,27 @@ def main() -> int:
 
     fig, ax = plt.subplots(figsize=(12, 6))
     if x_mode == "schedule":
-        merged["schedule_label"] = merged.apply(
-            lambda r: f"#{r['rank']} {r.get('cnot_order', 'NA')}",
-            axis=1,
+        if "cnot_order" in merged.columns:
+            cnot_col = merged["cnot_order"].astype(str)
+        else:
+            cnot_col = pd.Series(["NA"] * len(merged), index=merged.index)
+        merged["schedule_label"] = (
+            "#" + merged["rank"].astype(str) + " " + cnot_col
         )
         ax.plot(merged["schedule_label"], merged["p_logical"], marker="o", linewidth=1.5)
         ax.tick_params(axis="x", rotation=70, labelsize=8)
         ax.set_xlabel("Schedule (sorted)")
     else:
-        ax.scatter(merged["rank"], merged["p_logical"], s=4, alpha=0.7)
+        ax.plot(
+            merged["rank"].to_numpy(),
+            merged["p_logical"].to_numpy(),
+            linewidth=1.2,
+            alpha=0.9,
+            rasterized=True,
+        )
         ax.set_xlabel("Schedule rank (sorted by logical error rate)")
 
+    ax.set_yscale(args.yscale)
     ax.set_ylabel("Logical error rate")
     ax.set_title(args.title)
     ax.grid(True, axis="y", alpha=0.3)

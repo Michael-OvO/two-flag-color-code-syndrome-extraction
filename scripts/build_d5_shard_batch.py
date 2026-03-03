@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build one shard-local D5 batch JSON and task CSV from a row range."""
+"""Build one shard-local D5 batch JSON and task CSV."""
 
 from __future__ import annotations
 
@@ -37,8 +37,20 @@ def parse_args() -> argparse.Namespace:
         description="Create a batch JSON and tasks CSV for one shard."
     )
     parser.add_argument("--input-csv", required=True)
-    parser.add_argument("--start", type=int, required=True, help="0-based data-row index")
-    parser.add_argument("--count", type=int, required=True, help="number of data rows")
+    parser.add_argument("--start", type=int, default=None, help="0-based data-row index")
+    parser.add_argument("--count", type=int, default=None, help="number of data rows")
+    parser.add_argument(
+        "--job-index",
+        type=int,
+        default=None,
+        help="Shard job index for strided partitioning",
+    )
+    parser.add_argument(
+        "--total-jobs",
+        type=int,
+        default=None,
+        help="Total shard jobs for strided partitioning",
+    )
     parser.add_argument("--p", type=float, required=True)
     parser.add_argument("--output-json", required=True)
     parser.add_argument("--output-tasks", required=True)
@@ -56,17 +68,38 @@ def main() -> int:
     output_json.parent.mkdir(parents=True, exist_ok=True)
     output_tasks.parent.mkdir(parents=True, exist_ok=True)
 
-    start = args.start
-    end_exclusive = args.start + args.count
+    has_strided_args = args.job_index is not None or args.total_jobs is not None
+    has_range_args = args.start is not None or args.count is not None
+    if has_strided_args and has_range_args:
+        raise ValueError("Use either range args (--start/--count) or strided args, not both")
+
+    use_strided = has_strided_args
+    if use_strided:
+        if args.job_index is None or args.total_jobs is None:
+            raise ValueError("--job-index and --total-jobs must be provided together")
+        if args.job_index < 0 or args.total_jobs <= 0 or args.job_index >= args.total_jobs:
+            raise ValueError("Invalid strided shard parameters")
+    else:
+        if args.start is None or args.count is None:
+            raise ValueError("Either (--start and --count) or strided args are required")
+        if args.start < 0 or args.count < 0:
+            raise ValueError("--start and --count must be non-negative")
+        start = args.start
+        end_exclusive = args.start + args.count
 
     configs: list[dict] = []
+    selected_rows: list[int] = []
     with input_csv.open(newline="") as f:
         reader = csv.DictReader(f)
         for global_row_idx, row in enumerate(reader):
-            if global_row_idx < start:
-                continue
-            if global_row_idx >= end_exclusive:
-                break
+            if use_strided:
+                if (global_row_idx % args.total_jobs) != args.job_index:
+                    continue
+            else:
+                if global_row_idx < start:
+                    continue
+                if global_row_idx >= end_exclusive:
+                    break
             config_index = int(row["config_index"]) if row.get("config_index") else global_row_idx
             configs.append({
                 "config_index": config_index,
@@ -75,6 +108,7 @@ def main() -> int:
                 "flag2_gaps": _parse_list_field(row["flag2_gaps"]),
                 "twist_gap": _parse_twist_gap(row.get("twist_gap", "")),
             })
+            selected_rows.append(global_row_idx)
 
     if not configs:
         output_json.write_text('{"metadata":{"count":0},"configs":[]}\n')
@@ -92,6 +126,21 @@ def main() -> int:
         count=None,
         source_csv=input_csv.name,
     )
+    batch.setdefault("metadata", {})
+    if use_strided:
+        batch["metadata"]["partition"] = {
+            "mode": "strided",
+            "job_index": args.job_index,
+            "total_jobs": args.total_jobs,
+            "num_selected_rows": len(selected_rows),
+        }
+    else:
+        batch["metadata"]["partition"] = {
+            "mode": "contiguous",
+            "start": args.start,
+            "count": args.count,
+            "num_selected_rows": len(selected_rows),
+        }
     write_batch_schema(batch, str(output_json))
 
     with output_tasks.open("w", newline="") as f:
@@ -110,10 +159,17 @@ def main() -> int:
                 "result_path": result_path,
             })
 
-    print(
-        f"Built shard batch: rows={len(configs)} start={start} count={args.count} "
-        f"json={output_json} tasks={output_tasks}"
-    )
+    if use_strided:
+        print(
+            f"Built shard batch (strided): rows={len(configs)} "
+            f"job_index={args.job_index}/{args.total_jobs} "
+            f"json={output_json} tasks={output_tasks}"
+        )
+    else:
+        print(
+            f"Built shard batch (contiguous): rows={len(configs)} start={args.start} "
+            f"count={args.count} json={output_json} tasks={output_tasks}"
+        )
     return 0
 
 

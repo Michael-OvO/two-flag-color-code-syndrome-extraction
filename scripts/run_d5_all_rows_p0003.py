@@ -41,13 +41,13 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--nshots",
         type=int,
-        default=100000,
+        default=10000000,
         help="Shots per config",
     )
     parser.add_argument(
         "--max-errors",
         type=int,
-        default=100,
+        default=1000,
         help="Early-exit logical error cap per config",
     )
     parser.add_argument(
@@ -158,32 +158,55 @@ def run_task(row: dict[str, str], decoder: str, seed: int) -> tuple[int, int]:
 def collect_and_plot(args: argparse.Namespace, pybin: str, run_dir: Path) -> None:
     results_dir = run_dir / "results"
     summary_raw = run_dir / "summary_raw.csv"
+    summary_raw_fast = run_dir / "summary_raw_fast.csv"
     summary_sorted = run_dir / "summary_sorted_with_schedules.csv"
     plot_png = run_dir / "d5_p0003_all_sorted.png"
+    shard_summaries = run_dir / "shard_summaries"
+    summary_for_plot = summary_raw
 
-    collect_cmd = [
-        pybin,
-        "-m",
-        "stim_analysis.monte_carlo",
-        "collect",
-        "--results-dir",
-        str(results_dir),
-        "-o",
-        str(summary_raw),
-    ]
-    cp = run_cmd(collect_cmd)
-    if cp.returncode != 0:
-        print("Collect step failed.")
-        print(cp.stdout)
-        print(cp.stderr)
-        return
-    print(cp.stdout.strip())
+    shard_summary_files = list(shard_summaries.glob("shard_*.summary.csv"))
+    if shard_summary_files:
+        fast_collect_cmd = [
+            pybin,
+            str(ROOT / "scripts" / "aggregate_d5_shard_summaries.py"),
+            "--summaries-dir",
+            str(shard_summaries),
+            "-o",
+            str(summary_raw_fast),
+        ]
+        cp = run_cmd(fast_collect_cmd)
+        if cp.returncode == 0:
+            summary_for_plot = summary_raw_fast
+            print(cp.stdout.strip())
+        else:
+            print("Fast shard summary aggregation failed. Falling back to collect.")
+            print(cp.stdout)
+            print(cp.stderr)
+
+    if summary_for_plot == summary_raw:
+        collect_cmd = [
+            pybin,
+            "-m",
+            "stim_analysis.monte_carlo",
+            "collect",
+            "--results-dir",
+            str(results_dir),
+            "-o",
+            str(summary_raw),
+        ]
+        cp = run_cmd(collect_cmd)
+        if cp.returncode != 0:
+            print("Collect step failed.")
+            print(cp.stdout)
+            print(cp.stderr)
+            return
+        print(cp.stdout.strip())
 
     plot_cmd = [
         pybin,
         str(ROOT / "scripts" / "plot_d5_sorted_schedules.py"),
         "--summary-csv",
-        str(summary_raw),
+        str(summary_for_plot),
         "--config-csv",
         str(Path(args.input_csv)),
         "--output-csv",
