@@ -235,7 +235,6 @@ def class_sizes_from_table(class_table: pd.DataFrame) -> dict[int, int]:
         zip(
             class_table["errors"].astype(int),
             class_table["class_population"].astype(int),
-            strict=True,
         )
     )
 
