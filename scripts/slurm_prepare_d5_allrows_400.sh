@@ -17,6 +17,10 @@ TOTAL_ARRAY_JOBS=${TOTAL_ARRAY_JOBS:-400}
 MAX_PARALLEL=${MAX_PARALLEL:-$TOTAL_ARRAY_JOBS}
 PARTITION_MODE=${PARTITION_MODE:-strided}
 RESULT_LAYOUT=${RESULT_LAYOUT:-sharded}
+ACCOUNT=${ACCOUNT:-}
+PARTITION=${PARTITION:-}
+QOS=${QOS:-}
+MEM_PER_TASK=${MEM_PER_TASK:-}
 VENV_ACTIVATE=${VENV_ACTIVATE:-"$HOME/.virtualenvs/flag_qubits/bin/activate"}
 
 mkdir -p "${RUN_DIR}/results" "${RUN_DIR}/shards" "${RUN_DIR}/shard_summaries" "${RUN_DIR}/logs"
@@ -35,11 +39,35 @@ echo "Max parallel jobs: ${MAX_PARALLEL}"
 echo "Approx rows/job: ${CHUNK_SIZE}"
 echo "Partition mode: ${PARTITION_MODE}"
 echo "Result layout: ${RESULT_LAYOUT}"
+if [ -n "${ACCOUNT}" ]; then
+  echo "Account: ${ACCOUNT}"
+fi
+if [ -n "${PARTITION}" ]; then
+  echo "Partition: ${PARTITION}"
+fi
+if [ -n "${QOS}" ]; then
+  echo "QOS: ${QOS}"
+fi
+if [ -n "${MEM_PER_TASK}" ]; then
+  echo "Mem/task: ${MEM_PER_TASK}"
+fi
 echo "p=${P_VALUE}, nshots=${NSHOTS}, max_errors=${MAX_ERRORS}"
 echo ""
 
 echo "Submit with:"
 echo "sbatch \\"
+if [ -n "${ACCOUNT}" ]; then
+  echo "  --account=${ACCOUNT} \\"
+fi
+if [ -n "${PARTITION}" ]; then
+  echo "  --partition=${PARTITION} \\"
+fi
+if [ -n "${QOS}" ]; then
+  echo "  --qos=${QOS} \\"
+fi
+if [ -n "${MEM_PER_TASK}" ]; then
+  echo "  --mem=${MEM_PER_TASK} \\"
+fi
 echo "  --output=${RUN_DIR}/logs/d5all_%A_%a.out \\"
 echo "  --error=${RUN_DIR}/logs/d5all_%A_%a.err \\"
 echo "  --export=PROJECT_DIR=${PROJECT_DIR},INPUT_CSV=${INPUT_CSV},OUTPUT_DIR=${RUN_DIR},P_VALUE=${P_VALUE},NSHOTS=${NSHOTS},MAX_ERRORS=${MAX_ERRORS},TOTAL_ARRAY_JOBS=${TOTAL_ARRAY_JOBS},PARTITION_MODE=${PARTITION_MODE},RESULT_LAYOUT=${RESULT_LAYOUT},VENV_ACTIVATE=${VENV_ACTIVATE},PYTHON_BIN=${PYTHON_BIN} \\"

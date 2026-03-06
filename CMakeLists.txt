@@ -9,13 +9,16 @@ SET(CMAKE_SHARED_LIBRARY_LINK_C_FLAGS "-rdynamic")
 set(CMAKE_CXX_STANDARD 20)
 
 # set(SIMD_WIDTH 256)
+option(USE_NATIVE_SIMD "Build optimized for the current CPU only" OFF)
 
 # inheriting the same compiler settings as for Stim
 # see: https://github.com/quantumlib/Stim/blob/main/CMakeLists.txt
 # Convert desired SIMD_WIDTH into machine architecture flags.
 if(CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|I386|ARM64)$")
-    if(NOT(SIMD_WIDTH))
+    if(USE_NATIVE_SIMD)
         set(MACHINE_FLAG "-march=native")
+    elseif(NOT(SIMD_WIDTH))
+        set(MACHINE_FLAG "-mno-avx2" "-msse2")
     elseif(SIMD_WIDTH EQUAL 256)
         set(MACHINE_FLAG "-mavx2" "-msse2")
     elseif(SIMD_WIDTH EQUAL 128)
