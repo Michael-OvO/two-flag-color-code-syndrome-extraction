@@ -9,11 +9,22 @@ build
 /circuit_diagrams
 .DS_Store
 
+# Local agent/tooling files
+CLAUDE.md
+.claude/
+
 # Generated/temporary files
 verification*.txt
 debug_*.stim
 debug_*.svg
 /tmp/
+
+# Generated experiment outputs
+flag_position_results.txt
+d9_sat_best_configs.txt
+stim_analysis/results/
+stim_analysis/docs/D9_Test_User_Guide.txt
+stim_analysis/docs/README_venv.md
 
 # External dependencies (install separately)
 /open-wbo/
