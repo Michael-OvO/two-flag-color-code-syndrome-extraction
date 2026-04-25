@@ -1,6 +1,51 @@
 # Introduction 
 
-This repository contains code to reproduce the results in "Concatenated Steane code with single-flag syndrome checks" by Balint Pato, Theerapat Tansuwannont, Kenneth R. Brown (https://arxiv.org/abs/2403.09978). 
+This repository began as the code and data release for "Concatenated Steane
+code with single-flag syndrome checks" by Balint Pato, Theerapat
+Tansuwannont, and Kenneth R. Brown (https://arxiv.org/abs/2403.09978). The
+original single-flag simulation and reproduction workflow remains the baseline
+for the repository.
+
+The current work continues from that foundation, but focuses on a different
+local fault-tolerance question: two-flag syndrome-extraction checks for
+weight-eight stabilizers in the 4.8.8 color-code setting. In particular, this
+extension studies how the CNOT order and two physical flag ancillas affect
+distance preservation. The main added workflow is an exact packed-signature
+checker for two-flag schedules, together with a written boundary-toll
+explanation of the distance-five configurations and the corresponding
+extensions to distance seven and distance nine.
+
+The two-flag extension should therefore be read as continued research built on
+Balint's original infrastructure, not as a replacement for the original
+single-flag concatenated-Steane results.
+
+## Current two-flag extension
+
+The main entry points for the two-flag work are:
+
+- `src/experiments/fingerprint_config_check.cpp`: fast exact verifier and
+  schedule generator for two-flag configurations at distances 5, 7, and 9.
+- `docs/two_flag_boundary_toll_report.tex`: professional writeup of the
+  boundary-kernel/danger-shell formulation.
+- `docs/two_flag_boundary_toll_report.pdf`: compiled version of the report.
+
+Example commands:
+
+```bash
+# Build and run a small D5 range check.
+hack/run fingerprint_config_check --distance 5 --range --max-rows 1000
+
+# Generate all valid D5 schedules into a CSV.
+hack/run fingerprint_config_check --distance 5 --range \
+  --valid-out d5_two_flag_valid_configs.csv --progress-every 100000
+
+# Cross-check sampled schedules against the classic effective-matrix method.
+hack/run fingerprint_config_check --distance 7 --range --max-rows 100 \
+  --compare-classic --fail-fast
+```
+
+For the original paper reproduction pipeline, continue to use the setup,
+sampling, decoding, plotting, and data-reproduction instructions below.
 
 # Citation 
 
