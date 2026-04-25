@@ -1,0 +1,747 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{tikz}
+\usepackage{enumitem}
+
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!45!black,
+  citecolor=blue!45!black,
+  urlcolor=blue!45!black
+}
+
+\newcommand{\F}{\mathbb F}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\coker}{\operatorname{coker}}
+\newcommand{\ph}{\phi}
+\newcommand{\sig}{\sigma}
+\newcommand{\ellog}{\ell}
+\newcommand{\kappas}{\kappa_S}
+\newcommand{\rhos}{\rho_S}
+
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\newtheorem{proposition}{Proposition}
+\newtheorem{remark}{Remark}
+
+\title{\vspace{-0.8cm}A Boundary--Kernel Explanation for Two-Flag Color-Code Schedules}
+\author{Michael Wang}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This project looks at two-flag syndrome extraction for weight-eight stabilizers
+in the 4.8.8 color-code family. The computational problem is finite but large:
+there are $714\cdot 8! = 28{,}788{,}480$ possible local schedules. The original
+way to classify them was to build the full effective parity-check matrix for
+each schedule and then compute the smallest undetectable logical column set.
+
+The main point of this writeup is that the same check can be reorganized in a
+more algebraic way. A schedule fails exactly when a cheap propagated
+syndrome--logical fingerprint lands in a dangerous code coset. This gives an
+exact ``danger-shell'' criterion. For the distance-five case, where there is
+only one schedule-dependent weight-eight stabilizer, the criterion has a useful
+local explanation: the CNOT order gives a boundary representative for each
+local data fingerprint, and the two flags add a zero-data kernel toll. This is
+not the same as a simple parity-intersection rule; the kernel correction is
+exactly the part that makes the invariant work.
+
+The resulting implementation is still an exact finite search over schedules,
+not a heuristic simulation. The speedup comes from using the compact
+fault-signature viewpoint already common in lookup-table flag decoding,
+together with schedule-independent precomputation and a below-distance
+meet-in-the-middle check. The new explanatory contribution is the
+boundary-plus-kernel description of why the distance-five passing schedules
+avoid dangerous local fingerprints. On raw search samples, the packed check
+gives about a $4.8\times$ speedup for $d=5$ and about a $5.1\times$ speedup
+for $d=7$.
+\end{abstract}
+
+\section{Color-Code Setting and Circuit Model}
+
+The code family in this project is a small-distance color-code family with
+4.8.8-style checks. A color code is a CSS stabilizer code, so the $X$- and
+$Z$-type checks have the same supports and the two Pauli sectors can be studied
+separately. In a 4.8.8 patch, the stabilizer checks have the two local sizes
+that drive this project: weight-four checks and weight-eight checks. The
+weight-four measurements are comparatively easy to protect with a single flag.
+The hard object is the weight-eight measurement, because a single ancilla fault
+inside the measurement circuit can propagate through later CNOTs into a
+multi-qubit hook error.
+
+This is why flag qubits are useful. In a bare-ancilla stabilizer measurement,
+one syndrome ancilla touches every data qubit in the stabilizer support. A
+fault on that ancilla can propagate to several data qubits before the
+measurement finishes. A flag qubit is an extra ancilla that is coupled to the
+syndrome ancilla so that some of these dangerous propagated faults also flip a
+flag outcome. Chamberland and Beverland introduced the general flag-FTEC
+framework for arbitrary-distance stabilizer codes and described flags as extra
+ancillas that signal when circuit faults create errors larger than the number
+of faults \cite{chamberland-beverland}. Pato, Tansuwannont, Huang, and Brown
+use the same syndrome-and-flag information as a compact lookup-table input and
+explicitly formulate fault combinations by their propagated data error and
+cumulative flag vector \cite{pato-optimization}.
+
+The terminology can be confusing. In some papers, a ``$t$-flag circuit'' means
+a circuit designed to be safe against up to $t$ faults, not necessarily a
+circuit with exactly $t$ physical flag qubits. In this report, a
+``two-flag schedule'' always means a weight-eight measurement block with two
+physical flag ancillas. The goal is not to construct a new color code. The code
+is fixed. The only object being optimized is the local CNOT order and the two
+flag placements inside each weight-eight stabilizer measurement.
+This is adjacent to, but different from, the triangular-color-code flag
+circuits studied by Chamberland, Kubica, Yoder, and Zhu, who show how flag
+outcomes can be incorporated into decoding so that the effective distance of
+triangular color codes is maintained \cite{chamberland-kubica-yoder-zhu}.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[scale=0.82, transform shape,
+  wire/.style={black},
+  cx/.style={circle, draw, inner sep=1.1pt, fill=white},
+  targ/.style={path picture={\draw[black] (path picture bounding box.west) --
+      (path picture bounding box.east);
+      \draw[black] (path picture bounding box.south) --
+      (path picture bounding box.north);}},
+  gap/.style={font=\scriptsize, text=gray!70!black},
+  flagband/.style={line width=2.2pt, rounded corners=2pt},
+  note/.style={align=center, font=\small, fill=white, inner sep=2pt}
+]
+\foreach \i/\y in {1/0,2/-0.34,3/-0.68,4/-1.02,5/-1.36,6/-1.70,7/-2.04,8/-2.38} {
+  \node[left] at (0,\y) {$D_{\pi_{\i}}$};
+  \draw[wire] (0,\y) -- (8.4,\y);
+}
+\node[left] at (0,-3.05) {$a$};
+\node[left] at (0,-3.72) {$f_1$};
+\node[left] at (0,-4.24) {$f_2$};
+\draw[wire] (0,-3.05) -- (8.4,-3.05);
+\draw[wire] (0,-3.72) -- (8.4,-3.72);
+\draw[wire] (0,-4.24) -- (8.4,-4.24);
+
+\foreach \i/\x/\y in {1/0.95/0,2/1.75/-0.34,3/2.55/-0.68,4/3.35/-1.02,
+                      5/4.15/-1.36,6/4.95/-1.70,7/5.75/-2.04,8/6.55/-2.38} {
+  \draw[thick] (\x,\y) -- (\x,-3.05);
+  \node[cx] at (\x,\y) {};
+  \node[targ, circle, draw, minimum size=0.18cm] at (\x,-3.05) {};
+}
+
+\foreach \j/\x in {0/0.55,1/1.35,2/2.15,3/2.95,4/3.75,5/4.55,6/5.35,7/6.15,8/6.95} {
+  \node[gap] at (\x,0.42) {$\j$};
+}
+\node[gap] at (3.75,0.78) {gaps};
+
+\draw[flagband, orange!80!black] (1.35,-3.72) -- (2.95,-3.72);
+\draw[flagband, teal!70!black] (4.55,-4.24) -- (6.15,-4.24);
+\foreach \x/\fy in {1.35/-3.72,2.95/-3.72,4.55/-4.24,6.15/-4.24} {
+  \draw[thick] (\x,\fy) -- (\x,-3.05);
+  \node[cx] at (\x,\fy) {};
+  \node[targ, circle, draw, minimum size=0.18cm] at (\x,-3.05) {};
+}
+\node[note, text=orange!80!black, font=\scriptsize] at (1.75,-4.78)
+  {$g_1$: first flag interval};
+\node[note, text=teal!70!black, font=\scriptsize] at (5.75,-4.78)
+  {$g_2$: second flag interval};
+\node[note] at (7.25,-0.88)
+  {the schedule is\\the order $\pi$ plus\\the two flag intervals};
+\end{tikzpicture}
+\caption{Local two-flag measurement block. The data CNOTs measure
+one weight-eight stabilizer in order $\pi$. The two flag ancillas touch the
+syndrome ancilla at selected gaps. The report studies which choices make
+dangerous propagated suffix faults distinguishable.}
+\end{figure}
+
+\section{Fault Model and Distance Criterion}
+
+The verification in this report is a worst-case distance check, not a Monte
+Carlo simulation. Each possible elementary fault location is represented by a
+binary column over $\F_2$. A set of fault columns is bad if its syndrome rows
+and flag rows cancel but its logical row is nonzero. The schedule preserves
+distance $d$ exactly when no bad set of total column weight below $d$ exists.
+This is the finite-column version of the usual flag distinguishability
+condition: any two fault combinations up to the target order must either have
+different syndromes, different flag outcomes, or differ only by a stabilizer.
+
+The physical noise model motivating these columns is circuit-level Pauli noise.
+The optimization-tools paper uses circuit-level depolarizing noise, where
+single-qubit gates, two-qubit gates, preparations, and measurements can fail
+and CNOT faults can propagate into hook errors \cite{pato-optimization}. The
+calculation here strips that probabilistic model down to the adversarial part
+needed for a distance proof. Probabilities are not used in the pass/fail
+criterion; only the number of fault/data/flag-measurement columns matters.
+Later simulations can estimate logical error rates under a chosen noise model,
+but they are not a replacement for the below-distance bad-set check.
+
+\section{Schedule Space}
+
+A local two-flag schedule is written as
+\[
+  S=(\pi,g_1,g_2,\tau).
+\]
+Here $\pi\in S_8$ is the CNOT order on the eight data qubits of a weight-eight
+stabilizer. The two flag intervals $g_1$ and $g_2$ are chosen from the nine
+gaps $\{0,\ldots,8\}$, and $\tau$ records the optional twist used for the
+intersecting interval cases. The search space is
+\[
+  714\cdot 8! = 28{,}788{,}480.
+\]
+The two cases that matter most here are:
+\[
+\begin{array}{c|c|c|c}
+  d & \text{data qubits} & \text{checks} & \text{weight-eight checks}\\
+  \hline
+  5 & 17 & 8 & 1\\
+  7 & 31 & 15 & 3
+\end{array}
+\]
+There is also a distance-nine topology with $49$ data qubits, $24$
+stabilizers, and six weight-eight blocks. The same local schedule is reused on
+each weight-eight block.
+
+For example, the distance-five instance has seven weight-four checks and one
+weight-eight check:
+\[
+\begin{array}{c|l}
+\text{check} & \text{data support}\\
+\hline
+g_0 & \{0,1,2,3\}\\
+g_1 & \{0,2,4,5\}\\
+g_2 & \{4,5,8,9\}\\
+g_3 & \{8,9,12,13\}\\
+g_4 & \{7,11,15,16\}\\
+g_5 & \{6,7,10,11\}\\
+g_6 & \{10,11,14,15\}\\
+g_7 & \{2,3,5,6,9,10,13,14\}
+\end{array}
+\]
+Only $g_7$ carries the variable two-flag schedule in the D5 search. The other
+checks are part of the fixed code-side and fixed-circuit background.
+
+The original distance check can be stated in one sentence. Build the effective
+matrix whose rows are syndrome rows, flag rows, and one logical row. The
+schedule preserves distance $d$ if there is no subset of fewer than $d$ columns
+whose sum is zero on all syndrome and flag rows but one on the logical row.
+The rest of this report is just a cleaner way of writing and computing that
+same condition.
+
+\section{Algebraic Distance Criterion}
+
+All vector spaces are over $\F_2$. Fix a distance $d$ code with parity-check
+matrix $H_d$ and logical row $\lambda_d$. For a circuit-fault vector $y$, let
+\[
+  D_S(y)
+\]
+be the propagated data error, and let
+\[
+  \ph_S(y)
+\]
+be the produced flag pattern. The corresponding syndrome and logical value are
+\[
+  \sig_S(y)=H_dD_S(y),
+  \qquad
+  \ellog_S(y)=\lambda_dD_S(y).
+\]
+
+The code-side cost is the cheapest data error with a fixed syndrome and
+logical value:
+\[
+  \mu_d(\sig,\ellog)
+  =
+  \min\{\wt(x): H_dx=\sig,\ \lambda_dx=\ellog\}.
+\]
+The schedule-side cost is the cheapest way for circuit faults to create a
+given syndrome-logical pair, including the extra cost needed to hide flags:
+\[
+  \rhos(\sig,\ellog)
+  =
+  \min\{\wt(y)+\wt(\ph_S(y)):
+  \sig_S(y)=\sig,\ \ellog_S(y)=\ellog\}.
+\]
+
+\begin{proposition}[danger-shell criterion]
+The effective distance of a schedule is
+\[
+  \delta_d(S)
+  =
+  \min_{\sig,\ellog}
+  \left[
+    \rhos(\sig,\ellog)+\mu_d(\sig,1+\ellog)
+  \right].
+\]
+Therefore $S$ preserves distance $d$ if and only if
+\[
+  \rhos(\sig,\ellog)+\mu_d(\sig,1+\ellog)\ge d
+  \quad
+  \text{for every }(\sig,\ellog).
+\]
+\end{proposition}
+
+\begin{proof}
+Take a candidate bad set and split its columns into three parts: data-error
+columns $x$, flag-measurement columns $z$, and circuit-fault columns $y$.
+For the syndrome rows to vanish, we need
+\[
+  H_dx+\sig_S(y)=0,
+\]
+so $H_dx=\sig_S(y)$. For the flag rows to vanish, we need
+\[
+  z+\ph_S(y)=0,
+\]
+so $z=\ph_S(y)$ and the flag-measurement cost is forced to be
+$\wt(\ph_S(y))$. Finally, the logical row should be one, so
+\[
+  \lambda_dx+\ellog_S(y)=1,
+\]
+or
+\[
+  \lambda_dx=1+\ellog_S(y).
+\]
+For this fixed circuit part $y$, the cheapest possible data completion has
+weight
+\[
+  \mu_d(\sig_S(y),1+\ellog_S(y)).
+\]
+Thus the cheapest bad set with circuit part $y$ has total weight
+\[
+  \wt(y)+\wt(\ph_S(y))+\mu_d(\sig_S(y),1+\ellog_S(y)).
+\]
+Grouping the possible $y$ by their pair $(\sig_S(y),\ellog_S(y))$ gives the
+formula. Since the underlying code already has a logical operator of weight
+$d$, preserving distance means exactly that no bad set of weight less than
+$d$ exists. \(\square\)
+\end{proof}
+
+This proposition is the main algebraic reduction. It says that the schedule
+works when its cheap fault signatures avoid the code's dangerous cosets.
+
+\section{Signature-Based Verifier}
+
+The faster computation is not a different mathematical test. It is the same
+criterion above, but organized so that each schedule is cheap to classify.
+The main difference is that we do not repeatedly build the full effective
+matrix. Instead, every column is represented by a packed bit signature
+\[
+  (\text{syndrome},\text{flags},\text{logical}).
+\]
+This part should be understood as an implementation-level specialization of
+the compact lookup-table and fault-signature methods used in flag
+fault-tolerant decoding \cite{pato-optimization}. The schedule-specific point
+of this project is not that these signatures exist, but that for the two-flag
+weight-eight block they can be interpreted through boundary representatives and
+zero-data kernel moves.
+
+\begin{center}
+\fbox{
+\begin{minipage}{0.91\linewidth}
+\textit{Packed-signature verifier.}
+
+\begin{enumerate}[label=\arabic*., leftmargin=1.4em]
+  \item Precompute the code-side table
+  \[
+    \mu_d(\sig,\ellog)=
+    \min\{\wt(x):H_dx=\sig,\lambda_dx=\ellog\}
+  \]
+  for all syndrome-logical pairs that can matter below distance $d$.
+
+  \item Precompute the schedule-independent columns: data-error columns,
+  flag-measurement columns, and the fixed weight-four stabilizer extraction
+  columns.
+
+  \item For the current schedule $S=(\pi,g_1,g_2,\tau)$, generate the
+  schedule-dependent weight-eight two-flag suffix columns.
+
+  \item Convert every column into a packed
+  $(\sig,\text{flags},\ellog)$ signature and discard duplicate signatures
+  that have the same logical value.
+
+  \item Run a meet-in-the-middle search only for bad sets of weight $<d$.
+  If one exists, reject the schedule. If none exists, accept the schedule.
+\end{enumerate}
+\end{minipage}
+}
+\end{center}
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[scale=0.62, transform shape,
+  node distance=0.85cm and 1.0cm,
+  box/.style={draw, rounded corners, align=center, minimum width=2.6cm,
+              minimum height=0.85cm, fill=blue!4},
+  decision/.style={draw, diamond, aspect=1.7, align=center, fill=orange!8},
+  arr/.style={-{Latex[length=2mm]}, thick}
+]
+\node[box] (s) {schedule\\$S$};
+\node[box, right=of s] (w8) {local W8\\suffix columns};
+\node[box, below=of w8] (fixed) {fixed columns};
+\node[box, right=of w8] (pack) {packed\\signatures};
+\node[box, right=of pack] (dedup) {deduplicate};
+\node[box, right=of dedup] (mitm) {search\\below $d$};
+\node[decision, right=of mitm] (bad) {bad set\\$<d$?};
+\node[box, above right=0.4cm and 0.7cm of bad] (reject) {reject};
+\node[box, below right=0.4cm and 0.7cm of bad] (accept) {accept};
+
+\draw[arr] (s) -- (w8);
+\draw[arr] (w8) -- (pack);
+\draw[arr] (fixed) -- (pack);
+\draw[arr] (pack) -- (dedup);
+\draw[arr] (dedup) -- (mitm);
+\draw[arr] (mitm) -- (bad);
+\draw[arr] (bad) -- node[above, sloped]{yes} (reject);
+\draw[arr] (bad) -- node[below, sloped]{no} (accept);
+\end{tikzpicture}
+\caption{The same distance check written in signature form. The verifier
+avoids rebuilding a full effective parity matrix for every schedule.}
+\end{figure}
+
+The important practical point is the last step. To prove distance preservation,
+we do not need to find the distance-$d$ logical operator. We only need to rule
+out bad sets of weight $<d$. That is why the search can stop earlier for most
+invalid schedules.
+For this reason, the fast checker should be read as an exact pass/fail test.
+When it rejects a schedule, the reported sub-distance value is a concrete bad
+witness found by the search, not necessarily the true minimum effective
+distance unless the full classic distance routine is also run.
+For large sweeps, the packed meet-in-the-middle path is the useful one. The
+more literal danger-shell state expansion is still valuable as an algebraic
+cross-check, but it is not the right way to sweep all schedules for $d=7$ or
+$d=9$.
+
+\section{The Distance-Five Boundary--Kernel Invariant}
+
+The distance-five case is the cleanest place to see the structure, because
+there is only one schedule-dependent weight-eight block. Locally, the two-flag
+block has twelve circuit-fault columns: eight data-CNOT suffix columns and four
+flag-interaction suffix columns. For each local column $j$, write
+\[
+  D_j\in\F_2^8,\qquad \Phi_j\in\F_2^2
+\]
+for its propagated data fingerprint and its two-flag signature. Let
+\[
+  D_S\in\F_2^{8\times 12},
+  \qquad
+  \Phi_S\in\F_2^{2\times 12}
+\]
+be the matrices with these columns.
+
+\begin{definition}[local boundary--kernel toll]
+For a local data fingerprint $E\in\F_2^8$, define
+\[
+  \kappas(E)
+  =
+  \min_{D_Sy=E}
+  \left(
+    \wt(y)+\wt(\Phi_Sy)
+  \right).
+\]
+\end{definition}
+
+This number is the cheapest way to create $E$ while also paying for whatever
+flags must be hidden. It is the right local quantity. The tempting mistake is
+to look only at one representative of $E$, but that can overestimate or
+misread the flag behavior.
+
+The CNOT order still gives a very useful coordinate system. For a subset
+$E\subseteq\{0,\ldots,7\}$, define
+\[
+  u_i(E)=
+  \begin{cases}
+  1,&\pi_i\in E,\\
+  0,&\pi_i\notin E.
+  \end{cases}
+\]
+The boundary set is
+\[
+  \partial_\pi E
+  =
+  \{0:u_1(E)=1\}
+  \cup
+  \{i\in\{1,\ldots,7\}:u_i(E)\ne u_{i+1}(E)\}.
+\]
+This gives a canonical suffix representative $b_\pi(E)$, and its boundary cost
+is
+\[
+  q_\pi(E)=|\partial_\pi E|.
+\]
+In words, $q_\pi(E)$ counts how many times the membership pattern of $E$
+starts or changes as we scan through the CNOT order.
+
+However, the canonical boundary representative is not always the cheapest
+representative once flags are included. Any vector $z\in\ker D_S$ changes the
+local fault set without changing the local data fingerprint. So the correct
+boundary form is
+\[
+  \kappas(E)
+  =
+  \min_{z\in\ker D_S}
+  \left[
+    \wt(b_\pi(E)+z)+
+    \wt\bigl(\Phi_S(b_\pi(E)+z)\bigr)
+  \right].
+\]
+Since the local block has twelve columns and the data rank is eight, this
+kernel has dimension at most four. Thus each $E$ only needs at most $16$
+kernel representatives after the boundary representative is chosen.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[scale=0.84, transform shape,
+  node distance=0.8cm and 1.0cm,
+  box/.style={draw, rounded corners, align=center, minimum height=0.78cm,
+              fill=green!4},
+  arr/.style={-{Latex[length=2mm]}, thick}
+]
+\node[box] (E) {fingerprint $E$};
+\node[box, right=of E] (b) {boundary\\$b_\pi(E)$};
+\node[box, right=of b] (k) {add\\$z\in\ker D_S$};
+\node[box, above right=0.35cm and 0.9cm of k] (data) {same data\\$E$};
+\node[box, below right=0.35cm and 0.9cm of k] (flag) {possibly different\\flags};
+\node[box, right=2.2cm of k] (min) {minimize\\faults + hidden flags};
+\draw[arr] (E) -- (b);
+\draw[arr] (b) -- (k);
+\draw[arr] (k) -- (data);
+\draw[arr] (k) -- (flag);
+\draw[arr] (data) -- (min);
+\draw[arr] (flag) -- (min);
+\end{tikzpicture}
+\caption{The boundary representative explains the data part, but the true
+flag cost comes from minimizing over zero-data kernel moves.}
+\end{figure}
+
+The same idea can be seen directly at the circuit level. Consider an ancilla
+fault that occurs partway through a weight-eight measurement. Under CNOT
+propagation, this one fault can turn into a suffix of data errors on the later
+data qubits. If the flag CNOTs lie on the wrong side of that fault, the same
+dangerous data suffix has no flag cost. If the flag CNOTs lie after the fault,
+the data suffix may be identical, but the flag pattern is no longer zero, so
+any bad set trying to hide it must pay extra flag-measurement columns.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[scale=0.74, transform shape,
+  wire/.style={black},
+  cx/.style={circle, draw, inner sep=1.1pt, fill=white},
+  targ/.style={path picture={\draw[black] (path picture bounding box.west) --
+      (path picture bounding box.east);
+      \draw[black] (path picture bounding box.south) --
+      (path picture bounding box.north);}},
+  fault/.style={circle, draw=red!75!black, fill=red!8, inner sep=1.8pt},
+  xerr/.style={circle, draw=red!70!black, fill=red!5, inner sep=1.5pt},
+  flagone/.style={circle, draw=orange!85!black, fill=orange!12, inner sep=1.5pt},
+  flagzero/.style={circle, draw=gray!65, fill=white, inner sep=1.5pt},
+  gap/.style={font=\scriptsize, text=gray!70!black},
+  note/.style={align=center, font=\scriptsize, fill=white, inner sep=1.8pt}
+]
+
+\begin{scope}
+\node[font=\small] at (3.65,0.92) {(a) Undetected hook fault};
+\node[gap] at (3.65,0.56) {flags occur before the ancilla fault};
+\foreach \name/\y in {$D_1$/0,$D_3$/-0.55,$D_5$/-1.10,$D_7$/-1.65,$a$/-2.35,$f_1$/-2.95,$f_2$/-3.50} {
+  \node[left] at (0,\y) {\name};
+  \draw[wire] (0,\y) -- (7.35,\y);
+}
+\foreach \j/\x in {0/0.55,1/1.20,2/1.85,3/2.50,4/3.15,5/3.80,6/4.45,7/5.10,8/5.75} {
+  \node[gap] at (\x,0.26) {$\j$};
+}
+\foreach \x/\fy in {0.95/-2.95,1.48/-3.50} {
+  \draw[thick] (\x,\fy) -- (\x,-2.35);
+  \node[cx] at (\x,\fy) {};
+  \node[targ, circle, draw, minimum size=0.18cm] at (\x,-2.35) {};
+}
+\draw[red!75!black, dashed, thick] (2.35,0.20) -- (2.35,-3.78);
+\node[fault] at (2.35,-2.35) {\scriptsize $X$};
+\node[red!75!black, font=\scriptsize, fill=white, inner sep=1pt] at (2.78,-2.05)
+  {$X_a$ fault};
+\foreach \x/\y in {3.25/0,4.00/-0.55,4.75/-1.10,5.50/-1.65} {
+  \draw[thick] (\x,\y) -- (\x,-2.35);
+  \node[cx] at (\x,\y) {};
+  \node[targ, circle, draw, minimum size=0.18cm] at (\x,-2.35) {};
+  \node[xerr] at (6.65,\y) {\scriptsize $X$};
+}
+\node[flagzero] at (6.65,-2.95) {\scriptsize $0$};
+\node[flagzero] at (6.65,-3.50) {\scriptsize $0$};
+\node[note, text=red!75!black] at (3.55,-4.28)
+  {$E=\{D_1,D_3,D_5,D_7\}$ and $\phi=00$\\no flag toll, so a cheap witness may survive};
+\end{scope}
+
+\begin{scope}[xshift=8.65cm]
+\node[font=\small] at (3.65,0.92) {(b) Flagged hook fault};
+\node[gap] at (3.65,0.56) {same suffix, now with nonzero flags};
+\foreach \name/\y in {$D_1$/0,$D_3$/-0.55,$D_5$/-1.10,$D_7$/-1.65,$a$/-2.35,$f_1$/-2.95,$f_2$/-3.50} {
+  \node[left] at (0,\y) {\name};
+  \draw[wire] (0,\y) -- (7.35,\y);
+}
+\foreach \j/\x in {0/0.55,1/1.20,2/1.85,3/2.50,4/3.15,5/3.80,6/4.45,7/5.10,8/5.75} {
+  \node[gap] at (\x,0.26) {$\j$};
+}
+\draw[red!75!black, dashed, thick] (1.05,0.20) -- (1.05,-3.78);
+\node[fault] at (1.05,-2.35) {\scriptsize $X$};
+\node[red!75!black, font=\scriptsize, fill=white, inner sep=1pt] at (1.48,-2.05)
+  {$X_a$ fault};
+\foreach \x/\fy in {2.05/-2.95,2.58/-3.50} {
+  \draw[thick] (\x,\fy) -- (\x,-2.35);
+  \node[cx] at (\x,\fy) {};
+  \node[targ, circle, draw, minimum size=0.18cm] at (\x,-2.35) {};
+}
+\foreach \x/\y in {3.25/0,4.00/-0.55,4.75/-1.10,5.50/-1.65} {
+  \draw[thick] (\x,\y) -- (\x,-2.35);
+  \node[cx] at (\x,\y) {};
+  \node[targ, circle, draw, minimum size=0.18cm] at (\x,-2.35) {};
+  \node[xerr] at (6.65,\y) {\scriptsize $X$};
+}
+\node[flagone] at (6.65,-2.95) {\scriptsize $1$};
+\node[flagone] at (6.65,-3.50) {\scriptsize $1$};
+\node[note, text=green!45!black] at (3.55,-4.28)
+  {same $E$, but $\phi=11$\\hiding the flags adds two columns of cost};
+\end{scope}
+\end{tikzpicture}
+\caption{A hook fault can produce the same data suffix under two schedules.
+The useful schedule is the one where that suffix necessarily carries a
+nonzero flag record, because any bad set must then pay extra columns to hide
+the flags.}
+\end{figure}
+
+Now define the D5 code-side danger number
+\[
+  m_5(E)=\mu_5(H_5E,1+\lambda_5E).
+\]
+The local D5 condition is
+\[
+  \kappas(E)+m_5(E)\ge 5
+  \qquad
+  \text{for every }E\in\F_2^8.
+\]
+Equivalently, if
+\[
+  \Delta_5(E)=5-m_5(E)-q_\pi(E),
+\]
+then the schedule must supply enough extra kernel/flag toll:
+\[
+  \kappas(E)-q_\pi(E)\ge \Delta_5(E).
+\]
+
+This is the most useful structural explanation I found. A valid D5 schedule is
+one where every dangerous local data fingerprint is either broken into enough
+boundaries by the CNOT order, or made expensive to hide by the two-flag kernel
+toll. The simple parity-hit version fails because it only checks the flags of
+$b_\pi(E)$ and ignores the other representatives in the same local data coset.
+
+\section{Extension to D7 and D9}
+
+For $d=7$, the same local schedule appears on three weight-eight blocks. The
+clean way to lift the local toll is a min-plus convolution over those blocks.
+If $E_b$ is the local fingerprint on block $b$, define
+\[
+  \rho_S^{\mathrm{blk}}(\sig,\ellog)
+  =
+  \min_{\{E_b\}}
+  \left\{
+    \sum_b \kappa_{S,b}(E_b):
+    \bigoplus_b H_bE_b=\sig,\quad
+    \bigoplus_b \lambda_bE_b=\ellog
+  \right\}.
+\]
+Then the D7 block criterion is
+\[
+  \rho_S^{\mathrm{blk}}(\sig,\ellog)
+  +
+  \mu_7(\sig,1+\ellog)
+  \ge 7
+  \quad
+  \text{for every }(\sig,\ellog).
+\]
+This is still finite and small enough to compute. Conceptually, it says that
+the local boundary-kernel tolls from the three weight-eight blocks must still
+avoid all dangerous global code cosets after their syndromes are XORed
+together.
+
+For $d=9$, the same idea has six weight-eight blocks. The formula is the same,
+but the convolution is larger and near-valid schedules are harder to certify.
+The current evidence is only sampled evidence: widely spaced raw D9 schedules
+were rejected below distance $9$, and a small sample of D7-valid schedules
+also passed the D9 below-distance check. That is encouraging, but it is not a
+classification theorem. A clean D9 result still needs either a monotonic
+lifting proof from D7 validity to D9 validity, or a complete six-block
+convolution check.
+
+\section{Benchmarks}
+
+The first table compares the original full effective-matrix method with the
+packed-signature method on raw schedule samples. This is the fair comparison
+to the original discovery search, because most schedules are invalid and fail
+early.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+distance & sample & old method & new method & speedup & projected new sweep\\
+\midrule
+D5 & 100{,}000 & 5.152 s & 1.079 s & $4.8\times$ & 5.2 min\\
+D7 & 50{,}000 & 77.899 s & 15.324 s & $5.1\times$ & 2.45 hr\\
+\bottomrule
+\end{tabular}
+\caption{Raw discovery-style schedule samples.}
+\end{table}
+
+The second table checks only schedules that are already known to be valid.
+These are harder because there is no early bad witness below the target
+distance.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+distance & valid configs & old recheck & new recheck & speedup\\
+\midrule
+D5 & 679{,}680 & about 56.4 s & 30.040 s & $1.88\times$\\
+D7 & 16{,}128 & about 208.8 s & 159.351 s & $1.31\times$\\
+\bottomrule
+\end{tabular}
+\caption{Rechecking known-valid schedules.}
+\end{table}
+
+\section{Takeaway}
+
+The answer is not a one-line rule like ``these intervals cross correctly.''
+The more accurate explanation is that the CNOT order gives boundary
+coordinates for local hook errors, while the flags contribute a kernel toll
+that has to be minimized exactly. For D5 this gives a clean local picture:
+every dangerous fingerprint must have enough boundary-plus-kernel cost to push
+the total bad-set weight up to five. For D7, the same object lifts naturally to
+a three-block convolution. For D9, the algebraic formulation is clear, but the
+classification is not finished until the six-block check or a D7-to-D9 lifting
+proof is complete.
+
+\begin{thebibliography}{9}
+\bibitem{chamberland-beverland}
+C.~Chamberland and M.~E. Beverland,
+``Flag fault-tolerant error correction with arbitrary distance codes,''
+\emph{Quantum} \textbf{2}, 53 (2018).
+\url{https://doi.org/10.22331/q-2018-02-08-53}.
+
+\bibitem{chamberland-kubica-yoder-zhu}
+C.~Chamberland, A.~Kubica, T.~J. Yoder, and G.~Zhu,
+``Triangular color codes on trivalent graphs with flag qubits,''
+\emph{New Journal of Physics} \textbf{22}, 023019 (2020).
+\url{https://arxiv.org/abs/1911.00355}.
+
+\bibitem{pato-optimization}
+B.~Pato, T.~Tansuwannont, S.~Huang, and K.~R. Brown,
+``Optimization tools for distance-preserving flag fault-tolerant error
+correction,''
+\emph{PRX Quantum} \textbf{5}, 020336 (2024).
+\url{https://arxiv.org/abs/2306.12862}.
+\end{thebibliography}
+
+\end{document}

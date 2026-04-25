@@ -224,6 +224,7 @@ entrypoint(offline_decode src/experiments/offline_decode.cpp)
 entrypoint(find_488_d5_logicals src/experiments/find_488_d5_logicals.cpp)
 entrypoint(lookup_tables src/experiments/lookup_tables.cpp)
 entrypoint(verify_d5_configs src/experiments/verify_d5_configs.cpp)
+entrypoint(fingerprint_config_check src/experiments/fingerprint_config_check.cpp)
 
 # Configuration search (supports D5, D7, D9 via --distance parameter)
 entrypoint(config_search src/experiments/config_search.cpp)
