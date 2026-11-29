@@ -377,7 +377,9 @@ def stage_summarize(_args) -> int:
     ensure_built()
     version = subprocess.run([str(CERTCHECK_BIN), "--version"], capture_output=True, text=True).stdout.strip()
     selftest = subprocess.run([str(CERTCHECK_BIN), "--self-test"], capture_output=True, text=True)
-    status = git("status", "--porcelain", "--", "certify", "twoflag")
+    # Source files only: the run itself rewrites certify/results and twoflag/results.
+    status = git("status", "--porcelain", "--", "certify", "twoflag",
+                 ":(exclude)certify/results", ":(exclude)twoflag/results")
     current = source_hashes()
     dists = {str(d): distance_record(d, current) for d in DISTANCES}
     summary = {
@@ -396,7 +398,7 @@ def stage_summarize(_args) -> int:
             "python": platform.python_version(),
         },
         "git": {"head": git("rev-parse", "HEAD"), "branch": git("rev-parse", "--abbrev-ref", "HEAD"),
-                "certify_or_twoflag_uncommitted_changes": bool(status)},
+                "uncommitted_source_changes": bool(status)},
         "machine": {"platform": platform.platform(), "machine": platform.machine(), "cpus": os.cpu_count()},
         "generated": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
     }
