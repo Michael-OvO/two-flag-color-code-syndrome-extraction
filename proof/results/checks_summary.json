@@ -1,12 +1,12 @@
 {
- "generated_utc": "2026-11-29T12:11:00+00:00",
+ "generated_utc": "2026-11-29T12:52:52+00:00",
  "python": "3.11.15",
  "platform": "macOS-27.0.1-arm64-arm-64bit",
  "n_scripts": 36,
  "n_pass": 36,
- "n_subchecks": 310,
+ "n_subchecks": 314,
  "all_pass": true,
- "wall_s": 139.71,
+ "wall_s": 137.8,
  "checks": {
   "boundary_kernel": {
    "name": "boundary_kernel",
@@ -46,7 +46,7 @@
      "2": 489
     }
    },
-   "elapsed_s": 0.15,
+   "elapsed_s": 0.14,
    "returncode": 0,
    "wall_s": 0.21
   },
@@ -155,7 +155,7 @@
     {
      "label": "certificate produced by the checker source on disk (SHA-256 of certify/certcheck.cpp)",
      "pass": true,
-     "detail": "summary 38f956044bed..., disk 38f956044bed..."
+     "detail": "summary 718043172e73..., disk 718043172e73..."
     },
     {
      "label": "certificate produced by the generator source on disk (SHA-256 of twoflag/cpp/twoflag.cpp)",
@@ -219,24 +219,24 @@
     }
    ],
    "info": {
-    "summary generated": "2026-11-29T06:43:33-0500",
-    "certcheck.cpp SHA-256 (disk)": "38f956044bed810b7869d37a55010e781aef96898b5df3134be5ba8936cf354e",
+    "summary generated": "2026-11-29T07:49:25-0500",
+    "certcheck.cpp SHA-256 (disk)": "718043172e73b57c2de21389339625fd7085de002e62a7fa5e8a91842c53892d",
     "twoflag.cpp SHA-256 (disk)": "2d77c8e43ef5b27cd0d5628bf6944745b166e0d1b30ecc6493586e1f0d24f8d7",
-    "recorded git head / uncommitted certify or twoflag changes": [
-     "a9eb9f066003e0f4a4b064cc8444622c0b01fc3a",
-     true
+    "recorded git head / uncommitted certify or twoflag source changes": [
+     "836e2aab09bc36db4292b8778b1d7ff1c800d0ed",
+     false
     ],
     "D9 witness histogram minus the D7 histogram shifted by 2": {
      "6": 0,
      "7": 0,
      "8": 3072
     },
-    "D5: supplementary minimum witnesses verified by the current checker source": false,
-    "D7: supplementary minimum witnesses verified by the current checker source": false
+    "D5: supplementary minimum witnesses verified by the current checker source": true,
+    "D7: supplementary minimum witnesses verified by the current checker source": true
    },
-   "elapsed_s": 2.24,
+   "elapsed_s": 2.19,
    "returncode": 0,
-   "wall_s": 2.54
+   "wall_s": 2.47
   },
   "certificates": {
    "name": "certificates",
@@ -270,9 +270,9 @@
     }
    ],
    "info": {},
-   "elapsed_s": 7.04,
+   "elapsed_s": 6.87,
    "returncode": 0,
-   "wall_s": 7.11
+   "wall_s": 6.95
   },
   "coarse_flags": {
    "name": "coarse_flags",
@@ -304,14 +304,14 @@
      "14520367"
     ]
    },
-   "elapsed_s": 1.95,
+   "elapsed_s": 1.71,
    "returncode": 0,
-   "wall_s": 2.02
+   "wall_s": 1.78
   },
   "code_properties": {
    "name": "code_properties",
    "pass": true,
-   "n_checks": 31,
+   "n_checks": 35,
    "checks": [
     {
      "label": "D3 sizes",
@@ -467,6 +467,26 @@
      "label": "D9 local labelling of the weight-8 checks is translation-consistent",
      "pass": true,
      "detail": "[]"
+    },
+    {
+     "label": "D3 common.SUPPORTS == twoflag.codes.SUPPORTS",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "D5 common.SUPPORTS == twoflag.codes.SUPPORTS",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "D7 common.SUPPORTS == twoflag.codes.SUPPORTS",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "D9 common.SUPPORTS == twoflag.codes.SUPPORTS",
+     "pass": true,
+     "detail": ""
     }
    ],
    "info": {
@@ -488,9 +508,9 @@
      14
     ]
    },
-   "elapsed_s": 0.02,
+   "elapsed_s": 0.03,
    "returncode": 0,
-   "wall_s": 0.08
+   "wall_s": 0.09
   },
   "counts_crosscheck": {
    "name": "counts_crosscheck",
@@ -561,9 +581,9 @@
      "5": 794880
     }
    },
-   "elapsed_s": 40.05,
+   "elapsed_s": 38.59,
    "returncode": 0,
-   "wall_s": 40.31
+   "wall_s": 38.83
   },
   "counts_d9": {
    "name": "counts_d9",
@@ -582,9 +602,9 @@
     }
    ],
    "info": {},
-   "elapsed_s": 100.75,
+   "elapsed_s": 99.66,
    "returncode": 0,
-   "wall_s": 100.81
+   "wall_s": 99.72
   },
   "d3_base": {
    "name": "d3_base",
@@ -688,9 +708,9 @@
      23
     ]
    },
-   "elapsed_s": 3.29,
+   "elapsed_s": 3.19,
    "returncode": 0,
-   "wall_s": 3.38
+   "wall_s": 3.27
   },
   "dominance": {
    "name": "dominance",
@@ -724,9 +744,9 @@
     }
    ],
    "info": {},
-   "elapsed_s": 3.63,
+   "elapsed_s": 4.08,
    "returncode": 0,
-   "wall_s": 3.71
+   "wall_s": 4.15
   },
   "duality": {
    "name": "duality",
@@ -765,9 +785,9 @@
     }
    ],
    "info": {},
-   "elapsed_s": 1.52,
+   "elapsed_s": 1.39,
    "returncode": 0,
-   "wall_s": 1.62
+   "wall_s": 1.47
   },
   "extended_columns": {
    "name": "extended_columns",
@@ -801,9 +821,9 @@
     }
    ],
    "info": {},
-   "elapsed_s": 0.53,
+   "elapsed_s": 0.51,
    "returncode": 0,
-   "wall_s": 0.6
+   "wall_s": 0.57
   },
   "fault_mapping": {
    "name": "fault_mapping",
@@ -962,9 +982,9 @@
     }
    ],
    "info": {},
-   "elapsed_s": 0.22,
+   "elapsed_s": 0.21,
    "returncode": 0,
-   "wall_s": 0.29
+   "wall_s": 0.27
   },
   "flag_swap": {
    "name": "flag_swap",
@@ -1003,9 +1023,9 @@
     }
    ],
    "info": {},
-   "elapsed_s": 0.36,
+   "elapsed_s": 0.33,
    "returncode": 0,
-   "wall_s": 0.42
+   "wall_s": 0.39
   },
   "gadget_noiseless": {
    "name": "gadget_noiseless",
@@ -1034,9 +1054,9 @@
     }
    ],
    "info": {},
-   "elapsed_s": 12.58,
+   "elapsed_s": 12.14,
    "returncode": 0,
-   "wall_s": 12.65
+   "wall_s": 12.2
   },
   "lemma_a": {
    "name": "lemma_a",
@@ -1076,9 +1096,9 @@
      "2": 18
     }
    },
-   "elapsed_s": 0.17,
+   "elapsed_s": 0.16,
    "returncode": 0,
-   "wall_s": 0.23
+   "wall_s": 0.21
   },
   "lemma_b": {
    "name": "lemma_b",
@@ -1107,9 +1127,9 @@
     }
    ],
    "info": {},
-   "elapsed_s": 0.32,
+   "elapsed_s": 0.3,
    "returncode": 0,
-   "wall_s": 0.38
+   "wall_s": 0.35
   },
   "lifting": {
    "name": "lifting",
@@ -1170,9 +1190,9 @@
      "2+4+6": 75776
     }
    },
-   "elapsed_s": 2.36,
+   "elapsed_s": 2.29,
    "returncode": 0,
-   "wall_s": 2.58
+   "wall_s": 2.52
   },
   "logical_parity": {
    "name": "logical_parity",
@@ -1263,7 +1283,7 @@
    "info": {},
    "elapsed_s": 0.04,
    "returncode": 0,
-   "wall_s": 0.1
+   "wall_s": 0.11
   },
   "minplus_dp": {
    "name": "minplus_dp",
@@ -1287,9 +1307,9 @@
     }
    ],
    "info": {},
-   "elapsed_s": 21.93,
+   "elapsed_s": 21.31,
    "returncode": 0,
-   "wall_s": 22.0
+   "wall_s": 21.38
   },
   "multiround": {
    "name": "multiround",
@@ -1325,9 +1345,9 @@
      "5": 6
     }
    },
-   "elapsed_s": 2.99,
+   "elapsed_s": 2.89,
    "returncode": 0,
-   "wall_s": 3.07
+   "wall_s": 2.97
   },
   "multiround_stim": {
    "name": "multiround_stim",
@@ -1359,9 +1379,9 @@
     },
     "equality d_circ = w* for whole-gadget orders and valid CNOT-level interleavings": "80 of 80"
    },
-   "elapsed_s": 70.25,
+   "elapsed_s": 69.08,
    "returncode": 0,
-   "wall_s": 70.33
+   "wall_s": 69.17
   },
   "orbit_expansion": {
    "name": "orbit_expansion",
@@ -1415,9 +1435,9 @@
     }
    ],
    "info": {},
-   "elapsed_s": 7.98,
+   "elapsed_s": 7.59,
    "returncode": 0,
-   "wall_s": 8.05
+   "wall_s": 7.67
   },
   "placement_census": {
    "name": "placement_census",
@@ -1537,9 +1557,9 @@
     }
    ],
    "info": {},
-   "elapsed_s": 39.12,
+   "elapsed_s": 38.46,
    "returncode": 0,
-   "wall_s": 39.19
+   "wall_s": 38.52
   },
   "reduction_d9": {
    "name": "reduction_d9",
@@ -1573,9 +1593,9 @@
     }
    ],
    "info": {},
-   "elapsed_s": 121.37,
+   "elapsed_s": 120.12,
    "returncode": 0,
-   "wall_s": 121.47
+   "wall_s": 120.2
   },
   "relabeling": {
    "name": "relabeling",
@@ -1606,7 +1626,7 @@
    "info": {},
    "elapsed_s": 0.18,
    "returncode": 0,
-   "wall_s": 0.24
+   "wall_s": 0.25
   },
   "reversal": {
    "name": "reversal",
@@ -1712,9 +1732,9 @@
    "info": {
     "placements with kappa_{omega,P^R} != kappa_{id,P} pointwise": 915
    },
-   "elapsed_s": 4.86,
+   "elapsed_s": 4.78,
    "returncode": 0,
-   "wall_s": 4.93
+   "wall_s": 4.86
   },
   "sector_reduction": {
    "name": "sector_reduction",
@@ -1850,9 +1870,9 @@
    "info": {
     "d5_cases": 24
    },
-   "elapsed_s": 1.25,
+   "elapsed_s": 1.23,
    "returncode": 0,
-   "wall_s": 1.32
+   "wall_s": 1.3
   },
   "single_block": {
    "name": "single_block",
@@ -1906,9 +1926,9 @@
      "6": 5735048
     }
    },
-   "elapsed_s": 10.13,
+   "elapsed_s": 10.09,
    "returncode": 0,
-   "wall_s": 10.2
+   "wall_s": 10.16
   },
   "single_flag_nogo": {
    "name": "single_flag_nogo",
@@ -1938,9 +1958,9 @@
      "4": 763200
     }
    },
-   "elapsed_s": 5.94,
+   "elapsed_s": 5.89,
    "returncode": 0,
-   "wall_s": 6.01
+   "wall_s": 5.97
   },
   "stim_columns": {
    "name": "stim_columns",
@@ -1976,9 +1996,9 @@
      "7": 3
     }
    },
-   "elapsed_s": 18.73,
+   "elapsed_s": 18.35,
    "returncode": 0,
-   "wall_s": 18.8
+   "wall_s": 18.42
   },
   "subadditivity": {
    "name": "subadditivity",
@@ -2022,9 +2042,9 @@
     }
    ],
    "info": {},
-   "elapsed_s": 0.89,
+   "elapsed_s": 0.88,
    "returncode": 0,
-   "wall_s": 0.95
+   "wall_s": 0.94
   },
   "tl_equivalence": {
    "name": "tl_equivalence",
@@ -2043,9 +2063,9 @@
     }
    ],
    "info": {},
-   "elapsed_s": 2.95,
+   "elapsed_s": 2.94,
    "returncode": 0,
-   "wall_s": 3.01
+   "wall_s": 3.0
   },
   "w4_neutral": {
    "name": "w4_neutral",
@@ -2128,9 +2148,9 @@
      "1111": 1
     }
    },
-   "elapsed_s": 1.24,
+   "elapsed_s": 1.17,
    "returncode": 0,
-   "wall_s": 1.3
+   "wall_s": 1.23
   }
  }
 }

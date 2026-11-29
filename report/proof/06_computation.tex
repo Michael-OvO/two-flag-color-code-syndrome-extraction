@@ -200,11 +200,13 @@ SHA-256: checker \fpath{certify/certcheck.cpp}
 \fpath{twoflag/cpp/twoflag.cpp} \certref{tools.witness_generator.source_sha256};
 \mcfile{certificate_summary} checks that both equal the files on disk.  The
 summary also records the git head \certref{git.head} (branch
-\certref{git.branch}), but when the certification ran the directories
-\fpath{certify/} and \fpath{twoflag/} were not tracked by git (recorded flag
-for uncommitted changes: \certref{git.certify_or_twoflag_uncommitted_changes}),
-so that commit contains neither the checker nor the generator.  The file
-hashes above, not the commit, are the provenance of the certificate.
+\certref{git.branch}) and whether the checker or generator sources
+differed from that commit when the summary was written
+(\certref{git.uncommitted_source_changes}; files written by the run itself
+under \fpath{certify/results/} and \fpath{twoflag/results/} are excluded).
+The certification stages ran on the committed tree; the file hashes above
+are the authoritative provenance, and can be compared with
+\texttt{git show <commit>:certify/certcheck.cpp | shasum -a 256}.
 
 \begin{remark}[Python version of the scheme]
 The machine check for this section extracts explicit bad sets from the
@@ -280,10 +282,10 @@ Theorem~T1).  For $D_5$ the histogram is
 \certref{distances.5.supplementary_minimum_witnesses.min_weight_histogram_invalid}
 (equal to the recount above) and for $D_7$ it is
 \certref{distances.7.supplementary_minimum_witnesses.min_weight_histogram_invalid}.
-These supplementary runs were made with the previous build of the checker
-(the summary flag ``ran on current sources'' is
+These supplementary runs used the current checker sources (summary flag
 \certref{distances.7.supplementary_minimum_witnesses.ran_on_current_sources});
-they are not part of Theorem~T5.  For $d=9$ there is no minimum-witness run:
+they are not part of Theorem~T5.  For $d=9$ the minimum-witness stage exceeded
+the 25-minute stage limit on the 18-thread machine and has no result:
 the certified stream gives only upper bounds (witness sizes
 \certref{distances.9.witness_size_histogram}; the counts at sizes $6$ and $7$
 equal the $D_7$ counts at $4$ and $5$, and size $8$ has exactly $3{,}072$

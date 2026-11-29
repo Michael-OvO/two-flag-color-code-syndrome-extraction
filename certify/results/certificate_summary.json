@@ -30,10 +30,10 @@
    "valid_list_sha256_matches_hashlib": true,
    "matches_twoflag_results": true,
    "timings_s": {
-    "pipeline_wall": 9.908,
-    "generator": 8.998,
-    "certcheck_stream": 9.159,
-    "exhaustive_total_wall": 0.629
+    "pipeline_wall": 9.338,
+    "generator": 8.478,
+    "certcheck_stream": 8.625,
+    "exhaustive_total_wall": 0.587
    },
    "valid_exhaustively_verified": 794880,
    "exhaustive": {
@@ -44,14 +44,14 @@
    "certified": true,
    "supplementary_minimum_witnesses": {
     "ok": true,
-    "ran_on_current_sources": false,
+    "ran_on_current_sources": true,
     "witnesses_verified": 37670400,
     "min_weight_histogram_invalid": {
      "2": 1670400,
      "3": 13962240,
      "4": 22037760
     },
-    "wall_time_s": 18.866
+    "wall_time_s": 9.138
    }
   },
   "7": {
@@ -77,10 +77,10 @@
    "valid_list_sha256_matches_hashlib": true,
    "matches_twoflag_results": true,
    "timings_s": {
-    "pipeline_wall": 12.523,
-    "generator": 10.668,
-    "certcheck_stream": 10.913,
-    "exhaustive_total_wall": 1.589
+    "pipeline_wall": 12.39,
+    "generator": 10.58,
+    "certcheck_stream": 10.824,
+    "exhaustive_total_wall": 1.545
    },
    "valid_exhaustively_verified": 17664,
    "exhaustive": {
@@ -91,7 +91,7 @@
    "certified": true,
    "supplementary_minimum_witnesses": {
     "ok": true,
-    "ran_on_current_sources": false,
+    "ran_on_current_sources": true,
     "witnesses_verified": 38447616,
     "min_weight_histogram_invalid": {
      "3": 924216,
@@ -99,7 +99,7 @@
      "5": 22297824,
      "6": 5735048
     },
-    "wall_time_s": 97.592
+    "wall_time_s": 51.819
    }
   },
   "9": {
@@ -125,10 +125,10 @@
    "valid_list_sha256_matches_hashlib": true,
    "matches_twoflag_results": true,
    "timings_s": {
-    "pipeline_wall": 15.686,
-    "generator": 15.633,
-    "certcheck_stream": 15.664,
-    "exhaustive_total_wall": 444.581
+    "pipeline_wall": 15.687,
+    "generator": 15.636,
+    "certcheck_stream": 15.668,
+    "exhaustive_total_wall": 407.378
    },
    "valid_exhaustively_verified": 14592,
    "exhaustive": {
@@ -136,9 +136,9 @@
     "nshards": 3,
     "shards_complete_and_match_list": true,
     "shard_wall_times_s": [
-     142.307,
-     159.196,
-     143.078
+     129.479,
+     139.163,
+     138.736
     ],
     "threads": [
      18
@@ -152,7 +152,7 @@
   "certcheck": {
    "version": "certcheck 1.0",
    "source": "certify/certcheck.cpp",
-   "source_sha256": "38f956044bed810b7869d37a55010e781aef96898b5df3134be5ba8936cf354e",
+   "source_sha256": "718043172e73b57c2de21389339625fd7085de002e62a7fa5e8a91842c53892d",
    "self_test_ok": true
   },
   "witness_generator": {
@@ -166,14 +166,14 @@
   "python": "3.11.15"
  },
  "git": {
-  "head": "a9eb9f066003e0f4a4b064cc8444622c0b01fc3a",
+  "head": "836e2aab09bc36db4292b8778b1d7ff1c800d0ed",
   "branch": "two-flag-proof",
-  "certify_or_twoflag_uncommitted_changes": true
+  "uncommitted_source_changes": false
  },
  "machine": {
   "platform": "macOS-27.0.1-arm64-arm-64bit",
   "machine": "arm64",
   "cpus": 18
  },
- "generated": "2026-11-29T06:43:33-0500"
+ "generated": "2026-11-29T07:49:25-0500"
 }

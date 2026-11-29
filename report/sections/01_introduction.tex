@@ -1,0 +1,179 @@
+\section{Introduction}\label{m:intro}
+
+\subsection{Flags, hooks and the 4.8.8 color code}
+
+A stabilizer measurement with a single syndrome ancilla is cheap in qubits
+but fragile: one fault on the ancilla in the middle of the CNOT sequence is
+copied onto every data qubit that is touched afterwards.  Such a \emph{hook}
+error has weight up to half the weight of the check (up to multiplication
+by the stabilizer itself), so for checks of weight $w\ge4$ a single fault can
+produce a data error that a distance-$d$ code would only expect from several
+independent faults~\cite{Dennis2002TopologicalMemory}.  The classical remedies
+are Shor- or Steane-type ancilla states, which cost many qubits, or a careful
+CNOT order, which works for the surface code~\cite{TomitaSvore2014} but not
+in general.  Flag fault tolerance~\cite{ChaoReichardt2018TwoExtra,
+ChaoReichardt2020AnyCode,ChamberlandBeverland2018} adds a few \emph{flag}
+qubits, coupled to the syndrome ancilla by pairs of CNOTs; a hook that
+occurs between the two CNOTs of a flag flips the flag's measurement, and a
+decoder that sees the flags can then treat the hook as the single fault it
+is.
+
+The 2D color codes are attractive targets for flagged extraction: they are
+self-dual CSS codes with transversal Clifford gates, but their checks have
+weight $6$ (6.6.6 lattice) or $4$ and $8$ (4.8.8 lattice).  For the 6.6.6
+family, one flag per check suffices for every distance and every CNOT
+order~\cite{ChamberlandKubicaYoderZhu2020,TansuwannontLeung2022Capped}.  The
+argument rests on the fact that two unflagged faults on a weight-6 face leave
+a residue of weight at most~3 modulo the face; on a weight-8 face the residue
+can have weight~4, and the argument fails.  Pato, Tansuwannont and
+Brown~\cite[App.~B]{Pato2024ConcatenatedSteane} turned this into a theorem:
+with one flag qubit per weight-8 check (one syndrome ancilla, the flag
+coupled by two CNOTs at any two of the nine gaps between the eight data
+CNOTs) and the best single-flag circuit on the weight-4 checks, \emph{no}
+order of the eight data CNOTs preserves the distance of the 4.8.8 code, for
+any $d\ge5$.  Their witnesses are of two types, a single unflagged fault
+leaving a weight-2 piece completed by three data faults, and two faults
+with cancelling flags leaving a weight-3 or weight-4 piece completed by
+two or one data faults, and they extend from $d$ to $d+2$ through the
+boundary.
+
+\subsection{The question}
+
+Two flag qubits per octagon is therefore, to our knowledge, the smallest
+open case (the novelty statement is claim C18, which is \emph{supported},
+not verified; Section~\ref{m:literature}).  Earlier
+constructions for the octagon use three flag qubits: Chamberland and
+Beverland~\cite{ChamberlandBeverland2018} give a ``2-flag circuit'' for
+$Z^{\otimes8}$ with three flag qubits and verify their flag 2-FTEC condition
+for the 17-qubit ($d=5$) 4.8.8 code by enumeration, and Liou and
+Lai~\cite{LiouLai2025FlagSharing} also use three flags on the weight-8 check
+at $d=5$.  Recently, Shutty~\cite{Shutty2026Denser} gave superdense 4.8.8
+circuits without dedicated flags whose circuit distance was checked at
+$d=3,7,11,15$; the cases $d=4m+1$ ($5,9,13,\dots$) are stated as open
+there.  We ask:
+
+\begin{quote}
+\emph{Is there a gadget for the weight-8 checks of the 4.8.8 color code with
+one syndrome ancilla and two flag qubits, each coupled by two CNOTs, that
+preserves the distance $d=5$, $7$ or $9$?  If so, which ones, and how many?}
+\end{quote}
+
+``Preserves the distance'' is meant in the sense of Pato et
+al.~\cite[Sec.~III]{Pato2024ConcatenatedSteane}: no set of at most $d-1$
+faults in a round of syndrome extraction produces a nontrivial logical
+error while leaving the syndrome (read by a later perfect round) and every
+flag trivial.  Section~\ref{m:setting} makes this precise; in our model it
+is equivalent to distinguishability of the fault family $F_t$,
+$t=(d-1)/2$, in the sense of Tansuwannont and
+Leung~\cite{TansuwannontLeung2022Capped}, and it implies the analogous
+statement for the circuit distance of a repeated-round memory experiment.
+
+\subsection{Answer and contributions}
+
+The answer is yes, at all three distances, and we can say exactly which
+schedules work.  The contributions are as follows.
+
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+\item \emph{Exact counts.}  Over the complete space of $954\cdot8!$ two-flag
+schedules, exactly $794{,}880$, $17{,}664$ and $14{,}592$ preserve
+$d=5,7,9$ (Theorem~T5).  These counts are certified by a computer-assisted
+proof with a small, explicit trusted base (Section~\ref{m:verification}).
+\item \emph{A complete schedule space.}  We show that the 954 placements
+are all the placements of two flags with two CNOTs each (modulo swapping the
+flag labels), that placements with an empty flag window never help, and that
+the 714 placements searched by the earlier code miss 240 classes
+(Theorem~T4 and Proposition~\ref{prop:census}).  The missing classes carry
+valid schedules but, as a computation on the certified lists shows, no new
+data orders (claim C25; Section~\ref{m:results}).
+\item \emph{A reduction.}  We prove that the minimum weight of an
+undetected logical fault set is a min-plus combination of one local toll
+table per octagon and the coset-weight table of the code (Theorem~T1), that
+the weight-4 gadgets are distance-neutral, and that a data order acts on the
+table by a coordinate permutation (Theorem~T2).  This makes the full space
+tractable in seconds and explains its structure (Section~\ref{m:method}).
+\item \emph{The model, proved.}  We state the circuit model as explicit
+assumptions and prove that the column model computes the one-round
+circuit-level fault distance in both sectors (Corollary~\ref{cor:Dws}),
+that it is equivalent to distinguishability (Theorem~T7), and that it is a
+lower bound on the circuit distance of a repeated-round memory experiment,
+exact when X- and Z-checks run in separate sub-rounds (Theorem~T6).
+\item \emph{Independent verification.}  Three pipelines agree: the
+verifier, the certificate, and an exact circuit-level computation on
+physical Stim circuits.  The trusted checker of the certificate and the
+Stim pipeline share only the check supports with the rest of the code
+(Section~\ref{m:verification}).
+\item \emph{Structure.}  Validity is local to each octagon, the octagons
+come in two types whose required tolls do not depend on $d$, the valid sets
+are nested, and their sizes factor in an explained way
+(Section~\ref{m:structure}).
+\end{enumerate}
+
+The single-flag no-go of Pato et al.\ is reproduced inside the same model
+(Proposition~\ref{prop:nogo}), and the two-flag gadgets are shown never to be
+Chamberland--Beverland 2-flag circuits (Proposition~\ref{prop:cb}): the
+two-flag result is a global property of code, schedule and decoder, not a
+per-gadget one.
+
+\subsection{Status of the claims}
+
+The project keeps a claims register (\fpath{RESEARCH_LOG.md}) in which
+every stated result has a status: \emph{verified} (reproduced by independent
+methods, with provenance), \emph{supported} (evidence that is not exhaustive
+or not independent), \emph{open}, \emph{refuted} or \emph{superseded}.  In
+this report a result is stated as established only if it is verified there;
+the two supported claims we discuss, the novelty statement (C18) and the
+description of the octagons by two universal types (C22), are labelled as
+such where they occur.  The counts of Theorem~T5 and two further facts (the
+nesting $V_9\subseteq V_7$ via single-block sufficiency, and per-block
+locality) are computer-assisted, and we say each time what the computation
+is and what has to be trusted.  A few further numbers are descriptive
+outputs of the analysis modules in \fpath{twoflag/analysis/} (recorded in
+\fpath{figures/analysis_summary.json}) that have no entry of their own in
+the register; they explain the results but nothing depends on them, and
+each is marked \emph{(analysis, unregistered)} where it occurs.
+Table~\ref{m:tab:glance} gives the main results and their status.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{9.2cm}>{\raggedright\arraybackslash}p{4.0cm}@{}}
+\toprule
+& Statement & Status\\
+\midrule
+T0 & $D_3$: the fixed weight-4 gadgets preserve distance 3 (bare ones do not) & proved (C13)\\
+T1 & reduction of $\wst$ to local toll tables & proved (C14)\\
+T2 & a data order acts on the toll table by a coordinate permutation & proved (C14)\\
+T3 & time reversal (on key minima) and flag swap preserve $\wst$ & proved (C7)\\
+T4 & the 954 placements are complete; empty windows never help & proved + finite check (C20)\\
+T5 & exactly $794{,}880$ / $17{,}664$ / $14{,}592$ valid schedules at $d=5,7,9$ & computer-assisted, certified (C11)\\
+T6 & one-round criterion $\le$ circuit distance of $R$ rounds; equality under sub-rounds & proved (C3)\\
+T7 & criterion $\iff$ distinguishability of $F_t$ & proved (C16)\\
+T8 & boundary-kernel form of $\kappa_S$; $V_7,V_9\subseteq V_5$ & proved + finite check (nesting: C19)\\
+\midrule
+& $V_9\subseteq V_7$; single-block sufficiency (locality) & computer-assisted (C19, C21)\\
+& two universal octagon types with $d$-independent tolls & supported (C22)\\
+& no prior work shows that two flags suffice & supported (C18)\\
+\bottomrule
+\end{tabular}
+\caption{Results at a glance.  Claim numbers refer to the register in
+\fpath{RESEARCH_LOG.md}; proofs are in Part~II.}
+\label{m:tab:glance}
+\end{table}
+
+\subsection{Organisation}
+
+Part~I is the report.  Section~\ref{m:setting} defines the codes, the
+gadgets, the schedule space and the fault model and states the assumptions;
+Section~\ref{m:results} states the main results; Section~\ref{m:method}
+explains the reduction and the algorithm; Section~\ref{m:verification}
+describes the three verification pipelines and their trust bases;
+Section~\ref{m:structure} discusses the structure of the valid sets;
+Section~\ref{m:multiround} covers both sectors and repeated rounds;
+Section~\ref{m:literature} relates the results to the literature;
+Section~\ref{m:limitations} lists limitations and open problems; and
+Section~\ref{m:repro} explains how to reproduce everything.  Part~II
+(Sections~\ref{sec:overview}--\ref{sec:structure}) is the
+complete proof, with the assumptions, all lemmas and their proofs, and a
+named machine check for each.  It is the text of \fpath{report/proof/},
+included verbatim; that directory also compiles on its own as
+\fpath{report/proof/proof.tex}.  Part~III summarises the history of the project, including the
+earlier claims that turned out to be wrong.

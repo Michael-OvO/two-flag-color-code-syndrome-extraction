@@ -1,0 +1,138 @@
+\section{Method: reduction to local toll tables}\label{m:method}
+
+A direct search for bad sets is expensive: already at $d=7$ a valid
+schedule has up to
+\certref{distances.7.exhaustive.max_distinct_nonzero_columns} distinct
+nonzero \emph{fault signatures} (the syndrome, flag and parity effect of a
+single fault), and an exhaustive meet-in-the-middle search must enumerate
+all sums of up to $(d-1)/2$ of them, a number that grows quickly with $d$.
+The certificate does exactly this for the $14{,}592$ valid
+schedules (Section~\ref{m:verification}), but it would be far too slow for
+all $38.5$ million.  The verifier instead uses a reduction that isolates
+what a schedule contributes.
+
+\subsection{Toll tables}
+
+Fix a schedule $S=(\pi,P)$ and look at one octagon.  Its gadget has twelve
+events and hence twelve location columns $\sigma_0,\dots,\sigma_{11}$; in
+local coordinates each is a pair (data part in $\F^8$, flag part in
+$\F^2$).  For a set $Y$ of location columns write $\delta(Y)$ and
+$\varphi(Y)$ for the data and flag parts of its sum.  The \emph{local toll
+table} is
+\[
+\kappa_S(E):=\min\bigl\{\wt Y+\wt{\varphi(Y)}:\ Y\subseteq[12],\ \delta(Y)=E\bigr\},
+\qquad E\in\F^8
+\]
+(Definition~\ref{def:kappa}).  It is the least number of faults inside the
+gadget that leave the local data error $E$ and no flag raised: $\wt Y$
+ancilla faults, plus one flipped flag measurement for each flag that the
+ancilla faults leave flipped.  The table has $256$ entries, is subadditive,
+and $\kappa_S(0)=0$.  The same definition for the weight-4 gadget gives a
+$16$-entry table $\kappa_4$, written out in Definition~\ref{def:kappa}.
+
+For the rest of the code we need only the \emph{key} of a data error,
+$\key(x):=(Hx,\wt x\bmod2)$ (syndrome and parity), and the coset-weight
+table $\mu_d(s):=\min\{\wt x:\key(x)=s\}$; a nontrivial undetected logical is
+an error with key $\lgc=(0,1)$, and $\mu_d(\lgc)=d$.  For a block $b$,
+$\key_b(E)$ is the key of the local pattern $E$ placed on the support of
+$b$.
+
+\subsection{The reduction}
+
+\begin{thmT}{T1}[reduction]
+For a schedule $S$ used on all blocks $b\in[B]$ of $D_d$,
+\[
+\wst(S)=\min_{(E_0,\dots,E_{B-1})\in(\F^8)^B}\
+\Bigl[\sum_b\kappa_S(E_b)+\mu_d\Bigl(\lgc+\sum_b\key_b(E_b)\Bigr)\Bigr].
+\]
+\end{thmT}
+
+The proof (Section~\ref{sec:reduction}) rests on two observations.  The
+first is that flags are private: a flag of block $b$ is touched only by the
+location columns of block $b$ and by its own measurement column, so the
+condition ``zero flags'' decouples into one condition per gadget, and the
+cheapest way to meet it given the data part $E_b$ is $\kappa_S(E_b)$
+(Lemma~\ref{lem:decomp}).  The second is that the weight-4 gadgets are
+distance-neutral: their table satisfies
+$\kappa_4(E)\ge\min(\wt E,4-\wt E)$, so any contribution of a weight-4
+gadget can be replaced by at most as many data errors, and the fixed part of
+the code costs exactly $\mu_d$ (Lemma~\ref{lem:w4}).  Both directions of the
+equality are explicit: a bad set decomposes into pieces whose sizes are
+bounded below by the terms of the formula, and conversely optimal pieces for
+any tuple $(E_b)$ use pairwise disjoint fault locations and assemble into a
+bad set of exactly that size, even when columns with different labels have
+equal vectors.
+
+\begin{thmT}{T2}[relabelling]
+$\kappa_{\pi,P}(E)=\kappa_{\mathrm{id},P}(\Pi_\pi^{-1}E)$, where
+$(\Pi_\pi^{-1}E)_g=E_{\pi(g)}$; hence for fixed $d$ the verdict depends on
+$(\pi,P)$ only through the capped table $\min(\kappa_S,d)$, i.e.\ through
+the base table $\kappa_{\mathrm{id},P}$ and $\pi$.
+\end{thmT}
+
+So the $38.5$ million schedules generate only the tables obtained from $954$
+base tables by permuting coordinates.  These base tables are not all
+distinct: there are $547$ distinct base tables in $470$ orbits under the
+coordinate action of $S_8$, and the number of distinct tables over all of
+$\cS$ is $16{,}944{,}480$ (Lemma~\ref{lem:orbit}; claim C14).  The verdict
+depends on even less, namely on the per-key minima
+$K_b(s)=\min\{\kappa_S(E):\key_b(E)=s\}$; since $\key_b(E)=\key_b(E+\one_8)$,
+only the symmetrised table $\min(\kappa_S(E),\kappa_S(E+\one_8))$ matters,
+and there are $508$ distinct symmetrised base tables
+(Remark~\ref{rem:coarsest}).  Time reversal acts on schedules by
+$(\pi,P)\mapsto(\pi\circ\omega,\canon P^R)$ with $\omega(g)=7-g$, where
+$P^R$ is the reversed word and $\canon$ renames the flags so that flag~1
+comes first; it does not
+preserve the table (it changes $\kappa$ for $915$ of the $954$ base
+placements) but it preserves the symmetrised table, and hence $\wst$
+(Theorem~T3; claim C7).  This is why every valid set splits into reversal
+pairs and has even size.
+
+\subsection{Evaluation}
+
+Theorem~T1 is a minimum over $256^B$ tuples, but it can be evaluated as a
+min-plus convolution over the blocks in key space $\cK=\F^r\times\F$
+(Lemma~\ref{lem:perkey}):
+\[
+R_0=\one^\infty_0,\qquad R_b(t)=\min_s\bigl(R_{b-1}(t+s)+K_{b-1}(s)\bigr),
+\qquad \wst(S)=\min_t\bigl(R_B(t)+\mu_d(\lgc+t)\bigr),
+\]
+where $\one^\infty_0(t)$ is $0$ for $t=0$ and $\infty$ otherwise.
+For the threshold test $\wst\ge d$ the recursion can be pruned hard.  All
+costs are capped at $d$ (Lemma~\ref{lem:cap}); patterns with
+$\kappa_S(E)\ge d$ are dropped; and so are \emph{dominated} patterns with
+$\kappa_S(E)\ge\mu_d(\key_b(E))$, since replacing such a pattern by $0$ and
+paying for its key with data errors never costs more
+(Lemma~\ref{lem:dominance}).  What remains are the patterns that are cheap
+to make inside the gadget but expensive to make with data errors, which are
+exactly the ones a valid schedule must guard against.  The table $\mu_d$ is
+computed once per code by breadth-first search in the Cayley graph of $\cK$
+generated by the data columns.
+
+\subsection{The sweep}
+
+The C++ sweep (\fpath{twoflag/cpp/twoflag.cpp}) computes the $954$ base
+tables by enumerating the $2^{12}$ subsets of local columns, deduplicates
+them, computes for each orbit a canonical representative $R_P$ and a
+permutation $\tau_P$ with $\kappa_{\mathrm{id},P}=R_P\circ\Pi_{\tau_P}^{-1}$,
+decides every distinct capped table in each orbit with the pruned recursion
+(memoised over tables, with early exit), and finally expands the verdicts to
+all $(\pi,P)$ through $\kappa_{\pi,P}=R_P\circ\Pi^{-1}_{\pi\circ\tau_P}$
+(Section~\ref{sec:algorithm}).  The recorded runs
+(\fpath{twoflag/results/d5_summary.json} and its $d=7,9$ analogues, with
+18 threads) take $4.0$, $3.9$ and $5.3$\,s in total for the
+full space at $d=5,7,9$, of which about $1.1$\,s is spent on the tables; the
+recursion performs $5.6$, $6.1$ and $314$ million elementary min-plus
+operations.  For comparison, the legacy sweep of the $714$-placement space at
+$d=7$, a packed-signature meet-in-the-middle search per schedule, took about
+21 minutes on 17 shards (claim C5).  The research log quotes about $2$\,s per
+distance and a factor of about $600$ for an earlier run of the same sweep;
+the factor depends on the run, but the gain of more than two orders of
+magnitude comes from the reduction itself, which replaces a search over
+fault sets by a computation over $547$ base tables and their orbits.
+
+The Python package \texttt{twoflag} implements the same reduction
+(\fpath{twoflag/verify.py}) and an independent brute-force checker
+(\fpath{twoflag/bruteforce.py}) that searches bad sets directly over the
+columns; the tests compare the two, and Section~\ref{m:verification}
+describes the much stronger independent checks.

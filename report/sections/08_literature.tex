@@ -1,0 +1,116 @@
+\section{Relation to the literature}\label{m:literature}
+
+\subsection{Definitions}
+
+Our notion of distance preservation is the one of Pato, Tansuwannont and
+Brown~\cite[Sec.~III]{Pato2024ConcatenatedSteane}, built on the
+distinguishable fault sets and the fault-count notion of fault tolerance of
+Tansuwannont and Leung~\cite{TansuwannontLeung2022Capped} and of Pato et
+al.~\cite{Pato2024OptimizationTools}.  Theorem~T7 is the one-round form of
+Proposition~1 of~\cite{TansuwannontLeung2022Capped}, with its hypotheses
+made explicit (linearity of fault effects, per-location group closure, a
+perfect later syndrome, flags combining by XOR).  Through it our criterion
+feeds into the protocol-level results of those papers: if $F_t$ is
+distinguishable, $t(t+3)/2+2$ rounds of their Protocol~3 are strongly
+$t$-fault tolerant~\cite[Thm.~1]{Pato2024OptimizationTools}.  We do not
+re-derive these results.  The single-round reduction of Chamberland,
+Kubica, Yoder and Zhu for the 6.6.6 codes~\cite[App.~C]{ChamberlandKubicaYoderZhu2020}
+is the same criterion; their passage to many rounds is informal, which is
+one reason we proved Theorem~T6 directly.
+
+The logical test by weight parity is standard for these codes
+(Tansuwannont and Leung~\cite{TansuwannontLeung2021WeightParity}, and Pato
+et al.~\cite{Pato2024ConcatenatedSteane}); Lemma~\ref{lem:parity} proves it
+for our matrices.  For circuit-level distance in the detector formalism we
+follow Beverland, Huang and Kliuchnikov~\cite{BeverlandHuangKliuchnikov2024}
+and Derks et al.~\cite{Derks2025DEM}; the equality of the minimum number of
+detector-error-model mechanisms with the minimum number of fault locations
+under per-location linear closure is also used by Cheng, Guo and
+Pan~\cite{ChengGuoPan2026Certifying}, whose audit of published distance
+claims is a reminder that heuristic distance searches overstate distances.
+This is why pipeline~3 uses an exact search and why Stim's heuristic
+search~\cite{Gidney2021Stim} is used only as a solver cross-check.
+
+\subsection{The single-flag no-go}
+
+Proposition~\ref{prop:nogo} reproduces the no-go of Pato et
+al.~\cite[App.~B]{Pato2024ConcatenatedSteane} in our model for $d=5,7,9$
+(claim C15).  Two differences are worth noting.  Our weight-4 gadget is
+fixed to $\mathtt{DFDDFD}$, and the no-go is proved over all $45$
+single-flag placements including those with an empty window, plus the
+flag-free gadget.  And the analysis module classifies every minimum witness
+of the $1{,}451{,}520$ admissible single-flag schedules at $d=5$ into the two
+witness families of Pato et al.: every one has a witness of one of the two
+types, $53{,}280$ only of the first, $161{,}280$ only of the second and
+$1{,}236{,}960$ of both (\fpath{figures/analysis_summary.json}; analysis,
+unregistered, since claim C15 covers the no-go and the histograms but not
+this classification).
+
+\subsection{Chamberland--Beverland flag circuits}
+
+Chamberland and Beverland~\cite[Def.~6]{ChamberlandBeverland2018} call a
+circuit for a weight-$w$ Pauli $Q$ a $t$-flag circuit if every set of $v\le
+t$ faults producing a data error $E$ with $\min(\wt E,\wt{EQ})>v$ raises a
+flag.  This is a per-gadget sufficient condition, and their 2-flag circuit
+for $Z^{\otimes8}$ (their Fig.~7b) uses three flag qubits.  Proposition~\ref{prop:cb} shows
+that none of the $2970$ labelled two-flag octagon gadgets is a 2-flag
+circuit in this sense: $2358$ fail with a single fault and the other $612$
+with a pair of faults, either a hook and a flag-measurement flip ($512$
+placements) or two hooks whose flags cancel ($610$ placements; $510$ have
+both kinds).  These are presence counts.  The analysis summary
+(\fpath{figures/analysis_summary.json}) uses a different, exclusive
+classification of the same $612$ placements, ``a hook plus a flag-type
+fault'' ($532$) versus ``only two hooks'' ($80$), so its numbers differ from
+the ones given here.  With three flag qubits, $1{,}056$ of the $270{,}270$ labelled
+gadgets do satisfy the definition, consistent with their construction
+(claim C17, \emph{verified} by two implementations; it rests on our reading
+of their Def.~6).  So the two-flag result is necessarily a global property
+of the code, the schedule and the decoder: the gadgets are not
+fault-tolerant on their own, and distance preservation comes from the
+interplay between hook patterns and the distance of the remaining errors to
+a logical, which is what the toll tables capture.  Our counts therefore say
+``two flag qubits per weight-8 check'', never ``2-flag circuit''.
+
+\subsection{Other constructions}
+
+Liou and Lai~\cite{LiouLai2025FlagSharing} measure the octagon with three
+flags at $d=5$; Chao and Reichardt~\cite{ChaoReichardt2020AnyCode} give a
+generic flag scheme with $d+1$ extra qubits; Prabhu and
+Reichardt~\cite{PrabhuReichardt2023FewerQubits} measure a weight-$w$ check
+while tolerating one fault with $\lceil\log_2w\rceil+1$ ancillas, four for
+$w=8$, a one-fault ($d=3$) statement.  Takada and
+Fujii~\cite{TakadaFujii2024} study the 4.8.8 code with a four-qubit gadget on
+the octagons and a flag-conditioned decoder, without a distance proof.  The
+schedule-only studies of the 6.6.6 code by Kishony and
+Fowler~\cite{KishonyFowler2026OffTheHook} and by Issa and
+Martonosi~\cite{IssaMartonosi2026Junction} find that unflagged schedules
+lose distance through hook errors, which is consistent with the need for
+flags here.  Shutty's superdense 4.8.8 circuits~\cite{Shutty2026Denser} share
+ancillas between squares and octagons and have no dedicated flags; their
+circuit distance was checked at $d=3,7,11,15$ in a detector-based setting
+with $d$ rounds, and $d=5,9$ are stated as open.  At $d=7$ our result is
+therefore not the first full-distance 4.8.8 extraction circuit, but it is in
+a different setting (dedicated flags, the distance-preservation notion of
+Pato et al.).  At $d=9$ we found no full-distance 4.8.8 extraction circuit
+of any kind in the literature.  At $d=5$ the known schemes, those of
+Chamberland and Beverland and of Liou and Lai, use three flags on the
+octagon and certify a different, Chamberland--Beverland-style property; we
+found none that uses two (and the scheme of Du et al., below, could not be
+read).  Both statements are part of claim C18 and are only
+\emph{supported}.
+
+\subsection{Novelty}
+
+The literature review (\fpath{report/literature_review.md}, 53 bibliography
+entries) found no prior work that shows that two flag qubits per weight-8
+check suffice for distance preservation in the 4.8.8 code at $d=5$, $7$ or
+$9$, or that counts such schedules.  This is claim C18, which is only
+\emph{supported}: a negative literature search is not a proof, and three
+residual risks remain.  The paper of Du et al.~\cite{Du2024ParallelFlagged}
+on parallel flag-sharing for $[[17,1,5]]$ could not be read (no arXiv
+version, publisher page inaccessible), so we do not know how many flags
+their scheme effectively uses on the octagon at $d=5$; the number of flag
+qubits among the four gadget qubits of Takada and Fujii is not pinned down;
+and Pato's PhD thesis, which might extend Appendix~B of their paper, was not
+located.  These should be checked before any submission, together with a
+fresh search of recent preprints.

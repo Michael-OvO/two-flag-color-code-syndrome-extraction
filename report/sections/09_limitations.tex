@@ -1,0 +1,67 @@
+\section{Limitations and open problems}\label{m:limitations}
+
+The results are exact, but they are exact statements about a specific
+model and a specific family of circuits.  We list the restrictions and the
+questions they leave open.
+
+\paragraph{The same schedule on every octagon.}  The counts assume one
+schedule $(\pi,P)$ for all weight-8 checks, with the local labelling of
+Assumption~\ref{as:uniform}.  This is natural for a translation-invariant
+layout and it is what makes the space finite and small, but it excludes
+schedules that differ between boundary and interior octagons.  Since
+validity is local to each octagon (Section~\ref{m:structure}) and the
+octagons appear to come in two types (claim C22, supported), allowing one
+schedule per type could enlarge the valid sets.  We have not computed this,
+and per-block sufficiency has been verified only for uniform schedules,
+i.e.\ on $\cS$.  The $D_7$ and $D_9$ counts are also relative
+to the chosen orientation of the listing, which is uniform but is a
+convention.
+
+\paragraph{Fixed weight-4 gadget, one syndrome ancilla, no sharing.}  The
+weight-4 checks use the fixed gadget $\mathtt{DFDDFD}$ and each weight-8
+check one syndrome ancilla and two private flags, each coupled exactly
+twice.  Lemma~\ref{lem:w4} shows that this weight-4 gadget is
+distance-neutral, so nothing is lost there, but flag sharing between
+gadgets, flags coupled more than twice, and ancilla sharing as in superdense
+circuits are outside the space.  Fault-equivalent schedules are counted
+separately; the number of distinct tables is much smaller
+(Remark~\ref{rem:coarsest}).
+
+\paragraph{Idealised model.}  Faults are single-location Pauli faults and
+measurement flips, adversarial, without leakage, crosstalk or correlated
+multi-location faults (Assumption~\ref{as:faults}).  The one-round model
+assumes an ideal input state and a perfect later syndrome; the decoder must
+see every flag bit (Remark~\ref{rem:coarse} shows this is necessary).  For
+repeated rounds, Theorem~T6 gives a lower bound on the circuit distance for
+every interleaving that satisfies the crossing condition and equality under
+sub-rounds.  Whether equality holds for every such interleaving is open,
+although it held in every tested case.
+
+\paragraph{Larger distances.}  We decided $d=5,7,9$ only.  The type
+decomposition (claim C22, supported) suggests that the required tolls do not
+depend on $d$, and that $D_9$-valid schedules, which satisfy two interior
+conditions, might remain valid for $d\ge11$ if all octagons there are of
+the two types already present.  Both parts are conjectures: the boundary of a larger
+patch could in principle create new block types or new multi-block bad sets,
+and nothing here rules that out.  The reduction makes $d=11$ computationally
+feasible, but neither the sweep nor the certificate has been run there.
+
+\paragraph{Structural proofs of computer-assisted facts.}  The inclusion
+$V_9\subseteq V_7$ and the sufficiency of the single-block conditions are
+computer-assisted (Corollary~\ref{cor:nest97}, Fact~\ref{fact:singleblock}).
+A direct lifting argument from $D_7$ to $D_9$ fails for some multi-block
+pattern tuples, so a structural proof would have to use more than the
+lifting inequality.  The value $\wst_{D_9}=8$ for the $3{,}072$ schedules in
+$V_7\setminus V_9$ rests on the reduction and on the Stim computation, not
+on the certificate.  The certificate's trusted base also includes the check
+supports, copied from the legacy source, which the checker validates only
+as a code with $k=1$ and even overlaps.
+
+\paragraph{Not studied.}  We have not studied thresholds or logical error
+rates, decoders beyond the look-up decoder implied by Theorem~T7, the depth
+and qubit cost of compiling the gadgets to hardware connectivity, or the
+interaction with the time-direction decoding needed in a full memory
+experiment.  The circuit distance at $d=9$ for the combined circuit with
+full depolarizing noise was computed for $34$ schedules only, because each
+such computation takes several CPU-minutes.  Finally, the novelty statement
+is supported, not verified (Section~\ref{m:literature}).

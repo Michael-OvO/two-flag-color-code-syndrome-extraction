@@ -1,0 +1,112 @@
+\section*{Research history}\label{m:history}
+\addcontentsline{toc}{section}{Research history}
+
+This part summarises the history recorded in \fpath{RESEARCH_LOG.md},
+with emphasis on what turned out to be wrong.  The exploration code of the
+early phases was removed from the tree in a cleanup and is preserved at the
+git tag \texttt{archive/pre-cleanup}.
+
+\subsection*{Phases}
+
+\paragraph{Exploration (June 2025 to March 2026).}  The project began from
+the release of Pato, Tansuwannont and Brown with a circuit-level Stim model
+of the Steane code, followed by two-flag Stim circuits for $D_5$, $D_7$ and
+$D_9$, SAT, MaxSAT, z3 and OR-tools formulations, a Python exhaustive
+search for $D_5$, a ``twist'' for flag pairs that share a gap, a C++
+effective-matrix model of the double-flag gadget, and sharded searches on
+the Duke cluster that produced the original $D_5$ and $D_7$ counts over the
+legacy space.  A distance-2 bug in an early verifier (the
+\texttt{spark\_logical} bug) was found and fixed in this phase; the later
+audit confirmed that it was not on the counting path, although it was still
+live in one legacy program (\texttt{verify\_d5\_configs.cpp}).  Monte Carlo
+simulations of $D_5$ and $D_7$ were also run, but no logical error rates are
+reported here.
+
+\paragraph{Iteration 1 (April 2026).}  An exact packed-signature verifier
+with a below-distance meet-in-the-middle search, and the earlier report
+(\fpath{docs/earlier/}), which introduced the danger-shell criterion and the
+boundary-plus-kernel toll for $D_5$, cited the legacy $D_5$ and $D_7$ counts,
+and had only sampled evidence at $D_9$.  Its picture survives as
+Theorem~T8 and the per-block criterion; its counts are correct only inside
+the legacy space.
+
+\paragraph{Iteration 2 (November 2026): audit.}  A mapping and adversarial
+audit of the legacy verifier and of the Python/Stim code.  It found the
+fault model sound and reproduced the legacy counts exactly (claims C4, C5),
+but it also found three errors, described below, and it found that no
+result lists had ever been committed (the originals lived only on the
+cluster), so all provenance was recomputed locally.
+
+\paragraph{Iteration 3: clean rebuild.}  The packages \texttt{twoflag}
+(verifier over the full 954-placement space) and \texttt{twoflag\_stim}
+(independent Stim circuits with an exact search) were built from scratch, a
+literature review was compiled (\fpath{report/literature_review.md}), and
+adversarial reviewers tried to refute the exactness of both.  The sweeps
+gave the counts of Theorem~T5 for the first time, reproduced the legacy
+counts with zero row differences, and found the $D_9$ count.  The reviews
+found no blocking issue; their minor findings (a 64-bit-hash-only identity
+in the DEM search, missing input validation, a non-atomic build, a
+Stim harness covering only the X sector) were all fixed, and their proof
+gaps (empty-window placements, realisability, scope assumptions, the
+reversal lemma at the level of key minima, fault-equivalent schedules) are
+closed in Part~II.
+
+\paragraph{Iteration 4: certificate, both sectors, structure.}  The
+independent checker \fpath{certify/certcheck.cpp} and the certification
+workflow, re-run by an auditor with identical hashes and tested against
+corrupted inputs; flagged Z-check gadgets and the Z-sector and combined
+experiments in Stim, run on all $17{,}664$ $D_7$-valid schedules; and the
+structure and symmetry analysis of Section~\ref{m:structure}.
+
+\paragraph{Iteration 5: referee round.}  Five referee reports on the
+written proof (on the model, the reduction, the symmetries, multiple
+rounds, and the computation with the structure results) led to the crossing condition in the round assumption and the
+lemma that makes it necessary, exact statistics in place of sampled ones,
+an exact characterisation of the legacy space, the independent Stim builder
+of the proof checks, and the generation of all certificate values in the
+proof from the certification summary.
+
+\subsection*{What was refuted}
+
+\paragraph{C8: the 714 legacy placements are the complete space.}  The
+legacy enumeration missed $240$ of the $954$ placement classes (the nested
+classes with a shared first or last gap and the classes with two shared
+gaps).  Some missing placements carry valid schedules, for example
+$\mathtt{D1DDD2DDD21D}$ with $\pi=(6,0,3,4,1,5,2,7)$ at $d=5$.  The
+consequence is the difference between the legacy and full counts in
+Table~\ref{m:tab:counts}; the legacy counts themselves were correct.
+
+\paragraph{C9: the old $D_9$ Stim/SAT results show distance $9$.}  The old
+$D_9$ Stim circuits applied the X-check CNOTs in the wrong direction, so the
+X-checks measured nothing and the reported ``9'' was just the code distance.
+The $D_9$ results of this report come from the rebuilt pipelines.
+
+\paragraph{C10: a stored $D_5$ SAT solution matches the current circuit.}
+The stored solution file claimed distance~5 for a circuit whose current
+default version has distance~4, with an explicit witness.
+
+\paragraph{Corrections during the proof.}  Two statements made during the
+writing of the proof were also wrong and were corrected.  The claim that the
+single-block conditions are ``necessary but not sufficient'' for $D_7$ and
+$D_9$ was false: on $\cS$ they select exactly the valid schedules (claim
+C21).  And time reversal was first stated as a symmetry of the toll tables;
+the tables differ for $915$ of the $954$ placements, and only the per-key
+minima agree (claim C7, Theorem~T3).  An earlier split of the
+Chamberland--Beverland failures into exclusive classes depended on the
+order in which witnesses were found and was replaced by the presence counts
+of Proposition~\ref{prop:cb}.
+
+\subsection*{Lessons}
+
+Three lessons shaped the final form of the work.  First, a count is only as
+good as the space it is taken over: the legacy counts were correct and still
+answered the wrong question, because the enumeration of placements was
+incomplete, and the error was found only by enumerating the space from its
+definition.  Second, circuit-level results need an independent check of the
+circuit itself: the wrong CNOT direction in the old $D_9$ circuits produced
+a plausible number, which only a check against an independently built model
+exposed.  Third, the step from ``the algorithm says so'' to ``it is true''
+should be a separate, small program: the certificate does not trust the
+reduction that made the computation possible, and every statement of the
+proof names a machine check, so that a reader can see exactly which parts
+rest on mathematics, which on computation, and which on both.

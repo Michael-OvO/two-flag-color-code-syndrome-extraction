@@ -1,0 +1,202 @@
+\section{Structure and symmetry of the valid sets}\label{m:structure}
+
+The counts say how many schedules work; this section is about why.  It
+combines proved statements (the boundary-kernel formula), computer-assisted
+facts with a stated computation, and descriptive analysis results; the
+status of each is given where it appears.
+
+\subsection{Validity is local to each octagon}
+
+For a block $b$ and a local pattern $E$ let
+$\eta_d(E;b):=\mu_d(\key_b(E)+\lgc)$ be the \emph{danger} of $E$ on $b$: the
+least number of data errors that complete the error $E$ on the octagon $b$
+to an undetected nontrivial logical.  (Part~II, Section~\ref{sec:structure},
+indexes a block by its row in $H_d$: the single block of $D_5$ is row~$7$,
+so $\eta_5(E;7)$ there is the danger on that block; the three blocks of
+$D_7$ are rows $2,4,6$, and the six blocks of $D_9$ rows
+$2,4,6,12,13,14$.  Here, as in Theorem~T1, blocks are numbered $0,\dots,B-1$
+in this order.)  Choosing $E$ on one block and $0$ on
+all others in Theorem~T1 gives the necessary \emph{single-block conditions}
+\begin{equation}\label{m:eq:singleblock}
+\kappa_S(E)\ge d-\eta_d(E;b)\qquad\text{for every block $b$ and every }E\in\F^8 .
+\end{equation}
+For $D_5$, with one block, they are the whole criterion
+(Corollary~\ref{cor:d5local}).  For $D_7$ and $D_9$ they are also sufficient
+on $\cS$: the schedules satisfying them are exactly the $17{,}664$
+$D_7$-valid and the $14{,}592$ $D_9$-valid schedules
+(Fact~\ref{fact:singleblock}).  This is claim C21, \emph{verified
+(computer-assisted, two implementations)}: an exhaustive computation over
+all $954\cdot8!$ schedules (one evaluation per distinct base table,
+vectorised over $S_8$ with Theorem~T2), compared with the certified lists.
+We do not have a structural proof.
+
+Locality does not mean that bad sets spread over several octagons are
+irrelevant.  They lower $\wst$ for many invalid schedules: at $d=7$ the
+minimum of the single-block bounds has the histogram
+$\{4:4{,}008{,}960,\ 5:23{,}105{,}344,\ 6:11{,}333{,}312,\ 7:17{,}664\}$,
+whereas the verified minimum-size witnesses of the supplementary
+certification run (certified upper bounds on $\wst$, not part of
+Theorem~T5; Section~\ref{m:results}) give
+\certref{distances.7.supplementary_minimum_witnesses.min_weight_histogram_invalid};
+for example
+\certref{distances.7.supplementary_minimum_witnesses.min_weight_histogram_invalid.3}
+schedules have a verified bad set of size~3, below every single-block
+bound.  But multi-block bad sets never decide validity
+on $\cS$.
+
+\subsection{Two kinds of octagon}
+
+The danger profile $\eta_d(\cdot;b)$ of an octagon depends on where it sits
+in the patch.  The analysis module \fpath{twoflag/analysis/structure.py}
+finds that, up to a relabelling of the local indices, there are only two
+profiles, and that
+\[
+\eta_d(E;b)=(d-5)+\mu_{\mathrm{type}(b)}\bigl(\rho_b^{-1}E\bigr),
+\qquad \mathrm{type}(b)\in\{\text{boundary},\text{interior}\},
+\]
+with a relabelling $\rho_b\in S_8$ of the local indices, where the
+\emph{reduced danger} $\mu_{\mathrm{boundary}}$ is the profile of the single octagon of
+$D_5$ and $\mu_{\mathrm{interior}}$ that of an octagon surrounded by the
+bulk (Figure~\ref{m:fig:danger}).  The octagon of $D_5$ is of boundary
+type; in $D_7$, block~0 (row~2) is interior and blocks~1 and~2 are
+boundary; in $D_9$, blocks~0--2 (rows~2, 4, 6) are interior and blocks~3--5
+(rows~12, 13, 14) are boundary.  Consequently the toll a block demands,
+$d-\eta_d(E;b)=5-\mu_{\mathrm{type}}(\rho_b^{-1}E)$, does not depend on
+$d$, and the valid set at each distance is the intersection of a few
+``oriented type conditions'': $D_5$-valid is the boundary condition,
+$D_7$-valid is an interior condition together with a relabelled boundary
+condition (its two boundary blocks reduce to one such condition), and
+$D_9$-valid is the intersection of two interior conditions.
+This is claim C22, which is only \emph{supported}: the type decomposition
+is an exhaustive computation, but the step ``the two interior conditions of
+$D_9$ imply the boundary condition'' is computational only and has not been
+cross-checked independently.  The number of patterns at each reduced
+danger level is $\{1:10,\ 2:52,\ 3:116,\ 4:76,\ 5:2\}$ for the boundary profile
+(Section~\ref{sec:structure}) and $\{1:18,\ 2:80,\ 3:108,\ 4:48,\ 5:2\}$ for
+the interior profile (shifted from the $d=7$ values in
+\fpath{figures/analysis_summary.json}; this histogram belongs to the
+supported claim C22); the interior octagon has more patterns of reduced
+danger~$1$ and $2$, which is why $D_7$ and $D_9$ are much more
+demanding than $D_5$.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{danger_profiles.pdf}
+\caption{The two universal (reduced) danger profiles $\mu(E)$; at
+distance $d$ the number of data errors needed to complete a local error $E$
+to a logical is $\eta_d=(d-5)+\mu$, and the required toll is $5-\mu$
+(claim C22, supported).  The boundary profile depends only on the numbers of elements of
+$E$ in the label orbits $\{0,1,2,4,6\}$ and $\{3,5,7\}$; the interior
+profile on the numbers in $\{0,1,2,4\}$, $\{3,5\}$ and $\{6,7\}$.  Generated
+by \fpath{twoflag/analysis/make_figures.py}.}
+\label{m:fig:danger}
+\end{figure}
+
+Figure~\ref{m:fig:tollvsdanger} shows the single-block conditions at work
+for the $D_9$-valid example of Figure~\ref{m:fig:timeline} and for the
+$D_7$-valid but $D_9$-invalid schedule of Figure~\ref{m:fig:patches}: each
+pattern is placed by its reduced danger and its toll, and a schedule
+satisfies the single-block condition on a block iff no pattern lies below
+the staircase $\kappa=5-\mu$.  The invalid schedule has one pattern with
+$\mu=1$ (so $\eta_9=5$) and toll~$3$ on the interior block~1: three faults
+in the gadget and five data errors.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{toll_vs_danger.pdf}
+\caption{Patterns $E$ of three blocks of $D_9$ by reduced danger $\mu(E)$
+(horizontal) and toll $\kappa_S(E)$ (vertical), with counts; the red
+staircase is the required toll $5-\mu$.  Top: the $D_9$-valid example
+schedule.  Bottom: a $D_7$-valid, $D_9$-invalid schedule, which has a
+pattern below the staircase on block~1.  Generated by
+\fpath{twoflag/analysis/make_figures.py}.}
+\label{m:fig:tollvsdanger}
+\end{figure}
+
+\subsection{The boundary-kernel formula}
+
+The toll table has a closed form (Theorem~T8, proved in
+Section~\ref{sec:structure}).  Identify a set $Y$ of local location
+columns with its prefix-parity string $c\in\F^{12}$, $c_i=\wt{Y\cap[0,i]}\bmod
+2$; then $Y=\bd c$ is the set of positions where $c$ changes, the data part
+of the column sum $\sigma(Y)$ is read off $c$ at the eight data positions, and the flag
+part is the parity of $c$ at the two positions of each flag.  Hence the data
+map has a four-dimensional kernel, spanned by the boundaries of strings
+supported on the four flag positions, and
+\[
+\kappa_S(E)=\min_{z\in\F^4}\Bigl(\wt{\bd c(T,z)}+\ind{z_1\ne z_2}+\ind{z_3\ne z_4}\Bigr),
+\qquad T=\Pi_\pi^{-1}E,
+\]
+where $c(T,z)$ places the time pattern $T$ at the data positions and $z$
+at the flag positions.  For the flag-free gadget this is the boundary toll
+$q_\pi(E)=\wt{\bd T}$, the number of $g\in[8]$ with $T_g\ne T_{g-1}$
+(with $T_{-1}:=0$ and no closing term), and in
+general $\kappa_S=q_\pi+\tau_S$ with a flag toll $0\le\tau_S\le2$
+(Corollary~\ref{cor:toll}).  So the CNOT order decides the bare cost of a
+pattern (the number of times it switches on or off along the CNOT
+sequence), and the flags can add at most two to it.  Over the $954$
+placements $\max_E\tau_S$ is $0$, $1$ and $2$ for $44$, $421$ and $489$
+placements.  This is the danger-shell picture of the earlier report
+(\fpath{docs/earlier/}), now proved: a $D_5$-valid schedule must give toll
+at least $5-v$ on the shell $\{\eta_5=v\}$; the bare toll $q_\pi$ already
+covers, on average over all $8!$ orders, $75.71\%$, $91.07\%$, $97.54\%$ and
+$100\%$ of the shells $v=1,2,3,4$, and the flags must supply the rest.
+Every $D_5$-valid schedule meets the bound with equality on between $10$
+and $23$ patterns (mean $15.147$).  Figure~\ref{m:fig:tolltable} shows a
+complete table.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.55\textwidth]{toll_table.pdf}
+\caption{The toll table $\kappa_S(E)$ of the $D_9$-valid example schedule of
+Figure~\ref{m:fig:timeline}, as a $16\times16$ array indexed by the local
+bits $0$--$3$ (horizontal) and $4$--$7$ (vertical) of $E$, in the order
+drawn on the axes.  Generated by \fpath{twoflag/analysis/make_figures.py}.}
+\label{m:fig:tolltable}
+\end{figure}
+
+\subsection{Symmetries}
+
+Two kinds of symmetry act on the schedule space.  Time reversal,
+$(\pi,P)\mapsto(\pi\circ\omega,\canon P^R)$, preserves $\wst$ and has no
+fixed point (Theorem~T3; claim C7).  Relabellings $\lambda\in S_8$ of the
+local indices act by $(\pi,P)\mapsto(\lambda\circ\pi,P)$; they preserve
+validity only if they respect the code.  Let $L_d$ be the group of
+relabellings that map the $d$-valid set onto itself.  Computed from the
+certified lists, $\wt{L_5}=720$, $\wt{L_7}=8$ and $\wt{L_9}=32$, with label
+orbits $\{0,1,2,4,6\}\,|\,\{3,5,7\}$ for $d=5$,
+$\{0,1\}\,|\,\{2,4\}\,|\,\{3,5\}\,|\,\{6\}\,|\,\{7\}$ for $d=7$ and
+$\{0,1\}\,|\,\{2,3,4,5\}\,|\,\{6,7\}$ for $d=9$; the orbits of the valid
+sets under $\langle L_d,\text{reversal}\rangle$ are $552$ orbits of size
+$1440$, $1{,}104$ of size $16$, and $224$ of size $64$ plus $8$ of size $32$
+(claim C23, \emph{verified}, recomputed by an auditor).  The following
+observations are analysis outputs without a register entry of their own
+(\fpath{figures/analysis_summary.json}; analysis, unregistered).  $L_5$ is
+the symmetry group of the boundary profile, $S_5\times S_3$ on its two label
+orbits, and the interior profile has a symmetry group of order $96$.  The
+dihedral group of the octagon meets $L_d$ only in the identity and one
+reflection ($d=5,9$) or only in the identity ($d=7$).  In other words the
+large validity symmetries are not geometric symmetries of the octagon.
+
+\subsection{The factor 256}\label{m:sec:factor}
+
+All three counts are divisible by $2^8$: $794{,}880=256\cdot3{,}105$,
+$17{,}664=256\cdot69$, $14{,}592=256\cdot57$.  The analysis
+(\fpath{twoflag/analysis/symmetry.py}, recorded in
+\fpath{figures/analysis_summary.json} and in the research log, Iteration~4;
+analysis, unregistered) explains this without a free group action of order
+$256$.  The verdict depends on a schedule only through its
+\emph{data-closed} toll table
+\[
+\hat\kappa_S(E):=\min_{E'\in\F^8}\Bigl(\min\bigl(\kappa_S(E'),\kappa_S(E'+\one_8)\bigr)+\wt{E+E'}\Bigr),
+\]
+since in the minimum of Theorem~T1 a local pattern $E$ can always be
+produced as a pattern $E'$ of the gadget plus the data errors $E+E'$, and
+$E$ and $E+\one_8$ have the same key
+(\texttt{closed\_table} in \fpath{twoflag/analysis/common.py}).  Among the valid schedules there are
+$7{,}920$, $224$ and $160$ distinct data-closed tables, and each is realised
+by exactly $48k$ schedules with $k\in\{1,2,5,18\}$; these tables form $14$,
+$28$ and $9$ orbits under $L_d$, all of sizes divisible by $8$.  The
+multiplicity $48=3\cdot2^4$ gives the factor $2^4$, the orbit sizes give
+$2^3$, and the last factor $2$ is arithmetic: the weighted orbit counts
+$2{,}070$, $46$ and $38$ are even.

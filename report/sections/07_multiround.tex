@@ -1,0 +1,93 @@
+\section{Both sectors and repeated rounds}\label{m:multiround}
+
+The one-round model with a perfect later syndrome is the setting in which
+distance preservation is usually defined, but a memory experiment repeats
+noisy rounds and ends with a noisy transversal readout, and its detectors
+include the noisy syndrome outcomes.  This section states exactly what
+carries over.
+
+\subsection{Both sectors}
+
+The circuits are CSS, so a fault set's X-sector observation and class
+depend only on the X-parts of its faults and the Z-sector ones only on the
+Z-parts.  Hence $D(S)=\min(D_X(S),D_Z(S))$ (Proposition~\ref{prop:sector}).
+The Hadamard transform maps the Z-check gadgets to X-check gadgets with the
+same event order, and because the codes are self-dual the Z-sector column
+set coincides label by label with the X-sector one, so $D_Z(S)=D_X(S)$
+(Proposition~\ref{prop:duality}).  The same holds if all Z-check gadgets run
+their events in reverse order: reversing a gadget maps each of its location
+columns to a column with the same global key, because the sum of all events
+of a gadget is the stabilizer of its row.  So one may use the same or the
+reversed schedule for the Z-checks.  The Stim computations confirm the
+duality on every schedule tested in both sectors, including all $17{,}664$
+$D_7$-valid schedules at $d=7$ and $d=9$ (Section~\ref{m:verification}).
+
+\subsection{Repeated rounds}
+
+In the $R$-round Z-memory experiment (Assumption~\ref{as:memory}) the data
+start in $\lvert0\rangle^{\otimes n}$, $R$ rounds of all gadgets are
+executed, and the data are read out in the Z basis.  The detectors are the
+changes of each Z-check outcome between consecutive rounds, every X-check
+flag outcome of every round, and the comparison of the final readout with
+the last round; the observable is the parity of the readout.  Let
+$d^X_{\mathrm{circ}}(R)$ be the minimum weight of a fault set that flips the
+observable and no detector, and $d^Z_{\mathrm{circ}}(R)$ the same for the
+X-memory experiment.
+
+For the detectors to be deterministic at all, the interleaving of X- and
+Z-check gadgets within a round must satisfy a \emph{crossing condition}: for
+every X-check row $j$ and Z-check row $k$, the number of shared qubits whose
+Z-check CNOT precedes their X-check CNOT must be even
+(Assumption~\ref{as:rounds}).  Lemma~\ref{lem:noiseless} proves that the
+ancilla outcomes of a noiseless round are deterministic exactly when this
+holds; otherwise an outcome with an odd crossing count is uniformly random.
+The condition holds whenever all X-check gadgets precede all Z-check
+gadgets or vice versa, and whenever overlapping gadgets are never
+interleaved at the CNOT level.  The one-round model does not need it.
+
+\begin{thmT}{T6}[repeated rounds]
+For every $R\ge1$ and every interleaving that satisfies the crossing
+condition, $d^X_{\mathrm{circ}}(R)\ge\wst(S)$.  If in addition the X- and
+Z-check gadgets of each round run in separate sub-rounds
+(Assumption~\ref{as:subrounds}), $d^X_{\mathrm{circ}}(R)=\wst(S)$.  The same
+holds for $d^Z_{\mathrm{circ}}(R)$, also with reversed Z-check gadgets.
+\end{thmT}
+
+The lower bound (Section~\ref{sec:multiround}) works because the detectors
+of each Z-check row telescope to the syndrome of the total residual data
+error at the readout, and because the X-check flags are fresh in every
+round: each fault gets a column label whose data part is its residual error
+and whose flag part is its flag flips, and an undetected logical fault set
+reduces to a bad set of at most the same size.  Equality needs a
+realisation of a minimum bad set that no detector separates; under
+sub-rounds, placing all its faults inside the X-check gadgets of a single
+round provides one, since every Z-check then sees either none or all of the
+resulting data error.  The direct proof does not use the composition
+theorem of Beverland, Huang and Kliuchnikov~\cite{BeverlandHuangKliuchnikov2024}.
+Remark~\ref{rem:TLmulti} extends the distinguishability equivalence to $R$
+rounds with the cumulative flag vector.
+
+This is claim C3, \emph{verified} for interleavings satisfying the crossing
+condition (proof and Stim).  The machine check \mcfile{multiround_stim}
+builds memory experiments in Stim from the text and confirms that the
+noiseless circuit is deterministic exactly when the crossing condition
+holds ($714$ circuits, $282$ of them nondeterministic), that
+$d_{\mathrm{circ}}\ge\wst$ ($160$ circuits), and that equality holds under
+sub-rounds, also with reversed or flag-free Z-check gadgets, and in all $80$
+tested cases that are not sub-rounds.  The experiments B2 and B3 of
+\texttt{twoflag\_stim} (two and three noisy rounds with a noisy readout,
+X then Z sub-rounds) give the predicted distance on all $17{,}664$
+$D_7$-valid schedules at $d=7$ and $d=9$.
+
+\subsection{Scope}
+
+What is proved is a lower bound on the circuit distance for every
+interleaving that satisfies the crossing condition, and equality under
+sub-rounds.  We know of no interleaving satisfying the condition for which
+equality fails, and equality held in every case tested, but equality for
+arbitrary interleavings is open (Remark~\ref{rem:realise}).  Declaring the
+deterministic X-basis outcomes as additional detectors does not affect the
+lower bound, nor, under sub-rounds, the value of $d^X_{\mathrm{circ}}$.  The circuit distance is a statement about the
+minimum number of faults; it says nothing about how a practical decoder
+uses the in-round syndrome history, about logical error rates, or about
+thresholds, none of which we studied.

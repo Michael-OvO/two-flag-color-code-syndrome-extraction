@@ -13,65 +13,8 @@
 \usepackage{seqsplit}
 \usepackage[hidelinks]{hyperref}
 
-% ------------------------------------------------------------------ theorems
-\theoremstyle{plain}
-\newtheorem{lemma}{Lemma}[section]
-\newtheorem{proposition}[lemma]{Proposition}
-\newtheorem{corollary}[lemma]{Corollary}
-\newtheorem{innerthmT}{Theorem}
-\newenvironment{thmT}[1]{\renewcommand\theinnerthmT{#1}\innerthmT}{\endinnerthmT}
-\newtheorem{innerlemN}{Lemma}
-\newenvironment{lemN}[1]{\renewcommand\theinnerlemN{#1}\innerlemN}{\endinnerlemN}
-\theoremstyle{definition}
-\newtheorem{definition}[lemma]{Definition}
-\newtheorem{assumption}{Assumption}
-\renewcommand{\theassumption}{A\arabic{assumption}}
-\newtheorem{fact}[lemma]{Computational fact}
-\theoremstyle{remark}
-\newtheorem{remark}[lemma]{Remark}
-
-% ------------------------------------------------------------------ macros
-\newcommand{\F}{\mathbb{F}_2}
-\newcommand{\key}{\operatorname{key}}
-\newcommand{\wt}[1]{\lvert #1\rvert}
-\newcommand{\one}{\mathbf{1}}
-\newcommand{\lgc}{\ell}
-\newcommand{\wst}{w^{*}}
-\newcommand{\cK}{\mathcal{K}}
-\newcommand{\cC}{\mathcal{C}}
-\newcommand{\cP}{\mathcal{P}}
-\newcommand{\cS}{\mathcal{S}}
-\newcommand{\cL}{\mathcal{L}}
-\newcommand{\Dfin}{D_{\mathrm{fin}}}
-\newcommand{\dcirc}{d_{\mathrm{circ}}}
-\newcommand{\canon}{\operatorname{canon}}
-\newcommand{\rev}{\operatorname{rev}}
-\newcommand{\swap}{\operatorname{swap}}
-\newcommand{\supp}{\operatorname{supp}}
-\newcommand{\rowsp}{\operatorname{row}}
-\newcommand{\bd}{\partial}
-\newcommand{\ind}[1]{[\,#1\,]}
-% file names (breakable at / . _)
-\newcommand{\fpath}[1]{\nolinkurl{#1}}
-% numbers produced by the certification workflow (certify/): \certref{json.path}
-% prints the value at that JSON path of certify/results/certificate_summary.json.
-% The values are defined in certvalues.tex, which proof/make_certvalues.py
-% generates from the summary (never edited by hand); a path without a value
-% is printed as a red marker.
-\makeatletter
-\newcommand{\certdef}[2]{\expandafter\def\csname cert@#1\endcsname{#2}}
-\newcommand{\certref}[1]{\@ifundefined{cert@#1}%
-  {\textbf{\textcolor{red!70!black}{[missing:~\nolinkurl{#1}]}}}{\csname cert@#1\endcsname}}
-\makeatother
-\InputIfFileExists{certvalues}{}{}
-% machine checks (proof/checks/<name>.py, run by proof/run_all.py)
-\newcommand{\mcfile}[1]{\nolinkurl{proof/checks/#1.py}}
-\newcommand{\mcline}[1]{\par\smallskip\noindent{\raggedright\textsl{Machine check:} #1\par}\smallskip}
-\newcommand{\mc}[1]{\mcline{\mcfile{#1}}}
-\newcommand{\mcc}[2]{\mcline{\mcfile{#1}, \mcfile{#2}}}
-\newcommand{\mccc}[3]{\mcline{\mcfile{#1}, \mcfile{#2}, \mcfile{#3}}}
-% allow a little extra interword stretch before giving up on a line
-\setlength{\emergencystretch}{2em}
+% ------------------------------------------------------------------ shared macros
+\input{../macros}
 
 \title{Two-flag syndrome extraction for the 4.8.8 color codes:\\
 definitions, theorems and computer-assisted proofs}

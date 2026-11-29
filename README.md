@@ -69,7 +69,7 @@ including the earlier claims that turned out to be wrong.
 ├── certify/              independent certificate checker (certcheck.cpp) + driver
 │   └── results/          certificate_summary.json, certified valid lists, d=9 shards
 ├── proof/                machine checks, one per lemma of the proof (run_all.py)
-├── report/               proof write-up (report/proof/proof.tex), literature review, bibliography
+├── report/               final report (main.tex, sections/), proof (proof/), literature review, bibliography
 ├── figures/              analysis figures + analysis_summary.json
 ├── tests/                pytest suites for twoflag, twoflag_stim, analysis
 ├── hpc/                  SLURM scripts (d=9 certificate shards, Stim campaigns)
@@ -144,11 +144,14 @@ python proof/make_certvalues.py            # certificate numbers -> report/proof
 python -m twoflag.analysis.make_figures    # figures/*.pdf|png + figures/analysis_summary.json
 ```
 
-**4. Report.** The bibliography is `report/references.bib`, which
-`report/proof/latexmkrc` points to:
+**4. Report.** The full report (`report/main.tex`: results, verification
+architecture, structure, literature, and the complete proof as Part II) and the
+standalone proof both use `report/references.bib` via their `latexmkrc`:
 
 ```bash
-cd report/proof && latexmk -pdf proof.tex
+python report/figures_src/make_report_figures.py   # figures/report/*.pdf
+(cd report && latexmk -pdf main.tex)                # full report, ~60 pages (prebuilt: report/two_flag_report.pdf)
+(cd report/proof && latexmk -pdf proof.tex)         # proof only
 ```
 
 ## Baseline: the single-flag concatenated Steane release

@@ -130,8 +130,9 @@ def main() -> int:
     rep.check("checker gadget semantics: weight-4 = d0 F d1 d2 F d3; g-th D -> local index pi[g]", sem)
     rep.check("all stages ran on the current sources (summary flags)",
               all(cert["distances"][str(d)].get("stages_ran_on_current_sources") for d in (5, 7, 9)))
-    rep.note("recorded git head / uncommitted certify or twoflag changes",
-             (cert["git"]["head"], cert["git"].get("certify_or_twoflag_uncommitted_changes")))
+    rep.note("recorded git head / uncommitted certify or twoflag source changes",
+             (cert["git"]["head"], cert["git"].get("uncommitted_source_changes",
+                                                   cert["git"].get("certify_or_twoflag_uncommitted_changes"))))
     rep.check("certified lists nested: D9-valid <= D7-valid <= D5-valid", lists[9] <= lists[7] <= lists[5])
     inv7, inv9 = cert["distances"]["7"]["invalid"], cert["distances"]["9"]["invalid"]
     rep.check("invalid(D9) - invalid(D7) = |D7-valid minus D9-valid| = 3,072",

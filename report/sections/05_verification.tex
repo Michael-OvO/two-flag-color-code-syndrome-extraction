@@ -1,0 +1,283 @@
+\section{Verification architecture}\label{m:verification}
+
+The counts of Theorem~T5 are the output of a computation over $38.5$
+million schedules, and the reduction that makes the computation fast is a
+piece of mathematics with several places where an off-by-one or a
+convention error would change the answer.  We therefore did not want the
+counts to rest on the reduction.  Three pipelines produce or check them
+(Figure~\ref{m:fig:pipelines}).  The trusted checker of the certificate and
+the Stim pipeline each share only the list of check supports with the rest
+of the code.  The witness generator of the certificate is the C++ sweep of
+the verifier run in a witness mode; it is untrusted, so a bug in it can
+only make the certification fail, never make it accept a wrong count.
+
+\begin{figure}[t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  box/.style={draw,rounded corners=2pt,align=center,font=\small,inner sep=4pt,minimum height=1.1cm,text width=3.3cm},
+  trusted/.style={box,fill=blue!8,draw=blue!50!black,thick},
+  untrusted/.style={box,fill=gray!8},
+  indep/.style={box,fill=orange!8,draw=orange!60!black},
+  arr/.style={-{Stealth[length=2.2mm]},thick}]
+\node[box,text width=2.8cm] (sup) at (0,0) {check supports\\{\footnotesize from the legacy source}};
+\node[untrusted] (tf)  at (4.4,2.2)  {\texttt{twoflag}\\{\footnotesize toll tables, T1, T2, orbits; C++ sweep}};
+\node[untrusted] (gen) at (4.4,0)    {witness generator\\{\footnotesize \texttt{twoflag.cpp}, witness mode}};
+\node[indep]     (st)  at (4.4,-2.2) {\texttt{twoflag\_stim}\\{\footnotesize physical Stim circuits, exact DEM search}};
+\node[box]       (lists) at (9.2,2.2) {valid lists\\{\footnotesize \texttt{twoflag/results/}}};
+\node[trusted]   (cc)  at (9.2,0)    {\texttt{certcheck.cpp}\\{\footnotesize own supports, placements, fault propagation, MITM}};
+\node[indep]     (stout) at (9.2,-2.2) {exact circuit\\distances\\{\footnotesize both sectors, $R=1,2,3$}};
+\node[box,text width=2.8cm] (out) at (14.6,0) {certified lists\\{\footnotesize $794{,}880$ / $17{,}664$ / $14{,}592$}};
+\draw[arr] (sup) -- (tf.west);
+\draw[arr] (sup) -- (gen.west);
+\draw[arr] (sup) -- (st.west);
+\draw[arr] (gen) -- node[above,font=\scriptsize]{\texttt{V}/\texttt{W} lines} (cc);
+\draw[arr] (cc) -- (out);
+\draw[arr] (tf) -- (lists);
+\draw[arr] (st) -- (stout);
+\draw[arr,dashed] (lists.east) -| node[pos=0.75,right,font=\scriptsize,align=left]{equal\\(consistency)} (out.north);
+\draw[arr,dashed] (lists.south east) .. controls (12.0,1.0) and (12.0,-1.2) .. node[pos=0.22,right,font=\scriptsize,align=left]{predicted\\$\wst$} (stout.north east);
+\end{tikzpicture}}
+\caption{The three pipelines.  Blue: trusted code of the certificate;
+grey: untrusted code whose output is checked; orange: independent
+circuit-level cross-check.  Solid arrows are data flow; dashed arrows are
+comparisons.  The witness generator is the \texttt{twoflag} C++ sweep in
+witness mode; the checker and \texttt{twoflag\_stim} share only the check
+supports with the other code.}
+\label{m:fig:pipelines}
+\end{figure}
+
+\subsection{Pipeline 1: the verifier}
+
+The package \texttt{twoflag} contains the codes, the 954 placements with the
+map to the legacy 714, the column model, the toll and fixed-part tables, the
+Python verifier of Theorem~T1, an independent brute-force checker over the
+columns, and the C++ sweep of Section~\ref{m:method}.  It produces the valid
+lists in \fpath{twoflag/results/}, and it reproduces the legacy counts
+$679{,}680$ and $16{,}128$ with zero row differences against the legacy port
+(\fpath{twoflag/results/comparison.json}).  Its correctness rests on the
+proofs of Part~II; it is not part of the trusted base of the counts.
+
+\subsection{Pipeline 2: the certificate}\label{m:sec:cert}
+
+The certificate (\fpath{certify/}, Section~\ref{sec:certificate}) turns the
+sweep into a proof that can be audited without the reduction.  The sweep is
+run in a witness mode in which it emits, for every schedule of $\cS$, one
+line: either a claim \texttt{V} (valid) or an explicit bad set \texttt{W},
+a list of fewer than $d$ named single faults (X errors on data qubits,
+flipped flag measurements, X errors on a syndrome ancilla before a given
+event).  The checker \fpath{certify/certcheck.cpp} never imports or
+includes any of \texttt{twoflag}.  It rebuilds everything it needs from the
+problem statement: it validates that the hard-coded supports define a
+self-dual CSS code with $n$ odd, even-weight checks and $k=1$, so that a
+zero-syndrome X error is a nontrivial logical iff its weight is odd; it
+rebuilds the 954 placements by filtering all $3^{12}$ event strings; and it
+computes the effect of each single fault by propagating it CNOT by CNOT
+through the gadgets.  It then (i) verifies every \texttt{W} line by XOR-ing
+the effects of the listed faults, which must be distinct, fewer than $d$,
+present in that schedule, and sum to exactly zero syndrome, zero flags and
+odd parity; (ii) re-proves every \texttt{V} line by an exhaustive search:
+with $h=(d-1)/2$ it enumerates all sums of at most $h$ distinct nonzero
+fault signatures (syndrome, flags and parity of a single fault) and
+verifies that no two of them differ only in the parity bit;
+and (iii) checks that every schedule, identified by the checker's own
+placement index and the Lehmer rank of $\pi$, occurs exactly once.
+
+Step (ii) is exact, because a bad set of at most $2h=d-1$ distinct
+signatures splits into two halves of at most $h$ whose sums differ exactly
+in the parity bit (Section~\ref{sec:certificate}); hash collisions in the
+pair search can cost time but never change a verdict
+(\fpath{certify/README.md}).
+
+Table~\ref{m:tab:cert} lists the outcome, printed from the certification
+summary through the generated macros of \fpath{report/proof/certvalues.tex}.
+At each distance the stream has exactly one line per schedule, every
+\texttt{W} line was verified, and every \texttt{V} line was re-proved
+individually; no reduction by table equivalence was used for the re-proofs.
+At $d=9$ the re-proofs are the expensive part and were run in
+\certref{distances.9.exhaustive.nshards} shards.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+& $d=5$ & $d=7$ & $d=9$\\
+\midrule
+lines in the stream & \certref{distances.5.coverage.lines} & \certref{distances.7.coverage.lines} & \certref{distances.9.coverage.lines}\\
+missing / duplicated / malformed & \certref{distances.5.coverage.missing} / \certref{distances.5.coverage.duplicated} / \certref{distances.5.coverage.malformed_or_bad_lines} & \certref{distances.7.coverage.missing} / \certref{distances.7.coverage.duplicated} / \certref{distances.7.coverage.malformed_or_bad_lines} & \certref{distances.9.coverage.missing} / \certref{distances.9.coverage.duplicated} / \certref{distances.9.coverage.malformed_or_bad_lines}\\
+explicit bad sets verified & \certref{distances.5.witnesses_verified} & \certref{distances.7.witnesses_verified} & \certref{distances.9.witnesses_verified}\\
+valid claims re-proved exhaustively & \certref{distances.5.valid_exhaustively_verified} & \certref{distances.7.valid_exhaustively_verified} & \certref{distances.9.valid_exhaustively_verified}\\
+valid list equal to the \texttt{twoflag} list & \certref{distances.5.matches_twoflag_results} & \certref{distances.7.matches_twoflag_results} & \certref{distances.9.matches_twoflag_results}\\
+status & \certref{distances.5.certified} & \certref{distances.7.certified} & \certref{distances.9.certified}\\
+\bottomrule
+\end{tabular}
+\caption{Outcome of the certification (\fpath{certify/results/certificate_summary.json},
+generated \certref{generated}).  Overall status: \certref{certified}.  The
+SHA-256 hashes of the valid lists and of the sources are in
+Section~\ref{m:repro}.  Sizes of the emitted bad sets, which need not be
+minimal (so these histograms differ from the $\wst$ histogram of
+Section~\ref{m:results}): $d=5$:
+\certref{distances.5.witness_size_histogram}; $d=7$:
+\certref{distances.7.witness_size_histogram}; $d=9$:
+\certref{distances.9.witness_size_histogram}.}
+\label{m:tab:cert}
+\end{table}
+
+\subsection{Trust base and scope of the certificate}\label{m:sec:trust}
+
+The certificate is sound if the following are correct
+(Section~\ref{sec:certificate}).  (1) The checker
+\fpath{certify/certcheck.cpp} (about 850 lines including its own SHA-256,
+which is tested against standard vectors and against Python's
+\texttt{hashlib} on every valid list), the compiler and the hardware.  (2)
+The problem statement hard-coded in the checker: the check supports, the
+weight-4 order $\mathtt d_0\,\mathtt F\,\mathtt d_1\,\mathtt d_2\,\mathtt
+F\,\mathtt d_3$, the local labelling and the meaning of the event strings.
+The supports were copied, like those of \texttt{twoflag}, from the same
+legacy source, so an error there would be common-mode; the checker
+validates $k=1$, commutation and even weights but not that the supports are
+the intended 4.8.8 patches.  This is covered separately: the machine check
+\mcfile{certificate_summary} verifies that the checker's supports, gadget
+order and event semantics are those of the proof, whose codes have distance
+$d$ and a uniform labelling (\mcfile{code_properties}), and the patch
+geometry of Figure~\ref{m:fig:patches} is reconstructed from the supports by
+an embedding search into the 4.8.8 tiling
+(\fpath{twoflag/analysis/geometry.py}).  (3) A short piece of driver
+bookkeeping, the function \texttt{distance\_record} of
+\fpath{certify/run_certification.py}, which computes the \texttt{certified}
+flag from the stage outputs, and for $d=9$ checks that the shards of the
+exhaustive stage are exactly the slices of the valid list.  (4) The fault
+model, i.e.\ Proposition~\ref{prop:column}, on which the definition of
+$d$-valid rests.
+
+The generator, the \texttt{twoflag} package, Theorems~T1 and T2 and the
+orbit bookkeeping are \emph{not} trusted: a bug in any of them could only
+make the checker reject the certificate.  What the certificate does not
+cover is the step from the column model to circuits (item 4), which is a
+proof in Part~II and is cross-checked by pipeline~3, and the supplementary
+statements that are not counts: the exact minimum weights of invalid
+schedules are certified only as upper bounds.
+
+\paragraph{Provenance.}  The certified sources are identified by their
+SHA-256 hashes, which every stage records and which the summary step checks
+against the files on disk (Section~\ref{m:repro}).  The summary also records
+the git head (\certref{git.head}) and a flag that records whether
+\fpath{certify/} or \fpath{twoflag/} differed from that commit when the
+summary was written
+(\certref{git.uncommitted_source_changes}); results files written by the
+run itself are excluded from this check.  The provenance is the source hashes: a reader can
+compare the hashes printed in Section~\ref{m:repro} with those of the files
+at the recorded commit, for instance
+\texttt{git show <head>:certify/certcheck.cpp | shasum -a 256}.
+
+\paragraph{Audit.}  The certificate was re-run from scratch by an
+independent auditor with identical valid-list hashes; the auditor fed the
+checker $19$ corrupted witnesses, a false \texttt{V} claim and a tampered
+stream, and all were rejected (RESEARCH\_LOG, Iteration~4).  The test suite
+\fpath{certify/tests/test_certcheck.py} makes these checks permanent: it
+checks that the checker rejects truncated witnesses, repeated faults,
+out-of-range qubits, positions and flags, non-canonical placements,
+non-permutations, false \texttt{V} claims (which it refutes with an explicit
+bad set), and duplicated and missing schedules, and it runs the complete
+$D_5$ certificate.  An audit also found and fixed a fail-closed bug in the
+checker's JSON escaping, after which the certification was re-run on the
+new source.
+
+\subsection{Pipeline 3: physical circuits in Stim}
+
+The package \texttt{twoflag\_stim} builds the actual syndrome-extraction
+circuits in Stim~\cite{Gidney2021Stim}, with flagged X- and Z-check gadgets,
+CNOTs packed into layers, two-qubit noise after every CNOT, idle noise,
+preparation and measurement flips, and detectors comparing consecutive
+syndromes, every flag outcome and the final transversal readout.  It does
+not import \texttt{twoflag} for any circuit or distance computation; its
+supports are written by hand and its placement convention is re-derived.
+It computes the exact circuit-level distance from the full hyperedge
+detector error model with its own C++ search (\fpath{twoflag_stim/dem_mindist.cpp}):
+iterative deepening with only sound pruning, exact detector keys (an earlier
+version identified symptoms by a 64-bit hash only; the exact-key version
+reproduces its results on $2{,}280$ DEMs), and every reported witness is
+re-verified.  Stim's own heuristic search for undetectable logical errors
+gives only upper bounds and is not relied on.  The solver itself was
+re-validated against reference solvers on $400$ $D_5$ schedules in each of
+the experiments A, AX and B2, on $100$ combined $D_5$ circuits per
+observable (against a mixed-integer program) and on $30$ $D_7$ schedules in
+A and AX, with no mismatch (\fpath{twoflag_stim/results/solver_validation.json};
+the reference solvers are described in \fpath{twoflag_stim/README.md}).
+
+The experiments are: Exp~A (noiseless round, one noisy round, noiseless round
+and readout: the one-round model) in the X sector and its Z-sector
+counterpart AX; Exp~B($R$) with $R=2$ or $3$ noisy rounds followed by a noisy
+readout; and a combined circuit with both gadget types flagged, full
+depolarizing noise and two observables.  The results
+(\fpath{twoflag_stim/results/}) are:
+\begin{itemize}[nosep]
+\item all $17{,}664$ $D_7$-valid schedules at $d=7$, in A, AX, B2 and B3:
+circuit distance $7$ for every one;
+\item the same $17{,}664$ schedules at $d=9$, in A, AX, B2 and B3: distance
+exactly $9$ for the $14{,}592$ $D_9$-valid schedules and exactly $8$ for the
+other $3{,}072$, row by row;
+\item $20{,}140$ $D_5$-valid schedules ($95$ on each of the $212$ valid
+placements) and $20{,}000$ random $D_5$ schedules, in A, AX, B2 and B2X
+(B2 in the X-basis memory): all equal to the prediction, including the invalid ones
+(predicted $\{2:863,\ 3:7{,}274,\ 4:11{,}448,\ 5:415\}$);
+\item $2{,}000$ random $D_7$ schedules, and the combined depolarizing circuit
+on about $11{,}000$ $D_5$ and $D_7$ schedules and on $34$ $D_7$-valid
+schedules at $d=9$ ($26$ with distance $(9,9)$ and $8$ with $(8,8)$, about
+$8$ CPU-minutes each).
+\end{itemize}
+There is no mismatch anywhere.  Because $V_9\subseteq V_7$, the $d=9$ runs
+over the $D_7$-valid set cover every $D_9$-valid schedule; they are an
+exhaustive physical confirmation of the $D_9$ list from above and below
+within that set, though not of the claim that no schedule outside the
+$D_7$-valid set is $D_9$-valid, which rests on the certificate (and on the
+nesting).
+
+In addition, the proof's own machine checks build circuits in Stim with a
+second, separate builder (\fpath{proof/checks/stimlib.py}, written from the
+text of the assumptions and sharing only the supports): \mcfile{stim_columns}
+compares the exact one-round distances $D_X$ and $D_Z$ with $\wst$ on $D_3$,
+$45$ $D_5$ schedules and $6$ $D_7$ schedules, including random CNOT-level
+interleavings of all gadgets, idle and data noise and reversed or flag-free
+Z-check gadgets; \mcfile{reduction} and \mcfile{reduction_d9} compare
+Theorem~T1 with a brute force over the detector error model of the physical
+circuit, the latter at $D_9$ including schedules with $\wst=9$ and $\wst=8$.
+
+\subsection{Who checks what}
+
+Table~\ref{m:tab:who} summarises which claim is checked by which
+independent computation; Section~\ref{sec:whochecks} has the detailed
+version.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{8.4cm}@{}}
+\toprule
+Claim & Established by & Independent confirmation\\
+\midrule
+column model $=$ circuits (C2) & proof (Cor.~\ref{cor:Dws}) & Pauli-frame checks; Stim builder of \texttt{proof/checks} (both sectors, interleavings); \texttt{twoflag\_stim} (both sectors)\\
+reduction T1, relabelling T2 (C14) & proof & brute force over columns and over the Stim DEM at $D_3$--$D_9$; literal tuple minimum\\
+counts T5 (C11) & certificate & \texttt{twoflag} sweep (same lists); independent recount (\texttt{counts\_crosscheck}); single-block computation (\texttt{single\_block}); \texttt{twoflag\_stim} on all $D_7$-valid at $d=7,9$\\
+legacy counts (C4, C5, C25) & legacy port; certified lists & independent Python reference; placement census\\
+$V_9\subseteq V_7$ (C19) & certified lists & Cor.~\ref{cor:nest97} (single-block lifting + Fact~\ref{fact:singleblock})\\
+$\wst_{D_9}=8$ on the $3{,}072$ (C19) & T1 computation & physical brute force (samples); \texttt{twoflag\_stim} (all)\\
+repeated rounds T6 (C3) & proof & Pauli-frame check; Stim memory experiments (determinism, exact $d_{\mathrm{circ}}$); \texttt{twoflag\_stim} B2, B3\\
+no-go (C15), CB contrast (C17) & proof + finite check & two implementations each\\
+\bottomrule
+\end{tabular}
+\caption{Who checks what.}
+\label{m:tab:who}
+\end{table}
+
+\subsection{Tests and machine checks}
+
+Every lemma, proposition and theorem of Part~II names a machine check in
+\fpath{proof/checks/}; \fpath{proof/run_all.py} runs them and writes
+\fpath{proof/results/checks_summary.json}.  The recorded run has $36$ of $36$
+scripts passing with $310$ sub-checks in total.  Finite facts that a proof
+uses (a $16$-entry table, a statement about the $256$ patterns, the census of
+the $2970$ placements) are proved by the corresponding exhaustive check;
+sampled checks only corroborate statements proved in the text.  The pytest
+suite (\fpath{tests/} and \fpath{certify/tests/}) has $157$ tests, $3$ of them
+marked slow; the last recorded full run passed all $157$ (RESEARCH\_LOG,
+Iteration~4).

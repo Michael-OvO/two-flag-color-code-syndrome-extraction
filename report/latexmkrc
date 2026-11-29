@@ -1,0 +1,5 @@
+# latexmk configuration for report/main.tex (read automatically by latexmk).
+# The bibliography is report/references.bib; make it visible to bibtex also
+# when an -outdir/-auxdir is used (bibtex then runs in that directory).
+use Cwd qw(abs_path);
+ensure_path('BIBINPUTS', abs_path('.'));

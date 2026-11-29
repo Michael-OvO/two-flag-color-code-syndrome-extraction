@@ -1,0 +1,87 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{seqsplit}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit}
+\usepackage{tocloft}
+\setlength{\cftsecnumwidth}{2.4em}
+\setlength{\cftsubsecnumwidth}{3.2em}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{../figures/}}
+\captionsetup{font=small,labelfont=bf}
+
+% shared theorem environments and macros (also used by proof/proof.tex);
+% loads proof/certvalues.tex, generated from the certification summary
+\input{macros}
+\theoremstyle{plain}
+\newtheorem*{proposition*}{Proposition}
+
+
+\title{Two flag qubits suffice:\\
+distance-preserving syndrome extraction for the weight-eight checks\\
+of the 4.8.8 color code at $d=5,7,9$}
+\author{Michael Wang\\[2pt]
+\small building on the code and data release of Balint Pato, Theerapat
+Tansuwannont and Kenneth R.~Brown}
+\date{29 November 2026}
+
+\begin{document}
+\maketitle
+
+\input{sections/00_abstract}
+\newpage
+\setcounter{tocdepth}{1}
+\tableofcontents
+\newpage
+
+\clearpage
+\part{Report}
+\input{sections/01_introduction}
+\input{sections/02_setting}
+\input{sections/03_results}
+\input{sections/04_method}
+\input{sections/05_verification}
+\input{sections/06_structure}
+\input{sections/07_multiround}
+\input{sections/08_literature}
+\input{sections/09_limitations}
+\input{sections/10_reproducibility}
+\input{sections/11_acknowledgements}
+
+% Part II: the proof sections are numbered P1--P8 (not A--H), so that
+% their numbers cannot be confused with Assumptions A1--A13 or with the
+% named Lemmas A and B of the proof.
+\clearpage
+\part{The full proof}\label{part:proof}
+\setcounter{section}{0}
+\renewcommand{\thesection}{P\arabic{section}}
+\input{proof/00_overview}
+\input{proof/01_model}
+\input{proof/02_criterion}
+\input{proof/03_reduction}
+\input{proof/04_symmetry}
+\input{proof/05_multiround}
+\input{proof/06_computation}
+\input{proof/07_structure}
+
+\clearpage
+\part{Supplementary material}
+\input{sections/B_history}
+
+\bibliographystyle{unsrt}
+\bibliography{references}
+
+\end{document}

@@ -1,0 +1,27 @@
+\begin{abstract}
+\noindent
+For the 4.8.8 (square-octagon) color codes, Pato, Tansuwannont and Brown
+proved that one flag qubit per weight-8 check cannot preserve the code
+distance for any $d\ge5$, whatever the order of the CNOTs.  We treat the
+next case: a weight-8 gadget with one syndrome ancilla and two flag qubits,
+each flag coupled by two CNOTs, used with the same schedule on every
+octagon, with a fixed single-flag gadget on the weight-4 checks.  The space
+has $954\cdot8!=38{,}465{,}280$ schedules.  In the circuit-level ``aligned
+syndromes'' model (one noisy round, then a perfect syndrome readout),
+exactly $794{,}880$, $17{,}664$ and $14{,}592$ schedules preserve distance
+$d=5$, $7$ and $9$, so two flag qubits suffice at these distances.  This
+result is computer-assisted.  The method is a proved reduction of the
+minimum undetected logical fault weight to a min-plus problem over one
+local ``toll table'' per octagon, which decides the whole space in seconds.
+The counts do not rest on it: an independent checker of about 850 lines of
+C++ verifies an explicit bad fault set for each invalid schedule and
+re-proves each valid one by exhaustive search.  A separate Stim pipeline
+computes exact circuit distances and agrees on all $17{,}664$ $D_7$-valid
+schedules at $d=7$ and $d=9$.  We also prove that the one-round criterion
+is equivalent to Tansuwannont--Leung distinguishability and gives a lower
+bound on the circuit distance of repeated-round memory experiments.  When
+the X- and Z-check gadgets run in separate sub-rounds, the bound is
+attained.  With a decoder that sees every flag bit, it follows that a
+look-up decoder corrects every fault set of weight at most $(d-1)/2$.  The
+full proof forms Part~\ref{part:proof}.
+\end{abstract}
