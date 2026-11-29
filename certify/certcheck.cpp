@@ -43,6 +43,9 @@
 //   certcheck --self-test
 //   certcheck --distance d --check-list FILE   (lines "<placement> <pi>"; prints
 //             "<placement> <pi> VALID" or "<placement> <pi> BAD <witness>")
+//   certcheck --distance d --check-list FILE --max-weight W   (W in [1, 8]:
+//             VALID iff no bad set of at most W faults; default W = d - 1.
+//             Used to certify exact minimum bad-set weights as lower bounds.)
 //
 // Build: clang++ -std=c++20 -O3 -o certcheck certcheck.cpp
 #include <algorithm>
@@ -67,7 +70,7 @@ using u64 = uint64_t;
 
 static constexpr int N_EVENTS = 12;   // CNOTs of a weight-8 two-flag gadget
 static constexpr int N_PERM = 40320;  // 8!
-static const char* VERSION = "certcheck 1.0";
+static const char* VERSION = "certcheck 1.1";
 
 static double now_s() {
     return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count();
@@ -443,6 +446,152 @@ static bool find_parity_pair(const std::vector<u64>& c, int h, SearchScratch& sc
     return false;
 }
 
+// Odd bound W = hl + hr with hl = hr + 1 (used by --max-weight).  A minimal bad
+// set of size <= W has distinct nonzero keys and splits into A, B with |A| <= hl,
+// |B| <= hr; conversely such A, B with xor(A) ^ xor(B) = 1 give the bad set
+// A xor B of size <= W.  So: is there a pair {x, x ^ 1} where x is the xor of a
+// subset of size <= hl and x ^ 1 the xor of a subset of size <= hr ("small")?
+// Same two exact stages as find_parity_pair, with a "small" bit carried along:
+// a value reached by several subsets is small iff one of them has size <= hr.
+template <class F>
+static void for_each_subset_xor_sized(const std::vector<u64>& c, int h, F&& f) {
+    if (h < 0 || h > 4) die("for_each_subset_xor_sized: h must be in [0, 4]");
+    const int n = int(c.size());
+    auto rec = [&](auto&& self, int start, int depth, u64 acc) -> void {
+        f(acc, depth);
+        if (depth == h) return;
+        for (int i = start; i < n; ++i) self(self, i + 1, depth + 1, acc ^ c[i]);
+    };
+    rec(rec, 0, 0, 0);
+}
+
+// Returns true iff such a pair exists; then *xl (from a subset of size <= hl)
+// and *xr = *xl ^ 1 (from a subset of size <= hr).
+static bool find_parity_pair_odd(const std::vector<u64>& c, int hl, SearchScratch& sc, u64* xl, u64* xr) {
+    const int hr = hl - 1;
+    const u64 total = n_subsets(c.size(), hl);
+    int bbits = 0;
+    while ((total >> bbits) > 4096) ++bbits;
+    const u64 nb = u64(1) << bbits;
+    auto bucket = [&](u64 x) -> u64 { return bbits ? ((x >> 1) * 0x9E3779B97F4A7C15ull) >> (64 - bbits) : 0; };
+    // fingerprint: bits 3.. hash of x >> 1, bit 2 = 1 (never 0), bit 1 = small, bit 0 = parity
+    auto fp = [](u64 x, bool small) -> u32 {
+        return (u32(((x >> 1) * 0xD6E8FEB86659FD93ull) >> 32) & ~7u) | 4u | (small ? 2u : 0u) | u32(x & 1);
+    };
+    sc.count.assign(nb + 1, 0);
+    for_each_subset_xor_sized(c, hl, [&](u64 x, int) { ++sc.count[bucket(x) + 1]; });
+    for (u64 b = 0; b < nb; ++b) sc.count[b + 1] += sc.count[b];
+    sc.buf32.resize(total);
+    {
+        std::vector<u32> pos(sc.count.begin(), sc.count.end() - 1);
+        for_each_subset_xor_sized(c, hl, [&](u64 x, int sz) { sc.buf32[pos[bucket(x)]++] = fp(x, sz <= hr); });
+    }
+    std::vector<char> alarm(nb, 0);
+    bool any_alarm = false;
+    for (u64 b = 0; b < nb; ++b) {
+        const u32 lo = sc.count[b], hi = sc.count[b + 1];
+        int tbits = 4;
+        while ((u64(1) << tbits) < 2 * u64(hi - lo)) ++tbits;
+        sc.table32.assign(size_t(1) << tbits, 0u);
+        const u32 tmask = (u32(1) << tbits) - 1;
+        auto slot_of = [&](u32 id) -> u32 { return (id * 0x9E3779B9u) >> (32 - tbits); };
+        // entries are keyed by id = fp without the small bit; small bits are OR-ed
+        for (u32 i = lo; i < hi; ++i) {
+            const u32 x = sc.buf32[i], id = x & ~2u;
+            for (u32 slot = slot_of(id);; slot = (slot + 1) & tmask) {
+                const u32 y = sc.table32[slot];
+                if (y == 0) { sc.table32[slot] = x; break; }
+                if ((y & ~2u) == id) { sc.table32[slot] = y | (x & 2u); break; }
+            }
+        }
+        for (size_t t = 0; t < sc.table32.size() && !alarm[b]; ++t) {
+            const u32 y = sc.table32[t];
+            if (y == 0) continue;
+            const u32 pid = (y & ~2u) ^ 1u;
+            for (u32 slot = slot_of(pid);; slot = (slot + 1) & tmask) {
+                const u32 z = sc.table32[slot];
+                if (z == 0) break;
+                if ((z & ~2u) == pid) {
+                    if ((y | z) & 2u) alarm[b] = 1, any_alarm = true;
+                    break;
+                }
+            }
+        }
+    }
+    if (!any_alarm) return false;
+    std::vector<std::pair<u64, char>> v;  // exact members in alarmed buckets
+    for_each_subset_xor_sized(c, hl, [&](u64 x, int sz) { if (alarm[bucket(x)]) v.push_back({x, char(sz <= hr)}); });
+    std::sort(v.begin(), v.end());
+    std::vector<std::pair<u64, char>> u;  // distinct values, small = OR over subsets
+    for (auto& e : v) {
+        if (!u.empty() && u.back().first == e.first) u.back().second |= e.second;
+        else u.push_back(e);
+    }
+    for (size_t i = 1; i < u.size(); ++i) {
+        const auto& a = u[i - 1];
+        const auto& b = u[i];
+        if ((a.first >> 1) == (b.first >> 1) && a.first != b.first && (a.second || b.second)) {
+            if (b.second) { *xl = a.first; *xr = b.first; } else { *xl = b.first; *xr = a.first; }
+            return true;
+        }
+    }
+    ++sc.false_alarms;
+    return false;
+}
+
+// Check of one schedule against an explicit bound W in [1, 8] (--max-weight):
+// returns true iff no bad set of at most W faults exists; otherwise fills
+// *witness with one bad set of size <= W.  Even W uses find_parity_pair with
+// h = W / 2, exactly as exhaustive_ok; odd W uses find_parity_pair_odd.
+static bool no_bad_set_upto(const Model& m, const Schedule& s, int W, SearchScratch& sc, std::string* witness) {
+    if (W < 1 || W > 8) die("--max-weight must be in [1, 8]");
+    std::vector<std::pair<u64, std::string>> cols;
+    all_columns(m, s, cols);
+    std::map<u64, std::string> first;
+    for (auto& [k, name] : cols) if (k) first.emplace(k, name);
+    std::vector<u64> keys;
+    for (auto& [k, name] : first) keys.push_back(k);
+    const int hl = (W + 1) / 2, hr = W / 2;
+    u64 xa, xb;
+    if (W % 2 == 0) {
+        if (!find_parity_pair(keys, hl, sc, &xa)) return true;
+        xb = xa ^ 1;
+    } else if (!find_parity_pair_odd(keys, hl, sc, &xa, &xb)) {
+        return true;
+    }
+    // recover A (|A| <= hl, xor xa) and B (|B| <= hr, xor xb); bad set = A xor B
+    auto recover = [&](u64 target, int maxsz, std::vector<int>& out) -> bool {
+        std::vector<int> cur;
+        bool got = false;
+        auto rec = [&](auto&& self, int start, int depth, u64 acc) -> void {
+            if (got) return;
+            if (acc == target) { out = cur; got = true; return; }
+            if (depth == maxsz) return;
+            for (int i = start; i < int(keys.size()) && !got; ++i) {
+                cur.push_back(i);
+                self(self, i + 1, depth + 1, acc ^ keys[i]);
+                cur.pop_back();
+            }
+        };
+        rec(rec, 0, 0, 0);
+        return got;
+    };
+    std::vector<int> A, B;
+    if (!recover(xa, hl, A) || !recover(xb, hr, B)) die("no_bad_set_upto: witness recovery failed");
+    std::set<int> bad;
+    for (int i : A) bad.insert(i);
+    for (int i : B) if (!bad.erase(i)) bad.insert(i);
+    u64 acc = 0;
+    for (int i : bad) acc ^= keys[i];
+    if (acc != 1 || int(bad.size()) > W) die("no_bad_set_upto: recovered set is not a bad set of size <= W");
+    if (witness) {
+        std::string w;
+        for (int i : bad) w += (w.empty() ? "" : " ") + first[keys[i]];
+        *witness = w;
+    }
+    return false;
+}
+
 // Exhaustive check of one schedule.  Returns true iff no bad set of < d faults
 // exists; otherwise fills *witness with one bad set (diagnostics).
 static bool exhaustive_ok(const Model& m, const Schedule& s, SearchScratch& sc, std::string* witness,
@@ -766,7 +915,7 @@ static int run_stream(int d, int threads, const std::string& valid_out, bool def
 }
 
 // =====================================================================  check-list mode
-static int run_check_list(int d, int threads, const std::string& file) {
+static int run_check_list(int d, int threads, const std::string& file, int max_weight) {
     Context cx;
     cx.m = make_model(d);
     cx.placements = enumerate_placements();
@@ -788,13 +937,14 @@ static int run_check_list(int d, int threads, const std::string& file) {
             std::string err;
             if (!parse_head(cx, p, p + lines[i].size(), s, err)) { res[i] = lines[i] + " ERROR " + err; ++bad_input; continue; }
             std::string w;
-            res[i] = lines[i].substr(0, N_EVENTS + 9) + (exhaustive_ok(cx.m, s, sc, &w) ? " VALID" : " BAD " + w);
+            const bool ok = max_weight ? no_bad_set_upto(cx.m, s, max_weight, sc, &w) : exhaustive_ok(cx.m, s, sc, &w);
+            res[i] = lines[i].substr(0, N_EVENTS + 9) + (ok ? " VALID" : " BAD " + w);
         }
     });
     for (auto& th : pool) th.join();
     for (auto& r : res) printf("%s\n", r.c_str());
-    fprintf(stderr, "{\"distance\": %d, \"n\": %zu, \"time_s\": %.3f, \"threads\": %d}\n", d, lines.size(),
-            now_s() - t0, threads);
+    fprintf(stderr, "{\"distance\": %d, \"max_weight\": %d, \"n\": %zu, \"time_s\": %.3f, \"threads\": %d}\n", d,
+            max_weight ? max_weight : d - 1, lines.size(), now_s() - t0, threads);
     return bad_input ? 2 : 0;
 }
 
@@ -828,6 +978,7 @@ int main(int argc, char** argv) {
     int threads = int(std::max(1u, std::thread::hardware_concurrency()));
     std::string check_list, valid_out;
     bool self_test = false, defer = false;
+    int max_weight = 0;  // 0: the default bound d - 1
     for (int i = 1; i < argc; ++i) {
         std::string a = argv[i];
         auto next = [&]() -> std::string { if (i + 1 >= argc) die("missing value for " + a); return argv[++i]; };
@@ -835,6 +986,7 @@ int main(int argc, char** argv) {
         else if (a == "--threads") threads = std::max(1, std::stoi(next()));
         else if (a == "--check-list") check_list = next();
         else if (a == "--valid-out") valid_out = next();
+        else if (a == "--max-weight") max_weight = std::stoi(next());
         else if (a == "--self-test") self_test = true;
         else if (a == "--defer-exhaustive") defer = true;
         else if (a == "--version") { printf("%s\n", VERSION); return 0; }
@@ -842,6 +994,8 @@ int main(int argc, char** argv) {
     }
     if (self_test) return run_self_test();
     if (d != 5 && d != 7 && d != 9) die("--distance 5|7|9 required");
-    if (!check_list.empty()) return run_check_list(d, threads, check_list);
+    if (max_weight && (max_weight < 1 || max_weight > 8)) die("--max-weight must be in [1, 8]");
+    if (max_weight && check_list.empty()) die("--max-weight needs --check-list");
+    if (!check_list.empty()) return run_check_list(d, threads, check_list, max_weight);
     return run_stream(d, threads, valid_out, defer);
 }

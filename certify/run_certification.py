@@ -21,6 +21,7 @@ Stages (each one is a separate command so that no command runs for long):
     python -m certify.run_certification stream --distance 5        # also 7, 9
     python -m certify.run_certification exhaustive --distance 9 --shard 0 --nshards 3
     python -m certify.run_certification minimum --distance 7       # optional extra
+    python -m certify.run_certification gap --distance 9           # exact w* = d-1 on V_{d-2} minus V_d
     python -m certify.run_certification summarize
 
 ``stream`` re-proves the valid schedules inline for d = 5, 7; for d = 9 it
@@ -311,6 +312,52 @@ def stage_minimum(args) -> int:
     return 0 if rec["ok"] and crc == 0 and prc == 0 else 1
 
 
+def stage_gap(args) -> int:
+    """Certify w* = d - 1 exactly on the schedules valid at d - 2 but not at d.
+
+    Upper bound: the stream stage already verified a bad set of < d faults for
+    each of them.  Lower bound: certcheck --max-weight d-2 must answer VALID
+    (no bad set of at most d - 2 faults) on every one.  Both lists come from
+    certified valid lists, so nothing here rests on the generator or on Stim.
+    """
+    ensure_built()
+    d, threads = args.distance, args.threads
+    if d - 2 not in DISTANCES:
+        raise SystemExit("gap needs d - 2 in {5, 7}")
+    lo = set(read_valid_list(d - 2).decode().splitlines())
+    hi = set(read_valid_list(d).decode().splitlines())
+    if not hi <= lo:
+        raise RuntimeError(f"V_{d} is not a subset of V_{d - 2}")
+    gap = sorted(lo - hi)
+    blob = "".join(x + "\n" for x in gap).encode()
+    with tempfile.TemporaryDirectory() as tmp:
+        src = Path(tmp) / "gap.txt"
+        src.write_bytes(blob)
+        t0 = time.time()
+        proc = subprocess.Popen([str(CERTCHECK_BIN), "--distance", str(d), "--threads", str(threads),
+                                 "--check-list", str(src), "--max-weight", str(d - 2)],
+                                stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True)
+        try:
+            out, err = proc.communicate(timeout=STAGE_TIMEOUT_S)
+        except subprocess.TimeoutExpired:
+            os.killpg(proc.pid, signal.SIGKILL)
+            proc.wait()
+            raise RuntimeError("gap stage exceeded the time limit and was killed")
+        wall = time.time() - t0
+    results = out.decode().splitlines()
+    all_valid = len(results) == len(gap) and all(r == g + " VALID" for r, g in zip(results, gap))
+    rec = {"distance": d, "max_weight": d - 2, "n_gap": len(gap), "gap_sha256": sha256_bytes(blob),
+           "n_lower_bound_confirmed": sum(r.endswith(" VALID") for r in results),
+           "all_lower_bounds_hold": all_valid,
+           "not_confirmed": [r for r in results if not r.endswith(" VALID")][:20],
+           "certcheck_rc": proc.returncode, "certcheck": last_json(err.decode()),
+           "wall_time_s": round(wall, 3), "threads": threads, "sources": source_hashes()}
+    write_json(RESULTS / f"d{d}_gap_lower_bound.json", rec)
+    print(json.dumps({k: rec[k] for k in ("distance", "max_weight", "n_gap", "n_lower_bound_confirmed",
+                                          "all_lower_bounds_hold", "wall_time_s")}))
+    return 0 if all_valid and proc.returncode == 0 else 1
+
+
 def distance_record(d: int, current: dict) -> dict:
     st = json.loads((RESULTS / f"d{d}_stream.json").read_text())
     stage_sources = [st.get("sources")]
@@ -370,6 +417,16 @@ def distance_record(d: int, current: dict) -> dict:
         rec["supplementary_minimum_witnesses"] = {
             "ok": m["ok"], "ran_on_current_sources": m.get("sources") == current, "witnesses_verified": m["witnesses_verified"],
             "min_weight_histogram_invalid": m["min_weight_histogram_invalid"], "wall_time_s": m["wall_time_s"]}
+    gpath = RESULTS / f"d{d}_gap_lower_bound.json"
+    if gpath.exists():
+        g = json.loads(gpath.read_text())
+        rec["gap_exact_weight"] = {
+            "statement": f"every schedule valid at d={d - 2} but not at d={d} has minimum bad-set weight exactly {d - 1}",
+            "n": g["n_gap"], "lower_bound_confirmed": g["n_lower_bound_confirmed"],
+            "ran_on_current_sources": g.get("sources") == current,
+            "certified": bool(g["all_lower_bounds_hold"] and g["certcheck_rc"] == 0
+                              and g.get("sources") == current and rec["certified"]),
+            "wall_time_s": g["wall_time_s"]}
     return rec
 
 
@@ -412,6 +469,10 @@ def main(argv=None) -> int:
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="stage", required=True)
     sub.add_parser("build").set_defaults(fn=stage_build)
+    p = sub.add_parser("gap")
+    p.add_argument("--distance", type=int, choices=(7, 9), required=True)
+    p.add_argument("--threads", type=int, default=threads_default())
+    p.set_defaults(fn=stage_gap)
     for name, fn in (("stream", stage_stream), ("minimum", stage_minimum)):
         p = sub.add_parser(name)
         p.add_argument("--distance", type=int, choices=DISTANCES, required=True)
