@@ -1,0 +1,271 @@
+\section{Reduction to local toll tables}\label{sec:reduction}
+
+\subsection{Local toll tables}
+
+For a schedule $S=(\pi,P)$ the \emph{local events} of a weight-8 gadget are
+$\epsilon^{\mathrm{loc}}_i\in\F^8\times\F^2$: $(e_{\pi(g)},0)$ for the $g$-th
+data event and $(0,e_1)$, $(0,e_2)$ for the events of flags $\mathtt1,\mathtt2$.
+The \emph{local columns} are $\sigma_k:=\sum_{i=k}^{11}\epsilon^{\mathrm{loc}}_i$
+($k\in[12]$), and for $Y\subseteq[12]$ we write
+$\sigma(Y):=\sum_{k\in Y}\sigma_k=(\delta(Y),\varphi(Y))\in\F^8\times\F^2$.
+The global column $\sigma_{b,k}$ of block $b$ is obtained from $\sigma_k$ by
+applying $\iota_b$ to the data part and sending flags $\mathtt1,\mathtt2$ to
+$W+2b,W+2b+1$.  The column $\sigma_0=(\one_8,0)$ of location~$0$ is
+included: its global column has zero key and zero flags, so it never lies in
+a minimum bad set, but it does change some table values below (it gives
+$\kappa_S(E+\one_8)\le\kappa_S(E)+1$).
+
+\begin{definition}[toll tables]\label{def:kappa}
+The \emph{local toll table} of $S$ is
+\[
+\kappa_S(E):=\min\bigl\{\wt Y+\wt{\varphi(Y)}:\ Y\subseteq[12],\ \delta(Y)=E\bigr\},\qquad E\in\F^8 .
+\]
+The weight-4 table $\kappa_4:\F^4\to\mathbb Z_{\ge0}$ is defined in the same
+way from the six local columns of the weight-4 gadget, which are (data part
+$d_0d_1d_2d_3$, flag bit) $\sigma_0=(1111,0)$, $\sigma_1=(0111,0)$,
+$\sigma_2=(0111,1)$, $\sigma_3=(0011,1)$, $\sigma_4=(0001,1)$,
+$\sigma_5=(0001,0)$.  Exhaustive evaluation over the $2^6$ subsets gives
+\begin{center}\small
+\begin{tabular}{@{}l*{8}{c}@{}}
+\toprule
+$E$ & 0000&1000&0100&1100&0010&1010&0110&1110\\
+$\kappa_4(E)$ & 0&2&2&3&2&4&2&2\\
+$\min(\wt E,4-\wt E)$ & 0&1&1&2&1&2&2&1\\
+\midrule
+$E$ & 0001&1001&0101&1101&0011&1011&0111&1111\\
+$\kappa_4(E)$ & 1&3&3&3&2&3&1&1\\
+$\min(\wt E,4-\wt E)$ & 1&2&2&1&2&1&1&0\\
+\bottomrule
+\end{tabular}
+\end{center}
+(the string lists $E_0E_1E_2E_3$).  The \emph{fixed-part table} $M_d(s)$,
+$s\in\cK$, is the minimum size of a set $Y$ of data columns, weight-4
+location columns and weight-4 flag columns with $\varphi(\Sigma Y)=0$ and
+$(H\delta(\Sigma Y),\wt{\delta(\Sigma Y)}\bmod2)=s$.
+\end{definition}
+
+The data parts $\delta(\sigma_k)$ at the positions $k$ of the eight data
+events are $\sum_{g'\ge g}e_{\pi(g')}$, $g\in[8]$, a triangular basis of
+$\F^8$; hence $\kappa_S(E)$ is finite for every $E$, and $\kappa_S(0)=0$
+(take $Y=\emptyset$).
+
+\begin{lemma}[extended columns]\label{lem:extended}
+Let $\cC^+(S)$ be the labelled family $\{\sigma_k:k\in[12]\}\sqcup\{u_1,u_2\}$
+with $u_f:=(0,e_f)$.  Then
+$\kappa_S(E)=\min\{\wt V: V\subseteq\cC^+(S),\ \Sigma V=(E,0)\}$.
+\end{lemma}
+\begin{proof}
+If $\Sigma V=(E,0)$ with $V=Y\sqcup U$ ($Y$ location columns, $U$ unit
+columns), the flag coordinate $f$ of $\Sigma V$ is $\varphi(Y)_f+\ind{u_f\in
+U}=0$, so $U=\{u_f:\varphi(Y)_f=1\}$ and $\wt V=\wt Y+\wt{\varphi(Y)}\ge\kappa_S(E)$.
+Conversely an optimal $Y$ together with $\{u_f:\varphi(Y)_f=1\}$ has sum
+$(E,0)$ and size $\kappa_S(E)$.
+\end{proof}
+\mc{extended_columns}
+
+\begin{lemma}[subadditivity]\label{lem:subadd}
+For all $E,E'\in\F^8$ and $s,s'\in\cK$:
+$\kappa_S(E+E')\le\kappa_S(E)+\kappa_S(E')$,
+$\kappa_4$ is subadditive in the same way, and
+$\mu_d(s+s')\le\mu_d(s)+\mu_d(s')$; moreover $\kappa_S(0)=\kappa_4(0)=\mu_d(0)=0$.
+\end{lemma}
+\begin{proof}
+If $Y,Y'$ are optimal for $E,E'$, then $\sigma(Y\triangle Y')=\sigma(Y)+\sigma(Y')$,
+so $\delta(Y\triangle Y')=E+E'$, $\wt{Y\triangle Y'}\le\wt Y+\wt{Y'}$ and
+$\wt{\varphi(Y)+\varphi(Y')}\le\wt{\varphi(Y)}+\wt{\varphi(Y')}$.  For
+$\mu_d$: if $\key(x)=s$, $\key(x')=s'$ are optimal, then $\key(x+x')=s+s'$
+by linearity and $\wt{x+x'}\le\wt x+\wt{x'}$.
+\end{proof}
+\mc{subadditivity}
+
+\subsection{Decomposition}
+
+\begin{lemma}[private-flag decomposition]\label{lem:decomp}
+Let $Y\subseteq\cC(S)$ and split it as
+$Y=Y_{\mathrm{dat}}\sqcup\bigsqcup_\gamma(L_\gamma\sqcup U_\gamma)$, where
+$Y_{\mathrm{dat}}$ consists of data columns (identified with a vector
+$x\in\F^n$), $L_\gamma$ of location columns of the X-check gadget $\gamma$
+(identified with a subset of $[m_\gamma]$), and $U_\gamma$ of flag columns of
+the flags of $\gamma$.  Then $\varphi(\Sigma Y)=0$ if and only if, for every
+$\gamma$, $U_\gamma=\{f:\varphi(L_\gamma)_f=1\}$.  In that case
+$\wt{L_\gamma}+\wt{U_\gamma}\ge\kappa_\gamma(E_\gamma)$, where $E_\gamma$ is
+the local data part of $\sigma(L_\gamma)$ and
+$\kappa_\gamma\in\{\kappa_S,\kappa_4\}$ is the table of $\gamma$, and
+\[
+K(\Sigma Y)=\Bigl(\key(x)+\sum_\gamma\key_\gamma(E_\gamma),\ 0\Bigr)\in\cK\times\F^{N_f}.
+\]
+\end{lemma}
+\begin{proof}
+Each flag belongs to exactly one gadget (Assumption~\ref{as:flags}).  The
+coordinate of a flag $f$ of $\gamma$ in $\Sigma Y$ receives contributions
+only from $L_\gamma$ (location columns of other gadgets carry only their own
+flags, data columns carry none) and from the flag column $f$, which occurs
+at most once; it vanishes iff $\ind{f\in U_\gamma}=\varphi(L_\gamma)_f$.  The
+inequality is the definition of $\kappa_\gamma$.  The data part of $\Sigma Y$
+is $x+\sum_\gamma\iota_\gamma(E_\gamma)$, because every data event of $\gamma$
+is on the support of its row; applying the linear map $\key$ gives the last
+claim.
+\end{proof}
+\mc{reduction}
+
+\begin{lemma}[the weight-4 gadgets are distance-neutral]\label{lem:w4}
+$M_d=\mu_d$ for $d\in\{3,5,7,9\}$.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:decomp} applied to sets of fixed columns, every admissible
+$Y$ in the definition of $M_d(s)$ has
+$\wt Y\ge\wt x+\sum_j\kappa_4(E_j)$ with $\key(x)+\sum_j\key_j(E_j)=s$, the
+sum running over the weight-4 rows $j$.  For a weight-4 row,
+$\key_j(E+\one_4)=\key_j(E)+\key(h_j)=\key_j(E)$, since $Hh_j=0$
+(Lemma~\ref{lem:code}(a)) and $\wt{h_j}=4$ is even.  Hence
+$\mu_d(\key_j(E))\le\min(\wt E,4-\wt E)\le\kappa_4(E)$, where the last
+inequality is read off the table of Definition~\ref{def:kappa}.  By
+Lemma~\ref{lem:subadd},
+$\mu_d(s)\le\mu_d(\key(x))+\sum_j\mu_d(\key_j(E_j))\le\wt x+\sum_j\kappa_4(E_j)\le\wt Y$,
+so $M_d(s)\ge\mu_d(s)$.  Conversely, an optimal $x$ for $\mu_d(s)$, taken as
+data columns, is admissible, so $M_d(s)\le\mu_d(s)$.
+\end{proof}
+\mc{w4_neutral}
+
+\begin{thmT}{T1}[reduction]\label{thm:T1}
+Let the blocks be $b\in[B]$, all running $S$.  Then
+\begin{gather*}
+\wst(S)=\min_{(E_0,\dots,E_{B-1})\in(\F^8)^B}\Psi_S(E_0,\dots,E_{B-1}),\qquad\text{where}\\
+\Psi_S(E_0,\dots,E_{B-1}):=\sum_{b}\kappa_S(E_b)+\mu_d\Bigl(\lgc+\sum_b\key_b(E_b)\Bigr).
+\end{gather*}
+\end{thmT}
+\begin{proof}
+($\ge$) Let $Y$ be a bad set and split it as in Lemma~\ref{lem:decomp}, with
+$Y_0$ the data columns together with all weight-4 location and flag columns
+and, for each block $b$, $L_b$ and $U_b$ its location and flag columns.
+Since $\varphi(\Sigma Y)=0$, Lemma~\ref{lem:decomp} gives
+$\wt{L_b}+\wt{U_b}\ge\kappa_S(E_b)$ for the local data part $E_b$ of
+$\sigma(L_b)$, and the weight-4 flags vanish on $\Sigma Y_0$ (they are touched
+only by $Y_0$).  Let $s_0:=(H\delta(\Sigma Y_0),\wt{\delta(\Sigma Y_0)}\bmod2)$.
+By Lemma~\ref{lem:decomp}, the condition $K(\Sigma Y)=(\lgc,0)$ reads
+$s_0+\sum_b\key_b(E_b)=\lgc$, so $s_0=\lgc+\sum_b\key_b(E_b)$ and
+$\wt{Y_0}\ge M_d(s_0)=\mu_d(s_0)$ by Lemma~\ref{lem:w4}.  Adding up,
+$\wt Y\ge\Psi_S(E_0,\dots,E_{B-1})$.
+($\le$) Given $(E_b)$, choose for every block an optimal $L_b\subseteq[12]$
+with $\delta(L_b)=E_b$ and $\wt{L_b}+\wt{\varphi(L_b)}=\kappa_S(E_b)$, let $U_b$
+be its residual flag columns, and choose $x$ with
+$\key(x)=\lgc+\sum_b\key_b(E_b)$ and $\wt x=\mu_d(\key(x))$, taken as data
+columns.  These pieces use pairwise disjoint sets of labels (data labels,
+location labels of block $b$, flag labels of block $b$), so their union $Y$
+is a subset of $\cC(S)$ of size $\Psi_S(E_0,\dots,E_{B-1})$; this holds even
+when columns with different labels have equal vectors.  By
+Lemma~\ref{lem:decomp}, $\varphi(\Sigma Y)=0$ and
+$K(\Sigma Y)=(\key(x)+\sum_b\key_b(E_b),0)=(\lgc,0)$, so $Y$ is bad.
+\end{proof}
+\mcc{reduction}{minplus_dp}
+
+\begin{lemma}[capping]\label{lem:cap}
+For nonnegative integers $a_1,\dots,a_m$ and $d\ge1$,
+$\sum_ia_i\ge d\iff\sum_i\min(a_i,d)\ge d$.  Consequently
+$\wst(S)\ge d$ iff $\min_{(E_b)}\bigl[\sum_b\kappa^{(d)}_S(E_b)+\mu^{(d)}_d(\lgc+\sum_b\key_b(E_b))\bigr]\ge d$,
+where $\kappa^{(d)}:=\min(\kappa,d)$ and $\mu^{(d)}_d:=\min(\mu_d,d)$.
+\end{lemma}
+\begin{proof}
+If some $a_i\ge d$ both sums are $\ge d$; otherwise $\min(a_i,d)=a_i$ for all
+$i$.  Apply this to every tuple in Theorem~T1.
+\end{proof}
+\mc{reduction}
+
+\begin{thmT}{T2}[relabelling]\label{thm:T2}
+(a) $\kappa_{\pi,P}(E)=\kappa_{\mathrm{id},P}(\Pi_\pi^{-1}E)$ for all
+$E\in\F^8$, where $(\Pi_\pi^{-1}E)_g=E_{\pi(g)}$.
+(b) For fixed $d$, whether $\wst(S)\ge d$ depends on $S$ only through the
+capped table $\kappa_S^{(d)}$; in particular, on $(\pi,P)$ only through the
+base table $\kappa_{\mathrm{id},P}$ and $\pi$.
+\end{thmT}
+\begin{proof}
+(a) The local events of $(\pi,P)$ are those of $(\mathrm{id},P)$ with every
+data part mapped by $\Pi_\pi$ (the $g$-th data event touches local index
+$\pi(g)$ instead of $g$), and flag parts unchanged.  By linearity
+$\sigma^{\pi}_k=(\Pi_\pi\times\mathrm{id})\sigma^{\mathrm{id}}_k$, hence
+$\delta^\pi(Y)=\Pi_\pi\delta^{\mathrm{id}}(Y)$ and $\varphi^\pi(Y)=\varphi^{\mathrm{id}}(Y)$
+for every $Y$, and the minimisation defining $\kappa_{\pi,P}(E)$ is the one
+defining $\kappa_{\mathrm{id},P}(\Pi_\pi^{-1}E)$.  (b) By Theorem~T1 and
+Lemma~\ref{lem:cap}, the code and $d$ fix everything except
+$\kappa_S^{(d)}$; by (a), $\kappa_S=\kappa_{\mathrm{id},P}\circ\Pi_\pi^{-1}$.
+\end{proof}
+\mc{relabeling}
+
+\begin{remark}[a coarser invariant]\label{rem:coarsest}
+The table is not the coarsest invariant of the verdict.  Since
+$\key_b(E+\one_8)=\key_b(E)+\key(h_b)=\key_b(E)$, Theorem~T1 (or
+Lemma~\ref{lem:perkey} below) depends on $\kappa_S$ only through the per-key
+minima $K_b$, hence only through the symmetrised table
+$E\mapsto\min(\kappa_S(E),\kappa_S(E+\one_8))$, in which $E$ and $E+\one_8$
+are interchangeable; the symmetrised table is the same whether or not
+location~$0$ is included.  Over the 954 canonical placements there are $547$
+distinct base tables $\kappa_{\mathrm{id},P}$ (location~$0$ included, as
+in Definition~\ref{def:kappa}), $588$ if location~$0$ is omitted, and $508$
+distinct symmetrised base tables.  None of these numbers counts
+fault-equivalence classes of placements exactly; the counts of
+Theorem~T5 treat every pair $(\pi,P)$ as a separate schedule
+(Assumption~\ref{as:scope}).
+\end{remark}
+\mc{orbit_expansion}
+
+\subsection{Evaluation}
+
+\begin{lemma}[dominance]\label{lem:dominance}
+If $\kappa_S(E_b)\ge\mu_d(\key_b(E_b))$, then replacing $E_b$ by $0$ does not
+increase $\Psi_S$.
+\end{lemma}
+\begin{proof}
+Let $s':=\lgc+\sum_{b'\ne b}\key_{b'}(E_{b'})$.  By Lemma~\ref{lem:subadd},
+$\mu_d(s')\le\mu_d(s'+\key_b(E_b))+\mu_d(\key_b(E_b))\le\mu_d(s'+\key_b(E_b))+\kappa_S(E_b)$.
+The left side is the new value of the $\mu_d$ term with $\kappa_S(0)=0$;
+the right side is the old value of the two affected terms.
+\end{proof}
+\mc{dominance}
+
+\begin{lemma}[per-key evaluation]\label{lem:perkey}
+Let $K_b(s):=\min\{\kappa_S(E):\key_b(E)=s\}$ for $s\in\cK$ (with
+$\min\emptyset=\infty$); note $K_b(0)=0$.  Then
+\[
+\wst(S)=\min_{t\in\cK}\bigl(R_B(t)+\mu_d(\lgc+t)\bigr),\qquad
+R_0:=\mathbb 1^{\infty}_{0},\quad R_b(t):=\min_{s\in\cK}\bigl(R_{b-1}(t+s)+K_{b-1}(s)\bigr),
+\]
+where $\mathbb 1^\infty_0(0)=0$ and $\mathbb 1^\infty_0(t)=\infty$ for $t\ne0$.
+If all patterns with $\kappa_S(E)\ge d$ or $\kappa_S(E)\ge\mu_d(\key_b(E))$
+are omitted from the $K_b$ (except $E=0$) and all costs are capped at $d$,
+the recursion computes a value whose minimum with $d$ is $\min(\wst(S),d)$
+(the value itself can exceed $d$, so the final minimum with $d$ is part of
+the evaluation).
+\end{lemma}
+\begin{proof}
+$\Psi_S$ depends on $E_b$ only through $\kappa_S(E_b)$ and $\key_b(E_b)$, so
+minimising over $E_b$ with $\key_b(E_b)=s_b$ fixed replaces $\kappa_S(E_b)$ by
+$K_b(s_b)$.  By induction on $b$, $R_b(t)=\min\{\sum_{b'<b}K_{b'}(s_{b'}):
+\sum_{b'<b}s_{b'}=t\}$, which gives the formula.  Omitting dominated
+patterns does not change the minimum by Lemma~\ref{lem:dominance} (applied
+to each block in turn: its condition depends only on $E_b$); omitting
+patterns of toll $\ge d$ and capping every term at $d$ does not change
+$\min(\cdot,d)$ of the minimum, by Lemma~\ref{lem:cap} and because every
+term is nonnegative.
+\end{proof}
+\mc{minplus_dp}
+
+\begin{thmT}{T0}[base case $d=3$]\label{thm:T0}
+For $D_3$, $\wst=3$: the fixed single-flag weight-4 gadgets preserve
+distance~3.  With bare (flag-free) weight-4 gadgets
+$\mathtt D\mathtt D\mathtt D\mathtt D$ the minimum bad weight is~2.
+\end{thmT}
+\begin{proof}
+$D_3$ has no weight-8 rows ($B=0$), so Theorem~T1 (whose proof includes the
+weight-4 gadgets in the fixed part, Lemma~\ref{lem:w4}) gives
+$\wst=\mu_3(\lgc)=3$ by Lemma~\ref{lem:code}(e).  For the bare gadget on
+row $0=(0,1,2,3)$, the location column $\sigma_{0,2}$ has data part
+$e_2+e_3$ and no flags; together with the data column $(e_4,0)$ it sums to
+$X$ on $\{2,3,4\}$, which meets each of the rows $(0,1,2,3)$, $(0,2,4,5)$,
+$(2,3,5,6)$ in two qubits and has odd weight, so it is a bad set of size~2.
+No single column is bad: the bare gadgets have no flags, and the data part
+of a single column is $e_q$ (a data column) or a suffix
+$\sum_{i\ge k}e_{q_{j,i}}$ of a row's support (a location column); the odd
+ones are $e_q$ and $h_j+e_q$ for a qubit $q$, with syndrome $He_q\ne0$
+(Lemma~\ref{lem:code}(e)).  Hence $\wst=2$.
+\end{proof}
+\mc{d3_base}

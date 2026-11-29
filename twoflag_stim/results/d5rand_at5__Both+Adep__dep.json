@@ -1,0 +1,49 @@
+{
+ "set": "d5rand@5",
+ "d": 5,
+ "experiments": [
+  "Both",
+  "Adep"
+ ],
+ "n": 3000,
+ "wall_seconds": 17.3,
+ "cpu_seconds": 286.3,
+ "cpu_seconds_per_schedule": {
+  "Both": 0.0665,
+  "Adep": 0.0289
+ },
+ "expected_hist": {
+  "2": 130,
+  "3": 1104,
+  "4": 1713,
+  "5": 53
+ },
+ "placements": 908,
+ "mapping_check": null,
+ "per_experiment": {
+  "Both": {
+   "hist": {
+    "(2, 2)": 130,
+    "(3, 3)": 1104,
+    "(4, 4)": 1713,
+    "(5, 5)": 53
+   },
+   "n_match": 3000,
+   "n_mismatch": 0,
+   "mismatches": []
+  },
+  "Adep": {
+   "hist": {
+    "2": 130,
+    "3": 1104,
+    "4": 1713,
+    "5": 53
+   },
+   "n_match": 3000,
+   "n_mismatch": 0,
+   "mismatches": []
+  }
+ },
+ "complete": true,
+ "n_requested": 3000
+}

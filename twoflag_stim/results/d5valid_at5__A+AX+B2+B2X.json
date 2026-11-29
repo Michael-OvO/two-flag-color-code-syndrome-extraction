@@ -1,0 +1,67 @@
+{
+ "set": "d5valid@5",
+ "d": 5,
+ "experiments": [
+  "A",
+  "AX",
+  "B2",
+  "B2X"
+ ],
+ "n": 20140,
+ "wall_seconds": 83.9,
+ "cpu_seconds": 1409.3,
+ "cpu_seconds_per_schedule": {
+  "A": 0.0208,
+  "AX": 0.0202,
+  "B2": 0.0145,
+  "B2X": 0.0145
+ },
+ "expected_hist": {
+  "5": 20140
+ },
+ "placements": 212,
+ "mapping_check": {
+  "rows": 794880,
+  "legacy_rows_checked": 679680,
+  "mismatches": [],
+  "n_mismatches": 0,
+  "placements": 212,
+  "legacy_ids_in_714": true
+ },
+ "per_experiment": {
+  "A": {
+   "hist": {
+    "5": 20140
+   },
+   "n_match": 20140,
+   "n_mismatch": 0,
+   "mismatches": []
+  },
+  "AX": {
+   "hist": {
+    "5": 20140
+   },
+   "n_match": 20140,
+   "n_mismatch": 0,
+   "mismatches": []
+  },
+  "B2": {
+   "hist": {
+    "5": 20140
+   },
+   "n_match": 20140,
+   "n_mismatch": 0,
+   "mismatches": []
+  },
+  "B2X": {
+   "hist": {
+    "5": 20140
+   },
+   "n_match": 20140,
+   "n_mismatch": 0,
+   "mismatches": []
+  }
+ },
+ "complete": true,
+ "n_requested": 20140
+}

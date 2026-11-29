@@ -1,0 +1,222 @@
+\section{Sectors and repeated rounds}\label{sec:multiround}
+
+\subsection{Sector reduction and duality}
+
+Let $D_Z(S)$ be defined like $D_X(S)$ (Proposition~\ref{prop:column}) with
+Z-parts, residual data Z errors, Z-check flags and the Z-sector logical
+class.
+
+\begin{proposition}[sector reduction]\label{prop:sector}
+$D(S)=\min(D_X(S),D_Z(S))$.
+\end{proposition}
+\begin{proof}
+The circuit is CSS: CNOTs map X-type Paulis to X-type Paulis and Z-type to
+Z-type, preparations and measurements are in the Z or X basis, so the
+X-sector observation and class of a fault set depend only on the X-parts of
+its faults and the Z-sector ones only on the Z-parts (Assumption~\ref{as:faults}
+and Lemma~\ref{lem:fault}(vi)).  ($\ge$) Let $\Lambda$ attain $D(S)$, with
+nonzero class in, say, the X sector.  Replacing each fault by its X-part
+and dropping identities gives a fault set of weight $\le\wt\Lambda$ with the
+same X-sector observation (zero) and class (nonzero); by
+Assumption~\ref{as:closure} it consists of allowed faults, so
+$D_X(S)\le D(S)$; similarly for Z.  ($\le$) A fault set attaining $D_X(S)$ may be taken X-type
+(same argument); its Z-sector observation is then zero, so it is
+undetected in both sectors with nonzero class, and $D(S)\le D_X(S)$;
+similarly for Z.
+\end{proof}
+\mc{sector_reduction}
+
+\begin{proposition}[duality]\label{prop:duality}
+With Z-check gadgets as in Assumption~\ref{as:zgadget}, $D_Z(S)=D_X(S)$.  If
+instead the Z-check gadgets use the reversed event order,
+$D_Z(S)=D_X(\rev S)=D_X(S)$.
+\end{proposition}
+\begin{proof}
+Conjugating every qubit by a Hadamard exchanges X and Z Paulis, Z- and
+X-basis preparations and measurements, and reverses every CNOT.  It maps
+each Z-check gadget to the X-check gadget with the same event sequence and
+maps Z-sector effects to X-sector effects.  Because the code is self-dual
+($H_X=H_Z=H$), the Z-sector column set of $S$ (same construction, with
+Z-check flags) coincides label by label with $\cC(S)$, so the Z-sector
+analogue of Proposition~\ref{prop:column} gives $D_Z(S)=\wst(S)=D_X(S)$.
+With reversed Z-check gadgets (all of them, weight-4 and weight-8), the
+Hadamard image is the X-check column model in which every gadget runs its
+events in reverse order.  Reversing a gadget $\gamma$ with $m$ events and
+row $j$ replaces its location columns by
+$\sigma'_{\gamma,k}=\sigma_{\gamma,m-k}+(h_j,0)$ for $1\le k<m$ and
+$\sigma'_{\gamma,0}=\sigma_{\gamma,0}=(h_j,0)$ (as in
+Lemma~\ref{lem:revcols}: the sum of all events of $\gamma$ is $(h_j,0)$,
+each flag occurring twice), and $K(h_j,0)=(\key(h_j),0)=0$.  So the reversal
+maps the location columns of $\gamma$ bijectively onto columns with the same
+global keys, and leaves data and flag columns unchanged.  Since $\wst$
+depends only on the labelled family of global keys (badness is a condition
+on $K(\Sigma Y)$ and $K$ is linear), $D_Z(S)=\wst(S)=D_X(S)$ also in this
+case; restricted to the weight-8 gadgets this is again
+$\wst(\rev S)=\wst(S)$ (Theorem~T3(a)), and it shows in addition that the
+reversed weight-4 gadget, whose data order is $(3,2,1,0)$, is as good as
+the fixed one.
+\end{proof}
+\mcc{duality}{stim_columns}
+
+\begin{corollary}\label{cor:Dws}
+$D(S)=\wst(S)$; hence~\eqref{eq:criterion} holds.
+\end{corollary}
+\begin{proof}
+Propositions~\ref{prop:sector}, \ref{prop:duality} and~\ref{prop:column}.
+\end{proof}
+\mccc{sector_reduction}{duality}{stim_columns}
+
+\subsection{The memory experiment (Theorem T6)}
+
+Let $\dcirc^X(R)$ be the minimum weight of a fault set of the $R$-round
+Z-memory experiment (Assumption~\ref{as:memory}) that flips no detector and
+flips the observable $O$, and $\dcirc^Z(R)$ the same for the X-memory
+experiment.
+
+\begin{lemma}[propagation in the memory experiment]\label{lem:propagation}
+(i) An X error on a data qubit is never copied onto another data qubit or
+onto an X-check flag; it is copied only onto Z-check ancillas.
+(ii) An X fault on an X-check ancilla or flag of a gadget execution in round
+$t$ is directly copied only onto that execution's data targets and flags
+(through the data qubits it can then flip later Z-check outcomes, by (i)).
+(iii) For every single X-type fault $\phi$ there is a label
+$c(\phi)\in\cC(S)\cup\{0\}$ such that the data part of $c(\phi)$ is the
+residual data X error $x_\phi$ of $\phi$ at the readout (readout flips
+counted as data errors), and the flag part of $c(\phi)$ is the vector of
+flag flips caused by $\phi$, indexed by flag label (all in one round).
+\end{lemma}
+\begin{proof}
+(i),(ii): data qubits are targets of X-check CNOTs (X on a target is not
+copied) and controls of Z-check CNOTs (copied onto the Z-check ancilla
+only); X-check ancillas and flags are fresh in every gadget execution and
+interact only with that execution's data targets and flags.  (iii): by
+Lemma~\ref{lem:fault}, applied to the execution containing $\phi$, with
+$c(\phi)$ the label given there; a data preparation fault or a readout flip
+on $q$ gets the label of data column $q$, and faults whose X-sector effect
+is zero get $0$.  Later rounds do not change $x_\phi$ (by (i)) and do not
+measure flags flipped by $\phi$ (by (ii)).
+\end{proof}
+\mc{multiround}
+
+\begin{thmT}{T6}[repeated rounds]\label{thm:T6}
+Under Assumptions~\ref{as:code}--\ref{as:faults} and~\ref{as:memory}, for
+every $R\ge1$ and every interleaving allowed by Assumption~\ref{as:rounds}
+(including its crossing condition):
+\begin{enumerate}[label=(\alph*),nosep]
+\item $\dcirc^X(R)\ge\wst(S)$;
+\item if in addition Assumption~\ref{as:subrounds} holds, $\dcirc^X(R)=\wst(S)$;
+\item the same holds for $\dcirc^Z(R)$, also when the Z-check gadgets use
+the reversed event order; hence the circuit distance of the repeated
+extraction is $\wst(S)$ under Assumption~\ref{as:subrounds}, and at least
+$\wst(S)$ for every interleaving satisfying the crossing condition.
+\end{enumerate}
+The X-sector statements (a) and (b) do not depend on the event order of the
+Z-check gadgets or on whether they have flags.
+\end{thmT}
+\begin{proof}
+(a) Let $F$ be a fault set flipping $O$ and no detector.  We may replace
+every fault by its X-part (the detectors of the Z-memory experiment and $O$
+are Z-basis outcomes, which depend only on X-parts; the replacements need
+not be allowed faults, since only their effects are used), and drop
+identities.  Let $x_F:=\sum_{\phi\in F}x_\phi$ be the total residual data
+error at the readout.  In the absence of faults all detectors and $O$ are
+deterministic and equal to $0$: by Lemma~\ref{lem:noiseless} (whole round,
+crossing condition), the Z-check outcomes of every round are the
+eigenvalues of the $Z(h_j)$, every X-check flag outcome is $0$, and the
+operators $Z(h_j)$ and $Z(\one_n)$, of which the initial state
+$\lvert0\rangle^{\otimes n}$ is a $+1$ eigenstate, are preserved by every
+round, so $m_{t,j}=0$, $Hr=0$ and $\wt r$ is even, although the individual
+bits $r_q$ are random.  With faults, each detector is flipped, relative to
+the fault-free run with the same random outcomes, by the sum of the flips
+caused by the individual faults.  For every row $j$ the detectors of $j$
+telescope:
+\[
+\sum_{t=1}^{R}D_{t,j}+D_{\mathrm{fin},j}=m_{0,j}+(Hr)_j,
+\]
+and the change of the right-hand side caused by $F$ is $(Hx_F)_j$, because
+the flip of the readout $r$ relative to the fault-free run is $x_F$ (a frame
+statement).  As no detector is
+flipped, $Hx_F=0$; as $O$ is flipped, $\wt{x_F}$ is odd.  Every X-check
+flag outcome is a detector, so for each round the flag flips caused by $F$
+cancel, and so does their sum over rounds.  By
+Lemma~\ref{lem:propagation}(iii), $\sum_{\phi\in F}c(\phi)$ has data part
+$x_F$ and flag part $0$, i.e.\ $K=(\lgc,0)$.  Reducing the multiset of
+labels $\{c(\phi)\}$ modulo~2 and dropping zeros yields a bad set of size
+at most $\wt F$, so $\wt F\ge\wst(S)$.
+
+(b) Let $Y$ be a bad set of size $\wst(S)$ and fix a round $t$.  Realise
+each label of $Y$ by a single X-type fault in round $t$: location column
+$(\gamma,k)$ by $X_a$ after the preparation of the ancilla of $\gamma$
+($k=0$) or after its event $k-1$; flag column $f$ by a flip of the
+measurement of $f$; data column $q$ by $X_q$ right after the CNOT from the
+ancilla to $q$ of the first X-check gadget containing $q$
+(Lemma~\ref{lem:code}(d)).  This differs from the data realisation of
+Lemma~\ref{lem:realise1} (a data location or a Z-check CNOT) on purpose:
+all faults then lie inside the X-check gadgets of round $t$, which the
+sub-round argument below needs.  Two of these faults could share a location
+only if a data column $q$ and a location column $(\gamma,k)$ with event
+$k-1$ of $\gamma$ equal to that CNOT both belong to $Y$; but then
+$\sigma_{\gamma,k}+(e_q,0)=\sigma_{\gamma,k-1}$, and replacing
+$\{\sigma_{\gamma,k},(e_q,0)\}$ by $\sigma_{\gamma,k-1}$ (or removing all three
+if $\sigma_{\gamma,k-1}\in Y$) would give a smaller bad set.  Hence the
+$\wt Y$ faults are at distinct locations.  All of them lie in the X-check
+gadgets of round $t$.  Under Assumption~\ref{as:subrounds} every Z-check gadget of
+round $t$ runs either before all of them (then it sees no error from $F$)
+or after all of them (then it sees the complete data error $\delta(\Sigma Y)$,
+whose syndrome is $0$); Z-checks of other rounds and the readout see either
+nothing or the complete error.  So every $m_{t',j}$ is unchanged, every
+$D_{t',j}$ and $D_{\mathrm{fin},j}$ is unflipped, the flag flips of round $t$
+sum to $\varphi(\Sigma Y)=0$, and $O$ is flipped because
+$\wt{\delta(\Sigma Y)}$ is odd.  Hence $\dcirc^X(R)\le\wst(S)$.  Neither (a)
+nor (b) used the event order of the Z-check gadgets or their flags: by
+Lemma~\ref{lem:fault}(v) faults in Z-check gadgets contribute only data
+columns or nothing, and in (b) the Z-checks only see the complete error or
+none of it.
+
+(c) The X-memory experiment is the Hadamard dual of the Z-memory experiment
+with the roles of the two gadget types exchanged, so (a) and (b) give
+$\dcirc^Z(R)\ge$ (resp.\ $=$) the minimum bad weight of the Z-sector column
+model, which is $\wst(S)$ by Proposition~\ref{prop:duality}, for the
+Z-check gadgets of Assumption~\ref{as:zgadget} and for their reversed
+variant alike.
+\end{proof}
+\noindent The check \mcfile{multiround} uses the Pauli-frame simulator of
+\fpath{common.py} (X-parts, whole-gadget orders).  The check
+\mcfile{multiround_stim} builds the memory experiment in Stim from the text
+(full depolarizing noise, data noise at the start of every round, noisy
+readout, optionally idle noise): it confirms that the noiseless circuit is
+deterministic exactly when the crossing condition holds (Stim refuses
+nondeterministic detectors), that $\dcirc^X(R)\ge\wst(S)$ for whole-gadget
+orders and for CNOT-level interleavings satisfying the condition, and that
+$\dcirc^X(R)=\wst(S)$ under sub-rounds, also with reversed or flag-free
+Z-check gadgets, on $D_3$ and $D_5$ for $R=1,2$ (160 circuits for the lower
+bound and 80 for sub-round equality; \mcfile{stim_columns} adds 6 $D_7$
+schedules with one CNOT-level interleaving).
+\mcc{multiround}{multiround_stim}
+
+\begin{remark}[realisability is what exactness needs]\label{rem:realise}
+The lower bound (a) needs only the propagation facts of
+Lemma~\ref{lem:propagation} and the determinism of the detectors, so it
+holds for every interleaving that satisfies the crossing condition of
+Assumption~\ref{as:rounds}; without that condition some $D_{t,j}$ are not
+deterministic and are not detectors at all.  Exactness needs a realisation
+of a minimum bad set by the same number of faults that no detector
+separates; part (b) provides it under sub-rounds.  When X- and Z-check
+gadgets interleave, a Z-check can see part of a realised error, so the
+proof of (b) does not apply; we know of no interleaving satisfying the
+crossing condition for which equality fails, and equality held in every
+case tested (\mcfile{multiround_stim}: whole-gadget orders that alternate
+check by check, random orders of whole gadgets, and CNOT-level
+interleavings satisfying the condition).  Declaring in
+addition the deterministic X-basis outcomes (comparisons of X-check ancilla
+outcomes of consecutive rounds, Z-check flag outcomes) as detectors does not
+change $\dcirc^X(R)$: part (a) uses only a subset of the detectors, and the
+faults constructed in part (b) are X-type and flip no X-basis measurement:
+the qubits measured in the X basis (X-check ancillas and Z-check flags) are
+only ever controls of CNOTs, an X error is never copied from the target of a
+CNOT onto its control, and an X error on such a qubit commutes with its
+measurement.  For a general
+composition theorem for repeated rounds see Beverland, Huang and
+Kliuchnikov~\cite[Thm.~VI.2]{BeverlandHuangKliuchnikov2024}; the direct
+argument above does not depend on it.
+\end{remark}

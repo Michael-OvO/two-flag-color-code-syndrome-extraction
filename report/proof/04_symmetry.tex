@@ -1,0 +1,313 @@
+\section{Symmetries and completeness of the placement space}\label{sec:symmetry}
+
+\subsection{Placements}
+
+\begin{definition}[windows, admissibility, canonical form]\label{def:admissible}
+The \emph{window} of a flag in a labelled placement $P$ is the set of
+positions strictly between its two events.  $P$ is \emph{admissible} if the
+window of each flag contains a data event $\mathtt D$.  $\swap(P)$ exchanges
+the letters $\mathtt1$ and $\mathtt2$; $P^{R}$ is $P$ read backwards;
+$\canon(P):=P$ if the first flag letter of $P$ is $\mathtt1$ and
+$\canon(P):=\swap(P)$ otherwise.  $\cP$ is the set of canonical admissible
+placements and $\cS:=\{(\pi,P):\pi\in S_8,\ P\in\cP\}$.  The \emph{gaps}
+of $P$ are the nine slots $0,\dots,8$, slot $g$ lying between the $(g-1)$-th
+and the $g$-th data event.  The \emph{gap pair} of a flag is the pair
+$(a,b)$ of the gaps of its two events.
+\end{definition}
+
+\begin{definition}[legacy space]\label{def:legacy}
+The \emph{legacy space} is the set of $714$ placements produced by the
+earlier C++ search (function \texttt{propagator\_double\_flag} of the legacy
+\texttt{flags.h}, now under \fpath{baseline/}), described here directly.
+Order gap pairs $(a,b)$, $a<b$, lexicographically.  (i) For each of the
+$\binom{36}{2}=630$ pairs $A<B$ of distinct gap pairs, flag~$\mathtt1$ gets
+the gap pair $A$ and flag~$\mathtt2$ the gap pair $B$, and inside every gap
+the flag events present are written in the order: start of $\mathtt1$, end
+of $\mathtt1$, start of $\mathtt2$, end of $\mathtt2$.  (ii) For each of the
+$\binom93=84$ chained pairs $A=(a,b)$, $B=(b,c)$, $a<b<c$, the same, except
+that in the shared gap $b$ the start of $\mathtt2$ is written before the end
+of $\mathtt1$ (the ``twist'').
+\end{definition}
+
+\begin{proposition}[placement census]\label{prop:census}
+There are $2970$ labelled placements; $1908$ are admissible and form $954$
+swap classes ($\wt\cP=954$); the other $1062$ form $531$ classes.  An
+admissible placement is determined by the ordered pair of gap pairs of its
+two flags together with the order of the flag events inside each shared
+gap.  The legacy space (Definition~\ref{def:legacy}) consists of $714$
+distinct elements of $\cP$.  Classify $P\in\cP$ by the number $s$ of gaps
+shared by the two flags and by the relation of the two windows as intervals
+of positions (disjoint, crossing or nested).  The legacy space contains all
+$378$ classes with $s=0$ ($126$ of each relation), all $168$ classes with
+$s=1$ in which the end gap of one flag is the start gap of the other ($84$
+disjoint, $84$ crossing), and the $168$ classes with $s=1$ sharing the first
+or the last gap whose windows cross; the $240$ missing classes are exactly
+the $168$ classes with $s=1$ sharing the first gap ($84$) or the last gap
+($84$) whose windows are nested, and the $72$ classes with $s=2$ ($36$
+nested, $36$ crossing).
+\end{proposition}
+\begin{proof}
+$\binom{12}{4}\cdot\binom42=495\cdot6=2970$.  A flag's window contains a
+data event iff its two events lie in different gaps, so an admissible flag
+is a gap pair $a<b$ ($36$ choices).  For an ordered pair of gap pairs
+sharing $s\in\{0,1,2\}$ gaps there are $2^{s}$ placements (the order of the
+two flags' events in each shared gap); the numbers of ordered pairs are
+$756$, $504$, $36$, giving $756+1008+144=1908$.  $\swap$ preserves
+admissibility and has no fixed point (it changes the first flag letter), so
+there are $954$ classes, $378$, $504$ and $72$ of them with $s=0,1,2$.  The
+legacy statements follow from Definition~\ref{def:legacy}: rule (i) never
+produces $s=2$ (the gap pairs are distinct); in a shared first gap it puts
+the start of $\mathtt1$ before the start of $\mathtt2$, and $A<B$ then
+forces the end of $\mathtt1$ before the end of $\mathtt2$, so the windows
+cross; in a shared last gap $A=(a,c)$, $B=(b,c)$ with $a<b$, and the end of
+$\mathtt1$ comes first, so the windows cross again; for chained pairs rule
+(i) gives disjoint windows and rule (ii) crossing ones.  The census of all
+classes by $(s,\text{shared gaps},\text{relation})$ and the comparison with
+the legacy list are finite computations.
+\end{proof}
+\mc{placement_census}
+
+\subsection{Time reversal and flag swap (Theorem T3)}
+
+Let $\omega\in S_8$, $\omega(g)=7-g$, and $\rev(\pi,P):=(\pi\circ\omega,P^R)$.
+Write $\bar E:=E+\one_8$ and $c(E):=\bar E$.
+
+\begin{lemma}[reversed columns]\label{lem:revcols}
+Let $\sigma_k$ and $\sigma'_k$ be the local columns of $S$ and $\rev(S)$.  Then
+$\sigma'_0=\sigma_0=(\one_8,0)$ and $\sigma'_k=\sigma_{12-k}+(\one_8,0)$ for
+$1\le k\le11$.
+\end{lemma}
+\begin{proof}
+The events of $\rev(S)$ are $\epsilon'_i=\epsilon_{11-i}$: the $g$-th data
+event of $P^R$ is the $(7-g)$-th data event of $P$, which touches
+$\pi(7-g)=(\pi\circ\omega)(g)$.  Let $\theta:=\sum_{i}\epsilon_i=(\one_8,0)$
+(each local index once, each flag twice).  Then
+$\sigma'_k=\sum_{i\ge k}\epsilon_{11-i}=\sum_{j\le 11-k}\epsilon_j=\theta+\sigma_{12-k}$
+with $\sigma_{12}:=0$; for $k=0$ this is $\theta=\sigma_0$.
+\end{proof}
+\mc{reversal}
+
+\begin{lemma}[complement]\label{lem:complement}
+(a) $\min(\kappa_{\rev S}(E),\kappa_{\rev S}(\bar E))=\min(\kappa_S(E),\kappa_S(\bar E))$ for all $E\in\F^8$.
+(b) $\key_b(\bar E)=\key_b(E)$ for every block $b$ of every code.
+\end{lemma}
+\begin{proof}
+(a) Let $\beta:[12]\to[12]$, $\beta(0)=0$, $\beta(k)=12-k$ for $k\ge1$, a
+bijection.  By Lemma~\ref{lem:revcols}, for $Y\subseteq[12]$,
+$\sigma'(\beta(Y))=\sigma(Y)+\wt{Y\setminus\{0\}}\,(\one_8,0)$, so
+$\wt{\beta(Y)}=\wt Y$, $\varphi'(\beta(Y))=\varphi(Y)$ and
+$\delta'(\beta(Y))\in\{\delta(Y),\overline{\delta(Y)}\}$.  Taking $Y$
+optimal for $\kappa_{\rev S}$ at $E$ via $\beta(Y)$ shows
+$\kappa_{\rev S}(E)\ge\min(\kappa_S(E),\kappa_S(\bar E))$; the same at $\bar E$
+gives $\min(\kappa_{\rev S}(E),\kappa_{\rev S}(\bar E))\ge\min(\kappa_S(E),\kappa_S(\bar E))$.
+Since $\rev$ is an involution on schedules ($\omega^2=\mathrm{id}$,
+$(P^R)^R=P$), the reverse inequality follows by symmetry.
+(b) $\iota_b(\one_8)=h_b$, and $\key(h_b)=(Hh_b,\wt{h_b})=(0,0)$ by
+Lemma~\ref{lem:code}(a),(b); use linearity.
+\end{proof}
+\noindent The check verifies (a) on all $2970$ labelled placements at
+$\pi=\mathrm{id}$.  By Theorem~T2(a) this covers every $(\pi,P)$: since
+$\Pi_{\pi\circ\omega}=\Pi_\pi\Pi_\omega$,
+$\kappa_{\rev(\pi,P)}=\kappa_{\rev(\mathrm{id},P)}\circ\Pi_\pi^{-1}$ and
+$\kappa_{\pi,P}=\kappa_{\mathrm{id},P}\circ\Pi_\pi^{-1}$, and $c$ commutes
+with $\Pi_\pi^{-1}$.
+\mc{reversal}
+
+\begin{thmT}{T3}[symmetries]\label{thm:T3}
+(a) \emph{Time reversal.} For every labelled placement $P$, every $\pi$, every
+code and every block $b$, the per-key minima agree:
+$K_b^{\rev S}=K_b^{S}$; hence $\wst(\rev S)=\wst(S)$.  The tables
+themselves differ in general: since $\rev(\mathrm{id},P)=(\omega,P^R)$,
+$\kappa_{\omega,P^R}\ne\kappa_{\mathrm{id},P}$ for $915$ of the $954$
+$P\in\cP$, and $\kappa_{\omega,P^R}=\kappa_{\mathrm{id},P}\circ c$ holds for
+none of them, so only the statement about minima over complementary pairs
+(Lemma~\ref{lem:complement}(a)) survives.
+(b) \emph{Flag swap.} $\kappa_{\pi,\swap P}=\kappa_{\pi,P}$ pointwise.
+(c) The map $\rho(\pi,P):=(\pi\circ\omega,\canon(P^R))$ is a fixed-point-free
+involution of $\cS$ preserving $\wst$; therefore the number of $d$-valid
+schedules in $\cS$ is even, and the valid set is a disjoint union of
+$\rho$-orbits of size~2.
+\end{thmT}
+\begin{proof}
+(a) For $s\in\cK$, the fibre $\{E:\key_b(E)=s\}$ is closed under
+$E\mapsto\bar E$ by Lemma~\ref{lem:complement}(b), so
+$K_b^S(s)=\min_{\key_b(E)=s}\min(\kappa_S(E),\kappa_S(\bar E))$, and likewise
+for $\rev S$; Lemma~\ref{lem:complement}(a) gives equality.  By
+Lemma~\ref{lem:perkey}, $\wst$ depends on $S$ only through the $K_b$.
+(b) Swapping the labels permutes the two flag coordinates of every column,
+which preserves $\delta(Y)$ and $\wt{\varphi(Y)}$.
+(c) $P^R$ is admissible iff $P$ is (windows are reversed), so $\rho$ maps
+$\cS$ to $\cS$; $\rho^2=\mathrm{id}$ because $\canon(\canon(Q)^R)=\canon(Q^R)$
+(the canonical form is swap invariant and reversal commutes with swap) and
+$\omega^2=\mathrm{id}$.  $\rho$ has no fixed point since $\pi\circ\omega\ne\pi$.
+It preserves $\wst$ by (a) and (b).
+\end{proof}
+\mcc{reversal}{flag_swap}
+
+In particular the counts of Theorem~T5 are $2\times397{,}440$,
+$2\times8{,}832$ and $2\times7{,}296$ reversal pairs.
+
+\subsection{Empty windows and the completeness of \texorpdfstring{$\cP$}{P} (Theorem T4)}
+
+In this subsection a schedule $S=(\pi,P)$ may have a placement $P$ with an
+empty window, or with a single flag (ten events), or no flag; the local
+columns, $\kappa_S$ and Lemma~\ref{lem:extended} are defined in the same way.
+For a flag $f$ of $S$, let $S\setminus f=(\pi,P\setminus f)$ be the schedule
+with the two events of $f$ deleted; the remaining flag keeps its label.  The
+local columns of $S$ are indexed by the positions of $P$; for a position $k$
+that is not an event of $f$, write $k^\ast$ for the corresponding position
+of $P\setminus f$.  Let the events of $f$ be at positions $a<b$, let $f'$
+denote the other flag (if $S$ has two flags), and put
+$\sigma:=\sigma_{b+1}$ ($\sigma:=0$ if $b=11$).  Since $\sigma_k$ contains
+both or neither of the events of $f$ when $k\le a$ or $k>b$,
+\begin{equation}\label{eq:outside}
+\sigma^S_k=\sigma^{S\setminus f}_{k^\ast}\ \text{with $f$-coordinate $0$}\qquad(k<a\text{ or }k>b).
+\end{equation}
+
+\begin{lemN}{A}[empty-window flags]\label{lem:A}
+Let $S=(\pi,P)$ be a schedule whose placement has one or two flags.  If the
+window of a flag $f$ contains no data event, then $\kappa_S=\kappa_{S\setminus
+f}$.  If both windows of $S$ are empty, then $\kappa_S=\kappa_{\mathrm{bare}}$,
+the table of the flag-free gadget with the same data order.
+\end{lemN}
+\begin{proof}
+Let $h\in\{0,1,2\}$ be the number of events of $f'$ in the window of $f$
+(if $S$ has a single flag, only the case $h=0$ occurs and $u_{f'}$ is
+absent).  In each case we compare the extended column families; ``$\le$''
+denotes $\kappa_S\le\kappa_{S\setminus f}$ and ``$\ge$'' the reverse.  A set
+$V\subseteq\cC^+(S)$ with $\Sigma V=(E,0)$ of minimum size $\kappa_S(E)$ is
+called \emph{minimal}.  Note that only columns at positions in $(a,b]$ and
+$u_f$ have a nonzero $f$-coordinate.
+
+\emph{Case $h=0$} ($b=a+1$).  Here $\sigma^S_a=\epsilon_a+\epsilon_b+\sigma=\sigma$
+and $\sigma^S_b=u_f+\sigma$, so by~\eqref{eq:outside}
+$\cC^+(S)=\cC^+(S\setminus f)\sqcup\{\sigma^S_a,\sigma^S_b,u_f\}$ (with $f$-coordinate
+$0$ on the first part).  ``$\le$'': every subset of $\cC^+(S\setminus f)$ is a
+subset of $\cC^+(S)$ with the same size and sum.  ``$\ge$'': let $V$ be minimal.
+The $f$-coordinate forces $\sigma^S_b\in V\iff u_f\in V$.  If both are in $V$,
+replace them by $\sigma_{b+1}$ (or remove both if $b=11$, or remove
+$\sigma_{b+1}$ too if it is already in $V$): the sum is unchanged and the size
+drops, contradicting minimality.  So $\sigma^S_b,u_f\notin V$.  If
+$\sigma^S_a\in V$, then $b<11$ (otherwise $\sigma^S_a=0$ could be removed), and
+$\sigma_{b+1}\notin V$ (otherwise both could be removed); replace $\sigma^S_a$ by
+$\sigma_{b+1}$, which has the same vector.  The result lies in
+$\cC^+(S\setminus f)$, so $\kappa_{S\setminus f}(E)\le\kappa_S(E)$.
+
+\emph{Case $h=1$} (one event of $f'$ at position $p$, $a<p<b=a+2$).  Here
+$\sigma^S_a=u_{f'}+\sigma$, $\sigma^S_p=u_{f'}+u_f+\sigma$, $\sigma^S_b=u_f+\sigma$, while
+$S\setminus f$ has the column $\sigma^{S\setminus f}_{p^\ast}=u_{f'}+\sigma$ in this
+range.  Hence $\cC^+(S)=\cC^+(S\setminus f)\sqcup\{\sigma^S_p,\sigma^S_b,u_f\}$, where
+$\sigma^{S\setminus f}_{p^\ast}$ is identified with $\sigma^S_a$.  ``$\le$'' as
+before.  ``$\ge$'': in a minimal $V$ an even number of
+$\sigma^S_p,\sigma^S_b,u_f$ occurs.  If $\{\sigma^S_b,u_f\}\subseteq V$: their sum
+is $\sigma_{b+1}$, and the replacement of the previous case contradicts
+minimality.  If $\{\sigma^S_p,u_f\}\subseteq V$: their sum is $u_{f'}+\sigma$, the
+vector of $\sigma^S_a$; replacing the pair by $\sigma^S_a$ (or removing
+$\sigma^S_a$ if present) contradicts minimality.  If
+$\{\sigma^S_p,\sigma^S_b\}\subseteq V$: their sum is $u_{f'}$; replacing the pair
+by $u_{f'}$ (or removing $u_{f'}$ if present) contradicts minimality.  Hence $V$
+avoids all three and lies in $\cC^+(S\setminus f)$.
+
+\emph{Case $h=2$} (both events of $f'$ at $p_1<p_2$ in the window, $b=a+3$).
+Then the window of $f'$ is empty as well.  Here
+$\sigma^S_a=\sigma$, $\sigma^S_{p_1}=u_f+\sigma$, $\sigma^S_{p_2}=u_{f'}+u_f+\sigma$,
+$\sigma^S_b=u_f+\sigma$, and all other columns of $S$ are, by~\eqref{eq:outside}
+applied to $f$ and to $f'$, the columns of the bare gadget with zero flag
+coordinates.  ``$\le$'' for the bare gadget: its columns are a subfamily.
+``$\ge$'': let $V$ be minimal and $V_w:=V\cap\{\sigma^S_a,\sigma^S_{p_1},\sigma^S_{p_2},\sigma^S_b,u_f,u_{f'}\}$.
+No other column has a nonzero $f$- or $f'$-coordinate, so $\Sigma V_w$ has zero
+flag part and equals $c\,\sigma$ with $c$ the number of window columns in
+$V_w$.  If $c$ is even, removing $V_w$ keeps the sum, so $V_w=\emptyset$ by
+minimality.  If $c$ is odd, replace $V_w$ by $\sigma_{b+1}$ (by nothing if
+$b=11$, and remove $\sigma_{b+1}$ if already present); since a single window
+column with zero flag part can only be $\sigma^S_a$, the size does not
+increase.  Hence $\kappa_{\mathrm{bare}}\le\kappa_S$, so
+$\kappa_S=\kappa_{\mathrm{bare}}$.  In $S\setminus f$ the two events of $f'$ are
+adjacent, so the case $h=0$ applied to $f'$ gives
+$\kappa_{S\setminus f}=\kappa_{\mathrm{bare}}=\kappa_S$.
+
+Finally, if both windows are empty, apply the first statement to $f$ and
+then to $f'$ in $S\setminus f$, whose window is still empty.
+\end{proof}
+\mc{lemma_a}
+
+\begin{lemN}{B}[adding a flag never lowers $\kappa$]\label{lem:B}
+For every schedule $S=(\pi,P)$ (with $P$ admissible or not, with one or two
+flags) and every flag $f$ of $S$: $\kappa_S\ge\kappa_{S\setminus f}$
+pointwise.  In particular $\kappa_S\ge\kappa_{\mathrm{bare}}$.  (The
+corresponding statement for the boundary-kernel toll $\tau_S$ of
+Section~\ref{sec:structure} follows by Corollary~\ref{cor:toll}.)
+\end{lemN}
+\begin{proof}
+Let $p$ forget the $f$-coordinate; $p$ is linear.  For $k\notin\{a,b\}$,
+$\sigma^S_k=\sum_{i\ge k}\epsilon_i$ is $\sigma^{S\setminus f}_{k^\ast}$ plus
+the events of $f$ at positions $\ge k$, whose vectors are $u_f$; hence
+$p(\sigma^S_k)=\sigma^{S\setminus f}_{k^\ast}$ (for $k<a$ or $k>b$ this is
+also~\eqref{eq:outside}).  Since
+$p(\epsilon_a)=p(\epsilon_b)=0$, $p(\sigma^S_a)=p(\sigma^S_{a+1})$ and
+$p(\sigma^S_b)=p(\sigma^S_{b+1})$, so each of $p(\sigma^S_a),p(\sigma^S_b)$ is a
+column of $S\setminus f$ (the one at the next position that is not an event
+of $f$) or $0$; moreover $p(u_f)=0$ and $p(u_{f'})=u_{f'}$.  Let
+$V\subseteq\cC^+(S)$ with $\Sigma V=(E,0)$ and $\wt V=\kappa_S(E)$.  Its image
+under $p$ is a multiset of elements of $\cC^+(S\setminus f)\cup\{0\}$ with sum
+$(E,0)$ and at most $\wt V$ elements; removing zeros and pairs of equal
+labels gives a subset of $\cC^+(S\setminus f)$ with the same sum.  Hence
+$\kappa_{S\setminus f}(E)\le\kappa_S(E)$.  Apply this once more for the second
+flag.
+\end{proof}
+\mc{lemma_b}
+
+\begin{proposition}[no-go for at most one flag]\label{prop:nogo}
+For $d\in\{5,7,9\}$, no weight-8 gadget with at most one flag (one syndrome
+ancilla, the flag coupled by two CNOTs anywhere among the eight data CNOTs,
+or no flag at all), with any data order $\pi$ and used on every weight-8
+check, preserves distance $d$: $\wst\le d-1$.
+\end{proposition}
+\begin{proof}
+Theorem~T1 holds verbatim for single-flag and flag-free gadgets (the
+decomposition does not depend on the number of private flags).  Taking
+$E_{b'}=0$ for all blocks but one gives the single-block bound
+$\wst(S)\le\min_b\min_E\bigl(\kappa_S(E)+\mu_d(\key_b(E)+\lgc)\bigr)$.  This
+bound is evaluated for all $45$ single-flag placements and the flag-free
+gadget and all $8!$ orders, using Theorem~T2(a): its maximum is $4,6,8$ for
+$d=5,7,9$.  (For $D_5$, $B=1$ and the bound is exact; the histogram of
+$\wst$ over these $46\cdot8!$ schedules is
+$\{2:172{,}800,\ 3:918{,}720,\ 4:763{,}200\}$.)  This reproduces, within our
+model, the no-go of Pato, Tansuwannont and
+Brown~\cite[App.~B]{Pato2024ConcatenatedSteane}.
+\end{proof}
+\mc{single_flag_nogo}
+
+\begin{thmT}{T4}[completeness]\label{thm:T4}
+Consider all weight-8 gadgets with one syndrome ancilla and two flags, each
+flag coupled by exactly two CNOTs, i.e.\ all pairs $(\pi,P)$ with $P$ any of
+the $2970$ labelled placements.  For $d\in\{5,7,9\}$:
+(a) if $P$ is inadmissible, $(\pi,P)$ is not $d$-valid;
+(b) $(\pi,P)$ and $(\pi,\swap P)$ have the same $\wst$;
+(c) hence the $d$-valid labelled schedules are exactly the pairs $(\pi,P)$
+with $P$ admissible and $(\pi,\canon P)$ $d$-valid, and $\cS$ contains one
+representative of each, $(\pi,\canon P)$.  Moreover, the legacy space
+($714$ placements, Definition~\ref{def:legacy}) misses $240$ classes of
+$\cP$, which carry $115{,}200$ $D_5$-valid schedules (on $40$ placements),
+$1{,}536$ $D_7$-valid schedules and $1{,}536$ $D_9$-valid schedules; the
+last two are the same $1{,}536$ schedules, on the same $16$ placements.
+\end{thmT}
+\begin{proof}
+(a) Some flag $f$ has an empty window; by Lemma~A,
+$\kappa_{\pi,P}=\kappa_{\pi,P\setminus f}$, a single-flag table (or the
+flag-free table if both windows are empty).  Theorem~T1 for the two-flag
+schedule $(\pi,P)$, with $E_{b'}=0$ for all blocks but one, gives the
+single-block bound
+$\wst(\pi,P)\le\min_b\min_E\bigl(\kappa_{\pi,P}(E)+\mu_d(\key_b(E)+\lgc)\bigr)$,
+whose right-hand side depends on the schedule only through its table.  It
+therefore equals the bound for the table $\kappa_{\pi,P\setminus f}$, which
+is at most $d-1$ by the computation in Proposition~\ref{prop:nogo}.
+(b) Theorem~T3(b).  (c) follows from (a), (b) and
+Proposition~\ref{prop:census}.  The legacy statements are a finite count on
+the valid lists of Theorem~T5.
+\end{proof}
+\mcline{\mcfile{placement_census}, \mcfile{lemma_a}, \mcfile{single_flag_nogo}, \mcfile{counts_crosscheck}}
+
+Lemma~B is not needed for (a) but explains the picture: tolls increase from
+the flag-free gadget to single-flag gadgets to two-flag gadgets
+(Corollary~\ref{cor:toll}).

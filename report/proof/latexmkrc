@@ -1,0 +1,5 @@
+# latexmk configuration for report/proof (read automatically by latexmk).
+# The bibliography is the shared file report/references.bib; make it visible
+# to bibtex also when an -outdir/-auxdir is used (bibtex then runs there).
+use Cwd qw(abs_path);
+ensure_path('BIBINPUTS', abs_path('..'));

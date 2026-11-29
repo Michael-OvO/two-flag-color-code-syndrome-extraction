@@ -1,0 +1,23 @@
+{
+ "distance": 9,
+ "shard": 1,
+ "nshards": 3,
+ "n_lines": 4864,
+ "slice_sha256": "f7863306d90bf1270584c03cafd27ac4d5f5612101417b69cb44e26c0ac9ffeb",
+ "n_valid_confirmed": 4864,
+ "all_valid": true,
+ "not_confirmed": [],
+ "certcheck_rc": 0,
+ "certcheck": {
+  "distance": 9,
+  "n": 4864,
+  "time_s": 159.145,
+  "threads": 18
+ },
+ "wall_time_s": 159.196,
+ "threads": 18,
+ "sources": {
+  "certcheck_sha256": "38f956044bed810b7869d37a55010e781aef96898b5df3134be5ba8936cf354e",
+  "generator_sha256": "2d77c8e43ef5b27cd0d5628bf6944745b166e0d1b30ecc6493586e1f0d24f8d7"
+ }
+}

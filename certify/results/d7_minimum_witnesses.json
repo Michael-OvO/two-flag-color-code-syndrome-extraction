@@ -1,0 +1,68 @@
+{
+ "distance": 7,
+ "wall_time_s": 97.592,
+ "generator_rc": 0,
+ "certcheck_rc": 0,
+ "witnesses_verified": 38447616,
+ "ok": true,
+ "min_weight_histogram_invalid": {
+  "3": 924216,
+  "4": 9490528,
+  "5": 22297824,
+  "6": 5735048
+ },
+ "n_valid": 17664,
+ "certcheck": {
+  "tool": "certcheck 1.0",
+  "distance": 7,
+  "ok": true,
+  "placements": 954,
+  "space": 38465280,
+  "lines": 38465280,
+  "witnesses_verified": 38447616,
+  "valid_claims": 17664,
+  "exhaustive_deferred": true,
+  "valid_exhaustively_verified": 0,
+  "valid_refuted": 0,
+  "malformed_or_bad_lines": 0,
+  "missing": 0,
+  "duplicated": 0,
+  "witness_size_histogram": {
+   "3": 924216,
+   "4": 9490528,
+   "5": 22297824,
+   "6": 5735048
+  },
+  "max_distinct_nonzero_columns": 0,
+  "stream_bytes": 1789862963,
+  "stream_sha256": "f3de33c46388b6810815a42bfb179d77948b7d5886bd2461c8fdc8ad04308f76",
+  "valid_list_sha256": "f28b3a49af42391ed734f110870bd8e2b6c030699c17e67391dadffc7ac6cd44",
+  "threads": 18,
+  "time_stream_s": 97.411,
+  "time_exhaustive_s": 0.004,
+  "time_total_s": 97.493,
+  "errors": []
+ },
+ "generator": {
+  "distance": 7,
+  "mode": "witness-stream",
+  "n_schedules": 38465280,
+  "n_valid": 17664,
+  "n_witnesses": 38447616,
+  "distinct_tables_per_placement_sum": 33717600,
+  "multiblock_pattern_witnesses": 11327438,
+  "internal_errors": 0,
+  "threads": 18,
+  "time_s": 97.141,
+  "witness_size_histogram": {
+   "3": 924216,
+   "4": 9490528,
+   "5": 22297824,
+   "6": 5735048
+  }
+ },
+ "sources": {
+  "certcheck_sha256": "389f860ac25cba13a967032b6379080f33b03ffb38da3115449ba509e236f78d",
+  "generator_sha256": "2d77c8e43ef5b27cd0d5628bf6944745b166e0d1b30ecc6493586e1f0d24f8d7"
+ }
+}

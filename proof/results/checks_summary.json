@@ -1,0 +1,2136 @@
+{
+ "generated_utc": "2026-11-29T12:11:00+00:00",
+ "python": "3.11.15",
+ "platform": "macOS-27.0.1-arm64-arm-64bit",
+ "n_scripts": 36,
+ "n_pass": 36,
+ "n_subchecks": 310,
+ "all_pass": true,
+ "wall_s": 139.71,
+ "checks": {
+  "boundary_kernel": {
+   "name": "boundary_kernel",
+   "pass": true,
+   "n_checks": 5,
+   "checks": [
+    {
+     "label": "bare gadget: kappa = q_pi = |boundary(pi^-1 E)|",
+     "pass": true,
+     "detail": "pi = id and 20 random pi"
+    },
+    {
+     "label": "data map has rank 8, kernel dimension 4 (all 954 placements)",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "sum_Y sigma = sum_i c_i e_i with c = prefix parity of Y, Y = boundary(c)",
+     "pass": true,
+     "detail": "7632 random Y, 0 failures"
+    },
+    {
+     "label": "kernel formula (min over 16 flag assignments) == kappa, all 954 placements",
+     "pass": true,
+     "detail": "0 failures"
+    },
+    {
+     "label": "tau_S = kappa_S - q_pi >= 0, all 954 placements",
+     "pass": true,
+     "detail": ""
+    }
+   ],
+   "info": {
+    "distribution of max_E tau_S over the 954 placements": {
+     "0": 44,
+     "1": 421,
+     "2": 489
+    }
+   },
+   "elapsed_s": 0.15,
+   "returncode": 0,
+   "wall_s": 0.21
+  },
+  "cb_contrast": {
+   "name": "cb_contrast",
+   "pass": true,
+   "n_checks": 3,
+   "checks": [
+    {
+     "label": "no two-flag gadget is a CB 2-flag circuit",
+     "pass": true,
+     "detail": "2970 labelled strings: 2358 fail with one fault, 612 with two, 0 satisfy CB Def. 6"
+    },
+    {
+     "label": "counts consistent with the literature-review enumeration (2358 at v=1, 612 at v=2)",
+     "pass": true,
+     "detail": "v1=2358 v2=612"
+    },
+    {
+     "label": "v=2 violations: hook+flag-measurement in 512, hook+hook in 610 (both 510, only the first 2, only the second 100)",
+     "pass": true,
+     "detail": "{'hook+hook': 610, 'flag+hook': 512}; {'flag+hook+hook+hook': 510, 'hook+hook': 100, 'flag+hook': 2}"
+    }
+   ],
+   "info": {
+    "fail_v1": 2358,
+    "fail_v2_by_type_present": {
+     "hook+hook": 610,
+     "flag+hook": 512
+    },
+    "fail_v2_by_type_combination": {
+     "flag+hook+hook+hook": 510,
+     "hook+hook": 100,
+     "flag+hook": 2
+    }
+   },
+   "elapsed_s": 0.01,
+   "returncode": 0,
+   "wall_s": 0.08
+  },
+  "certificate_summary": {
+   "name": "certificate_summary",
+   "pass": true,
+   "n_checks": 25,
+   "checks": [
+    {
+     "label": "D5: coverage, verified witnesses, exhaustive valid claims, count 794,880",
+     "pass": true,
+     "detail": "valid 794880, invalid 37670400, witnesses 37670400, exhaustive 794880"
+    },
+    {
+     "label": "D5: witnesses have < 5 faults; histogram sums to the invalid count",
+     "pass": true,
+     "detail": "{2: 740328, 3: 5423640, 4: 31506432}"
+    },
+    {
+     "label": "D5: valid list has 794,880 sorted distinct lines with the recorded SHA-256",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "D5: certified list == twoflag result list used by the other checks",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "D7: coverage, verified witnesses, exhaustive valid claims, count 17,664",
+     "pass": true,
+     "detail": "valid 17664, invalid 38447616, witnesses 38447616, exhaustive 17664"
+    },
+    {
+     "label": "D7: witnesses have < 7 faults; histogram sums to the invalid count",
+     "pass": true,
+     "detail": "{4: 196312, 5: 2297672, 6: 35953632}"
+    },
+    {
+     "label": "D7: valid list has 17,664 sorted distinct lines with the recorded SHA-256",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "D7: certified list == twoflag result list used by the other checks",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "D9: coverage, verified witnesses, exhaustive valid claims, count 14,592",
+     "pass": true,
+     "detail": "valid 14592, invalid 38450688, witnesses 38450688, exhaustive 14592"
+    },
+    {
+     "label": "D9: witnesses have < 9 faults; histogram sums to the invalid count",
+     "pass": true,
+     "detail": "{6: 196312, 7: 2297672, 8: 35956704}"
+    },
+    {
+     "label": "D9: valid list has 14,592 sorted distinct lines with the recorded SHA-256",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "D9: certified list == twoflag result list used by the other checks",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "certificate produced by the checker source on disk (SHA-256 of certify/certcheck.cpp)",
+     "pass": true,
+     "detail": "summary 38f956044bed..., disk 38f956044bed..."
+    },
+    {
+     "label": "certificate produced by the generator source on disk (SHA-256 of twoflag/cpp/twoflag.cpp)",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "checker supports (certify/certcheck.cpp) == SUPPORTS of the text (D5, D7, D9)",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "checker gadget semantics: weight-4 = d0 F d1 d2 F d3; g-th D -> local index pi[g]",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "all stages ran on the current sources (summary flags)",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "certified lists nested: D9-valid <= D7-valid <= D5-valid",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "invalid(D9) - invalid(D7) = |D7-valid minus D9-valid| = 3,072",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "D5: minimum-witness histogram covers the invalid schedules, all of size < 5",
+     "pass": true,
+     "detail": "{2: 1670400, 3: 13962240, 4: 22037760}"
+    },
+    {
+     "label": "D7: minimum-witness histogram covers the invalid schedules, all of size < 7",
+     "pass": true,
+     "detail": "{3: 924216, 4: 9490528, 5: 22297824, 6: 5735048}"
+    },
+    {
+     "label": "every \\certref path cited in report/proof/*.tex has a generated value",
+     "pass": true,
+     "detail": "43 cited; undefined: []"
+    },
+    {
+     "label": "report/proof/certvalues.tex is up to date (== proof/make_certvalues.py output)",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "twoflag_stim exact circuit distances, d7valid_at7: {7: 17664} in experiments A+AX+B2+B3",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "twoflag_stim exact circuit distances, d7valid_at9: {9: 14592, 8: 3072} in experiments A+AX+B2+B3",
+     "pass": true,
+     "detail": ""
+    }
+   ],
+   "info": {
+    "summary generated": "2026-11-29T06:43:33-0500",
+    "certcheck.cpp SHA-256 (disk)": "38f956044bed810b7869d37a55010e781aef96898b5df3134be5ba8936cf354e",
+    "twoflag.cpp SHA-256 (disk)": "2d77c8e43ef5b27cd0d5628bf6944745b166e0d1b30ecc6493586e1f0d24f8d7",
+    "recorded git head / uncommitted certify or twoflag changes": [
+     "a9eb9f066003e0f4a4b064cc8444622c0b01fc3a",
+     true
+    ],
+    "D9 witness histogram minus the D7 histogram shifted by 2": {
+     "6": 0,
+     "7": 0,
+     "8": 3072
+    },
+    "D5: supplementary minimum witnesses verified by the current checker source": false,
+    "D7: supplementary minimum witnesses verified by the current checker source": false
+   },
+   "elapsed_s": 2.24,
+   "returncode": 0,
+   "wall_s": 2.54
+  },
+  "certificates": {
+   "name": "certificates",
+   "pass": true,
+   "n_checks": 5,
+   "checks": [
+    {
+     "label": "D5: explicit bad sets of invalid schedules verified by XOR",
+     "pass": true,
+     "detail": "300 witnesses, sizes {2: 8, 3: 102, 4: 190}, 0 failures"
+    },
+    {
+     "label": "D7: explicit bad sets of invalid schedules verified by XOR",
+     "pass": true,
+     "detail": "60 witnesses, sizes {3: 1, 4: 20, 5: 31, 6: 8}, 0 failures"
+    },
+    {
+     "label": "D9: explicit bad sets of invalid schedules verified by XOR",
+     "pass": true,
+     "detail": "15 witnesses, sizes {3: 1, 5: 4, 6: 8, 7: 2}, 0 failures"
+    },
+    {
+     "label": "D5: valid schedules have no bad set below d (independent MITM)",
+     "pass": true,
+     "detail": "100 schedules, 0 failures"
+    },
+    {
+     "label": "D7: valid schedules have no bad set below d (independent MITM)",
+     "pass": true,
+     "detail": "10 schedules, 0 failures"
+    }
+   ],
+   "info": {},
+   "elapsed_s": 7.04,
+   "returncode": 0,
+   "wall_s": 7.11
+  },
+  "coarse_flags": {
+   "name": "coarse_flags",
+   "pass": true,
+   "n_checks": 2,
+   "checks": [
+    {
+     "label": "D5: some valid schedule defeats every coarse-flag decoder",
+     "pass": true,
+     "detail": "203/300 sampled valid schedules have a coarse collision (t=2); example ('1DDDDD2DDD12', '45027316')"
+    },
+    {
+     "label": "D7: some valid schedule defeats every coarse-flag decoder",
+     "pass": true,
+     "detail": "10/12 sampled valid schedules have a coarse collision (t=3); example ('D1DD2DDD1D2D', '14520367')"
+    }
+   ],
+   "info": {
+    "D5_sampled_valid": 300,
+    "D5_with_coarse_collision": 203,
+    "D5_example": [
+     "1DDDDD2DDD12",
+     "45027316"
+    ],
+    "D7_sampled_valid": 12,
+    "D7_with_coarse_collision": 10,
+    "D7_example": [
+     "D1DD2DDD1D2D",
+     "14520367"
+    ]
+   },
+   "elapsed_s": 1.95,
+   "returncode": 0,
+   "wall_s": 2.02
+  },
+  "code_properties": {
+   "name": "code_properties",
+   "pass": true,
+   "n_checks": 31,
+   "checks": [
+    {
+     "label": "D3 sizes",
+     "pass": true,
+     "detail": "n=7 r=3 #w8=0"
+    },
+    {
+     "label": "D3 even overlaps (commutation)",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "D3 check weights in {4,8}",
+     "pass": true,
+     "detail": "weights=[4]"
+    },
+    {
+     "label": "D3 n odd",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "D3 full row rank, k=1",
+     "pass": true,
+     "detail": "rank=3"
+    },
+    {
+     "label": "D3 every qubit checked",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "D3 exact distance",
+     "pass": true,
+     "detail": "distance=3"
+    },
+    {
+     "label": "D5 sizes",
+     "pass": true,
+     "detail": "n=17 r=8 #w8=1"
+    },
+    {
+     "label": "D5 even overlaps (commutation)",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "D5 check weights in {4,8}",
+     "pass": true,
+     "detail": "weights=[4, 8]"
+    },
+    {
+     "label": "D5 n odd",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "D5 full row rank, k=1",
+     "pass": true,
+     "detail": "rank=8"
+    },
+    {
+     "label": "D5 every qubit checked",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "D5 exact distance",
+     "pass": true,
+     "detail": "distance=5"
+    },
+    {
+     "label": "D5 local labelling of the weight-8 checks is translation-consistent",
+     "pass": true,
+     "detail": "[]"
+    },
+    {
+     "label": "D7 sizes",
+     "pass": true,
+     "detail": "n=31 r=15 #w8=3"
+    },
+    {
+     "label": "D7 even overlaps (commutation)",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "D7 check weights in {4,8}",
+     "pass": true,
+     "detail": "weights=[4, 8]"
+    },
+    {
+     "label": "D7 n odd",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "D7 full row rank, k=1",
+     "pass": true,
+     "detail": "rank=15"
+    },
+    {
+     "label": "D7 every qubit checked",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "D7 exact distance",
+     "pass": true,
+     "detail": "distance=7"
+    },
+    {
+     "label": "D7 local labelling of the weight-8 checks is translation-consistent",
+     "pass": true,
+     "detail": "[]"
+    },
+    {
+     "label": "D9 sizes",
+     "pass": true,
+     "detail": "n=49 r=24 #w8=6"
+    },
+    {
+     "label": "D9 even overlaps (commutation)",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "D9 check weights in {4,8}",
+     "pass": true,
+     "detail": "weights=[4, 8]"
+    },
+    {
+     "label": "D9 n odd",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "D9 full row rank, k=1",
+     "pass": true,
+     "detail": "rank=24"
+    },
+    {
+     "label": "D9 every qubit checked",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "D9 exact distance",
+     "pass": true,
+     "detail": "distance=9"
+    },
+    {
+     "label": "D9 local labelling of the weight-8 checks is translation-consistent",
+     "pass": true,
+     "detail": "[]"
+    }
+   ],
+   "info": {
+    "D3_weight8_rows": [],
+    "D5_weight8_rows": [
+     7
+    ],
+    "D7_weight8_rows": [
+     2,
+     4,
+     6
+    ],
+    "D9_weight8_rows": [
+     2,
+     4,
+     6,
+     12,
+     13,
+     14
+    ]
+   },
+   "elapsed_s": 0.02,
+   "returncode": 0,
+   "wall_s": 0.08
+  },
+  "counts_crosscheck": {
+   "name": "counts_crosscheck",
+   "pass": true,
+   "n_checks": 11,
+   "checks": [
+    {
+     "label": "D5: 794,880 valid (679,680 legacy; 115,200 on 40 new placements)",
+     "pass": true,
+     "detail": "794880, 679680, 115200 on 40"
+    },
+    {
+     "label": "D7: 17,664 valid (16,128 legacy; 1,536 on 16 new placements)",
+     "pass": true,
+     "detail": "17664, 16128, 1536 on 16"
+    },
+    {
+     "label": "D9: 14,592 valid (13,056 legacy; 1,536 on 16 new placements)",
+     "pass": true,
+     "detail": "14592, 13056, 1536 on 16"
+    },
+    {
+     "label": "nesting D9 <= D7 <= D5",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "3,072 schedules D7-valid but D9-invalid",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "the 1,536 non-legacy D7-valid schedules are exactly the non-legacy D9-valid ones (same 16 placements)",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "D5 recount: 794,880 valid",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "D5 legacy histogram equals C4",
+     "pass": true,
+     "detail": "{2: 1209600, 3: 10198080, 4: 16701120, 5: 679680}"
+    },
+    {
+     "label": "D5 recount: exact set equality with the results file",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "D7: every listed valid schedule has w* = 7",
+     "pass": true,
+     "detail": "17664 schedules, 12336 distinct tables, 0 failures"
+    },
+    {
+     "label": "D7: sampled D5-valid schedules outside the D7 list have w* < 7",
+     "pass": true,
+     "detail": "3000 schedules, histogram {5: 1079, 6: 1921}"
+    }
+   ],
+   "info": {
+    "D5 histogram of w* over 954 x 8!": {
+     "2": 1670400,
+     "3": 13962240,
+     "4": 22037760,
+     "5": 794880
+    }
+   },
+   "elapsed_s": 40.05,
+   "returncode": 0,
+   "wall_s": 40.31
+  },
+  "counts_d9": {
+   "name": "counts_d9",
+   "pass": true,
+   "n_checks": 2,
+   "checks": [
+    {
+     "label": "D9: every listed valid schedule has w* = 9",
+     "pass": true,
+     "detail": "14592 schedules, 10048 distinct tables, 0 failures"
+    },
+    {
+     "label": "D9: the 3,072 D7-valid, D9-invalid schedules have w* = 8",
+     "pass": true,
+     "detail": "{8: 3072}"
+    }
+   ],
+   "info": {},
+   "elapsed_s": 100.75,
+   "returncode": 0,
+   "wall_s": 100.81
+  },
+  "d3_base": {
+   "name": "d3_base",
+   "pass": true,
+   "n_checks": 9,
+   "checks": [
+    {
+     "label": "D3 has no weight-8 checks",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "mu_3(0,1) = 3",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "reduction theorem: w* = 3",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "independent MITM over all columns: w* = 3",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "physical one-round circuit, full Pauli faults (XZ): D = 3",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "physical one-round circuit, full Pauli faults (ZX): D = 3",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "bare weight-4 gadgets: w* = 2",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "witness {sigma_(0,2), data q4}: X on {2,3,4}, zero syndrome, odd weight, no flags",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "no single column of the bare-gadget model is bad (so w* = 2 exactly)",
+     "pass": true,
+     "detail": "[]"
+    }
+   ],
+   "info": {},
+   "elapsed_s": 0.01,
+   "returncode": 0,
+   "wall_s": 0.07
+  },
+  "d5_local": {
+   "name": "d5_local",
+   "pass": true,
+   "n_checks": 4,
+   "checks": [
+    {
+     "label": "danger profile {1:10, 2:52, 3:116, 4:76, 5:2}, eta_5 = 5 exactly at E = 0 and E = 1_8",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "local criterion == reduction-theorem verdict",
+     "pass": true,
+     "detail": "1300 schedules, 0 mismatches"
+    },
+    {
+     "label": "shell coverage 75.71 / 91.07 / 97.54 / 100 %",
+     "pass": true,
+     "detail": "{1: 75.71, 2: 91.07, 3: 97.54, 4: 100.0}"
+    },
+    {
+     "label": "every D5-valid schedule is tight on 10..23 patterns (E = 0 included), mean 15.147",
+     "pass": true,
+     "detail": "(10, 15.147, 23)"
+    }
+   ],
+   "info": {
+    "danger profile #{E : eta_5(E) = v}": {
+     "1": 10,
+     "2": 52,
+     "3": 116,
+     "4": 76,
+     "5": 2
+    },
+    "exact mean % of shell {eta_5 = v} covered by the bare toll (over all 8! orders)": {
+     "1": 75.71,
+     "2": 91.07,
+     "3": 97.54,
+     "4": 100.0
+    },
+    "tight patterns per D5-valid schedule, all 794,880 (min, mean, max)": [
+     10,
+     15.147,
+     23
+    ]
+   },
+   "elapsed_s": 3.29,
+   "returncode": 0,
+   "wall_s": 3.38
+  },
+  "dominance": {
+   "name": "dominance",
+   "pass": true,
+   "n_checks": 5,
+   "checks": [
+    {
+     "label": "D5: zeroing a dominated component never increases the objective",
+     "pass": true,
+     "detail": "9307 dominated tuples tested, 0 violations"
+    },
+    {
+     "label": "D7: zeroing a dominated component never increases the objective",
+     "pass": true,
+     "detail": "14940 dominated tuples tested, 0 violations"
+    },
+    {
+     "label": "D9: zeroing a dominated component never increases the objective",
+     "pass": true,
+     "detail": "7523 dominated tuples tested, 0 violations"
+    },
+    {
+     "label": "D5: verdict with pruning == without",
+     "pass": true,
+     "detail": "300 schedules, 0 mismatches"
+    },
+    {
+     "label": "D7: verdict with pruning == without",
+     "pass": true,
+     "detail": "60 schedules, 0 mismatches"
+    }
+   ],
+   "info": {},
+   "elapsed_s": 3.63,
+   "returncode": 0,
+   "wall_s": 3.71
+  },
+  "duality": {
+   "name": "duality",
+   "pass": true,
+   "n_checks": 6,
+   "checks": [
+    {
+     "label": "D5 index-level identity (same order and reversed)",
+     "pass": true,
+     "detail": "12 schedules x 2 variants, 0 mismatching ancilla-Z columns"
+    },
+    {
+     "label": "D5 w*_Z == w*_X (same order and reversed Z gadgets)",
+     "pass": true,
+     "detail": "24 comparisons, 0 mismatches"
+    },
+    {
+     "label": "D5: column-key multiset unchanged by reversing the weight-8 gadgets / all gadgets",
+     "pass": true,
+     "detail": "200 schedules, 0 / 0 mismatches"
+    },
+    {
+     "label": "D7: column-key multiset unchanged by reversing the weight-8 gadgets / all gadgets",
+     "pass": true,
+     "detail": "200 schedules, 0 / 0 mismatches"
+    },
+    {
+     "label": "D7 1D2DDDDDD2D1 32056417 reversed Z gadgets: identity and w*_Z == w*_X",
+     "pass": true,
+     "detail": "w*_X=6 w*_Z=6 index mismatches=0"
+    },
+    {
+     "label": "D7 1DDD2D1DDDD2 06752314 reversed Z gadgets: identity and w*_Z == w*_X",
+     "pass": true,
+     "detail": "w*_X=7 w*_Z=7 index mismatches=0"
+    }
+   ],
+   "info": {},
+   "elapsed_s": 1.52,
+   "returncode": 0,
+   "wall_s": 1.62
+  },
+  "extended_columns": {
+   "name": "extended_columns",
+   "pass": true,
+   "n_checks": 5,
+   "checks": [
+    {
+     "label": "extended-family minimum = kappa, all 2970 labelled placements, pi = id",
+     "pass": true,
+     "detail": "2970 placements, 0 mismatches"
+    },
+    {
+     "label": "zero flag sum: unit columns = residual flags of the location columns",
+     "pass": true,
+     "detail": "0 violations"
+    },
+    {
+     "label": "extended-family minimum = kappa, random (P, pi)",
+     "pass": true,
+     "detail": "400 samples, 0 mismatches"
+    },
+    {
+     "label": "extended-family minimum = kappa, 45 single-flag strings and the bare gadget",
+     "pass": true,
+     "detail": "45 single-flag strings, 0 mismatches"
+    },
+    {
+     "label": "extended-family minimum = kappa_4 (weight-4 gadget)",
+     "pass": true,
+     "detail": "table [0, 2, 2, 3, 2, 4, 2, 2, 1, 3, 3, 3, 2, 3, 1, 1]"
+    }
+   ],
+   "info": {},
+   "elapsed_s": 0.53,
+   "returncode": 0,
+   "wall_s": 0.6
+  },
+  "fault_mapping": {
+   "name": "fault_mapping",
+   "pass": true,
+   "n_checks": 30,
+   "checks": [
+    {
+     "label": "D3 XZ single faults map to columns",
+     "pass": true,
+     "detail": "609 single faults; X-sector misses 0, Z-sector misses 0"
+    },
+    {
+     "label": "D3 XZ realisability (time0)",
+     "pass": true,
+     "detail": "28 columns, 0 wrong effects, 0 shared locations"
+    },
+    {
+     "label": "D3 XZ realisability (zcnot)",
+     "pass": true,
+     "detail": "28 columns, 0 wrong effects, 0 shared locations"
+    },
+    {
+     "label": "D3 ZX zrev single faults map to columns",
+     "pass": true,
+     "detail": "609 single faults; X-sector misses 0, Z-sector misses 0"
+    },
+    {
+     "label": "D3 ZX zrev realisability (time0)",
+     "pass": true,
+     "detail": "28 columns, 0 wrong effects, 0 shared locations"
+    },
+    {
+     "label": "D3 ZX zrev realisability (zcnot)",
+     "pass": true,
+     "detail": "28 columns, 0 wrong effects, 0 shared locations"
+    },
+    {
+     "label": "D5 #0 12DDDDD12DDD 06724513 single faults map to columns",
+     "pass": true,
+     "detail": "1807 single faults; X-sector misses 0, Z-sector misses 0"
+    },
+    {
+     "label": "D5 #0 12DDDDD12DDD 06724513 realisability (time0)",
+     "pass": true,
+     "detail": "80 columns, 0 wrong effects, 0 shared locations"
+    },
+    {
+     "label": "D5 #0 12DDDDD12DDD 06724513 realisability (zcnot)",
+     "pass": true,
+     "detail": "80 columns, 0 wrong effects, 0 shared locations"
+    },
+    {
+     "label": "D5 #1 1DDDDD2D12DD 32567041 single faults map to columns",
+     "pass": true,
+     "detail": "1807 single faults; X-sector misses 0, Z-sector misses 0"
+    },
+    {
+     "label": "D5 #1 1DDDDD2D12DD 32567041 realisability (time0)",
+     "pass": true,
+     "detail": "80 columns, 0 wrong effects, 0 shared locations"
+    },
+    {
+     "label": "D5 #1 1DDDDD2D12DD 32567041 realisability (zcnot)",
+     "pass": true,
+     "detail": "80 columns, 0 wrong effects, 0 shared locations"
+    },
+    {
+     "label": "D5 #2 D1DD1DD2D2DD 63451702 single faults map to columns",
+     "pass": true,
+     "detail": "1807 single faults; X-sector misses 0, Z-sector misses 0"
+    },
+    {
+     "label": "D5 #2 D1DD1DD2D2DD 63451702 realisability (time0)",
+     "pass": true,
+     "detail": "80 columns, 0 wrong effects, 0 shared locations"
+    },
+    {
+     "label": "D5 #2 D1DD1DD2D2DD 63451702 realisability (zcnot)",
+     "pass": true,
+     "detail": "80 columns, 0 wrong effects, 0 shared locations"
+    },
+    {
+     "label": "D5 #3 DDD1D2D1DDD2 75142630 single faults map to columns",
+     "pass": true,
+     "detail": "1807 single faults; X-sector misses 0, Z-sector misses 0"
+    },
+    {
+     "label": "D5 #3 DDD1D2D1DDD2 75142630 realisability (time0)",
+     "pass": true,
+     "detail": "80 columns, 0 wrong effects, 0 shared locations"
+    },
+    {
+     "label": "D5 #3 DDD1D2D1DDD2 75142630 realisability (zcnot)",
+     "pass": true,
+     "detail": "80 columns, 0 wrong effects, 0 shared locations"
+    },
+    {
+     "label": "D5 #4 DDDDD12DDD12 40126375 single faults map to columns",
+     "pass": true,
+     "detail": "1807 single faults; X-sector misses 0, Z-sector misses 0"
+    },
+    {
+     "label": "D5 #4 DDDDD12DDD12 40126375 realisability (time0)",
+     "pass": true,
+     "detail": "80 columns, 0 wrong effects, 0 shared locations"
+    },
+    {
+     "label": "D5 #4 DDDDD12DDD12 40126375 realisability (zcnot)",
+     "pass": true,
+     "detail": "80 columns, 0 wrong effects, 0 shared locations"
+    },
+    {
+     "label": "D5 #5 D1D2DDDDD2D1 35240617 single faults map to columns",
+     "pass": true,
+     "detail": "1807 single faults; X-sector misses 0, Z-sector misses 0"
+    },
+    {
+     "label": "D5 #5 D1D2DDDDD2D1 35240617 realisability (time0)",
+     "pass": true,
+     "detail": "80 columns, 0 wrong effects, 0 shared locations"
+    },
+    {
+     "label": "D5 #5 D1D2DDDDD2D1 35240617 realisability (zcnot)",
+     "pass": true,
+     "detail": "80 columns, 0 wrong effects, 0 shared locations"
+    },
+    {
+     "label": "D7 #0 1DD2D1D2DDDD 65274130 single faults map to columns",
+     "pass": true,
+     "detail": "3597 single faults; X-sector misses 0, Z-sector misses 0"
+    },
+    {
+     "label": "D7 #0 1DD2D1D2DDDD 65274130 realisability (time0)",
+     "pass": true,
+     "detail": "157 columns, 0 wrong effects, 0 shared locations"
+    },
+    {
+     "label": "D7 #0 1DD2D1D2DDDD 65274130 realisability (zcnot)",
+     "pass": true,
+     "detail": "157 columns, 0 wrong effects, 0 shared locations"
+    },
+    {
+     "label": "D7 #1 DDD1DD2DD1D2 67453102 single faults map to columns",
+     "pass": true,
+     "detail": "3597 single faults; X-sector misses 0, Z-sector misses 0"
+    },
+    {
+     "label": "D7 #1 DDD1DD2DD1D2 67453102 realisability (time0)",
+     "pass": true,
+     "detail": "157 columns, 0 wrong effects, 0 shared locations"
+    },
+    {
+     "label": "D7 #1 DDD1DD2DD1D2 67453102 realisability (zcnot)",
+     "pass": true,
+     "detail": "157 columns, 0 wrong effects, 0 shared locations"
+    }
+   ],
+   "info": {},
+   "elapsed_s": 0.22,
+   "returncode": 0,
+   "wall_s": 0.29
+  },
+  "flag_swap": {
+   "name": "flag_swap",
+   "pass": true,
+   "n_checks": 6,
+   "checks": [
+    {
+     "label": "columns of swap(P) = columns of P with flag bits exchanged",
+     "pass": true,
+     "detail": "2970 strings, 0 failures"
+    },
+    {
+     "label": "kappa_{id,swap P} == kappa_{id,P} pointwise",
+     "pass": true,
+     "detail": "2970 strings, 0 failures"
+    },
+    {
+     "label": "kappa_{pi,swap P} == kappa_{pi,P} pointwise (random pi)",
+     "pass": true,
+     "detail": "0 failures"
+    },
+    {
+     "label": "swap is a fixed-point-free involution",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "swap preserves admissibility",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "1908 admissible strings form 954 swap classes of size 2",
+     "pass": true,
+     "detail": "1908 admissible, 954 classes"
+    }
+   ],
+   "info": {},
+   "elapsed_s": 0.36,
+   "returncode": 0,
+   "wall_s": 0.42
+  },
+  "gadget_noiseless": {
+   "name": "gadget_noiseless",
+   "pass": true,
+   "n_checks": 4,
+   "checks": [
+    {
+     "label": "X-check gadgets equal bare fan-out (flags untouched)",
+     "pass": true,
+     "detail": "2971 event strings, 0 mismatches"
+    },
+    {
+     "label": "Z-check (dual) gadgets equal bare fan-in (flags untouched)",
+     "pass": true,
+     "detail": "2971 event strings, 0 mismatches"
+    },
+    {
+     "label": "back-propagated ancilla X equals X_a X(S)",
+     "pass": true,
+     "detail": "X_a -> +XXXXXXXXX__"
+    },
+    {
+     "label": "flag Z unchanged",
+     "pass": true,
+     "detail": "Z_f -> +_________Z_"
+    }
+   ],
+   "info": {},
+   "elapsed_s": 12.58,
+   "returncode": 0,
+   "wall_s": 12.65
+  },
+  "lemma_a": {
+   "name": "lemma_a",
+   "pass": true,
+   "n_checks": 5,
+   "checks": [
+    {
+     "label": "kappa_S == kappa_(S - f), all inadmissible strings",
+     "pass": true,
+     "detail": "1188 cases, 0 failures"
+    },
+    {
+     "label": "same with a random pi",
+     "pass": true,
+     "detail": "0 failures"
+    },
+    {
+     "label": "both windows empty: kappa_S == kappa_bare",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "column-multiset identities for h = 0, 1, 2",
+     "pass": true,
+     "detail": "0 failures"
+    },
+    {
+     "label": "9 adjacent single-flag strings reduce to the bare gadget",
+     "pass": true,
+     "detail": ""
+    }
+   ],
+   "info": {
+    "empty-window (string, flag) pairs by h": {
+     "0": 990,
+     "1": 180,
+     "2": 18
+    }
+   },
+   "elapsed_s": 0.17,
+   "returncode": 0,
+   "wall_s": 0.23
+  },
+  "lemma_b": {
+   "name": "lemma_b",
+   "pass": true,
+   "n_checks": 4,
+   "checks": [
+    {
+     "label": "kappa_S >= kappa_(S - f), all 2970 strings, both flags",
+     "pass": true,
+     "detail": "5940 cases, 0 failures"
+    },
+    {
+     "label": "projection: cols(S) -> cols(S - f) + two vectors in cols(S - f) or 0",
+     "pass": true,
+     "detail": "0 failures"
+    },
+    {
+     "label": "kappa_S >= kappa_bare, all 2970 strings",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "single-flag kappa >= kappa_bare, all 45 strings",
+     "pass": true,
+     "detail": ""
+    }
+   ],
+   "info": {},
+   "elapsed_s": 0.32,
+   "returncode": 0,
+   "wall_s": 0.38
+  },
+  "lifting": {
+   "name": "lifting",
+   "pass": true,
+   "n_checks": 9,
+   "checks": [
+    {
+     "label": "eta_7(E; D7 row 2) <= eta_5(E; D5 row 7) + 2, all 256 E",
+     "pass": true,
+     "detail": "max slack 2, equality on 220 patterns"
+    },
+    {
+     "label": "eta_9(E; D9 row 2) <= eta_5(E; D5 row 7) + 4, all 256 E",
+     "pass": true,
+     "detail": "equality on 220 patterns"
+    },
+    {
+     "label": "equality in both inequalities on 220 patterns",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "D9 rows 0-11 have the supports of D7 rows 0-11",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "single-block D7 -> D9 lifting eta_9(E;b) <= eta_7(E;b) + 2 on rows 2, 4, 6",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "D5 -> D7 lifting fails on D7 rows 4 and 6 (the row choice in (a) matters)",
+     "pass": true,
+     "detail": "{4: False, 6: False}"
+    },
+    {
+     "label": "multi-block lifting violations 0 / 16 / 976 / 75,776 on {2,4} / {2,6} / {4,6} / {2,4,6}",
+     "pass": true,
+     "detail": "{'2+4': 0, '2+6': 16, '4+6': 976, '2+4+6': 75776}"
+    },
+    {
+     "label": "results: D7-valid <= D5-valid and D9-valid <= D5-valid (theorem)",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "results: D9-valid <= D7-valid",
+     "pass": true,
+     "detail": "3072 in D7 only"
+    }
+   ],
+   "info": {
+    "multi-block D7 -> D9 lifting: violating pattern tuples": {
+     "2+4": 0,
+     "2+6": 16,
+     "4+6": 976,
+     "2+4+6": 75776
+    }
+   },
+   "elapsed_s": 2.36,
+   "returncode": 0,
+   "wall_s": 2.58
+  },
+  "logical_parity": {
+   "name": "logical_parity",
+   "pass": true,
+   "n_checks": 16,
+   "checks": [
+    {
+     "label": "D3 dim ker H = rank H + 1",
+     "pass": true,
+     "detail": "dim ker=4 rank=3"
+    },
+    {
+     "label": "D3 all-ones in ker H, odd, not in row space",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "D3 rows even weight",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "D3 x in ker H: x in rowspace <=> |x| even",
+     "pass": true,
+     "detail": "16 kernel vectors tested, 0 counterexamples"
+    },
+    {
+     "label": "D5 dim ker H = rank H + 1",
+     "pass": true,
+     "detail": "dim ker=9 rank=8"
+    },
+    {
+     "label": "D5 all-ones in ker H, odd, not in row space",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "D5 rows even weight",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "D5 x in ker H: x in rowspace <=> |x| even",
+     "pass": true,
+     "detail": "512 kernel vectors tested, 0 counterexamples"
+    },
+    {
+     "label": "D7 dim ker H = rank H + 1",
+     "pass": true,
+     "detail": "dim ker=16 rank=15"
+    },
+    {
+     "label": "D7 all-ones in ker H, odd, not in row space",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "D7 rows even weight",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "D7 x in ker H: x in rowspace <=> |x| even",
+     "pass": true,
+     "detail": "3016 kernel vectors tested, 0 counterexamples"
+    },
+    {
+     "label": "D9 dim ker H = rank H + 1",
+     "pass": true,
+     "detail": "dim ker=25 rank=24"
+    },
+    {
+     "label": "D9 all-ones in ker H, odd, not in row space",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "D9 rows even weight",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "D9 x in ker H: x in rowspace <=> |x| even",
+     "pass": true,
+     "detail": "3025 kernel vectors tested, 0 counterexamples"
+    }
+   ],
+   "info": {},
+   "elapsed_s": 0.04,
+   "returncode": 0,
+   "wall_s": 0.1
+  },
+  "minplus_dp": {
+   "name": "minplus_dp",
+   "pass": true,
+   "n_checks": 3,
+   "checks": [
+    {
+     "label": "D5: literal tuple minimum == DP (pruned) == DP (unpruned)",
+     "pass": true,
+     "detail": "360 schedules, 0 mismatches"
+    },
+    {
+     "label": "D7: literal tuple minimum == DP (pruned) == DP (unpruned)",
+     "pass": true,
+     "detail": "35 schedules, 0 mismatches"
+    },
+    {
+     "label": "D9: DP pruned == unpruned",
+     "pass": true,
+     "detail": "5 schedules, values [7, 6, 5, 9, 9]"
+    }
+   ],
+   "info": {},
+   "elapsed_s": 21.93,
+   "returncode": 0,
+   "wall_s": 22.0
+  },
+  "multiround": {
+   "name": "multiround",
+   "pass": true,
+   "n_checks": 4,
+   "checks": [
+    {
+     "label": "D3: no undetectable logical of weight <= 2 (R = 1,2,3; XZ, ZX, alt)",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "D3: weight-3 realisation undetected and logical (XZ, ZX)",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "D5: no undetectable logical of weight < w*(S) (R = 1,2,3; XZ, ZX, alt)",
+     "pass": true,
+     "detail": "15 schedules, 0 failures"
+    },
+    {
+     "label": "D5: weight-w* realisation in a random round is undetected and logical (XZ, ZX)",
+     "pass": true,
+     "detail": "90 circuits, 0 failures"
+    }
+   ],
+   "info": {
+    "D5 schedules by w*": {
+     "2": 3,
+     "3": 3,
+     "4": 3,
+     "5": 6
+    }
+   },
+   "elapsed_s": 2.99,
+   "returncode": 0,
+   "wall_s": 3.07
+  },
+  "multiround_stim": {
+   "name": "multiround_stim",
+   "pass": true,
+   "n_checks": 3,
+   "checks": [
+    {
+     "label": "noiseless detectors deterministic <=> crossing condition (CNOT-level interleavings)",
+     "pass": true,
+     "detail": "714 circuits (D3, D5; R = 1, 2), 282 nondeterministic, 0 disagreements"
+    },
+    {
+     "label": "T6(a): d_circ >= w*(S) for every tested interleaving satisfying the crossing condition",
+     "pass": true,
+     "detail": "160 circuits, 0 failures"
+    },
+    {
+     "label": "T6(b),(c): d_circ = w*(S) under sub-rounds (also reversed / flagless Z-check gadgets, idle noise)",
+     "pass": true,
+     "detail": "80 circuits, 0 failures"
+    }
+   ],
+   "info": {
+    "schedules by w*": {
+     "2": 2,
+     "3": 3,
+     "4": 2,
+     "5": 3
+    },
+    "equality d_circ = w* for whole-gadget orders and valid CNOT-level interleavings": "80 of 80"
+   },
+   "elapsed_s": 70.25,
+   "returncode": 0,
+   "wall_s": 70.33
+  },
+  "orbit_expansion": {
+   "name": "orbit_expansion",
+   "pass": true,
+   "n_checks": 9,
+   "checks": [
+    {
+     "label": "B_P == push(R_P, tau_P) for all 954 placements",
+     "pass": true,
+     "detail": "0 failures"
+    },
+    {
+     "label": "kappa_{pi,P} == push(R_P, pi o tau_P)",
+     "pass": true,
+     "detail": "3000 random schedules, 0 failures"
+    },
+    {
+     "label": "547 distinct base tables (471 legacy)",
+     "pass": true,
+     "detail": "547, 471"
+    },
+    {
+     "label": "588 distinct base tables without location column 0; 508 distinct modulo E ~ E + 1_8",
+     "pass": true,
+     "detail": "588, 508"
+    },
+    {
+     "label": "470 orbits (409 legacy)",
+     "pass": true,
+     "detail": "470, 409"
+    },
+    {
+     "label": "distinct schedule tables 16,944,480 (14,908,320 legacy)",
+     "pass": true,
+     "detail": "16944480, 14908320"
+    },
+    {
+     "label": "D5: 524,520 distinct tables among the valid schedules (uncapped and capped at 5)",
+     "pass": true,
+     "detail": "uncapped 524520, capped 524520"
+    },
+    {
+     "label": "D7: 12,336 distinct tables among the valid schedules (uncapped and capped at 7)",
+     "pass": true,
+     "detail": "uncapped 12336, capped 12336"
+    },
+    {
+     "label": "D9: 10,048 distinct tables among the valid schedules (uncapped and capped at 9)",
+     "pass": true,
+     "detail": "uncapped 10048, capped 10048"
+    }
+   ],
+   "info": {},
+   "elapsed_s": 7.98,
+   "returncode": 0,
+   "wall_s": 8.05
+  },
+  "placement_census": {
+   "name": "placement_census",
+   "pass": true,
+   "n_checks": 13,
+   "checks": [
+    {
+     "label": "2970 labelled strings = C(12,4) * 6",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "1908 admissible, 1062 inadmissible",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "954 canonical admissible, 531 canonical inadmissible",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "admissible strings <-> (gap pair 1, gap pair 2, orders in shared gaps)",
+     "pass": true,
+     "detail": "1296 gap-pair pairs"
+    },
+    {
+     "label": "labelled counts by shared gaps 756/1008/144",
+     "pass": true,
+     "detail": "{0: 756, 1: 1008, 2: 144}"
+    },
+    {
+     "label": "canonical counts by shared gaps 378/504/72",
+     "pass": true,
+     "detail": "{0: 378, 1: 504, 2: 72}"
+    },
+    {
+     "label": "714 legacy sequences: distinct, canonical, admissible",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "legacy map is injective into the 954",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "240 missing classes, all with a shared gap (168 one, 72 two)",
+     "pass": true,
+     "detail": "{2: 72, 1: 168}"
+    },
+    {
+     "label": "legacy rule: 630 unordered pairs of distinct gap pairs + 84 chained pairs with a twist",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "legacy space = all classes except one shared first/last gap with nested windows (84 + 84) and two shared gaps (36 nested + 36 crossing)",
+     "pass": true,
+     "detail": "[((0, '-', 'crossing', True), 126), ((0, '-', 'disjoint', True), 126), ((0, '-', 'nested', True), 126), ((1, 'chain', 'crossing', True), 84), ((1, 'chain', 'disjoint', True), 84), ((1, 'first', 'crossing', True), 84), ((1, 'first', 'nested', False), 84), ((1, 'last', 'crossing', True), 84), ((1, 'last', 'nested', False), 84), ((2, '-', 'crossing', False), 36), ((2, '-', 'nested', False), 36)]"
+    },
+    {
+     "label": "twoflag placement list equals ours (same ids)",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "twoflag legacy map equals ours",
+     "pass": true,
+     "detail": ""
+    }
+   ],
+   "info": {},
+   "elapsed_s": 0.02,
+   "returncode": 0,
+   "wall_s": 0.08
+  },
+  "reduction": {
+   "name": "reduction",
+   "pass": true,
+   "n_checks": 7,
+   "checks": [
+    {
+     "label": "D5: reduction theorem == brute force over columns (exact, capped at 5)",
+     "pass": true,
+     "detail": "500 schedules, w* histogram {2: 15, 3: 133, 4: 246, 5: 106}, 0 mismatches"
+    },
+    {
+     "label": "D5: reduction theorem == brute force over the Stim DEM of the physical circuit",
+     "pass": true,
+     "detail": "500 schedules, 0 mismatches"
+    },
+    {
+     "label": "D5: capped tables give the capped value",
+     "pass": true,
+     "detail": "0 mismatches"
+    },
+    {
+     "label": "D7: reduction theorem == brute force over columns (exact, capped at 7)",
+     "pass": true,
+     "detail": "85 schedules, w* histogram {3: 2, 4: 15, 5: 35, 6: 8, 7: 25}, 0 mismatches"
+    },
+    {
+     "label": "D7: reduction theorem == brute force over the Stim DEM of the physical circuit",
+     "pass": true,
+     "detail": "85 schedules, 0 mismatches"
+    },
+    {
+     "label": "D7: capped tables give the capped value",
+     "pass": true,
+     "detail": "0 mismatches"
+    },
+    {
+     "label": "D3: reduction (no blocks) == brute force == Stim == 3",
+     "pass": true,
+     "detail": "dp=3 bf=3 stim=3"
+    }
+   ],
+   "info": {},
+   "elapsed_s": 39.12,
+   "returncode": 0,
+   "wall_s": 39.19
+  },
+  "reduction_d9": {
+   "name": "reduction_d9",
+   "pass": true,
+   "n_checks": 5,
+   "checks": [
+    {
+     "label": "D9 D9-valid D1DDD2DD1DD2 17603452: brute force == reduction theorem",
+     "pass": true,
+     "detail": "brute force 9, DP 9, 187 distinct symptoms"
+    },
+    {
+     "label": "D9 D9-valid D12DDD2DDD1D 20763415: brute force == reduction theorem",
+     "pass": true,
+     "detail": "brute force 9, DP 9, 187 distinct symptoms"
+    },
+    {
+     "label": "D9 D7-valid, not D9-valid 1DD2DD1DDD2D 61275403: brute force == reduction theorem",
+     "pass": true,
+     "detail": "brute force 8, DP 8, 187 distinct symptoms"
+    },
+    {
+     "label": "D9 D7-valid, not D9-valid D1D2DD1DDD2D 67413025: brute force == reduction theorem",
+     "pass": true,
+     "detail": "brute force 8, DP 8, 187 distinct symptoms"
+    },
+    {
+     "label": "D9 random 12DDDD2D1DDD 04763125: brute force == reduction theorem (capped at 7)",
+     "pass": true,
+     "detail": "brute force 7, DP 7"
+    }
+   ],
+   "info": {},
+   "elapsed_s": 121.37,
+   "returncode": 0,
+   "wall_s": 121.47
+  },
+  "relabeling": {
+   "name": "relabeling",
+   "pass": true,
+   "n_checks": 4,
+   "checks": [
+    {
+     "label": "kappa_{pi,P} == kappa_{id,P} o pi^{-1} (canonical placements)",
+     "pass": true,
+     "detail": "1500 cases, 0 mismatches"
+    },
+    {
+     "label": "same identity on arbitrary labelled strings (incl. empty windows)",
+     "pass": true,
+     "detail": "500 cases, 0 mismatches"
+    },
+    {
+     "label": "push-forward is a group action",
+     "pass": true,
+     "detail": "500 cases, 0 mismatches"
+    },
+    {
+     "label": "columns of (pi,P) = Pi(columns of (id,P))",
+     "pass": true,
+     "detail": "0 mismatching columns"
+    }
+   ],
+   "info": {},
+   "elapsed_s": 0.18,
+   "returncode": 0,
+   "wall_s": 0.24
+  },
+  "reversal": {
+   "name": "reversal",
+   "pass": true,
+   "n_checks": 19,
+   "checks": [
+    {
+     "label": "events of the reversed schedule = reversed events",
+     "pass": true,
+     "detail": "0 failures"
+    },
+    {
+     "label": "sigma'_0 = sigma_0, sigma'_k = sigma_(m-k) + (1_8,0)",
+     "pass": true,
+     "detail": "2970 strings x 2 orders, 0 failures"
+    },
+    {
+     "label": "min(kappa', kappa' o c) == min(kappa, kappa o c), all 2970 labelled placements (pi = id)",
+     "pass": true,
+     "detail": "0 failures"
+    },
+    {
+     "label": "kappa_{omega,P^R} != kappa_{id,P} for 915 of the 954 P, and kappa_{omega,P^R} = kappa_{id,P} o c for none",
+     "pass": true,
+     "detail": "915 differ, 0 equal to kappa o c"
+    },
+    {
+     "label": "same identity for random (pi, P)",
+     "pass": true,
+     "detail": "400 schedules, 0 failures"
+    },
+    {
+     "label": "D5: key_b(E + 1_8) == key_b(E) on all 1 blocks",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "D7: key_b(E + 1_8) == key_b(E) on all 3 blocks",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "D9: key_b(E + 1_8) == key_b(E) on all 6 blocks",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "D5: per-key minima of kappa and kappa' agree",
+     "pass": true,
+     "detail": "954 placements x 1 blocks, 0 failures"
+    },
+    {
+     "label": "D7: per-key minima of kappa and kappa' agree",
+     "pass": true,
+     "detail": "954 placements x 3 blocks, 0 failures"
+    },
+    {
+     "label": "D9: per-key minima of kappa and kappa' agree",
+     "pass": true,
+     "detail": "954 placements x 6 blocks, 0 failures"
+    },
+    {
+     "label": "D5: w*(S) == w*(rev S)",
+     "pass": true,
+     "detail": "1000 schedules, 0 mismatches, values {2: 38, 3: 351, 4: 590, 5: 21}"
+    },
+    {
+     "label": "D7: w*(S) == w*(rev S)",
+     "pass": true,
+     "detail": "60 schedules, 0 mismatches, values {3: 3, 4: 13, 5: 34, 6: 10}"
+    },
+    {
+     "label": "D9: w*(S) == w*(rev S)",
+     "pass": true,
+     "detail": "6 schedules, 0 mismatches, values {5: 2, 6: 2, 7: 2}"
+    },
+    {
+     "label": "reversal is an involution of the 954 placements",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "pi o r != pi for all 40320 pi (fixed-point free on schedules)",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "D5: valid set closed under reversal, no fixed points",
+     "pass": true,
+     "detail": "794880 valid, 397440 reversal pairs"
+    },
+    {
+     "label": "D7: valid set closed under reversal, no fixed points",
+     "pass": true,
+     "detail": "17664 valid, 8832 reversal pairs"
+    },
+    {
+     "label": "D9: valid set closed under reversal, no fixed points",
+     "pass": true,
+     "detail": "14592 valid, 7296 reversal pairs"
+    }
+   ],
+   "info": {
+    "placements with kappa_{omega,P^R} != kappa_{id,P} pointwise": 915
+   },
+   "elapsed_s": 4.86,
+   "returncode": 0,
+   "wall_s": 4.93
+  },
+  "sector_reduction": {
+   "name": "sector_reduction",
+   "pass": true,
+   "n_checks": 25,
+   "checks": [
+    {
+     "label": "D3 physical D(S) = 3",
+     "pass": true,
+     "detail": "D(S)=3 from 69 distinct single-fault effects"
+    },
+    {
+     "label": "D5 1D2DDD2DDD1D 31754206: D(S) == w*(S)",
+     "pass": true,
+     "detail": "D=3 w*=3"
+    },
+    {
+     "label": "D5 D1DDDDDD12D2 26017534: D(S) == w*(S)",
+     "pass": true,
+     "detail": "D=3 w*=3"
+    },
+    {
+     "label": "D5 DD1DDDD2D21D 42715360: D(S) == w*(S)",
+     "pass": true,
+     "detail": "D=3 w*=3"
+    },
+    {
+     "label": "D5 DDDDD1D2DD21 30465217: D(S) == w*(S)",
+     "pass": true,
+     "detail": "D=4 w*=4"
+    },
+    {
+     "label": "D5 D1DDDD1D2D2D 15463270: D(S) == w*(S)",
+     "pass": true,
+     "detail": "D=4 w*=4"
+    },
+    {
+     "label": "D5 DD1DDD2DDD12 74103562: D(S) == w*(S)",
+     "pass": true,
+     "detail": "D=4 w*=4"
+    },
+    {
+     "label": "D5 1DDDD1DD2D2D 20647153: D(S) == w*(S)",
+     "pass": true,
+     "detail": "D=2 w*=2"
+    },
+    {
+     "label": "D5 1DD2DD21DDDD 07462513: D(S) == w*(S)",
+     "pass": true,
+     "detail": "D=3 w*=3"
+    },
+    {
+     "label": "D5 D1D2DD12DDDD 03216547: D(S) == w*(S)",
+     "pass": true,
+     "detail": "D=3 w*=3"
+    },
+    {
+     "label": "D5 1DDDD21D2DDD 14702536: D(S) == w*(S)",
+     "pass": true,
+     "detail": "D=3 w*=3"
+    },
+    {
+     "label": "D5 12DDDDD12DDD 41075623: D(S) == w*(S)",
+     "pass": true,
+     "detail": "D=4 w*=4"
+    },
+    {
+     "label": "D5 DDDD1D2D1D2D 03641527: D(S) == w*(S)",
+     "pass": true,
+     "detail": "D=4 w*=4"
+    },
+    {
+     "label": "D5 12DD1DDDDD2D 02346751: D(S) == w*(S)",
+     "pass": true,
+     "detail": "D=4 w*=4"
+    },
+    {
+     "label": "D5 DDDD1D12DD2D 21374065: D(S) == w*(S)",
+     "pass": true,
+     "detail": "D=4 w*=4"
+    },
+    {
+     "label": "D5 D12DDDDD1DD2 16547320: D(S) == w*(S)",
+     "pass": true,
+     "detail": "D=3 w*=3"
+    },
+    {
+     "label": "D5 DDDD1D2DD21D 07534261: D(S) == w*(S)",
+     "pass": true,
+     "detail": "D=2 w*=2"
+    },
+    {
+     "label": "D5 D1D2DDDDD1D2 61720543: D(S) == w*(S)",
+     "pass": true,
+     "detail": "D=5 w*=5"
+    },
+    {
+     "label": "D5 D1DD2DDDDD12 72051436: D(S) == w*(S)",
+     "pass": true,
+     "detail": "D=5 w*=5"
+    },
+    {
+     "label": "D5 D1DDDD21DD2D 65247130: D(S) == w*(S)",
+     "pass": true,
+     "detail": "D=5 w*=5"
+    },
+    {
+     "label": "D5 1DD2DDD1DDD2 76250134: D(S) == w*(S)",
+     "pass": true,
+     "detail": "D=5 w*=5"
+    },
+    {
+     "label": "D5 1DD2DDDD1DD2 63250471: D(S) == w*(S)",
+     "pass": true,
+     "detail": "D=5 w*=5"
+    },
+    {
+     "label": "D5 D1D2DD1DDDD2 45217603: D(S) == w*(S)",
+     "pass": true,
+     "detail": "D=5 w*=5"
+    },
+    {
+     "label": "D5 1DDD12DDDDD2 30645217: D(S) == w*(S)",
+     "pass": true,
+     "detail": "D=5 w*=5"
+    },
+    {
+     "label": "D5 1DDDDD2D1D2D 63107542: D(S) == w*(S)",
+     "pass": true,
+     "detail": "D=5 w*=5"
+    }
+   ],
+   "info": {
+    "d5_cases": 24
+   },
+   "elapsed_s": 1.25,
+   "returncode": 0,
+   "wall_s": 1.32
+  },
+  "single_block": {
+   "name": "single_block",
+   "pass": true,
+   "n_checks": 5,
+   "checks": [
+    {
+     "label": "D7: schedules passing the single-block conditions == valid schedules",
+     "pass": true,
+     "detail": "17664 pass, 17664 valid, 0 pass but invalid"
+    },
+    {
+     "label": "D9: schedules passing the single-block conditions == valid schedules",
+     "pass": true,
+     "detail": "14592 pass, 14592 valid, 0 pass but invalid"
+    },
+    {
+     "label": "D9 single-block conditions imply the D7 ones (lifting on rows 2, 4, 6)",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "D7: both histograms cover the same 38,447,616 invalid schedules",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "D7: multi-block bad sets lower w* for some invalid schedules (histograms differ)",
+     "pass": true,
+     "detail": ""
+    }
+   ],
+   "info": {
+    "distinct base tables": 547,
+    "D7: histogram of the single-block minimum over S (capped at 7)": {
+     "4": 4008960,
+     "5": 23105344,
+     "6": 11333312,
+     "7": 17664
+    },
+    "D9: histogram of the single-block minimum over S (capped at 9)": {
+     "6": 4677120,
+     "7": 23633152,
+     "8": 10140416,
+     "9": 14592
+    },
+    "D7 certified minimum-weight histogram of the invalid schedules": {
+     "3": 924216,
+     "4": 9490528,
+     "5": 22297824,
+     "6": 5735048
+    }
+   },
+   "elapsed_s": 10.13,
+   "returncode": 0,
+   "wall_s": 10.2
+  },
+  "single_flag_nogo": {
+   "name": "single_flag_nogo",
+   "pass": true,
+   "n_checks": 3,
+   "checks": [
+    {
+     "label": "D5: every single-flag / bare schedule has w* <= d - 1",
+     "pass": true,
+     "detail": "46 gadgets x 40320 orders, max single-block bound 4"
+    },
+    {
+     "label": "D7: every single-flag / bare schedule has w* <= d - 1",
+     "pass": true,
+     "detail": "46 gadgets x 40320 orders, max single-block bound 6"
+    },
+    {
+     "label": "D9: every single-flag / bare schedule has w* <= d - 1",
+     "pass": true,
+     "detail": "46 gadgets x 40320 orders, max single-block bound 8"
+    }
+   ],
+   "info": {
+    "D5 exact w* histogram over 46 x 8! single/zero-flag schedules": {
+     "2": 172800,
+     "3": 918720,
+     "4": 763200
+    }
+   },
+   "elapsed_s": 5.94,
+   "returncode": 0,
+   "wall_s": 6.01
+  },
+  "stim_columns": {
+   "name": "stim_columns",
+   "pass": true,
+   "n_checks": 3,
+   "checks": [
+    {
+     "label": "D3: D_X = D_Z = 3 for all round orders (one round, full depolarizing noise)",
+     "pass": true,
+     "detail": "[3, 3, 3, 3, 3, 3, 3, 3, 3, 3]"
+    },
+    {
+     "label": "D5: Stim D_X = D_Z = w*(S) (both sectors, reversed / flagless Z gadgets, all orders)",
+     "pass": true,
+     "detail": "45 schedules, 180 circuits, 0 mismatches; 9 of the 9 random CNOT-level interleavings violate the crossing condition"
+    },
+    {
+     "label": "D7: Stim D_X = D_Z = w*(S) (both sectors, reversed / flagless Z gadgets, all orders)",
+     "pass": true,
+     "detail": "6 schedules, 24 circuits, 0 mismatches; 1 of the 1 random CNOT-level interleavings violate the crossing condition"
+    }
+   ],
+   "info": {
+    "D5: schedules by w*": {
+     "2": 3,
+     "3": 8,
+     "4": 19,
+     "5": 15
+    },
+    "D7: schedules by w*": {
+     "4": 2,
+     "5": 1,
+     "7": 3
+    }
+   },
+   "elapsed_s": 18.73,
+   "returncode": 0,
+   "wall_s": 18.8
+  },
+  "subadditivity": {
+   "name": "subadditivity",
+   "pass": true,
+   "n_checks": 7,
+   "checks": [
+    {
+     "label": "kappa subadditive, all 954 two-flag base tables",
+     "pass": true,
+     "detail": "0 failures"
+    },
+    {
+     "label": "kappa subadditive, 36 single-flag and the bare table",
+     "pass": true,
+     "detail": "36 single-flag strings, 0 failures"
+    },
+    {
+     "label": "kappa subadditive, weight-4 table",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "mu_3 (capped at 3) subadditive, all state pairs",
+     "pass": true,
+     "detail": "16 states"
+    },
+    {
+     "label": "mu_5 (capped at 5) subadditive, all state pairs",
+     "pass": true,
+     "detail": "512 states"
+    },
+    {
+     "label": "mu_7 (capped at 7) subadditive, random pairs",
+     "pass": true,
+     "detail": "2000000 pairs"
+    },
+    {
+     "label": "mu_9 (capped at 9) subadditive, random pairs",
+     "pass": true,
+     "detail": "2000000 pairs"
+    }
+   ],
+   "info": {},
+   "elapsed_s": 0.89,
+   "returncode": 0,
+   "wall_s": 0.95
+  },
+  "tl_equivalence": {
+   "name": "tl_equivalence",
+   "pass": true,
+   "n_checks": 2,
+   "checks": [
+    {
+     "label": "D5: F_t distinguishable <=> w* >= 2t+1 (t in (1, 2))",
+     "pass": true,
+     "detail": "160 schedules, w* histogram {2: 6, 3: 46, 4: 64, 5: 44}, 0 mismatches"
+    },
+    {
+     "label": "D7: F_t distinguishable <=> w* >= 2t+1 (t in (1, 2, 3))",
+     "pass": true,
+     "detail": "42 schedules, w* histogram {4: 8, 5: 19, 6: 3, 7: 12}, 0 mismatches"
+    }
+   ],
+   "info": {},
+   "elapsed_s": 2.95,
+   "returncode": 0,
+   "wall_s": 3.01
+  },
+  "w4_neutral": {
+   "name": "w4_neutral",
+   "pass": true,
+   "n_checks": 11,
+   "checks": [
+    {
+     "label": "kappa_w4(E) >= reduced weight min(|E|,4-|E|)",
+     "pass": true,
+     "detail": "slack [0, 1, 1, 1, 1, 2, 0, 1, 0, 1, 1, 2, 0, 2, 0, 1]"
+    },
+    {
+     "label": "D3: every weight-4 move dominated by data columns",
+     "pass": true,
+     "detail": "3 weight-4 checks x 16 patterns, 0 violations"
+    },
+    {
+     "label": "D5: every weight-4 move dominated by data columns",
+     "pass": true,
+     "detail": "7 weight-4 checks x 16 patterns, 0 violations"
+    },
+    {
+     "label": "D7: every weight-4 move dominated by data columns",
+     "pass": true,
+     "detail": "12 weight-4 checks x 16 patterns, 0 violations"
+    },
+    {
+     "label": "D9: every weight-4 move dominated by data columns",
+     "pass": true,
+     "detail": "18 weight-4 checks x 16 patterns, 0 violations"
+    },
+    {
+     "label": "D3: literal M_d == mu_d (cap 5)",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "D5: literal M_d == mu_d (cap 7)",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "D3: Cayley-graph M_d == mu_d (cap 5)",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "D5: Cayley-graph M_d == mu_d (cap 7)",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "D7: Cayley-graph M_d == mu_d (cap 9)",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "bare weight-4 gadget is not neutral (contrast)",
+     "pass": true,
+     "detail": "bare kappa [0, 2, 2, 2, 2, 4, 2, 2, 1, 3, 3, 3, 1, 3, 1, 1]"
+    }
+   ],
+   "info": {
+    "kappa_w4": {
+     "0000": 0,
+     "1000": 2,
+     "0100": 2,
+     "1100": 3,
+     "0010": 2,
+     "1010": 4,
+     "0110": 2,
+     "1110": 2,
+     "0001": 1,
+     "1001": 3,
+     "0101": 3,
+     "1101": 3,
+     "0011": 2,
+     "1011": 3,
+     "0111": 1,
+     "1111": 1
+    }
+   },
+   "elapsed_s": 1.24,
+   "returncode": 0,
+   "wall_s": 1.3
+  }
+ }
+}

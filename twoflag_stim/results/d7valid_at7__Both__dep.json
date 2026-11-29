@@ -1,0 +1,37 @@
+{
+ "set": "d7valid@7",
+ "d": 7,
+ "experiments": [
+  "Both"
+ ],
+ "n": 3000,
+ "wall_seconds": 222.1,
+ "cpu_seconds": 3763.9,
+ "cpu_seconds_per_schedule": {
+  "Both": 1.2546
+ },
+ "expected_hist": {
+  "7": 3000
+ },
+ "placements": 128,
+ "mapping_check": {
+  "rows": 17664,
+  "legacy_rows_checked": 16128,
+  "mismatches": [],
+  "n_mismatches": 0,
+  "placements": 128,
+  "legacy_ids_in_714": true
+ },
+ "per_experiment": {
+  "Both": {
+   "hist": {
+    "(7, 7)": 3000
+   },
+   "n_match": 3000,
+   "n_mismatch": 0,
+   "mismatches": []
+  }
+ },
+ "complete": true,
+ "n_requested": 3000
+}

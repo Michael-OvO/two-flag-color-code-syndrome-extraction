@@ -1,0 +1,47 @@
+{
+ "set": "d5valid@5",
+ "d": 5,
+ "experiments": [
+  "Both",
+  "Adep"
+ ],
+ "n": 3180,
+ "wall_seconds": 18.0,
+ "cpu_seconds": 298.7,
+ "cpu_seconds_per_schedule": {
+  "Both": 0.0654,
+  "Adep": 0.0286
+ },
+ "expected_hist": {
+  "5": 3180
+ },
+ "placements": 212,
+ "mapping_check": {
+  "rows": 794880,
+  "legacy_rows_checked": 679680,
+  "mismatches": [],
+  "n_mismatches": 0,
+  "placements": 212,
+  "legacy_ids_in_714": true
+ },
+ "per_experiment": {
+  "Both": {
+   "hist": {
+    "(5, 5)": 3180
+   },
+   "n_match": 3180,
+   "n_mismatch": 0,
+   "mismatches": []
+  },
+  "Adep": {
+   "hist": {
+    "5": 3180
+   },
+   "n_match": 3180,
+   "n_mismatch": 0,
+   "mismatches": []
+  }
+ },
+ "complete": true,
+ "n_requested": 3180
+}

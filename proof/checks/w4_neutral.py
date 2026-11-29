@@ -1,0 +1,54 @@
+"""Lemma (the fixed weight-4 gadget is distance-neutral): M_d = mu_d.
+
+(a) kappa_w4(E) >= min(|E|, 4 - |E|) for all 16 patterns of the gadget
+    d0 F d1 d2 F d3 (table printed);
+(b) hence every weight-4 move is dominated by a data move:
+    mu_d(key_j(E)) <= kappa_w4(E) for every weight-4 check j of every code;
+(c) M_d computed literally (BFS over syndrome, weight-4 flags and parity with
+    every fixed column; d = 3, 5) and in the Cayley-graph form (d = 3, 5, 7)
+    equals mu_d (all capped at d + 2);
+(d) contrast: the bare weight-4 gadget d0 d1 d2 d3 violates (a)."""
+import numpy as np
+
+from common import Code, IDENTITY, Report, events, kappa_from_columns, m_table_explicit, m_table_w4, mu_table, suffix_columns, w4_kappa
+
+
+def main() -> int:
+    rep = Report("w4_neutral")
+    k4 = w4_kappa()
+    red = np.array([min(bin(E).count("1"), 4 - bin(E).count("1")) for E in range(16)])
+    rep.note("kappa_w4", {format(E, "04b")[::-1]: int(k4[E]) for E in range(16)})
+    rep.check("kappa_w4(E) >= reduced weight min(|E|,4-|E|)", bool(np.all(k4 >= red)),
+              f"slack {[int(x) for x in k4 - red]}")
+    for d in (3, 5, 7, 9):
+        code = Code(d)
+        mu = mu_table(d, d + 1)
+        bad = 0
+        for row in code.w4:
+            bk = code.block_keys(row)
+            for E in range(16):
+                if int(mu[int(bk[E])]) > int(k4[E]):
+                    bad += 1
+        rep.check(f"D{d}: every weight-4 move dominated by data columns", bad == 0,
+                  f"{len(code.w4)} weight-4 checks x 16 patterns, {bad} violations")
+    for d in (3, 5):
+        code = Code(d)
+        cap = d + 2
+        lit = m_table_explicit(code, cap)
+        mu = mu_table(d, cap)
+        ok = all(int(mu[k]) == lit.get(k, cap) for k in range(len(mu)))
+        rep.check(f"D{d}: literal M_d == mu_d (cap {cap})", ok)
+    for d in (3, 5, 7):
+        code = Code(d)
+        cap = d + 2
+        M = m_table_w4(code, cap)
+        mu = mu_table(d, cap).astype(np.int64)
+        rep.check(f"D{d}: Cayley-graph M_d == mu_d (cap {cap})", bool(np.array_equal(M, mu)))
+    bare = kappa_from_columns(suffix_columns((("d", 0), ("d", 1), ("d", 2), ("d", 3))), 4)
+    rep.check("bare weight-4 gadget is not neutral (contrast)", bool(np.any(bare < red)),
+              f"bare kappa {[int(x) for x in bare]}")
+    return rep.finish()
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

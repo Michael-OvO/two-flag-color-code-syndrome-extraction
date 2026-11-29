@@ -1,0 +1,61 @@
+{
+ "distance": 9,
+ "wall_time_s": 15.686,
+ "generator_rc": 0,
+ "certcheck_rc": 0,
+ "certcheck": {
+  "tool": "certcheck 1.0",
+  "distance": 9,
+  "ok": true,
+  "placements": 954,
+  "space": 38465280,
+  "lines": 38465280,
+  "witnesses_verified": 38450688,
+  "valid_claims": 14592,
+  "exhaustive_deferred": true,
+  "valid_exhaustively_verified": 0,
+  "valid_refuted": 0,
+  "malformed_or_bad_lines": 0,
+  "missing": 0,
+  "duplicated": 0,
+  "witness_size_histogram": {
+   "6": 196312,
+   "7": 2297672,
+   "8": 35956704
+  },
+  "max_distinct_nonzero_columns": 0,
+  "stream_bytes": 2417934975,
+  "stream_sha256": "3daafde4235c08dab010b8f389eac3a35e3bea15de6b1437ded22403d229f35a",
+  "valid_list_sha256": "d9a6ef0a3221dd72217eb639e76be7b3dc563ba9f2e4d62df92c5c9955323aef",
+  "threads": 18,
+  "time_stream_s": 15.664,
+  "time_exhaustive_s": 0.0,
+  "time_total_s": 15.679,
+  "errors": []
+ },
+ "generator": {
+  "distance": 9,
+  "mode": "witness-stream",
+  "n_schedules": 38465280,
+  "n_valid": 14592,
+  "n_witnesses": 38450688,
+  "distinct_tables_per_placement_sum": 33717600,
+  "multiblock_pattern_witnesses": 0,
+  "internal_errors": 0,
+  "threads": 18,
+  "time_s": 15.633,
+  "witness_size_histogram": {
+   "6": 196312,
+   "7": 2297672,
+   "8": 35956704
+  }
+ },
+ "valid_list_sha256_hashlib": "d9a6ef0a3221dd72217eb639e76be7b3dc563ba9f2e4d62df92c5c9955323aef",
+ "valid_list_lines": 14592,
+ "matches_twoflag_results": true,
+ "certcheck_stderr": "",
+ "sources": {
+  "certcheck_sha256": "38f956044bed810b7869d37a55010e781aef96898b5df3134be5ba8936cf354e",
+  "generator_sha256": "2d77c8e43ef5b27cd0d5628bf6944745b166e0d1b30ecc6493586e1f0d24f8d7"
+ }
+}

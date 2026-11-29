@@ -1,0 +1,709 @@
+% references.bib -- two-flag syndrome extraction for weight-8 checks of the 4.8.8 color code
+% Every arXiv id below was checked against the arXiv export API on 2026-11-29 (title, authors,
+% journal_ref, DOI as listed by arXiv). Annotations are in the `annote` field.
+% Exception: Du2024ParallelFlagged has no arXiv version; metadata comes from the DOI listing only.
+
+% ---------------------------------------------------------------------------
+% A. Direct predecessors (Duke / Brown group, Tansuwannont--Leung)
+% ---------------------------------------------------------------------------
+
+@article{Pato2024ConcatenatedSteane,
+  author  = {Pato, Balint and Tansuwannont, Theerapat and Brown, Kenneth R.},
+  title   = {Concatenated {Steane} code with single-flag syndrome checks},
+  journal = {Phys. Rev. A},
+  volume  = {110},
+  pages   = {032411},
+  year    = {2024},
+  doi     = {10.1103/PhysRevA.110.032411},
+  eprint  = {2403.09978},
+  archivePrefix = {arXiv},
+  annote  = {Distance-preserving flag FTEC for the [[49,1,9]] concatenated Steane code, with one syndrome and
+             one flag ancilla per generator. Defines distance preservation as "F_tau is distinguishable", or
+             equivalently "no <= d-1 faults give a nontrivial logical with trivial flags". Appendix B proves
+             that no single-flag-ancilla scheme preserves distance for any 4.8.8 code with d >= 5. The proof is
+             an exhaustive 8! x (s,e) search at d=5 with the W2L/W4L witnesses, lifted to d=5+2i. This is the
+             direct baseline for the two-flag question.}
+}
+
+@article{Pato2024OptimizationTools,
+  author  = {Pato, Balint and Tansuwannont, Theerapat and Huang, Shilin and Brown, Kenneth R.},
+  title   = {Optimization tools for distance-preserving flag fault-tolerant error correction},
+  journal = {PRX Quantum},
+  volume  = {5},
+  pages   = {020336},
+  year    = {2024},
+  doi     = {10.1103/PRXQuantum.5.020336},
+  eprint  = {2306.12862},
+  archivePrefix = {arXiv},
+  annote  = {Source of Def. 2 (fault combination; cumulative flag vector summed mod 2), Def. 3 (distinguishable
+             fault set; flag-measurement faults included) and Def. 4 (fault-count FTEC). Thm. 1: a distinguishable
+             F_t plus t(t+3)/2+2 rounds makes Protocol 3 strongly t-fault tolerant. Also covers compact lookup
+             tables, MIM decoding and adaptive time decoders. Treats 6.6.6 only, with no weight-8 checks.}
+}
+
+@article{Tansuwannont2023Adaptive,
+  author  = {Tansuwannont, Theerapat and Pato, Balint and Brown, Kenneth R.},
+  title   = {Adaptive syndrome measurements for {Shor}-style error correction},
+  journal = {Quantum},
+  volume  = {7},
+  pages   = {1075},
+  year    = {2023},
+  doi     = {10.22331/q-2023-08-08-1075},
+  eprint  = {2208.05601},
+  archivePrefix = {arXiv},
+  annote  = {Adaptive repetition rules for Shor-style FTEC: at most (t+3)^2/4-1 rounds for strong FTEC.
+             Background for the time decoder that Pato et al. adapt to flags. No flags, no 4.8.8.}
+}
+
+@article{TansuwannontLeung2022Capped,
+  author  = {Tansuwannont, Theerapat and Leung, Debbie},
+  title   = {Achieving fault tolerance on capped color codes with few ancillas},
+  journal = {PRX Quantum},
+  volume  = {3},
+  pages   = {030322},
+  year    = {2022},
+  doi     = {10.1103/PRXQuantum.3.030322},
+  eprint  = {2106.02649},
+  archivePrefix = {arXiv},
+  annote  = {Introduces distinguishable fault sets and fault-count FTEC; argues the threshold theorem survives the
+             change. Prop. 1: F_t is distinguishable iff F_{2t} contains no nontrivial logical with zero cumulative
+             flag vector. Thm. 2: in 2D (6.6.6) color codes, one-flag circuits leave no (d-1)-fault unflagged
+             logical, whatever the CNOT order. The proof relies on weight-6 faces, which is what fails for weight 8.}
+}
+
+@article{TansuwannontLeung2021WeightParity,
+  author  = {Tansuwannont, Theerapat and Leung, Debbie},
+  title   = {Fault-tolerant quantum error correction using error weight parities},
+  journal = {Phys. Rev. A},
+  volume  = {104},
+  pages   = {042410},
+  year    = {2021},
+  doi     = {10.1103/PhysRevA.104.042410},
+  eprint  = {2006.03068},
+  archivePrefix = {arXiv},
+  annote  = {Weight-parity error correction: errors with the same syndrome and the same weight parity are logically
+             equivalent for suitable CSS codes. This justifies reading the logical class of a zero-syndrome error
+             from its parity, as our all-ones-logical test does. Background only otherwise.}
+}
+
+@article{Tansuwannont2020Cyclic,
+  author  = {Tansuwannont, Theerapat and Chamberland, Christopher and Leung, Debbie},
+  title   = {Flag fault-tolerant error correction, measurement, and quantum computation for cyclic {CSS} codes},
+  journal = {Phys. Rev. A},
+  volume  = {101},
+  pages   = {012342},
+  year    = {2020},
+  doi     = {10.1103/PhysRevA.101.012342},
+  eprint  = {1803.09758},
+  archivePrefix = {arXiv},
+  annote  = {Flag FTEC and measurement for distance-3 cyclic CSS codes. Part of the flag lineage; distance 3 only.}
+}
+
+% ---------------------------------------------------------------------------
+% B. Flag fault-tolerance foundations
+% ---------------------------------------------------------------------------
+
+@article{ChaoReichardt2018TwoExtra,
+  author  = {Chao, Rui and Reichardt, Ben W.},
+  title   = {Quantum error correction with only two extra qubits},
+  journal = {Phys. Rev. Lett.},
+  volume  = {121},
+  pages   = {050502},
+  year    = {2018},
+  doi     = {10.1103/PhysRevLett.121.050502},
+  eprint  = {1705.02329},
+  archivePrefix = {arXiv},
+  annote  = {Original flag-qubit paper: FT error correction for distance-3 codes using one syndrome and one flag
+             qubit. Shows that CNOT order matters. Cite as the origin of flags.}
+}
+
+@article{ChaoReichardt2020AnyCode,
+  author  = {Chao, Rui and Reichardt, Ben W.},
+  title   = {Flag fault-tolerant error correction for any stabilizer code},
+  journal = {PRX Quantum},
+  volume  = {1},
+  pages   = {010302},
+  year    = {2020},
+  doi     = {10.1103/PRXQuantum.1.010302},
+  eprint  = {1912.09549},
+  archivePrefix = {arXiv},
+  annote  = {Flag FTEC for any distance-d stabilizer code using d+1 extra qubits with fast reset. Its per-circuit
+             notion (k faults leave at most k data errors after flag-based correction) is reported by the paper as
+             stronger than the Chamberland--Beverland t-flag notion. A generic upper-bound comparison point.}
+}
+
+@article{ChamberlandBeverland2018,
+  author  = {Chamberland, Christopher and Beverland, Michael E.},
+  title   = {Flag fault-tolerant error correction with arbitrary distance codes},
+  journal = {Quantum},
+  volume  = {2},
+  pages   = {53},
+  year    = {2018},
+  doi     = {10.22331/q-2018-02-08-53},
+  eprint  = {1708.02246},
+  archivePrefix = {arXiv},
+  annote  = {Defs. 3 (weight-based t-FTEC), 4 (bad location), 6 (t-flag circuit), 9 (flag error set),
+             10 (flag 2-FTEC) and 11 (flag t-FTEC), plus an adaptive protocol. Fig. 7b: a 2-flag circuit for
+             Z^{x8} with three flag qubits. The flag 2-FTEC condition was verified by enumeration for the
+             17-qubit (d=5 4.8.8) code. The generic theorem gives only t' = t/floor(v/2) for weight-2v checks,
+             i.e. t/2 for octagons.}
+}
+
+@article{Reichardt2020Steane,
+  author  = {Reichardt, Ben W.},
+  title   = {Fault-tolerant quantum error correction for {Steane}'s seven-qubit color code with few or no extra qubits},
+  journal = {Quantum Sci. Technol.},
+  volume  = {6},
+  number  = {1},
+  pages   = {015007},
+  year    = {2020},
+  doi     = {10.1088/2058-9565/abc6f4},
+  eprint  = {1804.06995},
+  archivePrefix = {arXiv},
+  annote  = {Steane-code FTEC with syndrome qubits that flag each other. Relevant to the d=3 baseline. It defers the
+             [[17,1,5]] code to Chamberland--Beverland.}
+}
+
+@article{ChamberlandKubicaYoderZhu2020,
+  author  = {Chamberland, Christopher and Kubica, Aleksander and Yoder, Theodore J. and Zhu, Guanyu},
+  title   = {Triangular color codes on trivalent graphs with flag qubits},
+  journal = {New J. Phys.},
+  volume  = {22},
+  pages   = {023019},
+  year    = {2020},
+  doi     = {10.1088/1367-2630/ab68fd},
+  eprint  = {1911.00355},
+  archivePrefix = {arXiv},
+  annote  = {Thm. III.1: the 6.6.6 triangular color code decodes with full distance under 1-flag circuits. App. C
+             uses a single-round criterion: no <= d-1 faults give an unflagged logical. Lists the 4.8.8 family
+             as future work. The 6.6.6 analogue of our claim and the template for its proof.}
+}
+
+@article{Chamberland2020LowDegree,
+  author  = {Chamberland, Christopher and Zhu, Guanyu and Yoder, Theodore J. and Hertzberg, Jared B. and Cross, Andrew W.},
+  title   = {Topological and subsystem codes on low-degree graphs with flag qubits},
+  journal = {Phys. Rev. X},
+  volume  = {10},
+  pages   = {011022},
+  year    = {2020},
+  doi     = {10.1103/PhysRevX.10.011022},
+  eprint  = {1907.09528},
+  archivePrefix = {arXiv},
+  annote  = {Heavy-hex and heavy-square codes with flag-aided matching that reaches full distance. Methodological
+             precedent for flag-conditioned decoding. Weight-4 checks only.}
+}
+
+@article{PrabhuReichardt2023FewerQubits,
+  author  = {Prabhu, Prithviraj and Reichardt, Ben W.},
+  title   = {Fault-tolerant syndrome extraction and cat state preparation with fewer qubits},
+  journal = {Quantum},
+  volume  = {7},
+  pages   = {1154},
+  year    = {2023},
+  doi     = {10.22331/q-2023-10-24-1154},
+  eprint  = {2108.02184},
+  archivePrefix = {arXiv},
+  annote  = {Measuring a weight-w stabilizer while tolerating one fault needs ceil(log2 w)+1 ancillas, which is 4
+             for w=8. Comparison point for flag counts in the one-fault (d=3) setting only.}
+}
+
+@article{PrabhuReichardt2024DistanceFour,
+  author  = {Prabhu, Prithviraj and Reichardt, Ben W.},
+  title   = {Distance-four quantum codes with combined postselection and error correction},
+  journal = {Phys. Rev. A},
+  volume  = {110},
+  pages   = {012419},
+  year    = {2024},
+  doi     = {10.1103/PhysRevA.110.012419},
+  eprint  = {2112.03785},
+  archivePrefix = {arXiv},
+  annote  = {Even-distance codes with weight-8 checks. Gives a clean "fault tolerant to distance d" definition and
+             weight-8 ancilla counts (six for distance 4). Not 4.8.8.}
+}
+
+@article{AnkerMarvian2024FlagGadgets,
+  author  = {Anker, Benjamin and Marvian, Milad},
+  title   = {Flag gadgets based on classical codes},
+  journal = {PRX Quantum},
+  volume  = {5},
+  pages   = {040340},
+  year    = {2024},
+  eprint  = {2212.10738},
+  archivePrefix = {arXiv},
+  annote  = {Flag patterns as parity checks of classical codes. Arbitrary-distance flag gadgets with few flags
+             under slow measurement and reset. Generic framework for comparing flag counts. Journal ref taken from
+             the literature sweep; arXiv lists none.}
+}
+
+@article{LiouLai2025FlagSharing,
+  author  = {Liou, Pei-Hao and Lai, Ching-Yi},
+  title   = {Reducing Quantum Error Correction Overhead with Versatile Flag-Sharing Syndrome Extraction Circuits},
+  journal = {IEEE Trans. Quantum Eng.},
+  volume  = {6},
+  pages   = {3101524},
+  year    = {2025},
+  doi     = {10.1109/TQE.2025.3572764},
+  eprint  = {2407.00607},
+  archivePrefix = {arXiv},
+  annote  = {Parallel and flag-sharing syndrome extraction for [[17,1,5]] and [[19,1,5]] with a lookup decoder
+             built from all 2-fault events. The weight-8 check of [[17,1,5]] still uses three flag qubits (Fig. 3c,
+             Fig. 20: g8 uses f4, f5, f6). d=5 only.}
+}
+
+@article{Du2024ParallelFlagged,
+  author  = {Du, Chao and Ma, Zhi and Liu, Yiting and Duan, Qianheng and Fei, Yangyang},
+  title   = {Parallel Flagged Fault-tolerant Error Correction for Stabilizer Codes of Distance 5},
+  journal = {Adv. Quantum Technol.},
+  volume  = {7},
+  pages   = {2300291},
+  year    = {2024},
+  doi     = {10.1002/qute.202300291},
+  annote  = {Parallel flag-sharing schemes ([4 4] for [[17,1,5]], [3 3 3] for [[19,1,5]]) based on the
+             Chamberland--Beverland decoder. NOT READ: there is no arXiv version and the publisher page returned
+             HTTP 403. The flag allocation for the weight-8 check is unknown. Must be checked before claiming
+             novelty at d=5. Author list from Liou--Lai's reference [29].}
+}
+
+@inproceedings{Bhatnagar2023LowDepth,
+  author    = {Bhatnagar, Dhruv and Steinberg, Matthew and Elkouss, David and Almudever, Carmen G. and Feld, Sebastian},
+  title     = {Low-Depth Flag-Style Syndrome Extraction for Small Quantum Error-Correction Codes},
+  booktitle = {2023 IEEE International Conference on Quantum Computing and Engineering (QCE)},
+  pages     = {63--69},
+  year      = {2023},
+  doi       = {10.1109/QCE57702.2023.00016},
+  eprint    = {2305.00784},
+  archivePrefix = {arXiv},
+  annote    = {Low-depth flag-style extraction for [[5,1,3]] and Steane. Distance 3 only; peripheral.}
+}
+
+% ---------------------------------------------------------------------------
+% C. 4.8.8 / color-code circuits and competing constructions
+% ---------------------------------------------------------------------------
+
+@misc{Shutty2026Denser,
+  author  = {Shutty, Noah},
+  title   = {Denser Planar Color Codes},
+  year    = {2026},
+  eprint  = {2609.21376},
+  archivePrefix = {arXiv},
+  note    = {v3},
+  annote  = {4.8.8 brickwork superdense circuits (12 CNOT layers, ancillas shared between squares and octagons,
+             no dedicated flags) with q=(2d^2+5d-5)/2 qubits. Table 7: d_circ=d "checked" at d=3,7,11,15
+             (triangular). The construction covers only d=4m-1, and d=4m+1 (5, 9, ...) is stated as an open
+             question. The abstract says "appear to preserve". The main competitor at d=7.}
+}
+
+@article{TakadaFujii2024,
+  author  = {Takada, Yugo and Fujii, Keisuke},
+  title   = {Improving threshold for fault-tolerant color code quantum computing by flagged weight optimization},
+  journal = {PRX Quantum},
+  volume  = {5},
+  pages   = {030352},
+  year    = {2024},
+  doi     = {10.1103/PRXQuantum.5.030352},
+  eprint  = {2402.13958},
+  archivePrefix = {arXiv},
+  annote  = {4.8.8 with a four-qubit (cat-state) flag gadget on octagons and flag-conditioned decoder weights.
+             The threshold rises from about 0.14% to 0.27%. The effective-distance exponent is fitted at about
+             0.68, and there is no distance proof. Prior 4.8.8 flag hardware to compare qubit counts against.}
+}
+
+@misc{LandahlAndersonRice2011,
+  author  = {Landahl, Andrew J. and Anderson, Jonas T. and Rice, Patrick R.},
+  title   = {Fault-tolerant quantum computing with color codes},
+  year    = {2011},
+  eprint  = {1108.5738},
+  archivePrefix = {arXiv},
+  annote  = {Original 4.8.8 circuit-level study: bare ancillas and an integer-program decoder, threshold about
+             0.08%. No flags and no circuit-distance guarantee.}
+}
+
+@misc{Stephens2014ColorDecoding,
+  author  = {Stephens, Ashley M.},
+  title   = {Efficient fault-tolerant decoding of topological color codes},
+  year    = {2014},
+  eprint  = {1402.3037},
+  archivePrefix = {arXiv},
+  annote  = {Earlier circuit-level 4.8.8 decoding and gadget work, cited by Takada--Fujii. Background.}
+}
+
+@article{BeverlandKubicaSvore2021,
+  author  = {Beverland, Michael E. and Kubica, Aleksander and Svore, Krysta M.},
+  title   = {The cost of universality: A comparative study of the overhead of state distillation and code switching with color codes},
+  journal = {PRX Quantum},
+  volume  = {2},
+  pages   = {020341},
+  year    = {2021},
+  doi     = {10.1103/PRXQuantum.2.020341},
+  eprint  = {2101.02211},
+  archivePrefix = {arXiv},
+  annote  = {Uses the 6.6.6 lattice with bare ancillas and an optimized CNOT schedule (threshold 0.37%). No 4.8.8
+             schedule and no distance guarantee. Background.}
+}
+
+@misc{KishonyFowler2026OffTheHook,
+  author  = {Kishony, Gilad and Fowler, Austin},
+  title   = {Color code off-the-hook: avoiding hook errors with a single auxiliary per plaquette},
+  year    = {2026},
+  eprint  = {2603.28852},
+  archivePrefix = {arXiv},
+  annote  = {6.6.6, one auxiliary per plaquette, color-dependent schedules. No malign bulk hooks, but "fractional"
+             boundary hooks remain. Shows that schedule-only methods fall short of full distance even at weight 6.}
+}
+
+@misc{IssaMartonosi2026Junction,
+  author  = {Issa, Salahedeen and Martonosi, Margaret},
+  title   = {Junction Hook Errors in the Color Code},
+  year    = {2026},
+  eprint  = {2610.33347},
+  archivePrefix = {arXiv},
+  annote  = {Junction hooks under the Kishony--Fowler schedule. Every non-corner plaquette admits a (d-1)-fault
+             logical at d=7,9,11, so d_circ = d - floor((d+3)/6). Concludes that flags or similar protection are
+             needed.}
+}
+
+@misc{GidneyJones2023ColorCircuits,
+  author  = {Gidney, Craig and Jones, Cody},
+  title   = {New circuits and an open source decoder for the color code},
+  year    = {2023},
+  eprint  = {2312.08813},
+  archivePrefix = {arXiv},
+  annote  = {6.6.6 superdense and middle-out circuits and the Chromobius decoder (no flag support). Context on
+             full-distance color-code circuits.}
+}
+
+@article{Lacroix2025ColorCodeGoogle,
+  author  = {Lacroix, Nathan and Bourassa, Alexandre and Heras, Francisco J. H. and Zhang, Lei M. and Bausch, Johannes and Senior, Andrew W. and others},
+  title   = {Scaling and logic in the color code on a superconducting quantum processor},
+  journal = {Nature},
+  volume  = {645},
+  pages   = {614--619},
+  year    = {2025},
+  doi     = {10.1038/s41586-025-09061-4},
+  eprint  = {2412.14256},
+  archivePrefix = {arXiv},
+  annote  = {6.6.6 superdense experiment. The supplement certifies d_circ=d at d=3,5,7 with an exact MaxSAT
+             computation. Methodological precedent for exact circuit-distance certification.}
+}
+
+@article{Baireuther2019NNColor,
+  author  = {Baireuther, P. and Caio, M. D. and Criger, B. and Beenakker, C. W. J. and O'Brien, T. E.},
+  title   = {Neural network decoder for topological color codes with circuit level noise},
+  journal = {New J. Phys.},
+  volume  = {21},
+  pages   = {013003},
+  year    = {2019},
+  doi     = {10.1088/1367-2630/aaf29e},
+  eprint  = {1804.02926},
+  archivePrefix = {arXiv},
+  annote  = {Bell-pair flagged extraction for the 6.6.6 code. Notes that hooks reduce effective distance. Background.}
+}
+
+@misc{LiuWuLao2025Correlated488,
+  author  = {Liu, Yantong and Wu, Junjie and Lao, Lingling},
+  title   = {The correlated matching decoder for the 4.8.8 color code},
+  year    = {2025},
+  eprint  = {2511.13192},
+  archivePrefix = {arXiv},
+  annote  = {4.8.8 decoder under code-capacity and phenomenological noise only. Peripheral.}
+}
+
+@article{LeeLiBartlett2025,
+  author  = {Lee, Seok-Hyung and Li, Andrew and Bartlett, Stephen D.},
+  title   = {Color code decoder with improved scaling for correcting circuit-level noise},
+  journal = {Quantum},
+  volume  = {9},
+  pages   = {1609},
+  year    = {2025},
+  doi     = {10.22331/q-2025-01-27-1609},
+  eprint  = {2404.07482},
+  archivePrefix = {arXiv},
+  annote  = {Concatenated-MWPM color-code decoder. Peripheral; no distance-preserving schedule claim.}
+}
+
+@misc{Sabo2021Trellis,
+  author  = {Sabo, Eric and Aloshious, Arun B. and Brown, Kenneth R.},
+  title   = {Trellis Decoding For Qudit Stabilizer Codes And Its Application To Qubit Topological Codes},
+  year    = {2021},
+  eprint  = {2106.08251},
+  archivePrefix = {arXiv},
+  annote  = {Code-capacity thresholds for 4.8.8 and 6.6.6. Cited by Pato et al. as motivation for 4.8.8.}
+}
+
+% ---------------------------------------------------------------------------
+% D. Fault / circuit distance: definitions and verification tools
+% ---------------------------------------------------------------------------
+
+@misc{BeverlandHuangKliuchnikov2024,
+  author  = {Beverland, Michael E. and Huang, Shilin and Kliuchnikov, Vadym},
+  title   = {Fault tolerance of stabilizer channels},
+  year    = {2024},
+  eprint  = {2401.12017},
+  archivePrefix = {arXiv},
+  annote  = {Def. III.1: fault distance is the minimum weight of a fault configuration in ker(A_Sigma) but not in
+             ker(A_L). Def. IV.1: hook, hazardous and brazen faults. Thm. VI.2: composition of time-local
+             channels, which lifts finite-window distance to any number of rounds. The rigorous route from a
+             one-round criterion to multi-round circuit distance.}
+}
+
+@article{Derks2025DEM,
+  author  = {Derks, Peter-Jan H. S. and Townsend-Teague, Alex and Burchards, Ansgar G. and Eisert, Jens},
+  title   = {Designing fault-tolerant circuits using detector error models},
+  journal = {Quantum},
+  volume  = {9},
+  pages   = {1905},
+  year    = {2025},
+  doi     = {10.22331/q-2025-11-06-1905},
+  eprint  = {2407.13826},
+  archivePrefix = {arXiv},
+  annote  = {Def. 2.11 defines circuit distance; Cor. 8 shows it does not depend on the choice of detectors.
+             Thm. 23 (cat-like extraction makes a schedule FT) does not cover flag circuits, which is the regime
+             we address.}
+}
+
+@misc{DelfossePaetznick2023Spacetime,
+  author  = {Delfosse, Nicolas and Paetznick, Adam},
+  title   = {Spacetime codes of {Clifford} circuits},
+  year    = {2023},
+  eprint  = {2304.05943},
+  archivePrefix = {arXiv},
+  annote  = {Outcome code and spacetime code of a Clifford circuit. Formal basis for treating circuit fault
+             distance as the distance of a derived code.}
+}
+
+@article{Bacon2017SparseCircuits,
+  author  = {Bacon, Dave and Flammia, Steven T. and Harrow, Aram W. and Shi, Jonathan},
+  title   = {Sparse Quantum Codes from Quantum Circuits},
+  journal = {IEEE Trans. Inf. Theory},
+  volume  = {63},
+  number  = {4},
+  pages   = {2464--2479},
+  year    = {2017},
+  doi     = {10.1145/2746539.2746608},
+  eprint  = {1411.3334},
+  archivePrefix = {arXiv},
+  annote  = {Circuit-to-code mapping and the origin of the spacetime-code view. The DOI listed by arXiv is the
+             STOC'15 version.}
+}
+
+@misc{ChengGuoPan2026Certifying,
+  author  = {Cheng, Bin and Guo, Naixu and Pan, Feng},
+  title   = {Certifying quantum code and circuit distances at scale},
+  year    = {2026},
+  eprint  = {2611.08247},
+  archivePrefix = {arXiv},
+  annote  = {Exact certification of code and circuit distances. The minimum number of DEM mechanisms equals the
+             minimum number of faulty locations when the faults at each location form a linear space. Their audit
+             of 26 papers found 10 with overestimated distances. Use for independent exact cross-checks.}
+}
+
+@misc{WebsterJacobHiggott2026,
+  author  = {Webster, Mark and Jacob, Abraham and Higgott, Oscar},
+  title   = {Distance-Finding Algorithms for Quantum Codes and Circuits},
+  year    = {2026},
+  eprint  = {2603.22532},
+  archivePrefix = {arXiv},
+  annote  = {Benchmarks exact (Brouwer--Zimmermann, SAT, MIP, cluster) and heuristic circuit-distance methods.
+             Candidate independent check of the d=5,7,9 results.}
+}
+
+@article{Gidney2021Stim,
+  author  = {Gidney, Craig},
+  title   = {Stim: a fast stabilizer circuit simulator},
+  journal = {Quantum},
+  volume  = {5},
+  pages   = {497},
+  year    = {2021},
+  doi     = {10.22331/q-2021-07-06-497},
+  eprint  = {2103.02202},
+  archivePrefix = {arXiv},
+  annote  = {Simulator and DEM tool. search_for_undetectable_logical_errors is heuristic and gives an upper bound
+             only. shortest_error_sat_problem with a MaxSAT solver is exact.}
+}
+
+@article{McEwenBaconGidney2023,
+  author  = {McEwen, Matt and Bacon, Dave and Gidney, Craig},
+  title   = {Relaxing Hardware Requirements for Surface Code Circuits using Time-dynamics},
+  journal = {Quantum},
+  volume  = {7},
+  pages   = {1172},
+  year    = {2023},
+  doi     = {10.22331/q-2023-11-07-1172},
+  eprint  = {2302.02192},
+  archivePrefix = {arXiv},
+  annote  = {Detecting-region formalism behind detector-based circuit design. Methodology citation.}
+}
+
+@article{ShuttyChamberland2022SMT,
+  author  = {Shutty, Noah and Chamberland, Christopher},
+  title   = {Decoding Merged Color-Surface Codes and Finding Fault-Tolerant {Clifford} Circuits Using Solvers for Satisfiability Modulo Theories},
+  journal = {Phys. Rev. Applied},
+  volume  = {18},
+  pages   = {014072},
+  year    = {2022},
+  doi     = {10.1103/PhysRevApplied.18.014072},
+  eprint  = {2201.12450},
+  archivePrefix = {arXiv},
+  annote  = {SMT-based synthesis and verification of FT Clifford circuits. Precedent for solver-based FT checks.}
+}
+
+@misc{Peham2026CatState,
+  author  = {Peham, Tom and Weilandt, Erik and Wille, Robert},
+  title   = {Optimizing Fault-tolerant Cat State Preparation},
+  year    = {2026},
+  eprint  = {2601.03343},
+  archivePrefix = {arXiv},
+  annote  = {SMT certification of fault distance (up to 9) for cat-state preparation. Recent solver precedent.}
+}
+
+@misc{Zhang2026ASC,
+  author  = {Zhang, Kai and Gao, Dingchao and Yang, Zhaohui and Zhou, Runshi and Liu, Fangming and Ji, Zhengfeng and Chen, Jianxin},
+  title   = {Optimal Compilation of Syndrome Extraction Circuits for General Quantum {LDPC} Codes},
+  year    = {2026},
+  eprint  = {2603.21499},
+  archivePrefix = {arXiv},
+  annote  = {SMT for depth-optimal syndrome extraction. Optimizes depth, not distance. Peripheral.}
+}
+
+% ---------------------------------------------------------------------------
+% E. Hook errors and schedule design
+% ---------------------------------------------------------------------------
+
+@article{Dennis2002TopologicalMemory,
+  author  = {Dennis, Eric and Kitaev, Alexei and Landahl, Andrew and Preskill, John},
+  title   = {Topological quantum memory},
+  journal = {J. Math. Phys.},
+  volume  = {43},
+  pages   = {4452--4505},
+  year    = {2002},
+  doi     = {10.1063/1.1499754},
+  eprint  = {quant-ph/0110143},
+  archivePrefix = {arXiv},
+  annote  = {Standard citation for ancilla faults spreading to correlated data errors ("hook" errors).}
+}
+
+@article{TomitaSvore2014,
+  author  = {Tomita, Yu and Svore, Krysta M.},
+  title   = {Low-distance surface codes under realistic quantum noise},
+  journal = {Phys. Rev. A},
+  volume  = {90},
+  pages   = {062320},
+  year    = {2014},
+  doi     = {10.1103/PhysRevA.90.062320},
+  eprint  = {1404.3747},
+  archivePrefix = {arXiv},
+  annote  = {Surface-code CNOT order that aligns hooks perpendicular to logicals and preserves distance. The
+             canonical "schedule preserves distance" example.}
+}
+
+@article{ManesClaes2025HGP,
+  author  = {Manes, Argyris Giannisis and Claes, Jahan},
+  title   = {Distance-preserving stabilizer measurements in hypergraph product codes},
+  journal = {Quantum},
+  volume  = {9},
+  pages   = {1618},
+  year    = {2025},
+  doi     = {10.22331/q-2025-01-30-1618},
+  eprint  = {2308.15520},
+  archivePrefix = {arXiv},
+  annote  = {Every valid single-ancilla schedule preserves distance for HGP codes. Color codes do not have this
+             property, which is why the 4.8.8 problem is nontrivial.}
+}
+
+@misc{Strikis2026LeftRight,
+  author  = {Strikis, Armands and Browne, Dan E. and Beverland, Michael E.},
+  title   = {High-performance syndrome extraction circuits for quantum codes},
+  year    = {2026},
+  eprint  = {2603.05481},
+  archivePrefix = {arXiv},
+  annote  = {General single-ancilla schedule design with residual-error distance proxies. No flags. Related work.}
+}
+
+@misc{Gupta2025BareAncilla,
+  author  = {Gupta, Harsh and Bhattacharyya, Mainak and Jain, Ritik and Raina, Ankur},
+  title   = {Bare-ancilla fault-tolerant syndrome extraction: General extensions of distance-three codes and structural criteria for graph codes},
+  year    = {2025},
+  eprint  = {2501.12072},
+  archivePrefix = {arXiv},
+  doi     = {10.1103/4mrw-3qj1},
+  annote  = {Joint generator and ordering search against hooks. Distance 3 only. Peripheral.}
+}
+
+@article{HuangBrown2020Compass,
+  author  = {Huang, Shilin and Brown, Kenneth R.},
+  title   = {Fault-tolerant compass codes},
+  journal = {Phys. Rev. A},
+  volume  = {101},
+  pages   = {042312},
+  year    = {2020},
+  doi     = {10.1103/PhysRevA.101.042312},
+  eprint  = {1911.11317},
+  archivePrefix = {arXiv},
+  annote  = {Gate ordering to avoid hook errors in compass codes. Cited by Pato et al.}
+}
+
+@article{Li2017BareAncilla,
+  author  = {Li, Muyuan and Guti{\'e}rrez, Mauricio and David, Stanley E. and Hernandez, Alonzo and Brown, Kenneth R.},
+  title   = {Fault tolerance with bare ancillae for a [[7,1,3]] code},
+  journal = {Phys. Rev. A},
+  volume  = {96},
+  pages   = {032341},
+  year    = {2017},
+  doi     = {10.1103/PhysRevA.96.032341},
+  eprint  = {1702.01155},
+  archivePrefix = {arXiv},
+  annote  = {Ordering-based fault tolerance with bare ancillas for the Steane code. d=3 background.}
+}
+
+% ---------------------------------------------------------------------------
+% F. Repetition / round-count background and other Brown-group work
+% ---------------------------------------------------------------------------
+
+@article{DelfosseReichardtSvore2022,
+  author  = {Delfosse, Nicolas and Reichardt, Ben W. and Svore, Krysta M.},
+  title   = {Beyond single-shot fault-tolerant quantum error correction},
+  journal = {IEEE Trans. Inf. Theory},
+  volume  = {68},
+  number  = {1},
+  pages   = {287--301},
+  year    = {2022},
+  doi     = {10.1109/TIT.2021.3120685},
+  eprint  = {2002.05180},
+  archivePrefix = {arXiv},
+  annote  = {Bounds on the number of syndrome repetitions. Background on round counts.}
+}
+
+@misc{DelfosseReichardt2020ShortShor,
+  author  = {Delfosse, Nicolas and Reichardt, Ben W.},
+  title   = {Short {Shor}-style syndrome sequences},
+  year    = {2020},
+  eprint  = {2008.05051},
+  archivePrefix = {arXiv},
+  annote  = {Short FT sequences of syndrome measurements. Peripheral.}
+}
+
+@article{DebroyBrown2020ExtendedFlags,
+  author  = {Debroy, Dripto M. and Brown, Kenneth R.},
+  title   = {Extended flag gadgets for low-overhead circuit verification},
+  journal = {Phys. Rev. A},
+  volume  = {102},
+  pages   = {052409},
+  year    = {2020},
+  doi     = {10.1103/PhysRevA.102.052409},
+  eprint  = {2009.07752},
+  archivePrefix = {arXiv},
+  annote  = {Flags for post-selected circuit verification, not QEC distance. Peripheral.}
+}
+
+@article{HuangBrown2021BetweenShorSteane,
+  author  = {Huang, Shilin and Brown, Kenneth R.},
+  title   = {Between {Shor} and {Steane}: A unifying construction for measuring error syndromes},
+  journal = {Phys. Rev. A},
+  volume  = {104},
+  pages   = {022429},
+  year    = {2021},
+  eprint  = {2012.15403},
+  archivePrefix = {arXiv},
+  annote  = {Interpolating ancilla constructions between Shor and Steane extraction. Peripheral. arXiv's DOI field
+             (10.1103/PhysRevLett.127.090505) does not match its journal_ref, so no DOI is given here.}
+}

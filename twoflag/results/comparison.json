@@ -1,0 +1,38 @@
+{
+ "nested": {
+  "d7_subset_d5": true,
+  "d9_subset_d7": true
+ },
+ "reversal_closed": {
+  "5": true,
+  "7": true,
+  "9": true
+ },
+ "legacy_d5": {
+  "legacy": 679680,
+  "ours_in_legacy714": 679680,
+  "only_ours": 0,
+  "only_legacy": 0
+ },
+ "legacy_d7": {
+  "legacy": 16128,
+  "ours_in_legacy714": 16128,
+  "only_ours": 0,
+  "only_legacy": 0
+ },
+ "d9_on_d7_valid": {
+  "distance": 9,
+  "n_schedules": 17664,
+  "distinct_tables": 12336,
+  "n_valid": 14592,
+  "time_model_s": 0.781,
+  "time_check_s": 0.632,
+  "check_time_per_distinct_table_ms": 0.9217,
+  "n_valid_d9": 14592,
+  "agrees_with_full_sweep": true,
+  "min_weight_histogram": {
+   "8": 3072,
+   "9": 14592
+  }
+ }
+}

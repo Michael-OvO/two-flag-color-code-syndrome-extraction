@@ -1,0 +1,192 @@
+\section{Structure of the toll tables (Theorem T8)}\label{sec:structure}
+
+\subsection{Boundary toll and flag kernel}
+
+For a schedule $S=(\pi,P)$ let $i_0<\dots<i_7$ be the positions of the data
+events in $P$ and $i^{(1)}_1<i^{(1)}_2$, $i^{(2)}_1<i^{(2)}_2$ the positions of
+the events of flags $\mathtt1$ and $\mathtt2$.  For a time pattern $T\in\F^8$
+and $z=(z_1,z_2,z_3,z_4)\in\F^4$ let $c(T,z)\in\F^{12}$ be the string with
+$c_{i_g}=T_g$, $c_{i^{(1)}_1}=z_1$, $c_{i^{(1)}_2}=z_2$, $c_{i^{(2)}_1}=z_3$,
+$c_{i^{(2)}_2}=z_4$.  The \emph{boundary toll} of $\pi$ is
+$q_\pi(E):=\wt{\bd(\Pi_\pi^{-1}E)}$, the number of $g\in[8]$ with
+$T_g\ne T_{g-1}$ ($T_{-1}:=0$) for the time pattern $T=\Pi_\pi^{-1}E$.
+
+\begin{thmT}{T8}[boundary-kernel formula]\label{thm:T8}
+(a) For $Y\subseteq[12]$ let $c_i:=\wt{Y\cap[0,i]}\bmod 2$.  Then
+$\sigma(Y)=\sum_ic_i\,\epsilon^{\mathrm{loc}}_i$, and $Y=\bd c$; the map
+$Y\mapsto c$ is a bijection of $\F^{12}$.
+(b) The data map $D_S:\F^{12}\to\F^8$, $Y\mapsto\delta(Y)$, is surjective
+with a kernel of dimension $4$, namely $\{\bd c: c\text{ supported on the four
+flag positions}\}$.
+(c) For every $E\in\F^8$, with $T=\Pi_\pi^{-1}E$,
+\[
+\kappa_S(E)=\min_{z\in\F^4}\Bigl(\wt{\bd c(T,z)}+\ind{z_1\ne z_2}+\ind{z_3\ne z_4}\Bigr).
+\]
+(d) For the flag-free gadget, $\kappa_{\mathrm{bare}}=q_\pi$.
+\end{thmT}
+\begin{proof}
+(a) $\sum_{k\in Y}\sigma_k=\sum_{k\in Y}\sum_{i\ge k}\epsilon^{\mathrm{loc}}_i=\sum_i\wt{Y\cap[0,i]}\,\epsilon^{\mathrm{loc}}_i$.
+The map $Y\mapsto c$ is triangular with unit diagonal, hence bijective, and
+$k\in Y$ iff $c_k\ne c_{k-1}$.  (b) By (a), $\delta(Y)=\sum_gc_{i_g}e_{\pi(g)}$,
+which is $E$ iff $c_{i_g}=T_g$ for all $g$; the flag coordinates of $c$ are
+free.  (c) By (a), $\wt Y=\wt{\bd c}$ and the flag part of $\sigma(Y)$ is
+$(c_{i^{(1)}_1}+c_{i^{(1)}_2},\ c_{i^{(2)}_1}+c_{i^{(2)}_2})$; minimise over the
+$16$ elements of the fibre given by (b).  (d) With no flag positions, (c)
+has a single term $\wt{\bd T}$.
+\end{proof}
+\mc{boundary_kernel}
+
+\begin{corollary}[toll decomposition]\label{cor:toll}
+$\kappa_S=q_\pi+\tau_S$ with a \emph{flag toll} $0\le\tau_S\le2$, and
+$\kappa_{\mathrm{bare}}\le\kappa_{\text{single flag}}\le\kappa_{\text{two flags}}$
+pointwise along deletions of flags.  Over the $954$ placements ($\pi=\mathrm{id}$),
+$\max_E\tau_S$ takes the values $0,1,2$ for $44$, $421$ and $489$ placements.
+Since $q_\pi=q_{\mathrm{id}}\circ\Pi_\pi^{-1}$ and
+$\kappa_{\pi,P}=\kappa_{\mathrm{id},P}\circ\Pi_\pi^{-1}$ (Theorem~T2(a)),
+$\tau_{\pi,P}=\tau_{\mathrm{id},P}\circ\Pi_\pi^{-1}$, so $\max_E\tau_S$ does
+not depend on $\pi$ and this distribution, multiplied by $8!$, is that over
+all of $\cS$.
+\end{corollary}
+\begin{proof}
+$\tau_S\ge0$ and the chain of inequalities follow from Lemma~B (applied to
+each flag) and Theorem~T8(d).  For $\tau_S\le2$, choose in Theorem~T8(c)
+each coordinate of $z$ equal to the value of $c$ at the preceding position
+($0$ at position $0$), processing positions in increasing order.  Then no
+flag position is in $\bd c(T,z)$, and a data position $i_g$ is in it iff
+$T_g\ne T_{g-1}$, so $\wt{\bd c(T,z)}=q_\pi(E)$ and the two mismatch terms
+add at most $2$.  The distribution is a finite computation.
+\end{proof}
+\mc{boundary_kernel}
+
+Thus the bare boundary toll counts the transitions of the time pattern, and
+the flags can only add toll, by at most two, at the price of the two flag
+mismatch terms in~(c).
+
+\subsection{The \texorpdfstring{$D_5$}{D5} criterion and its danger profile}
+
+For a block $b$ and $E\in\F^8$ let
+$\eta_d(E;b):=\mu_d(\key_b(E)+\lgc)$, the least number of data errors that
+complete the hook pattern $\iota_b(E)$ to a nontrivial logical with zero
+syndrome.  In the notation of the earlier report
+\fpath{docs/earlier/two_flag_boundary_toll_report.tex}, $\eta_5(\,\cdot\,;7)$
+is the danger number $m_5(E)=\mu_5(H_5E,1+\lambda_5E)$, the flag toll
+$\tau_S=\kappa_S-q_\pi$ of Corollary~\ref{cor:toll} is its kernel toll, and
+the criterion below reads $\tau_S\ge\Delta_5:=5-m_5-q_\pi$.
+
+\begin{corollary}[local criterion for $D_5$]\label{cor:d5local}
+$S$ is $D_5$-valid iff $\kappa_S(E)\ge5-\eta_5(E;7)$ for all $E\in\F^8$.
+\end{corollary}
+\begin{proof}
+Theorem~T1 with $B=1$; the term $E=0$ is $\mu_5(\lgc)=5$.
+\end{proof}
+\mc{d5_local}
+
+The \emph{danger profile} of the $D_5$ block is the distribution of
+$\eta_5(\,\cdot\,;7)$ over the $256$ patterns: the numbers of $E$ with
+$\eta_5=1,2,3,4,5$ are $10,52,116,76,2$ (the two patterns with $\eta_5=5$ are
+$0$ and $\one_8$).  A valid schedule must give toll at least $5-v$ on the
+\emph{danger shell} $\{\eta_5=v\}$.  The bare toll $q_\pi$ already covers
+$75.71\%$, $91.07\%$, $97.54\%$ and $100\%$ of the shells $v=1,2,3,4$
+(exact averages over all $8!$ orders $\pi$); the flags must supply the rest.
+Every $D_5$-valid schedule is tight ($\kappa_S(E)+\eta_5(E;7)=5$) on between
+$10$ and $23$ patterns, $E=0$ included (mean $15.147$ over all $794{,}880$
+valid schedules; $E=\one_8$ is never tight, since $\kappa_S(\one_8)=1$).
+
+\subsection{Single-block conditions}
+
+For $D_7$ and $D_9$, Theorem~T1 with $E$ on one block $b$ and $0$ on the
+others gives the necessary \emph{single-block conditions}
+\begin{equation}\label{eq:singleblock}
+\kappa_S(E)\ge d-\eta_d(E;b)\qquad\text{for every block $b$ and every }E\in\F^8 .
+\end{equation}
+For $D_5$ they are the criterion of Corollary~\ref{cor:d5local}.
+
+\begin{fact}[single-block sufficiency on $\cS$]\label{fact:singleblock}
+On $\cS$ the single-block conditions~\eqref{eq:singleblock} are also
+sufficient: the schedules of $\cS$ that satisfy them for all blocks are
+exactly the $17{,}664$ $D_7$-valid schedules ($d=7$, blocks $2,4,6$) and
+exactly the $14{,}592$ $D_9$-valid schedules ($d=9$, blocks
+$2,4,6,12,13,14$).
+\end{fact}
+\noindent This is an exhaustive computation over all $954\cdot8!$ schedules
+(one evaluation per distinct base table, vectorised over $S_8$ with
+Theorem~T2(a)), compared with the certified lists.  It does not say that
+multi-block bad sets are irrelevant: they lower $\wst$ of many invalid
+schedules.  Over $\cS$ the minimum of the single-block bounds for $D_7$ has
+the histogram $\{4:4{,}008{,}960,\ 5:23{,}105{,}344,\ 6:11{,}333{,}312,\
+7:17{,}664\}$, whereas the verified minimum-weight witnesses (upper bounds on $\wst$)
+(Section~\ref{sec:whochecks}) give
+$\{3:924{,}216,\ 4:9{,}490{,}528,\ 5:22{,}297{,}824,\ 6:5{,}735{,}048\}$; for
+instance $924{,}216$ schedules have a verified bad set of size $3$, below
+every single-block bound.  Multi-block bad sets never decide validity on
+$\cS$.
+\mc{single_block}
+
+\subsection{Nesting}
+
+\begin{lemma}[lifting]\label{lem:lifting}
+For all $E\in\F^8$:
+(a) $\eta_7(E;2)\le\eta_5(E;7)+2$ (row $2$ of $D_7$ against row $7$ of $D_5$);
+(b) $\eta_9(E;2)\le\eta_5(E;7)+4$ (row $2$ of $D_9$);
+(c) $\eta_9(E;b)\le\eta_7(E;b)+2$ for $b=2,4,6$ (rows with the same
+supports in $D_7$ and $D_9$).
+\end{lemma}
+\begin{proof}
+Exhaustive over the $256$ patterns (equality holds for $220$ of them in both
+(a) and (b)).  For (a) the choice of row matters: the analogous inequality
+fails for the rows $4$ and $6$ of $D_7$.
+\end{proof}
+\mc{lifting}
+
+\begin{corollary}[nesting into $D_5$]\label{cor:nest}
+Every $D_7$-valid and every $D_9$-valid schedule is $D_5$-valid.
+\end{corollary}
+\begin{proof}
+If $S$ is not $D_5$-valid, Corollary~\ref{cor:d5local} gives $E$ with
+$\kappa_S(E)+\eta_5(E;7)\le4$.  In $D_7$ put $E$ on block row $2$ and $0$ on the
+other blocks: by Theorem~T1 and Lemma~\ref{lem:lifting},
+$\wst_{D_7}(S)\le\kappa_S(E)+\eta_7(E;2)\le\kappa_S(E)+\eta_5(E;7)+2\le6$.
+Likewise $\wst_{D_9}(S)\le8$.  The schedule acts by local indices
+(Assumption~\ref{as:uniform}), so the same $\kappa_S$ is used on all rows.
+\end{proof}
+\mc{lifting}
+
+The rows $0$--$11$ of $D_9$ have exactly the supports of the rows $0$--$11$
+of $D_7$; in particular the blocks $2,4,6$ of $D_9$ are those of $D_7$.
+
+\begin{corollary}[nesting $D_9\subseteq D_7$, computer-assisted]\label{cor:nest97}
+Every $D_9$-valid schedule in $\cS$ is $D_7$-valid.
+\end{corollary}
+\begin{proof}
+Let $S$ be $D_9$-valid.  By~\eqref{eq:singleblock} for $d=9$,
+$\kappa_S(E)\ge9-\eta_9(E;b)$ for $b=2,4,6$ and all $E$.  By
+Lemma~\ref{lem:lifting}(c), $\kappa_S(E)\ge7-\eta_7(E;b)$ for $b=2,4,6$: $S$
+satisfies the single-block conditions of $D_7$, hence is $D_7$-valid by
+Fact~\ref{fact:singleblock}.
+\end{proof}
+\mcc{lifting}{single_block}
+
+\begin{fact}[the difference $D_7\setminus D_9$]\label{fact:nest97}
+Exactly $3{,}072$ $D_7$-valid schedules are not $D_9$-valid, and all of them
+have $\wst_{D_9}=8$.  The inclusion of Corollary~\ref{cor:nest97} and the
+number $3{,}072$ also follow from the certified lists of Theorem~T5
+(\mcfile{certificate_summary}).  The value $8$ is not certified (the
+certificate gives only $\wst_{D_9}\le8$ for these schedules); it rests on
+the computation of Theorem~T1 (\mcfile{counts_d9} re-verifies all $3{,}072$),
+on a brute force over the physical circuit for samples
+(\mcfile{reduction_d9}) and on the exact Stim search of
+\texttt{twoflag\_stim} for all of them (Section~\ref{sec:whochecks}).
+\end{fact}
+\mcc{counts_d9}{reduction_d9}
+
+The proof of Corollary~\ref{cor:nest} lifts bad sets directly and does not
+need Fact~\ref{fact:singleblock}; a direct lifting from $D_7$ to $D_9$ is
+not available.  The multi-block analogue of the lifting inequality,
+\[
+\mu_9\Bigl(\lgc+\sum_{b\in B'}\key^{(9)}_b(E_b)\Bigr)\le
+\mu_7\Bigl(\lgc+\sum_{b\in B'}\key^{(7)}_b(E_b)\Bigr)+2
+\]
+for all pattern tuples $(E_b)_{b\in B'}$ on a set $B'$ of blocks
+($\key^{(d)}_b$ the local key in $D_d$), holds for $B'=\{2,4\}$ and fails
+for $16$, $976$ and $75{,}776$ tuples for $B'=\{2,6\}$, $\{4,6\}$ and
+$\{2,4,6\}$ (\mcfile{lifting}).

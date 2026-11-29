@@ -1,0 +1,156 @@
+\section{Distance preservation: definition and equivalences}\label{sec:criterion}
+
+\subsection{Definition}
+
+\begin{definition}[one-round fault distance, distance preservation]\label{def:dp}
+The \emph{one-round fault distance} $D(S)$ is the minimum weight of a fault
+set of one round (Assumptions~\ref{as:faults}, \ref{as:aligned}) whose
+aligned observation is zero in both sectors, i.e.\ $(Hx,Hz,\varphi_X,\varphi_Z)=0$
+for the residual data errors $X(x)Z(z)$ and the flag flips
+$\varphi_X,\varphi_Z$ of the X- and Z-check flags, and whose logical class
+$(\wt x\bmod2,\wt z\bmod2)\in\F^2$ is nonzero.  A schedule \emph{preserves
+distance $d$} if $D(S)\ge d$.  This is the ``distance-preserving'' notion of
+Pato, Tansuwannont and Brown~\cite[Sec.~III]{Pato2024ConcatenatedSteane}
+(see also~\cite{Pato2024OptimizationTools}): no combination of at most
+$d-1$ faults with trivial flag information causes a nontrivial logical
+error with trivial syndrome.
+\end{definition}
+
+By Proposition~\ref{prop:sector} (sector reduction) and
+Proposition~\ref{prop:duality} (duality) in Section~\ref{sec:multiround},
+$D(S)=\min(D_X(S),D_Z(S))=D_X(S)$, and by Proposition~\ref{prop:column},
+$D_X(S)=\wst(S)$.  Hence
+\begin{equation}\label{eq:criterion}
+S\text{ preserves distance }d\iff\wst(S)\ge d\iff S\text{ is }d\text{-valid}.
+\end{equation}
+
+\subsection{Equivalence with distinguishability (Theorem T7)}
+
+For a fault set $\Lambda$ of one round let
+$\operatorname{sig}(\Lambda):=(Hx,Hz,\varphi_X,\varphi_Z)$ be its aligned
+observation and $\lambda(\Lambda):=(\wt x,\wt z)\bmod 2$ its logical class.
+Let $F_t$ be the family of fault sets of one round of weight at most $t$.
+Following Tansuwannont and Leung~\cite{TansuwannontLeung2022Capped}, $F_t$
+is \emph{distinguishable} if any $\Lambda,\Lambda'\in F_t$ with
+$\operatorname{sig}(\Lambda)=\operatorname{sig}(\Lambda')$ have data errors
+that differ by a stabilizer.  This is the one-round specialisation of their
+notion, in which the faults range over a whole (possibly multi-round)
+protocol and the flag information is the cumulative flag vector;
+Remark~\ref{rem:TLmulti} shows that the two agree.  If the signatures agree, then $x+x'\in\ker H$
+and $z+z'\in\ker H$, so by Lemma~\ref{lem:parity} ``differ by a stabilizer''
+is equivalent to $\lambda(\Lambda)=\lambda(\Lambda')$.
+
+\begin{thmT}{T7}[distinguishability]\label{thm:T7}
+Let $d=2t+1$.  Under Assumptions~\ref{as:code}--\ref{as:aligned}, $F_t$ is
+distinguishable if and only if $D(S)\ge d$, if and only if $\wst(S)\ge d$.
+\end{thmT}
+\begin{proof}
+($\Leftarrow$) Let $D(S)\ge d$ and $\Lambda,\Lambda'\in F_t$ with equal
+signatures.  Let $\Lambda''$ be the fault set on the union of their
+locations whose fault at each location is the product of the faults of
+$\Lambda$ and $\Lambda'$ there (a missing fault counts as the identity); by
+Assumption~\ref{as:closure} each product is an allowed fault or the
+identity, and identities are dropped.  Then $\wt{\Lambda''}\le2t<d$, and by
+linearity of Pauli-frame propagation (Assumption~\ref{as:faults})
+$\operatorname{sig}(\Lambda'')=\operatorname{sig}(\Lambda)+\operatorname{sig}(\Lambda')=0$
+and $\lambda(\Lambda'')=\lambda(\Lambda)+\lambda(\Lambda')$.  Since
+$\wt{\Lambda''}<D(S)$, $\lambda(\Lambda'')=0$, i.e.\
+$\lambda(\Lambda)=\lambda(\Lambda')$.
+($\Rightarrow$) If $D(S)\le 2t$, take $\Lambda$ with
+$\operatorname{sig}(\Lambda)=0$, $\lambda(\Lambda)\ne0$ and
+$\wt\Lambda\le2t$, and split its locations into two sets of at most $t$
+locations each, giving $\Lambda_1,\Lambda_2\in F_t$.  Then
+$\operatorname{sig}(\Lambda_1)=\operatorname{sig}(\Lambda_2)$ but
+$\lambda(\Lambda_1)+\lambda(\Lambda_2)=\lambda(\Lambda)\ne0$, so $F_t$ is not
+distinguishable.  The last equivalence is~\eqref{eq:criterion}.
+\end{proof}
+\noindent The check \mcfile{tl_equivalence} tests the combinatorial content
+of the theorem on the column model (pairs of column sets of size at most
+$t$ with equal $(\text{syndrome},\text{flags})$ but different parity exist
+iff $\wst(S)\le2t$), which follows from the definitions once
+Proposition~\ref{prop:column} holds; the physical side,
+Proposition~\ref{prop:column} and Corollary~\ref{cor:Dws}, is checked
+independently on Stim circuits by \mcfile{stim_columns}.
+\mcc{tl_equivalence}{stim_columns}
+
+This is the one-round form of Proposition~1
+of~\cite{TansuwannontLeung2022Capped}, with its hypotheses made explicit:
+linearity of fault effects (Assumption~\ref{as:faults}), per-location group
+closure (Assumption~\ref{as:closure}, used to merge $\Lambda$ and
+$\Lambda'$) and a perfect later syndrome (Assumption~\ref{as:aligned}).
+The decoder assumption~\ref{as:decoder} is not a hypothesis of the
+equivalence; it enters the operational consequence: if $F_t$ is
+distinguishable, then the look-up decoder that maps each signature
+(including the full flag vector) of a member of $F_t$ to the corresponding
+correction is well defined up to stabilizers and corrects every fault set
+of weight at most $t$ in the one-round model.
+
+\begin{remark}[several rounds]\label{rem:TLmulti}
+For $R$ noisy rounds followed by a perfect syndrome readout, let the
+signature of a fault set be the syndrome of its residual data error together
+with its cumulative flag vector (for each flag label, the sum over the
+rounds of the flips of that flag), and let $F^{(R)}_t$ be the family of
+fault sets of weight at most $t$.  Then $F^{(R)}_t$ is distinguishable iff
+$\wst(S)\ge2t+1$.  The proof of Theorem~T7 applies verbatim with this
+(linear) signature, so $F^{(R)}_t$ is distinguishable iff no fault set of
+weight at most $2t$ has zero signature and nonzero class.  If $\wst(S)\le
+2t$, a minimum bad set realised in one round (Lemma~\ref{lem:realise1}) is
+such a set, because later rounds do not change its residual data error and
+do not measure the flags it flips (Lemma~\ref{lem:propagation}(i),(ii)).
+Conversely, given such a set, reduce it to its X-parts or its Z-parts (the
+sector with nonzero class) as in Proposition~\ref{prop:sector}; by
+Lemma~\ref{lem:propagation}(iii) each remaining fault $\phi$ has a label
+$c(\phi)$ whose data part is its residual data error and whose flag part is
+its flag flips indexed by flag label, so the labels sum to a vector with
+$K=(\lgc,0)$, and reducing them modulo~2 gives a bad set of at most the
+same weight.
+\end{remark}
+
+\begin{remark}[the decoder must see the flag pattern]\label{rem:coarse}
+Assumption~\ref{as:decoder} cannot be weakened to ``which gadgets flagged''.
+For many valid schedules there are $\Lambda,\Lambda'\in F_t$ with the same
+syndrome and the same flags on every other gadget, flag patterns $(1,0)$ and
+$(0,1)$ on one weight-8 gadget, and data errors that differ by a nontrivial
+logical; a
+decoder that sees only whether each gadget flagged receives the same input
+for both and fails on one of them, while the pattern-aware criterion is not
+violated because $\Lambda''$ carries the pattern $(1,1)$.  Such pairs exist
+for 203 of 300 sampled $D_5$-valid schedules (for example
+$P=\mathtt{1DDDDD2DDD12}$, $\pi=(4,5,0,2,7,3,1,6)$) and for 10 of 12 sampled
+$D_7$-valid schedules.
+\end{remark}
+\mc{coarse_flags}
+
+\subsection{Contrast with Chamberland--Beverland flag circuits}
+
+Chamberland and Beverland~\cite[Def.~6]{ChamberlandBeverland2018} call a
+circuit for a weight-$w$ Pauli $Q$ a \emph{$t$-flag circuit} if every set of
+$v\le t$ faults whose data error $E$ satisfies
+$\min(\wt E,\wt{E\,Q})>v$ makes some flag fire.  This is a local, per-gadget
+sufficient condition for fault tolerance.
+
+\begin{proposition}[no gadget of ours is a CB 2-flag circuit]\label{prop:cb}
+For every one of the $2970$ labelled placements and every $\pi\in S_8$, the
+weight-8 gadget is not a $2$-flag circuit in the sense
+of~\cite[Def.~6]{ChamberlandBeverland2018}: for $2358$ placements a single
+fault produces an unflagged data error $E$ with $\min(\wt E,8-\wt E)\ge2$, and
+for each of the remaining $612$ placements a pair of faults produces an
+unflagged error with $\min(\wt E,8-\wt E)\ge3$.  Among these $612$, a pair
+consisting of a hook (an ancilla fault) and a flag-measurement flip violates
+the condition for $512$ placements and a pair of two hooks for $610$
+($510$ have both kinds, $2$ only the first and $100$ only the second).
+\end{proposition}
+\begin{proof}
+It suffices to exhibit violating X-type fault sets.  By
+Lemma~\ref{lem:fault}, single X-type faults of a gadget have effects equal
+to a location column, a data unit vector or a flag unit vector; reduced
+weights $\min(\wt E,8-\wt E)$ do not depend on $\pi$ because $\Pi_\pi$
+preserves weight.  The enumeration over all single faults and all pairs of
+faults of each of the $2970$ placements finds the stated violations.
+\end{proof}
+\mc{cb_contrast}
+
+Thus distance preservation in the sense of Definition~\ref{def:dp} is a
+global property of the code, the CNOT order and the decoder, and the
+results below lie outside the Chamberland--Beverland sufficient-condition
+framework.

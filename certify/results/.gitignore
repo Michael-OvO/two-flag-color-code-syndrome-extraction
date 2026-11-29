@@ -1,0 +1,5 @@
+# The root .gitignore ignores *.json and *.csv; certificate results must be tracked.
+!*.json
+!*.csv
+!*.txt
+!*.gz

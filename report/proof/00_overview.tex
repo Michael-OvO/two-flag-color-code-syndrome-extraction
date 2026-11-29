@@ -1,0 +1,63 @@
+\section{Overview}\label{sec:overview}
+
+We study flagged syndrome extraction for the self-dual 4.8.8 color codes
+$D_3,D_5,D_7,D_9$ of distance $d\in\{3,5,7,9\}$.  Every weight-4 check uses a
+fixed single-flag gadget; every weight-8 check uses one syndrome ancilla and
+two flag qubits, each flag coupled by exactly two CNOTs.  A \emph{schedule}
+$S=(\pi,P)$ fixes the order $\pi\in S_8$ of the eight data CNOTs and the
+placement $P$ of the four flag CNOTs among them; the same schedule is used on
+every weight-8 check.  The fault model is the circuit-level ``aligned
+syndromes'' model of Section~\ref{sec:model} (Assumptions
+\ref{as:code}--\ref{as:scope}).  The main results are:
+
+\begin{center}
+\small
+\begin{tabular}{@{}l >{\raggedright\arraybackslash}p{9.2cm} l@{}}
+\toprule
+Label & Statement & Kind \\
+\midrule
+T0 & $D_3$: the fixed weight-4 gadgets preserve distance 3 (bare ones do not). & proof \\
+T1 & Reduction: $\wst(S)=\min_{(E_b)}\sum_b\kappa_S(E_b)+\mu_d(\lgc+\sum_b\key_b(E_b))$. & proof \\
+T2 & Relabelling: $\kappa_{\pi,P}=\kappa_{\mathrm{id},P}\circ\Pi_\pi^{-1}$; the verdict depends only on the capped table. & proof \\
+T3 & Time reversal (at the level of key minima) and flag swap are symmetries. & proof \\
+T4 & The 954 placements are complete; empty-window flags (Lemmas~A,~B) add nothing. & proof + finite check \\
+T5 & Counts $794{,}880$ / $17{,}664$ / $14{,}592$ (legacy space $679{,}680$ / $16{,}128$ / $13{,}056$). & certified computation \\
+T6 & Multi-round memory: $\dcirc(R)\ge\wst(S)$ for every interleaving satisfying the crossing condition (Assumption~\ref{as:rounds}), with equality under sub-rounds. & proof \\
+T7 & $\wst(S)\ge d$ $\iff$ distinguishability of the one-round $F_t$ (Pato / Tansuwannont--Leung; also for several rounds, Remark~\ref{rem:TLmulti}). & proof \\
+T8 & Boundary-kernel structure of $\kappa$; $D_7$- and $D_9$-valid $\subseteq$ $D_5$-valid. & proof + finite check \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent The nesting $D_9\text{-valid}\subseteq D_7\text{-valid}$ is
+computer-assisted (Corollary~\ref{cor:nest97}): it combines an exhaustive
+lifting inequality with the computational fact that the single-block
+conditions are sufficient on $\cS$ (Fact~\ref{fact:singleblock}); it also
+follows from the certified lists.
+
+\paragraph{Machine checks.} Every lemma, proposition and theorem names a
+script \fpath{proof/checks/<name>.py}.  Each script imports the shared,
+self-contained helper \fpath{proof/checks/common.py} (numpy only) and, where
+noted, reads the \texttt{twoflag} and \fpath{certify/} results read-only;
+it tests the statement exhaustively on small cases or on large samples and
+prints PASS or FAIL.  Four scripts (\mcfile{stim_columns},
+\mcfile{multiround_stim}, \mcfile{reduction}, \mcfile{reduction_d9}) also
+build physical circuits in Stim~\cite{Gidney2021Stim}; their builder
+\fpath{proof/checks/stimlib.py} constructs them directly from the text of
+the assumptions and shares only the code supports and the generic
+meet-in-the-middle search \texttt{mitm\_min\_bad} with \fpath{common.py}.
+\mcfile{gadget_noiseless} uses Stim tableaus.  \fpath{proof/run_all.py} runs all
+scripts and writes \fpath{proof/results/checks_summary.json}; the numbers of
+scripts and sub-checks of the accompanying run are recorded there.  Finite
+facts that the proofs use (for instance a $16$-entry table, or a statement
+about $256$ patterns) are \emph{proved} by the corresponding exhaustive
+check; sampled checks are only corroboration of statements proved in the
+text.
+
+\paragraph{Certification.} Numbers that the independent certification
+workflow (\fpath{certify/}) produces are printed from
+\fpath{certify/results/certificate_summary.json} through the generated file
+\fpath{report/proof/certvalues.tex} (\fpath{proof/make_certvalues.py}); the
+machine check \mcfile{certificate_summary} re-checks the summary and fails
+if a printed value is stale.  Numbers verified by the machine checks are
+stated directly.

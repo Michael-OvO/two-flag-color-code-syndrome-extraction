@@ -1,0 +1,179 @@
+{
+ "statement": "For each d in {5, 7, 9}, the schedules (placement, pi) of the 954 x 8! two-flag space that admit no bad fault set of fewer than d faults in the one-round column model are exactly the listed valid sets; every other schedule has a verified explicit bad set.",
+ "certified": true,
+ "counts": {
+  "5": 794880,
+  "7": 17664,
+  "9": 14592
+ },
+ "distances": {
+  "5": {
+   "space": 38465280,
+   "valid": 794880,
+   "invalid": 37670400,
+   "witnesses_verified": 37670400,
+   "coverage": {
+    "lines": 38465280,
+    "missing": 0,
+    "duplicated": 0,
+    "malformed_or_bad_lines": 0
+   },
+   "witness_size_histogram": {
+    "2": 740328,
+    "3": 5423640,
+    "4": 31506432
+   },
+   "stream_bytes": 1577558424,
+   "stream_sha256": "56474374492a4d8f68570f7c1add8eb4058b9c2db839fad59d2908eeb541e2d7",
+   "valid_list_file": "certify/results/d5_valid.txt.gz",
+   "valid_list_sha256": "418f3cd9fcf53c9399ff5251e2b8134e9e8aa23f29bcd776b13c366637254f1b",
+   "valid_list_sha256_matches_hashlib": true,
+   "matches_twoflag_results": true,
+   "timings_s": {
+    "pipeline_wall": 9.908,
+    "generator": 8.998,
+    "certcheck_stream": 9.159,
+    "exhaustive_total_wall": 0.629
+   },
+   "valid_exhaustively_verified": 794880,
+   "exhaustive": {
+    "mode": "inline",
+    "max_distinct_nonzero_columns": 56
+   },
+   "stages_ran_on_current_sources": true,
+   "certified": true,
+   "supplementary_minimum_witnesses": {
+    "ok": true,
+    "ran_on_current_sources": false,
+    "witnesses_verified": 37670400,
+    "min_weight_histogram_invalid": {
+     "2": 1670400,
+     "3": 13962240,
+     "4": 22037760
+    },
+    "wall_time_s": 18.866
+   }
+  },
+  "7": {
+   "space": 38465280,
+   "valid": 17664,
+   "invalid": 38447616,
+   "witnesses_verified": 38447616,
+   "coverage": {
+    "lines": 38465280,
+    "missing": 0,
+    "duplicated": 0,
+    "malformed_or_bad_lines": 0
+   },
+   "witness_size_histogram": {
+    "4": 196312,
+    "5": 2297672,
+    "6": 35953632
+   },
+   "stream_bytes": 2007237699,
+   "stream_sha256": "61ca9828e2e699752e9e896a7c58000a11ad9610b6f022b9d9023a26bd7996b6",
+   "valid_list_file": "certify/results/d7_valid.txt.gz",
+   "valid_list_sha256": "f28b3a49af42391ed734f110870bd8e2b6c030699c17e67391dadffc7ac6cd44",
+   "valid_list_sha256_matches_hashlib": true,
+   "matches_twoflag_results": true,
+   "timings_s": {
+    "pipeline_wall": 12.523,
+    "generator": 10.668,
+    "certcheck_stream": 10.913,
+    "exhaustive_total_wall": 1.589
+   },
+   "valid_exhaustively_verified": 17664,
+   "exhaustive": {
+    "mode": "inline",
+    "max_distinct_nonzero_columns": 112
+   },
+   "stages_ran_on_current_sources": true,
+   "certified": true,
+   "supplementary_minimum_witnesses": {
+    "ok": true,
+    "ran_on_current_sources": false,
+    "witnesses_verified": 38447616,
+    "min_weight_histogram_invalid": {
+     "3": 924216,
+     "4": 9490528,
+     "5": 22297824,
+     "6": 5735048
+    },
+    "wall_time_s": 97.592
+   }
+  },
+  "9": {
+   "space": 38465280,
+   "valid": 14592,
+   "invalid": 38450688,
+   "witnesses_verified": 38450688,
+   "coverage": {
+    "lines": 38465280,
+    "missing": 0,
+    "duplicated": 0,
+    "malformed_or_bad_lines": 0
+   },
+   "witness_size_histogram": {
+    "6": 196312,
+    "7": 2297672,
+    "8": 35956704
+   },
+   "stream_bytes": 2417934975,
+   "stream_sha256": "3daafde4235c08dab010b8f389eac3a35e3bea15de6b1437ded22403d229f35a",
+   "valid_list_file": "certify/results/d9_valid.txt.gz",
+   "valid_list_sha256": "d9a6ef0a3221dd72217eb639e76be7b3dc563ba9f2e4d62df92c5c9955323aef",
+   "valid_list_sha256_matches_hashlib": true,
+   "matches_twoflag_results": true,
+   "timings_s": {
+    "pipeline_wall": 15.686,
+    "generator": 15.633,
+    "certcheck_stream": 15.664,
+    "exhaustive_total_wall": 444.581
+   },
+   "valid_exhaustively_verified": 14592,
+   "exhaustive": {
+    "mode": "sharded",
+    "nshards": 3,
+    "shards_complete_and_match_list": true,
+    "shard_wall_times_s": [
+     142.307,
+     159.196,
+     143.078
+    ],
+    "threads": [
+     18
+    ]
+   },
+   "stages_ran_on_current_sources": true,
+   "certified": true
+  }
+ },
+ "tools": {
+  "certcheck": {
+   "version": "certcheck 1.0",
+   "source": "certify/certcheck.cpp",
+   "source_sha256": "38f956044bed810b7869d37a55010e781aef96898b5df3134be5ba8936cf354e",
+   "self_test_ok": true
+  },
+  "witness_generator": {
+   "source": "twoflag/cpp/twoflag.cpp",
+   "mode": "--witness-stream",
+   "source_sha256": "2d77c8e43ef5b27cd0d5628bf6944745b166e0d1b30ecc6493586e1f0d24f8d7",
+   "trusted": false
+  },
+  "compiler": "Apple clang version 21.0.0 (clang-2100.3.34.2)",
+  "compile_flags": "-std=c++20 -O3",
+  "python": "3.11.15"
+ },
+ "git": {
+  "head": "a9eb9f066003e0f4a4b064cc8444622c0b01fc3a",
+  "branch": "two-flag-proof",
+  "certify_or_twoflag_uncommitted_changes": true
+ },
+ "machine": {
+  "platform": "macOS-27.0.1-arm64-arm-64bit",
+  "machine": "arm64",
+  "cpus": 18
+ },
+ "generated": "2026-11-29T06:43:33-0500"
+}
