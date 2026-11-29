@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "twoflag"
+version = "0.1.0"
+description = "Exact verification of two-flag syndrome-extraction schedules for 4.8.8 color codes"
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{ name = "Michael Wang" }]
+dependencies = [
+    "numpy",
+    "scipy",
+    "stim",
+    "matplotlib",
+]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[tool.setuptools.packages.find]
+include = ["twoflag*", "twoflag_stim*", "certify*"]
+exclude = ["*.tests*", "*.results*", "*.build*", "*._build*"]
+
+[tool.setuptools.package-data]
+twoflag = ["cpp/*.cpp", "results/*"]
+twoflag_stim = ["*.cpp", "results/*"]
+certify = ["*.cpp", "README.md", "results/*", "results/shards/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "certify/tests"]
+markers = [
+    "slow: long-running checks (deselect with -m 'not slow')",
+]

@@ -1,7 +1,0 @@
-#!/bin/bash
-
-set -e 
-set -x 
-
-# Keep legacy fixture path in sync with canonical repository schema.
-cp conf/stl1.json test_data/steane_l1_test.json

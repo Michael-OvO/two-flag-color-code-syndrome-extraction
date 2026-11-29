@@ -1,411 +1,209 @@
-# Introduction 
+# Two-flag syndrome extraction for 4.8.8 color codes
 
-This repository began as the code and data release for "Concatenated Steane
-code with single-flag syndrome checks" by Balint Pato, Theerapat
-Tansuwannont, and Kenneth R. Brown (https://arxiv.org/abs/2403.09978). The
-original single-flag simulation and reproduction workflow remains the baseline
-for the repository.
+This project asks when **two flag qubits per weight-8 stabilizer** are enough
+for distance-preserving syndrome extraction in the 4.8.8 (square-octagon)
+color codes. The answer is exact, and it is certified by a computer.
 
-The current work continues from that foundation, but focuses on a different
-local fault-tolerance question: two-flag syndrome-extraction checks for
-weight-eight stabilizers in the 4.8.8 color-code setting. In particular, this
-extension studies how the CNOT order and two physical flag ancillas affect
-distance preservation. The main added workflow is an exact packed-signature
-checker for two-flag schedules, together with a written boundary-toll
-explanation of the distance-five configurations and the corresponding
-extensions to distance seven and distance nine.
+Pato, Tansuwannont and Brown ([arXiv:2403.09978](https://arxiv.org/abs/2403.09978),
+App. B) proved that **one** flag per octagon cannot preserve the distance for
+any d ≥ 5. This repository settles the next case. It finds which two-flag
+gadget schedules preserve d = 5, 7 and 9, and it counts all of them.
 
-The two-flag extension should therefore be read as continued research built on
-Balint's original infrastructure, not as a replacement for the original
-single-flag concatenated-Steane results.
+A schedule (P, π) is chosen once and used on every weight-8 check:
 
-## Current two-flag extension
+- P is one of the **954** placements of the two flags' four CNOTs among the
+  8 data CNOTs (up to swapping the flag labels).
+- π ∈ S₈ is the order of the data CNOTs.
 
-The main entry points for the two-flag work are:
+That makes 954 × 8! = 38,465,280 schedules. The weight-4 checks use a fixed
+single-flag gadget. A schedule *preserves distance d* if no set of fewer than
+d faults is undetected (zero syndrome, zero flags) and still has a nontrivial
+logical effect. The fault model is one noisy round followed by a perfect
+readout. `certify/README.md` and `report/proof/` give the exact statement and
+its assumptions.
 
-- `src/experiments/fingerprint_config_check.cpp`: fast exact verifier and
-  schedule generator for two-flag configurations at distances 5, 7, and 9.
-- `docs/two_flag_boundary_toll_report.tex`: professional writeup of the
-  boundary-kernel/danger-shell formulation.
-- `docs/two_flag_boundary_toll_report.pdf`: compiled version of the report.
+## Results
 
-Example commands:
+| d | schedules that preserve d | up to time reversal | in the legacy 714 × 8! subspace |
+|---|---:|---:|---:|
+| 5 | **794,880** | 397,440 | 679,680 |
+| 7 | **17,664** | 8,832 | 16,128 |
+| 9 | **14,592** | 7,296 | 13,056 ¹ |
+
+- The counts are certified: `certify/` decides every one of the 38,465,280
+  schedules at each d on its own. An invalid schedule gets an explicit bad
+  fault set that has been checked. A valid schedule is re-proved by an
+  independent exhaustive search in `certify/certcheck.cpp`, which shares no
+  code with `twoflag/`. The SHA-256 hashes of the valid lists are in
+  `certify/README.md`.
+- The valid sets are nested: D9 ⊂ D7 ⊂ D5. 3,072 schedules preserve d = 7 but
+  not d = 9.
+- Stim cross-checks: exact circuit-level distances of physical Stim circuits
+  in `twoflag_stim/` agree schedule by schedule. They cover all 17,664
+  D7-valid schedules at d = 7 and d = 9, in both X and Z sectors, and with
+  R = 2 or 3 noisy rounds.
+- The old code (pre-cleanup) searched only 714 of the 954 placements. The 240
+  placements it missed add valid schedules but, according to the `twoflag`
+  sweep, no new CNOT orders ¹.
+
+¹ From the `twoflag` sweep only (`twoflag/results/d9_summary.json`, Iteration
+3c in `RESEARCH_LOG.md`); not separately certified and not yet in the claims
+register. The d = 5 and d = 7 legacy counts are claims C4 and C5.
+
+`RESEARCH_LOG.md` records the status and evidence for every claim (C1 to C24),
+including the earlier claims that turned out to be wrong.
+
+## Repository layout
+
+```
+.
+├── README.md             this file
+├── CREDITS.md            who wrote what (baseline release vs. two-flag work)
+├── RESEARCH_LOG.md       claims register + research history
+├── pyproject.toml        package metadata (twoflag, twoflag_stim, certify) and pytest config
+├── twoflag/              exact verifier: codes, 954 placements, toll tables, Python + C++ sweep
+│   ├── cpp/twoflag.cpp   dependency-free C++ core (compiled on first use)
+│   ├── analysis/         structure / symmetry / literature analyses, figure generation
+│   └── results/          d{5,7,9}_valid.csv.gz, per-placement counts, summaries
+├── twoflag_stim/         independent Stim circuits + exact DEM distance search, campaigns
+├── certify/              independent certificate checker (certcheck.cpp) + driver
+│   └── results/          certificate_summary.json, certified valid lists, d=9 shards
+├── proof/                machine checks, one per lemma of the proof (run_all.py)
+├── report/               proof write-up (report/proof/proof.tex), literature review, bibliography
+├── figures/              analysis figures + analysis_summary.json
+├── tests/                pytest suites for twoflag, twoflag_stim, analysis
+├── hpc/                  SLURM scripts (d=9 certificate shards, Stim campaigns)
+├── docs/earlier/         the earlier boundary-toll report (April 2026), with notes on what is superseded
+└── baseline/             original release of Pato, Tansuwannont & Brown (C++ + Python), still builds
+```
+
+## Quickstart
+
+You need Python ≥ 3.11 and a C++20 compiler. `twoflag` and `certify` use
+`$CXX` and default to `clang++`. `twoflag_stim` calls `clang++`.
 
 ```bash
-# Build and run a small D5 range check.
-hack/run fingerprint_config_check --distance 5 --range --max-rows 1000
+uv venv --python 3.11                     # creates .venv (or: python3.11 -m venv .venv)
+uv pip install -e '.[test]'
+source .venv/bin/activate
 
-# Generate all valid D5 schedules into a CSV.
-hack/run fingerprint_config_check --distance 5 --range \
-  --valid-out d5_two_flag_valid_configs.csv --progress-every 100000
-
-# Cross-check sampled schedules against the classic effective-matrix method.
-hack/run fingerprint_config_check --distance 7 --range --max-rows 100 \
-  --compare-classic --fail-fast
+pytest -q -m "not slow"                   # ~1.5 min; drop -m to include the 3 slow cross-checks
 ```
 
-For the original paper reproduction pipeline, continue to use the setup,
-sampling, decoding, plotting, and data-reproduction instructions below.
+The verifier:
 
-# Citation 
-
-If you use this repository in your work, please cite: 
-
+```bash
+python -m twoflag codes --distance 9      # validate the code: CSS, k = 1, exact distance
+python -m twoflag count                   # 954 placements (714 legacy), 38,465,280 schedules
+python -m twoflag check --distance 9 --placement-id 34 --pi 06723145   # one schedule -> preserves: true
+python -m twoflag check --distance 9 --placement-id 34 --pi 01234567   # -> min bad weight 7, preserves: false
+python -m twoflag sweep --distance 9 --out d9_valid.csv                # full sweep, a few seconds
+python -m twoflag.reproduce               # regenerate twoflag/results/ (all d, legacy comparison)
 ```
-@dataset{pato_2024_13312437,
-  author       = {Pato, Balint and
-                  Tansuwannont, Theerapat and
-                  Brown, Kenneth R},
-  title        = {{Code and data for ``Concatenated Steane code with 
-                   single-flag syndrome checks''}},
-  month        = aug,
-  year         = 2024,
-  publisher    = {Zenodo},
-  doi          = {10.5281/zenodo.13312437},
-  url          = {https://doi.org/10.5281/zenodo.13312437}
+
+Run `python -m twoflag <command> --help` to see every option.
+
+## How to verify the results
+
+**1. Certificate** (`certify/`; about 10 minutes on 18 threads, most of it the d = 9 exhaustive search; see `certify/README.md`):
+
+```bash
+python -m certify.run_certification build
+python -m certify.run_certification stream --distance 5     # then 7 and 9
+python -m certify.run_certification exhaustive --distance 9 --shard 0 --nshards 3   # shards 0, 1, 2
+python -m certify.run_certification summarize               # -> certify/results/certificate_summary.json
+```
+
+`summarize` reports `"certified": true` and the counts above. The only code
+you have to trust is `certify/certcheck.cpp`, plus the compiler and the
+hardware. The witness generator (`twoflag/cpp/twoflag.cpp`) is untrusted. On
+a SLURM cluster, `hpc/certify_d9_shards.sbatch` runs the d = 9 shards.
+
+**2. Independent circuit-level check** (`twoflag_stim/`; see its README):
+
+```bash
+python -m twoflag_stim.campaign d7valid@9 --exps A,AX,B2 --limit 200 --tag sample   # Stim exact distance vs. prediction
+python -m twoflag_stim.solver_check                                    # validates the DEM solver
+```
+
+The campaign writes `twoflag_stim/results/<set>__<exps>[__<tag>].{json,csv.gz}`.
+Keep `--tag` on sample runs. Without it, the command above overwrites the
+stored full 17,664-schedule result `d7valid_at9__A+AX+B2`. `solver_check` is
+not quick: by default it runs for up to 25 minutes (`--deadline 1500`) on 17
+processes (`--procs 17`), and it rewrites the tracked
+`twoflag_stim/results/solver_validation.json`.
+
+Full campaigns are long, so use `hpc/stim_campaign.sbatch` for them. Stored
+results are in `twoflag_stim/results/`.
+
+**3. Proof checks and analysis:**
+
+```bash
+python proof/run_all.py                    # every lemma's machine check -> proof/results/checks_summary.json
+python proof/make_certvalues.py            # certificate numbers -> report/proof/certvalues.tex
+python -m twoflag.analysis.make_figures    # figures/*.pdf|png + figures/analysis_summary.json
+```
+
+**4. Report.** The bibliography is `report/references.bib`, which
+`report/proof/latexmkrc` points to:
+
+```bash
+cd report/proof && latexmk -pdf proof.tex
+```
+
+## Baseline: the single-flag concatenated Steane release
+
+`baseline/` holds the original code and data release for *Concatenated Steane
+code with single-flag syndrome checks*. It includes the C++ simulator and
+decoders and the `concatenated_steane` Python package. Its build and tests
+still work:
+
+```bash
+cd baseline
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5
+cmake --build build -j 8 --target steane_test
+hack/tests -f                              # C++ unit tests (5 need conf/*.json files that are not in the repo)
+pytest concatenated_steane -q              # needs baseline/requirements.txt (cirq-core, stimcirq, galois, ...)
+```
+
+`baseline/README.md` has the original setup, sampling, decoding, plotting and
+data-reproduction guide. The files are the original import, with only
+platform build fixes; `baseline/README.md` lists each change. The later
+two-flag edits to these files are not included, and they remain in the tag
+`archive/pre-cleanup`.
+
+## History
+
+The 2025-06 to 2026-04 exploration code was removed from the tree in the
+cleanup. That includes the SAT and Stim searches in `stim_analysis/`, the
+D5 SLURM shard scripts and the legacy C++ verifiers. Some of it was
+superseded, and some was wrong: the old D9 Stim circuits had the wrong CNOT
+direction (`RESEARCH_LOG.md` C9). All of it is kept at the git tag
+`archive/pre-cleanup`:
+
+```bash
+git show archive/pre-cleanup --stat
+git checkout archive/pre-cleanup -- stim_analysis    # restore a directory, if ever needed
+```
+
+The tag is pushed separately from the branch: `git push origin archive/pre-cleanup`.
+
+## Credits and citation
+
+The baseline release, and the infrastructure this project grew from, is by
+**Balint Pato, Theerapat Tansuwannont and Kenneth R. Brown**. The two-flag
+4.8.8 work is by **Michael Wang**. See [CREDITS.md](CREDITS.md).
+
+If you use the baseline code or data, cite the Zenodo dataset (BibTeX in
+`CREDITS.md`, doi:[10.5281/zenodo.13312437](https://doi.org/10.5281/zenodo.13312437))
+and arXiv:2403.09978. To cite the two-flag results, use:
+
+```bibtex
+@software{wang_twoflag_488,
+  author = {Wang, Michael},
+  title  = {Two-flag syndrome extraction for 4.8.8 color codes:
+            exact verifier and certified schedule counts},
+  year   = {2026},
+  url    = {https://github.com/Michael-OvO/two-flag-color-code-syndrome-extraction}
 }
 ```
-
-# Setup 
-
-
-This code was developed and is only tested on Linux. It can potentially work on Mac with some rough edges, but for Windows, we recommend WSL only.
-
-## Getting the repository 
-
- 
-```bash
-git clone https://gitlab.com/dqc/error_correction/concatenated_steane.git
-```
-
-You should see something like 
-
-```
-Cloning into 'concatenated_steane'...
-remote: Enumerating objects: 658, done.
-remote: Counting objects: 100% (232/232), done.
-remote: Compressing objects: 100% (161/161), done.
-remote: Total 658 (delta 68), reused 227 (delta 67), pack-reused 426 (from 1)
-Receiving objects: 100% (658/658), 783.29 KiB | 1.72 MiB/s, done.
-Resolving deltas: 100% (145/145), done.
-```
-
-And then you can switch into the new directory that was created: 
-
-```
-cd concatenated_steane
-```
-
-## Python setup 
-
-1. We require [Python](https://www.python.org/downloads/) version to be larger or equal to 3.8 and less than or equal to 3.11. 
-2. We need venv and pip - if you don't have it, you can install it for example with 
-```
-sudo apt install python3-venv -y
-sudo apt install python3-pip -y 
-```
-3. Setup a virtual environment 
-```
-python3 -m venv ~/.virtualenvs/conc_steane
-```
-4. Activate virtual environment
-```
-source ~/.virtualenvs/conc_steane/bin/activate
-```
-this should result in `(conc_steane)` added in front of your prompt. 
-
-5. Install dependencies 
-```
-pip install -r requirements.txt -r requirements.dev.txt
-```
-
-
-## C++ setup 
-
-### Requirements 
-
-The following tools are required: 
-
-1. CMake
-2. ninja-build
-2. gcc++
-3. git 
-4. Python (see above) for circuit generation
-
-```
-sudo apt install gcc-11 -y
-sudo apt install cmake -y 
-sudo apt install clang-format -y 
-sudo apt-get install ack -y 
-sudo apt install g++  -y   
-sudo apt install ninja-build -y 
-sudo apt-get install lcov -y 
-sudo apt-get install texlive dvipng texlive-latex-extra texlive-fonts-recommended cm-super -y
-sudo apt install entr -y
-```
-
-### Setup steps
-
-
-1. Setup cmake 
-```
-cmake -S . -B build -G Ninja
-```
-
-2. Setup config/lookup table files 
-
-```
-hack/genconf
-
-```
-
-It should finish with a similar output to below:
-
-```
-...
-Combination stats:
-        4:91,386,541
-        3:1,703,016
-        2:23,653
-        1:218
- elapsed: 50,306 ms
- cadence: 1,853,933 items/s 100% processed:  93,263,997 items Memory used: 2.04558 GB ETA: 00:00:00
-cache size: 67,166,572
-Combination stats:
-        4:91,537,110
-        3:1,703,016
-        2:23,653
-        1:218
-Writing file...
-Success!
-```
-
-### Running tests
-
-Running tests can ensure that everything works well. 
-
-#### Python unit tests 
-
-`pytest concatenated_steane`
-
-It should finish with an output similar to this: 
-
-```
-================================================== 34 passed in 8.81s ==================================================
-```
-
-#### C++ unit tests 
-
-Run all tests: 
-
-```hack/tests```
-
-Should finish with something similar to this:
-
-```
-[----------] Global test environment tear-down
-[==========] 71 tests from 9 test suites ran. (65662 ms total)
-[  PASSED  ] 71 tests.
-```
-
-#### End to end tests
-
-To run all end to end tests the simplest way: 
-```
-hack/e2e.py
-```
-
-It should finish with something similar to this:
-
-```
-hack/e2e.py .............                                                                                        [100%]
-
-============================================ 13 passed in 222.89s (0:03:42) ============================================
-```
-
-The end-to-end tests generate circuits, sample and decode from them for a certain combination of time decoder and space decoder for a given code, and then counts the number of logical errors for a given number of shots. This number is the same on each run on the same machine. However, across machines it might differ. Thus, if you see deviation failures in the number of expected errors, that should be okay. Sometimes this can be relatively large as well, up to 50%, because the number of samples is relatively low to have faster feedback. Admittedly, this fraigle system is far from perfect, but it is good enough for local testing. 
-
-# Guide to reproducing the data  
-
-## General architecture 
-
-In this project, we provide the framework to sample from quantum CSS codes memory simulations and decode those results. There are multiple, separately executable pieces in the architecture that the user has to tie together on the command line. On a high level, the following components are used:
-
-- `concatenated_steane/main.py` - generates online/offline circuit schemas for `steane_l2` and `color_code_d9`
-- `stim` - [Stim](https://github.com/quantumlib/Stim) is installed as part of the dependencies. It can be used as a standalone command line tool, Python library or as a C++ library. It is at the heart of the sampling part of this project.
-- `hack/run lookup_tables` - generates the two decoder lookup tables using the "effective code" formalism for the concatenated Steane code and the d=9 color code. It uses the same JSON file that the online decoder outputs.
-- `hack/run online_decode` (C++) - based on the parameters and the generated circuits, this is the entry point where the direct simulation of the circuit happens using Stim as a C++ library, and decoding is done sample-by-sample. 
-- `hack/run offline_decode` (C++) - this is an advanced workflow for ~ 20x faster sampling and decoding. It only works for fixed-length number of rounds, and circuits have to follow interleaving of ideal measurements. The input for offline decoding is samples in [r8](https://github.com/quantumlib/Stim/blob/main/doc/result_formats.md#r8) format, generated by stim. This methodology was used in the paper Balint Pato, Theerapat Tansuwannont, Shilin Huang, and Kenneth R. Brown "Optimization Tools for Distance-Preserving Flag Fault-Tolerant Error Correction" (https://journals.aps.org/prxquantum/abstract/10.1103/PRXQuantum.5.020336, https://arxiv.org/abs/2306.12862) to test most of the time decoders except the XZ/ZX time decoders. However, in this project we only use it for code capacity decoding, and as such, we won't describe the details of the construction.
-
-For `steane_l1`, the C++ online pipeline uses canonical parity/order assumptions and the bundled schema in `conf/stl1.json`.
-
-
-## Automated script to reproduce data 
-
-In order to reproduce data for this paper, one has to run the following Python file: 
-
-```
-python concatenated_steane/reproduce.py
-```
-
-Now, the number of samples is reduced here, so that the python file can run in an hour or so depending on the number of cores on the system. We refer the experimenter to this file for the parametrization of the above mentioned tools. 
-
-The data will be stored under the `data/repro` folder.
-
-
-# Guide to reproducing the figures 
-
-The data used in the paper is under the `data/49_qubit_paper_v1` folder. The following command generates the two main figures of the paper: 
-
-```
-export PYTHONPATH="."
-python concatenated_steane/plot/figures.py
-```
-
-This will produce two files:
-
-1. `.tmp/d9paper_fig_cc.pdf`
-
-<img src='img/d9paper_fig_cc.png'/>
-
-2. `.tmp/d9paper_fig_circuit.pdf`
-
-<img src='img/d9paper_fig_circuit.png'/>
-
-
-In order to use this plotting utility with the newly generated data, pass the `-repo repro` flag to it: 
-
-```
-export PYTHONPATH="."
-python concatenated_steane/plot/figures.py -repo repro 
-```
-
-
-# Data 
-
-As mentioned above the data for this paper is under the `data/49_qubit_paper_v1` folder.
-The number of data points and location of the data files can be found in the tables below: 
-
-```
-=======stl2_mim_twotail_twopart.zx.delta_no_flags.exit_early============
-==== ['data/49_qubit_paper_v1/stl2_mim_twotail_twopart.zx.delta_no_flags.exit_early_01/samples.csv', 'data/49_qubit_paper_v1/stl2_mim_twotail_twopart.zx.delta_no_flags.exit_early_02/samples.csv', 'data/49_qubit_paper_v1/stl2_mim_twotail_twopart.zx.delta_no_flags.exit_early_03/samples.csv', 'data/49_qubit_paper_v1/stl2_mim_twotail_twopart.zx.delta_no_flags.exit_early_04/samples.csv', 'data/49_qubit_paper_v1/stl2_mim_twotail_twopart.zx.delta_no_flags.exit_early_05/samples.csv'] ==== 
-
-p         num_logical_error   num_samples  total_rounds  min_rounds  max_rounds           p_l
-                                                                                             
-0.000063                  1  2.000000e+09  2.018127e+10           4          17  5.000000e-10
-0.000126                243  3.264735e+10  3.320122e+11           3          17  7.443176e-09
-0.000251                207  1.032400e+09  1.063034e+10           3          17  2.005037e-07
-0.000501                187  3.264736e+07  3.410516e+08           3          17  5.727876e-06
-0.001000               2422  1.742560e+07  1.822017e+08           3          17  1.389909e-04
-0.001995               1581  6.468740e+05  6.421796e+06           3          16  2.444062e-03
-0.003981               1495  5.196800e+04  4.511360e+05           3          16  2.876770e-02
-0.007943               1078  6.010000e+03  5.147000e+04           3          12  1.793677e-01
-=======ccd9_mim_twotail_twopart.zx.delta_no_flags.exit_early============
-==== ['data/49_qubit_paper_v1/ccd9_mim_twotail_twopart.zx.delta_no_flags.exit_early_01/samples.csv', 'data/49_qubit_paper_v1/ccd9_mim_twotail_twopart.zx.delta_no_flags.exit_early_02/samples.csv', 'data/49_qubit_paper_v1/ccd9_mim_twotail_twopart.zx.delta_no_flags.exit_early_03/samples.csv', 'data/49_qubit_paper_v1/ccd9_mim_twotail_twopart.zx.delta_no_flags.exit_early_04/samples.csv', 'data/49_qubit_paper_v1/ccd9_mim_twotail_twopart.zx.delta_no_flags.exit_early_05/samples.csv', 'data/49_qubit_paper_v1/ccd9_mim_twotail_twopart.zx.delta_no_flags.exit_early_06/samples.csv', 'data/49_qubit_paper_v1/ccd9_mim_twotail_twopart.zx.delta_no_flags.exit_early_07/samples.csv', 'data/49_qubit_paper_v1/ccd9_mim_twotail_twopart.zx.delta_no_flags.exit_early_08/samples.csv', 'data/49_qubit_paper_v1/ccd9_mim_twotail_twopart.zx.delta_no_flags.exit_early_09/samples.csv'] ==== 
-
-p         num_logical_error   num_samples  total_rounds  min_rounds  max_rounds           p_l
-                                                                                                
-0.000063                  2  5.540000e+09  5.603199e+10           3          17  3.610108e-10
-0.000126                 36  3.857589e+09  3.938440e+10           3          17  9.332253e-09
-0.000251                 43  1.427300e+08  1.477526e+09           3          17  3.012681e-07
-0.000501                 31  4.513513e+06  4.731112e+07           3          17  6.868264e-06
-0.001000                273  1.330000e+06  1.377237e+07           3          16  2.052632e-04
-0.001995               1713  4.300000e+05  4.105978e+06           3          16  3.983721e-03
-0.003981               4000  9.810600e+04  8.231380e+05           3          15  4.077223e-02
-0.007943               4000  1.805600e+04  1.641790e+05           3          12  2.215330e-01
-0.015849               3000  6.517000e+03  6.467900e+04           3          10  4.603345e-01
-0.031623               3000  6.002000e+03  6.001700e+04           7          10  4.998334e-01
-0.063096               3000  6.045000e+03  6.045000e+04          10          10  4.962779e-01
-0.125893               3000  5.956000e+03  5.956000e+04          10          10  5.036938e-01
-0.251189               3000  5.998000e+03  5.998000e+04          10          10  5.001667e-01
-0.501187               3000  5.927000e+03  5.927000e+04          10          10  5.061583e-01
-1.000000               3000  6.015000e+03  6.015000e+04          10          10  4.987531e-01
-
-=======stl2_mim_codecap============
-==== ['data/49_qubit_paper_v1/stl2_mim_codecap_01/samples.csv', 'data/49_qubit_paper_v1/stl2_mim_codecap_02/samples.csv'] ==== 
-p         num_logical_error   num_samples  total_rounds  min_rounds  max_rounds           p_l
-
-0.003981               1015  1.000000e+11  1.000000e+11           1           1  1.015000e-08
-0.007943                959  3.162278e+09  3.162278e+09           1           1  3.032624e-07
-0.015849                840  1.000000e+08  1.000000e+08           1           1  8.400000e-06
-0.031623                779  3.162280e+06  3.162280e+06           1           1  2.463412e-04
-0.063096                536  1.000000e+05  1.000000e+05           1           1  5.360000e-03
-0.125893               1242  1.752000e+04  1.752000e+04           1           1  7.089041e-02
-0.251189               1031  2.866000e+03  2.866000e+03           1           1  3.597348e-01
-0.501187                150  3.030000e+02  3.030000e+02           1           1  4.950495e-01
-
-=======ccd9_mim_codecap============
-==== ['data/49_qubit_paper_v1/ccd9_mim_codecap_01/samples.csv', 'data/49_qubit_paper_v1/ccd9_mim_codecap_02/samples.csv'] ==== 
-p         num_logical_error   num_samples  total_rounds  min_rounds  max_rounds           p_l
-                                                                                                
-0.003981                122  2.401000e+10  2.401000e+10           1           1  5.081216e-09
-0.007943                135  7.592629e+08  7.592629e+08           1           1  1.778040e-07
-0.015849                105  2.401000e+07  2.401000e+07           1           1  4.373178e-06
-0.031623                117  7.592630e+05  7.592630e+05           1           1  1.540968e-04
-0.063096                106  2.401000e+04  2.401000e+04           1           1  4.414827e-03
-0.125893               1042  1.425500e+04  1.425500e+04           1           1  7.309716e-02
-0.251189                956  2.424000e+03  2.424000e+03           1           1  3.943894e-01
-0.501187                 51  1.010000e+02  1.010000e+02           1           1  5.049505e-01
-```
-
-
-# Algorithms for the 4.8.8 code analysis 
-
-As mentioned in the paper, the 4.8.8 code analysis can be found in a separate [Colab notebook](https://colab.research.google.com/drive/115qVvd8zvEF8JikAHIKLtnGuTrjsMUZR). To find the definitions of the partitions of weight 5 logical operators with overlap 2 and 4, one can use the following command: 
-
-```
-hack/run find_488_d5_logicals
-```
-
-This results in the following output:
-
-```
-Parity check matrix:
-1111_____________
-1_1_11___________
-____11__11_______
-________11__11___
-_______1___1___11
-______11__11_____
-__________11__11_
-__11_11__11__11__
-Logicals of weight 5 with overlap 4
-__11_1___1__1____
-__11_1__1____1___
-__111____1___1___
-_11__1___1___1___
-1_1___1___1___1__
-1__1_1___1___1___
-_1_1__1___1___1__
-____111___1___1__
-______1_111___1__
-______1___1_111__
-Logicals of weight 5 with overlap 2
-__111___1___1____
-_11__1__1___1____
-1_1___1____1___1_
-_11_1____1__1____
-1_1____1__1____1_
-_11_1___1____1___
-1_1____1___1__1__
-1__1_1__1___1____
-_1_1__1____1___1_
-1__11____1__1____
-_1_1___1__1____1_
-1__11___1____1___
-_1_1___1___1__1__
-____111____1___1_
-11___1___1__1____
-____11_1__1____1_
-11___1__1____1___
-____11_1___1__1__
-______1_11_1___1_
-______1____111_1_
-_______1111____1_
-11__1____1___1___
-_______111_1__1__
-_______1__1_11_1_
-_______1___1111__
-```
-
-Here each string is a Pauli X (or Z) operator supported on the `1` characters and having identity on the `_` characters. These should correspond to Figures 10 and 11 in the paper. 

@@ -1,0 +1,12 @@
+cirq-core
+cirq-web
+matplotlib<3.9  # pinned: plot/figures.py uses matplotlib.cm.get_cmap, removed in 3.9
+numpy
+scipy
+stim
+stimcirq
+galois
+sinter
+lmfit
+# Not in the original list, but imported by concatenated_steane/plot/.
+pandas

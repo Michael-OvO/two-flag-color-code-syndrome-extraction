@@ -1,30 +1,50 @@
-__pycache__
-build
-*.dat
-.tmp
-.vscode
+# ---------------------------------------------------------------- Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv*/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# ---------------------------------------------------------------- build output
+# C++ build trees: baseline/build, twoflag/cpp/build, certify/build, ...
+build/
+twoflag_stim/_build/
+
+# ---------------------------------------------------------------- data files
+# Generated data is ignored by default. Directories whose results are meant to
+# be tracked re-include them with their own .gitignore (twoflag/results,
+# certify/results, twoflag_stim, figures).
 *.json
 *.csv
 *.csv.dist
-/circuit_diagrams
-.DS_Store
+*.dat
+.tmp/
+# proof/ has no .gitignore of its own; track its checks summary from here.
+!proof/results/*.json
 
-# Local agent/tooling files
+# Baseline (Balint Pato et al.) reproduction outputs
+baseline/data/
+baseline/coverage/
+
+# ---------------------------------------------------------------- LaTeX
+report/**/*.aux
+report/**/*.bbl
+report/**/*.blg
+report/**/*.fdb_latexmk
+report/**/*.fls
+report/**/*.log
+report/**/*.out
+report/**/*.toc
+report/**/*.synctex.gz
+docs/**/*.aux
+docs/**/*.log
+docs/**/*.out
+
+# ---------------------------------------------------------------- local tooling
+.DS_Store
+.vscode/
+.idea/
 CLAUDE.md
 .claude/
-
-# Generated/temporary files
-verification*.txt
-debug_*.stim
-debug_*.svg
-/tmp/
-
-# Generated experiment outputs
-flag_position_results.txt
-d9_sat_best_configs.txt
-stim_analysis/results/
-stim_analysis/docs/D9_Test_User_Guide.txt
-stim_analysis/docs/README_venv.md
-
-# External dependencies (install separately)
-/open-wbo/
