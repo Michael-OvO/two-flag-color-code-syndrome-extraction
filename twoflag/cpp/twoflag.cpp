@@ -21,7 +21,7 @@
 // The verdict depends on S only through its table, and
 // kappa_{pi,P} = kappa_{id,P} read through pi, so equal tables are checked once.
 //
-// Modes (each prints a one-line JSON summary):
+// Modes:
 //   twoflag --distance d [--placements all|legacy714] [--out valid.csv] [--counts counts.csv]
 //       sweep: the verdict of every schedule, 954 placements x 8! permutations.
 //   twoflag --distance d --schedules FILE [--verdict-only] [--out results.csv]
@@ -33,7 +33,9 @@
 //       fewer than d faults, for the independent checker certify/certcheck.
 //   twoflag --list-placements          "id,placement,legacy pair" per placement
 //   twoflag --dump-code --distance d   "n r", then one check support per line
-// --threads N applies to the first three modes.
+// The first three modes take --threads N and print a one-line JSON summary: the
+// sweep on stdout, the other two on stderr (without --out their results go to
+// stdout).
 //
 // Fault names of the witness stream (defined in certify/certcheck.cpp):
 //   q<qubit>      X error on a data qubit;
@@ -392,8 +394,10 @@ static Gadget make_gadget(const std::vector<GadgetEvent>& events, int cap) {
         u32 data = 0, flags = 0;
         for (int k = 0; k < n_locations; ++k)
             if (locations >> k & 1) { data ^= gadget.effect[k].data; flags ^= gadget.effect[k].flags; }
-        int cost = __builtin_popcount(locations) + __builtin_popcount(flags);
-        if (cost < gadget.kappa[data]) { gadget.kappa[data] = u8(cost); gadget.argmin[data] = LocationSet(locations); }
+        const int cost = __builtin_popcount(locations) + __builtin_popcount(flags);
+        if (cost >= gadget.kappa[data]) continue;
+        gadget.kappa[data] = u8(cost);
+        gadget.argmin[data] = LocationSet(locations);
     }
     return gadget;
 }
@@ -416,10 +420,10 @@ static u32 time_pattern(u32 pattern, const Perm& pi) {
 // The table of schedule (pi, P) from the base table of P:
 // kappa_{pi,P}[E] = kappa_{id,P}[time_pattern(E, pi)].
 static void permute_table(const Table& base, const Perm& pi, Table& out) {
-    const Perm time_of = inverse(pi);
-    u8 times[N_PATTERNS];  // times[E] = time_pattern(E, pi)
+    const Perm time_of = inverse(pi);  // local qubit q is hit by data CNOT time_of[q]
+    u8 times[N_PATTERNS];              // times[E] = time_pattern(E, pi)
     times[0] = 0;
-    for (int q = 0; q < N_DATA; ++q) {  // the patterns whose highest qubit is q
+    for (int q = 0; q < N_DATA; ++q) {  // fills in the patterns whose highest qubit is q
         const int with_q = 1 << q;
         const u8 time_bit = u8(1u << time_of[q]);
         for (int E = 0; E < with_q; ++E) times[with_q | E] = times[E] | time_bit;
@@ -428,38 +432,40 @@ static void permute_table(const Table& base, const Perm& pi, Table& out) {
 }
 
 // Equal tables give equal answers, so every mode evaluates one table per class.
+// The numbering of the classes and the choice of representative carry no
+// meaning: no output depends on them.
 struct TableClasses {
     std::vector<int> representative;  // per class: the index of one of its tables
     std::vector<int> class_of;        // per table: its class
     int size() const { return int(representative.size()); }
 };
 
-// Equal tables have equal fingerprints.  Sorting by fingerprint first is much
-// faster than comparing whole tables and still puts equal tables side by side.
+// A hash of the table.  Sorting by (fingerprint, table) puts equal tables side by
+// side like sorting by table, but nearly every comparison is of two integers.
 static u64 fingerprint(const Table& table) {
     const u64 odd_multiplier = 0x9E3779B97F4A7C15ull;  // 2^64 / golden ratio
-    u64 h = 0;
-    for (int i = 0; i < N_PATTERNS; i += 8) {
+    u64 hash = 0;
+    for (int i = 0; i < N_PATTERNS; i += sizeof(u64)) {
         u64 word;
-        memcpy(&word, &table[i], 8);
-        h = (h ^ word) * odd_multiplier;
+        memcpy(&word, &table[i], sizeof word);
+        hash = (hash ^ word) * odd_multiplier;
     }
-    return h;
+    return hash;
 }
 
 static TableClasses group_equal_tables(const std::vector<Table>& tables) {
     struct Entry { u64 fingerprint; int index; };
-    std::vector<Entry> order(tables.size());
-    for (size_t i = 0; i < tables.size(); ++i) order[i] = {fingerprint(tables[i]), int(i)};
-    std::sort(order.begin(), order.end(), [&](const Entry& a, const Entry& b) {
+    std::vector<Entry> sorted(tables.size());
+    for (size_t i = 0; i < tables.size(); ++i) sorted[i] = {fingerprint(tables[i]), int(i)};
+    std::sort(sorted.begin(), sorted.end(), [&](const Entry& a, const Entry& b) {
         if (a.fingerprint != b.fingerprint) return a.fingerprint < b.fingerprint;
         return tables[a.index] < tables[b.index];
     });
     TableClasses classes;
     classes.class_of.resize(tables.size());
-    for (size_t i = 0; i < order.size(); ++i) {
-        const int index = order[i].index;
-        if (i == 0 || tables[index] != tables[order[i - 1].index]) classes.representative.push_back(index);
+    for (size_t i = 0; i < sorted.size(); ++i) {
+        const int index = sorted[i].index;
+        if (i == 0 || tables[index] != tables[sorted[i - 1].index]) classes.representative.push_back(index);
         classes.class_of[index] = classes.size() - 1;
     }
     return classes;
@@ -482,13 +488,15 @@ static constexpr u16 NO_MOVE = 0xFFFF;
 struct FixedPart {
     Code code;
     int d = 0;
-    std::vector<u8> cost;                                 // M_d, indexed by key
-    std::vector<std::array<u32, N_PATTERNS>> block_key;   // per weight-8 check: key of each local pattern
-    std::vector<Table> block_cost;
+    std::vector<u8> cost;  // M_d, indexed by key
+    // Per weight-8 check ("block"), for each of its local patterns: the key of
+    // the pattern, and cost[that key] (a copy that is read in pattern order).
+    std::vector<std::array<u32, N_PATTERNS>> block_key;
+    std::vector<Table> block_fixed_cost;
     // What a witness needs to turn cost[key] into explicit faults.
     Gadget weight4;
-    std::vector<FixedMove> moves;                         // the cheapest move of each key, sorted by key
-    std::vector<u16> last_move;                           // per key: last move of a cheapest path, or NO_MOVE
+    std::vector<FixedMove> moves;  // the cheapest move of each key, sorted by key
+    std::vector<u16> last_move;    // per key: last move of a cheapest path, or NO_MOVE
 };
 
 static std::vector<FixedMove> fixed_moves(const Code& code, const Gadget& weight4, int d) {
@@ -539,12 +547,14 @@ static FixedPart make_fixed_part(int d, bool record_paths = false) {
     }
 
     for (int row : fp.code.weight8_rows) {
-        std::array<u32, N_PATTERNS> keys{};
-        for (u32 E = 0; E < N_PATTERNS; ++E) keys[E] = fp.code.key(fp.code.embed(row, E));
-        fp.block_key.push_back(keys);
-        Table c;
-        for (u32 E = 0; E < N_PATTERNS; ++E) c[E] = fp.cost[keys[E]];
-        fp.block_cost.push_back(c);
+        std::array<u32, N_PATTERNS> key{};
+        Table fixed_cost{};
+        for (u32 E = 0; E < N_PATTERNS; ++E) {
+            key[E] = fp.code.key(fp.code.embed(row, E));
+            fixed_cost[E] = fp.cost[key[E]];
+        }
+        fp.block_key.push_back(key);
+        fp.block_fixed_cost.push_back(fixed_cost);
     }
     return fp;
 }
@@ -570,12 +580,11 @@ struct BlockMove {
 // fixed faults for the same key is never worse.  M_d <= d, so this also drops
 // the capped patterns.
 static void build_block_moves(const FixedPart& fp, const Table& kappa, int block, std::vector<BlockMove>& moves) {
+    const std::array<u32, N_PATTERNS>& key = fp.block_key[block];
+    const Table& fixed_cost = fp.block_fixed_cost[block];
     moves.clear();
-    const u32* keys = fp.block_key[block].data();
-    const u8* thr = fp.block_cost[block].data();
-    for (int E = 1; E < N_PATTERNS; ++E) {
-        if (kappa[E] < thr[E]) moves.push_back({keys[E], kappa[E], u8(E)});
-    }
+    for (int E = 1; E < N_PATTERNS; ++E)
+        if (kappa[E] < fixed_cost[E]) moves.push_back({key[E], kappa[E], u8(E)});
     std::sort(moves.begin(), moves.end());
     auto same_key = [](const BlockMove& a, const BlockMove& b) { return a.key == b.key; };
     moves.erase(std::unique(moves.begin(), moves.end(), same_key), moves.end());
@@ -645,8 +654,10 @@ static void block_dp(const FixedPart& fp, SearchScratch& scratch, bool stop_at_f
     scratch.reach(0, 0, NO_NODE);
     for (size_t block = 0; block < scratch.moves.size(); ++block) {
         scratch.snapshot.clear();
-        for (u32 state : scratch.reached)
-            scratch.snapshot.push_back({state, scratch.recording ? scratch.node_of[state] : NO_NODE, scratch.cost[state]});
+        for (u32 state : scratch.reached) {
+            const u32 node = scratch.recording ? scratch.node_of[state] : NO_NODE;
+            scratch.snapshot.push_back({state, node, scratch.cost[state]});
+        }
         for (const auto& from : scratch.snapshot) {
             for (const BlockMove& move : scratch.moves[block]) {
                 const int cost = from.cost + move.cost;
@@ -756,7 +767,8 @@ static Options parse_options(int argc, char** argv) {
 }
 
 // ------------------------------------------------------------------ sweep
-// The verdict of every schedule of the selected placements, in four phases:
+// The verdict of every schedule of the selected placements, in four phases.
+// Write perm(T, pi) for the table that permute_table makes of T and pi.
 //   1. the base table of each placement, and the distinct ones among them;
 //   2. the orbits of the distinct base tables under permutations of the 8 qubits
 //      (two tables are in one orbit iff their lexicographically smallest
@@ -779,7 +791,8 @@ struct BaseTables {
     std::vector<int> distinct_of;    // per selected placement: index into `distinct`
 };
 
-static BaseTables distinct_base_tables(const std::vector<std::string>& placements, const std::vector<int>& selected, int d) {
+static BaseTables distinct_base_tables(const std::vector<std::string>& placements, const std::vector<int>& selected,
+                                       int d) {
     BaseTables base;
     std::map<Table,int> index_of;
     for (int id : selected) {
@@ -824,8 +837,8 @@ static Orbits group_into_orbits(const std::vector<Table>& tables, const std::vec
 
 // Phase 3.
 struct OrbitVerdicts {
-    std::vector<u8> valid;  // by Lehmer rank of pi: does perm(R, pi) preserve the distance?
-    long n_distinct = 0, n_distinct_valid = 0;
+    std::vector<u8> valid;                      // by Lehmer rank of pi: does perm(R, pi) preserve the distance?
+    long n_distinct = 0, n_distinct_valid = 0;  // distinct tables among the perm(R, pi), and the valid ones
     double seconds = 0;
 };
 
@@ -846,6 +859,20 @@ static OrbitVerdicts check_orbit(const FixedPart& fp, const Table& representativ
     verdicts.valid.resize(N_PERMS);
     for (int rank = 0; rank < N_PERMS; ++rank) verdicts.valid[rank] = class_valid[classes.class_of[rank]];
     verdicts.seconds = now_s() - start;
+    return verdicts;
+}
+
+// All orbits, in parallel.  `dp_ops` receives the number of DP updates tried.
+static std::vector<OrbitVerdicts> check_orbits(const FixedPart& fp, const BaseTables& base, const Orbits& orbits,
+                                               const std::vector<Perm>& perms, int threads, u64& dp_ops) {
+    std::vector<OrbitVerdicts> verdicts(orbits.size());
+    std::vector<SearchScratch> scratch(threads, SearchScratch(fp));
+    std::vector<u64> dp_ops_of_thread(threads, 0);
+    parallel_for(orbits.size(), threads, [&](int orbit, int thread) {
+        const Table& representative = base.distinct[orbits.representative[orbit]];
+        verdicts[orbit] = check_orbit(fp, representative, perms, scratch[thread], dp_ops_of_thread[thread]);
+    });
+    dp_ops = std::accumulate(dp_ops_of_thread.begin(), dp_ops_of_thread.end(), u64(0));
     return verdicts;
 }
 
@@ -883,6 +910,28 @@ struct SweepResult {
     std::vector<std::vector<int>> valid_ranks;  // per selected placement
 };
 
+// All selected placements, in parallel: fills in sweep.orbit and sweep.valid_ranks.
+static void expand_to_schedules(const BaseTables& base, const Orbits& orbits,
+                                const std::vector<OrbitVerdicts>& verdicts, const std::vector<Perm>& perms,
+                                int threads, SweepResult& sweep) {
+    const int n_selected = int(sweep.selected.size());
+    sweep.orbit.resize(n_selected);
+    sweep.valid_ranks.resize(n_selected);
+    std::vector<int> errors(n_selected);
+    parallel_for(n_selected, threads, [&](int i, int) {
+        const int table = base.distinct_of[i], orbit = orbits.orbit_of[table];
+        const int representative = orbits.representative[orbit];
+        // Both tables have the same smallest permuted table, which gives tau.
+        const Perm tau = compose(inverse(perms[orbits.canonical_rank[table]]),
+                                 perms[orbits.canonical_rank[representative]]);
+        errors[i] = bookkeeping_errors(base.of_selected[i], base.distinct[representative], tau, perms);
+        sweep.orbit[i] = orbit;
+        sweep.valid_ranks[i] = valid_ranks(verdicts[orbit].valid, tau, perms);
+    });
+    const int n_errors = std::accumulate(errors.begin(), errors.end(), 0);
+    if (n_errors) die(EXIT_INTERNAL_ERROR, "internal error: orbit bookkeeping mismatch (%d)\n", n_errors);
+}
+
 static void write_valid_csv(const std::string& path, const SweepResult& sweep, const std::vector<Perm>& perms) {
     std::ofstream csv(path);
     csv << "placement_id,legacy_config_index,pi\n";
@@ -906,74 +955,63 @@ static void write_counts_csv(const std::string& path, const SweepResult& sweep) 
     }
 }
 
-static int run_sweep(const Options& opt) {
-    if (opt.placements != "all" && opt.placements != "legacy714") die(EXIT_BAD_INPUT, "--placements all|legacy714\n");
-    Stopwatch watch;
-    const FixedPart fp = make_fixed_part(opt.d);
-    const double time_model = watch.lap();
+struct SweepTimes { double model = 0, tables = 0, check = 0, expand = 0, total = 0; };  // seconds
 
-    SweepResult sweep;
-    sweep.placements = all_placements();
-    sweep.legacy_pair = legacy_pair_of_placement(sweep.placements);
-    sweep.selected = select_placements(opt.placements, sweep.legacy_pair);
+static void print_sweep_summary(const Options& opt, const SweepResult& sweep, size_t n_distinct_base_tables,
+                                const std::vector<OrbitVerdicts>& verdicts, u64 dp_ops, const SweepTimes& time) {
     const int n_selected = int(sweep.selected.size());
-    const std::vector<Perm> perms = all_permutations();
-    const BaseTables base = distinct_base_tables(sweep.placements, sweep.selected, opt.d);
-    const Orbits orbits = group_into_orbits(base.distinct, perms, opt.threads);
-    const double time_tables = watch.lap();
-
-    std::vector<OrbitVerdicts> verdicts(orbits.size());
-    std::vector<SearchScratch> scratch(opt.threads, SearchScratch(fp));
-    std::vector<u64> dp_ops_of_thread(opt.threads, 0);
-    parallel_for(orbits.size(), opt.threads, [&](int orbit, int thread) {
-        const Table& representative = base.distinct[orbits.representative[orbit]];
-        verdicts[orbit] = check_orbit(fp, representative, perms, scratch[thread], dp_ops_of_thread[thread]);
-    });
-    const double time_check = watch.lap();
-
-    sweep.orbit.resize(n_selected);
-    sweep.valid_ranks.resize(n_selected);
-    std::vector<int> errors(n_selected);
-    parallel_for(n_selected, opt.threads, [&](int i, int) {
-        const int table = base.distinct_of[i], orbit = orbits.orbit_of[table];
-        const int representative = orbits.representative[orbit];
-        // Both tables have the same smallest permuted table, which gives tau.
-        const Perm tau = compose(inverse(perms[orbits.canonical_rank[table]]),
-                                 perms[orbits.canonical_rank[representative]]);
-        errors[i] = bookkeeping_errors(base.of_selected[i], base.distinct[representative], tau, perms);
-        sweep.orbit[i] = orbit;
-        sweep.valid_ranks[i] = valid_ranks(verdicts[orbit].valid, tau, perms);
-    });
-    const int n_errors = std::accumulate(errors.begin(), errors.end(), 0);
-    if (n_errors) die(EXIT_INTERNAL_ERROR, "internal error: orbit bookkeeping mismatch (%d)\n", n_errors);
-    const double time_expand = watch.lap();
-
-    if (!opt.out.empty()) write_valid_csv(opt.out, sweep, perms);
-    if (!opt.counts.empty()) write_counts_csv(opt.counts, sweep);
-
-    long n_valid = 0, n_valid_legacy = 0, n_distinct = 0, n_distinct_valid = 0;
+    long n_valid = 0, n_valid_legacy = 0;
     for (int i = 0; i < n_selected; ++i) {
         const long count = long(sweep.valid_ranks[i].size());
         n_valid += count;
         if (sweep.legacy_pair[sweep.selected[i]] != NOT_LEGACY) n_valid_legacy += count;
     }
+    long n_distinct = 0, n_distinct_valid = 0;
     double max_orbit_time = 0;
     for (const OrbitVerdicts& v : verdicts) {
         n_distinct += v.n_distinct;
         n_distinct_valid += v.n_distinct_valid;
         max_orbit_time = std::max(max_orbit_time, v.seconds);
     }
-    const u64 dp_ops = std::accumulate(dp_ops_of_thread.begin(), dp_ops_of_thread.end(), u64(0));
     printf("{\"distance\": %d, \"placements\": \"%s\", \"n_placements\": %d, \"n_schedules\": %ld, "
-           "\"n_valid\": %ld, \"n_valid_legacy714\": %ld, \"distinct_base_tables\": %zu, \"orbits\": %d, "
+           "\"n_valid\": %ld, \"n_valid_legacy714\": %ld, \"distinct_base_tables\": %zu, \"orbits\": %zu, "
            "\"distinct_capped_tables\": %ld, \"distinct_valid_tables\": %ld, \"dp_ops\": %llu, "
            "\"threads\": %d, \"time_model_s\": %.3f, \"time_tables_s\": %.3f, \"time_check_s\": %.3f, "
            "\"time_expand_s\": %.3f, \"time_total_s\": %.3f, \"max_orbit_time_s\": %.3f, "
            "\"check_time_per_distinct_table_us\": %.3f}\n",
            opt.d, opt.placements.c_str(), n_selected, long(n_selected) * N_PERMS, n_valid, n_valid_legacy,
-           base.distinct.size(), orbits.size(), n_distinct, n_distinct_valid, (unsigned long long)dp_ops,
-           opt.threads, time_model, time_tables, time_check, time_expand, watch.total(), max_orbit_time,
-           n_distinct ? 1e6 * time_check * opt.threads / double(n_distinct) : 0.0);
+           n_distinct_base_tables, verdicts.size(), n_distinct, n_distinct_valid, (unsigned long long)dp_ops,
+           opt.threads, time.model, time.tables, time.check, time.expand, time.total, max_orbit_time,
+           n_distinct ? 1e6 * time.check * opt.threads / double(n_distinct) : 0.0);
+}
+
+static int run_sweep(const Options& opt) {
+    if (opt.placements != "all" && opt.placements != "legacy714") die(EXIT_BAD_INPUT, "--placements all|legacy714\n");
+    Stopwatch watch;
+    SweepTimes time;
+    const FixedPart fp = make_fixed_part(opt.d);
+    time.model = watch.lap();
+
+    SweepResult sweep;
+    sweep.placements = all_placements();
+    sweep.legacy_pair = legacy_pair_of_placement(sweep.placements);
+    sweep.selected = select_placements(opt.placements, sweep.legacy_pair);
+    const std::vector<Perm> perms = all_permutations();
+    const BaseTables base = distinct_base_tables(sweep.placements, sweep.selected, opt.d);
+    const Orbits orbits = group_into_orbits(base.distinct, perms, opt.threads);
+    time.tables = watch.lap();
+
+    u64 dp_ops = 0;
+    const std::vector<OrbitVerdicts> verdicts = check_orbits(fp, base, orbits, perms, opt.threads, dp_ops);
+    time.check = watch.lap();
+
+    expand_to_schedules(base, orbits, verdicts, perms, opt.threads, sweep);
+    time.expand = watch.lap();
+
+    if (!opt.out.empty()) write_valid_csv(opt.out, sweep, perms);
+    if (!opt.counts.empty()) write_counts_csv(opt.counts, sweep);
+    time.total = watch.total();
+    print_sweep_summary(opt, sweep, base.distinct.size(), verdicts, dp_ops, time);
     return 0;
 }
 
@@ -1036,7 +1074,8 @@ static int run_schedules(const Options& opt) {
         const int weight = class_weight[classes.class_of[i]];
         const bool preserves = weight >= opt.d;
         n_valid += preserves;
-        csv << schedules[i].placement_id << ',' << perm_digits(schedules[i].pi) << ',' << weight << ',' << preserves << '\n';
+        csv << schedules[i].placement_id << ',' << perm_digits(schedules[i].pi) << ',' << weight << ',' << preserves
+            << '\n';
     }
     fprintf(stderr, "{\"distance\": %d, \"n_schedules\": %zu, \"distinct_tables\": %d, \"n_valid\": %ld, "
             "\"time_model_s\": %.3f, \"time_check_s\": %.3f, \"check_time_per_distinct_table_ms\": %.4f}\n",
@@ -1103,13 +1142,28 @@ static int append_fault_list(const FixedPart& fp, const Gadget& gadget, const Pe
 static constexpr int WITNESS_SIZE_BINS = 16;
 static constexpr int TYPICAL_LINE_BYTES = 48;
 
-struct StreamPart {  // the stream lines of one placement, and their statistics
-    std::string lines;
-    long n_valid = 0, n_distinct_tables = 0, n_multiblock = 0;
+struct StreamStats {
+    long n_valid = 0, n_distinct_tables = 0;
+    long n_multiblock = 0;  // distinct tables whose bad set has patterns on several weight-8 checks
     std::array<long, WITNESS_SIZE_BINS> size_histogram{};
-    int n_errors = 0;  // witnesses of size 0 or >= d
+    int n_errors = 0;       // witnesses of size 0 or >= d
+
+    void add(const StreamStats& other) {
+        n_valid += other.n_valid;
+        n_distinct_tables += other.n_distinct_tables;
+        n_multiblock += other.n_multiblock;
+        n_errors += other.n_errors;
+        for (int k = 0; k < WITNESS_SIZE_BINS; ++k) size_histogram[k] += other.size_histogram[k];
+    }
 };
 
+struct StreamPart {  // one placement
+    std::string lines;
+    StreamStats stats;
+};
+
+// The stream lines of one placement, in order of the Lehmer rank of pi: one bad
+// set per distinct table, made explicit for every pi with that table.
 static StreamPart stream_placement(const FixedPart& fp, const std::string& placement, const std::vector<Perm>& perms,
                                    SearchMode mode, SearchScratch& scratch) {
     const Gadget gadget = base_gadget(placement, fp.d);
@@ -1118,13 +1172,14 @@ static StreamPart stream_placement(const FixedPart& fp, const std::string& place
     const TableClasses classes = group_equal_tables(tables);
 
     StreamPart part;
-    part.n_distinct_tables = classes.size();
+    StreamStats& stats = part.stats;
+    stats.n_distinct_tables = classes.size();
     std::vector<PatternViolation> violation(classes.size());
     std::vector<u8> class_valid(classes.size());
     for (int c = 0; c < classes.size(); ++c) {
         const Table& table = tables[classes.representative[c]];
         class_valid[c] = search_bad_set(fp, table, scratch, mode, &violation[c]) >= fp.d;
-        part.n_multiblock += violation[c].n_blocks > 1;
+        stats.n_multiblock += violation[c].n_blocks > 1;
     }
 
     part.lines.reserve(size_t(N_PERMS) * TYPICAL_LINE_BYTES);
@@ -1135,16 +1190,32 @@ static StreamPart stream_placement(const FixedPart& fp, const std::string& place
         part.lines += perm_digits(perms[rank]);
         if (class_valid[c]) {
             part.lines += " V\n";
-            ++part.n_valid;
+            ++stats.n_valid;
             continue;
         }
         part.lines += " W";
         const int n_faults = append_fault_list(fp, gadget, perms[rank], violation[c], part.lines);
         part.lines += '\n';
-        part.n_errors += n_faults == 0 || n_faults >= fp.d;
-        ++part.size_histogram[std::min(n_faults, WITNESS_SIZE_BINS - 1)];
+        stats.n_errors += n_faults == 0 || n_faults >= fp.d;
+        ++stats.size_histogram[std::min(n_faults, WITNESS_SIZE_BINS - 1)];
     }
     return part;
+}
+
+static void print_stream_summary(const Options& opt, long n_schedules, const StreamStats& total, double seconds) {
+    fprintf(stderr, "{\"distance\": %d, \"mode\": \"witness-stream\", \"n_schedules\": %ld, \"n_valid\": %ld, "
+            "\"n_witnesses\": %ld, \"distinct_tables_per_placement_sum\": %ld, "
+            "\"multiblock_pattern_witnesses\": %ld, \"internal_errors\": %d, \"threads\": %d, \"time_s\": %.3f, "
+            "\"witness_size_histogram\": {",
+            opt.d, n_schedules, total.n_valid, n_schedules - total.n_valid, total.n_distinct_tables,
+            total.n_multiblock, total.n_errors, opt.threads, seconds);
+    const char* separator = "";
+    for (int k = 0; k < WITNESS_SIZE_BINS; ++k) {
+        if (!total.size_histogram[k]) continue;
+        fprintf(stderr, "%s\"%d\": %ld", separator, k, total.size_histogram[k]);
+        separator = ", ";
+    }
+    fprintf(stderr, "}}\n");
 }
 
 static int run_witness_stream(const Options& opt) {
@@ -1159,7 +1230,7 @@ static int run_witness_stream(const Options& opt) {
     // Placements are computed in parallel but written in order, a batch at a time,
     // so that at most two placements per thread are held in memory.
     const int n_placements = int(placements.size()), batch_size = opt.threads * 2;
-    StreamPart total;
+    StreamStats total;
     for (int first = 0; first < n_placements; first += batch_size) {
         std::vector<StreamPart> batch(std::min(batch_size, n_placements - first));
         parallel_for(int(batch.size()), opt.threads, [&](int i, int thread) {
@@ -1167,28 +1238,12 @@ static int run_witness_stream(const Options& opt) {
         });
         for (const StreamPart& part : batch) {
             fwrite(part.lines.data(), 1, part.lines.size(), out);
-            total.n_valid += part.n_valid;
-            total.n_distinct_tables += part.n_distinct_tables;
-            total.n_multiblock += part.n_multiblock;
-            total.n_errors += part.n_errors;
-            for (int k = 0; k < WITNESS_SIZE_BINS; ++k) total.size_histogram[k] += part.size_histogram[k];
+            total.add(part.stats);
         }
     }
     if (out != stdout) fclose(out); else fflush(stdout);
 
-    const long n_schedules = long(n_placements) * N_PERMS;
-    fprintf(stderr, "{\"distance\": %d, \"mode\": \"witness-stream\", \"n_schedules\": %ld, \"n_valid\": %ld, "
-            "\"n_witnesses\": %ld, \"distinct_tables_per_placement_sum\": %ld, \"multiblock_pattern_witnesses\": %ld, "
-            "\"internal_errors\": %d, \"threads\": %d, \"time_s\": %.3f, \"witness_size_histogram\": {",
-            opt.d, n_schedules, total.n_valid, n_schedules - total.n_valid, total.n_distinct_tables, total.n_multiblock,
-            total.n_errors, opt.threads, watch.total());
-    const char* separator = "";
-    for (int k = 0; k < WITNESS_SIZE_BINS; ++k) {
-        if (!total.size_histogram[k]) continue;
-        fprintf(stderr, "%s\"%d\": %ld", separator, k, total.size_histogram[k]);
-        separator = ", ";
-    }
-    fprintf(stderr, "}}\n");
+    print_stream_summary(opt, long(n_placements) * N_PERMS, total, watch.total());
     return total.n_errors ? EXIT_INTERNAL_ERROR : 0;
 }
 
@@ -1196,7 +1251,8 @@ static int run_witness_stream(const Options& opt) {
 static int list_placements() {
     const std::vector<std::string> placements = all_placements();
     const std::vector<int> legacy_pair = legacy_pair_of_placement(placements);
-    for (size_t id = 0; id < placements.size(); ++id) printf("%zu,%s,%d\n", id, placements[id].c_str(), legacy_pair[id]);
+    for (size_t id = 0; id < placements.size(); ++id)
+        printf("%zu,%s,%d\n", id, placements[id].c_str(), legacy_pair[id]);
     return 0;
 }
 
