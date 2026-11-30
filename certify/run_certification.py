@@ -668,7 +668,9 @@ def main(argv=None) -> int:
     p.add_argument("--nshards", type=int, default=1)
     p.set_defaults(fn=stage_exhaustive)
     p = sub.add_parser("gap", parents=[common, worker])
-    p.add_argument("--distance", type=int, choices=(7, 9), required=True)
+    # d = 9 only: at d = 7 the claim is false (269,760 of the 777,216 schedules
+    # valid at d = 5 but not at d = 7 have a bad set of 5 faults).
+    p.add_argument("--distance", type=int, choices=(9,), required=True)
     p.add_argument("--method", choices=("block", "mitm"), default="block")
     p.set_defaults(fn=stage_gap)
     sub.add_parser("summarize", parents=[common]).set_defaults(fn=stage_summarize)
