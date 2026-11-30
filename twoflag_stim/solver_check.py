@@ -18,6 +18,7 @@ import json
 import random
 import time
 from collections import Counter
+from typing import NamedTuple
 
 import stim
 
@@ -32,34 +33,56 @@ MILP_TIME_LIMIT = 600.0              # seconds per D7 circuit
 CONSOLE_CHARS = 3000                 # the printed summary is cut to this length
 
 
-def check_d5(case) -> dict:
-    """(dem_mindist, reference) distance pairs of one D5 schedule: A, AX and B2 against
-    stim_search and, if requested, each observable of the combined circuit against the
-    MILP.  Distances are capped at 5."""
+class Case(NamedTuple):
+    """One schedule to check."""
+    d: int                   # 5: stim_search comparison (check_d5); 7: MILP comparison (check_d7)
+    placement_id: int
+    pi: str
+    group: str               # the set the schedule was drawn from: "random", "d5valid" or "d7valid"
+    with_both: bool = False  # D5 only: also compare the combined circuit with the MILP
+
+
+class Pair(NamedTuple):
+    """The two distances found for one circuit (written to JSON as a two-element list)."""
+    exact: int               # dem_mindist
+    reference: int | None    # stim_search or the MILP; None: the MILP did not finish
+
+    @property
+    def mismatch(self) -> bool:
+        return self.reference is not None and self.exact != self.reference
+
+
+def _new_record(case: Case) -> dict:
+    return {"pid": case.placement_id, "pi": case.pi, "tag": case.group}
+
+
+def check_d5(case: Case) -> dict:
+    """The Pair of every D5 experiment of one schedule (reference: stim_search) and, if
+    requested, of each observable of the combined circuit (reference: the MILP, under
+    "Both_milp").  Distances are capped at 5."""
     d = 5
-    placement_id, pi_string, tag, with_both = case
-    pi, placement = pi_from_string(pi_string), placement_by_id(placement_id)
-    record = {"pid": placement_id, "pi": pi_string, "tag": tag}
+    pi, placement = pi_from_string(case.pi), placement_by_id(case.placement_id)
+    record = _new_record(case)
     for name in D5_EXPERIMENTS:
         circuit = EXPERIMENTS[name](d, pi, placement)
-        record[name] = (exact_distance(circuit, d - 1, want_witness=False).distance,
-                        stim_search(circuit).distance)
-    if with_both:
+        record[name] = Pair(exact_distance(circuit, d - 1, want_witness=False).distance,
+                            stim_search(circuit).distance)
+    if case.with_both:
         circuit = EXPERIMENTS["Both"](d, pi, placement)
         record["Both_milp"] = [
-            (exact_distance(circuit, d - 1, want_witness=False, observable=k).distance,
-             min(d, milp_distance(circuit, want_witness=False, observable=k).distance))
+            Pair(exact_distance(circuit, d - 1, want_witness=False, observable=k).distance,
+                 min(d, milp_distance(circuit, want_witness=False, observable=k).distance))
             for k in range(circuit.num_observables)]
     return record
 
 
-def check_d7(case) -> dict:
-    """(dem_mindist, MILP) distance pairs of one D7 schedule for A and AX, capped at 7;
-    the MILP entry is None if HiGHS did not prove optimality within the time limit."""
+def check_d7(case: Case) -> dict:
+    """The Pair of every D7 experiment of one schedule (reference: the MILP), capped at 7,
+    and under "t_<experiment>" the seconds the two solvers took.  The reference is None if
+    HiGHS did not prove optimality within the time limit."""
     d = 7
-    placement_id, pi_string, tag = case
-    pi, placement = pi_from_string(pi_string), placement_by_id(placement_id)
-    record = {"pid": placement_id, "pi": pi_string, "tag": tag}
+    pi, placement = pi_from_string(case.pi), placement_by_id(case.placement_id)
+    record = _new_record(case)
     for name in D7_EXPERIMENTS:
         circuit = EXPERIMENTS[name](d, pi, placement)
         start = time.time()
@@ -68,51 +91,58 @@ def check_d7(case) -> dict:
         try:
             reference = milp_distance(circuit, time_limit=MILP_TIME_LIMIT, want_witness=False)
         except RuntimeError:
-            record[name] = (exact, None)
+            record[name] = Pair(exact, None)
             continue
-        record[name] = (exact, min(reference.distance, d))
+        record[name] = Pair(exact, min(reference.distance, d))
         record[f"t_{name}"] = (round(exact_seconds, 3), round(reference.seconds, 1))
     return record
 
 
-def _check(task):
-    kind, case = task
-    return kind, (check_d5 if kind == "d5" else check_d7)(case)
+def check(case: Case) -> tuple[int, dict]:
+    """(d, record) of one case; the pool returns records in completion order."""
+    return case.d, (check_d5 if case.d == 5 else check_d7)(case)
 
 
-def sample_cases(n5: int, n5valid: int, n7: int, nboth: int, seed: int) -> tuple[list, list]:
+def sample_cases(n5: int, n5valid: int, n7: int, nboth: int, seed: int) -> tuple[list[Case], list[Case]]:
     """D5 cases (random, then D5-valid) and D7 cases (D7-valid, then random).  The
     combined circuit is checked on the first ``nboth`` / 2 cases of each D5 group."""
     rng = random.Random(seed)
     half_both = nboth // 2
-    d5 = [(placement, pi, "random", k < half_both)
+    d5 = [Case(5, placement, pi, "random", with_both=k < half_both)
           for k, (placement, _, pi) in enumerate(random_schedules(n5, seed))]
-    d5 += [(placement, pi, "d5valid", k < nboth - half_both)
+    d5 += [Case(5, placement, pi, "d5valid", with_both=k < nboth - half_both)
            for k, (placement, _, pi) in enumerate(rng.sample(load_valid(5), n5valid))]
     half7 = n7 // 2
-    d7 = [(placement, pi, "d7valid") for placement, _, pi in rng.sample(load_valid(7), half7)]
-    d7 += [(placement, pi, "random") for placement, _, pi in random_schedules(n7 - half7, seed + 1)]
+    d7 = [Case(7, placement, pi, "d7valid") for placement, _, pi in rng.sample(load_valid(7), half7)]
+    d7 += [Case(7, placement, pi, "random") for placement, _, pi in random_schedules(n7 - half7, seed + 1)]
     return d5, d7
+
+
+def _exact_histogram(pairs: list[Pair]) -> dict[str, int]:
+    return {str(distance): count for distance, count in sorted(Counter(pair.exact for pair in pairs).items())}
 
 
 def summarize(records5: list[dict], records7: list[dict]) -> dict:
     """Mismatch counts and distance histograms per experiment."""
     summary = {"d5": {}, "d7": {}}
     for name in D5_EXPERIMENTS:
-        pairs = [r[name] for r in records5 if name in r]
+        pairs = [record[name] for record in records5]
         summary["d5"][name] = {
-            "n": len(pairs), "n_mismatch": sum(exact != reference for exact, reference in pairs),
-            "hist": {str(k): v for k, v in sorted(Counter(exact for exact, _ in pairs).items())},
-            "mismatches": [r for r in records5 if name in r and r[name][0] != r[name][1]][:20]}
-    both = [pair for r in records5 for pair in r.get("Both_milp", [])]
+            "n": len(pairs),
+            "n_mismatch": sum(pair.mismatch for pair in pairs),
+            "hist": _exact_histogram(pairs),
+            "mismatches": [record for record in records5 if record[name].mismatch][:20]}
+    both = [pair for record in records5 for pair in record.get("Both_milp", [])]
     summary["d5"]["Both_vs_milp_per_observable"] = {
-        "n_circuits": sum("Both_milp" in r for r in records5),
-        "n_mismatch": sum(exact != reference for exact, reference in both),
-        "hist": {str(k): v for k, v in sorted(Counter(exact for exact, _ in both).items())}}
+        "n_circuits": sum("Both_milp" in record for record in records5),
+        "n_mismatch": sum(pair.mismatch for pair in both),
+        "hist": _exact_histogram(both)}
     for name in D7_EXPERIMENTS:
+        pairs = [record[name] for record in records7]
         summary["d7"][name] = {
-            "n": len(records7), "n_unsolved_milp": sum(r[name][1] is None for r in records7),
-            "n_mismatch": sum(r[name][1] is not None and r[name][0] != r[name][1] for r in records7)}
+            "n": len(pairs),
+            "n_unsolved_milp": sum(pair.reference is None for pair in pairs),
+            "n_mismatch": sum(pair.mismatch for pair in pairs)}
     summary["d7"]["records"] = records7
     return summary
 
@@ -133,12 +163,11 @@ def parse_args(argv=None) -> argparse.Namespace:
 def main(argv=None) -> int:
     args = parse_args(argv)
     d5_cases, d7_cases = sample_cases(args.n5, args.n5valid, args.n7, args.nboth, args.seed)
-    tasks = [("d7", case) for case in d7_cases] + [("d5", case) for case in d5_cases]
     start = time.time()
-    results, complete = run_parallel(_check, tasks, args.threads, args.deadline)
+    results, complete = run_parallel(check, d7_cases + d5_cases, args.threads, args.deadline)
     summary = {"wall_seconds": round(time.time() - start, 1), "complete": complete,
-               **summarize([record for kind, record in results if kind == "d5"],
-                           [record for kind, record in results if kind == "d7"]),
+               **summarize([record for d, record in results if d == 5],
+                           [record for d, record in results if d == 7]),
                "stim_version": stim.__version__}
     RESULTS_DIR.mkdir(exist_ok=True)
     (RESULTS_DIR / "solver_validation.json").write_text(json.dumps(summary, indent=1) + "\n")

@@ -58,9 +58,19 @@ def default_threads() -> int:
 
 
 # ------------------------------------------------------------------ one schedule
+# A task is a dict with the keys
+#     d, pid (placement id), pi (string), legacy_idx (legacy config index or None),
+#     expected (predicted distance), cap, exps, timeout.
+# A record is the task plus the outcome.  After a failure that is "error" (and "seconds" = 0).
+# Otherwise:
+#     <experiment>      its distance, or the list of distances of a circuit with several
+#                       observables (read it with ``distances_of``)
+#     t_<experiment>    the seconds it took
+#     seconds           the seconds the whole schedule took
+#     witness           only after a mismatch: {"<experiment>:<observable>": fault descriptions}
 def evaluate(task: dict) -> dict:
-    """Exact capped distances of one schedule; a failed or timed-out search is
-    recorded as an error instead of aborting the campaign."""
+    """The record of one schedule; a failed or timed-out search is recorded as an error
+    instead of aborting the campaign."""
     try:
         return _evaluate(task)
     except Exception as e:  # noqa: BLE001 - reported in the summary
@@ -89,6 +99,12 @@ def _evaluate(task: dict) -> dict:
         record[f"t_{name}"] = time.time() - experiment_start
     record["seconds"] = time.time() - start
     return record
+
+
+def distances_of(record: dict, exp: str) -> list[int]:
+    """The distances found in experiment ``exp``, one per observable of its circuit."""
+    value = record[exp]
+    return value if isinstance(value, list) else [value]
 
 
 # ------------------------------------------------------------------ parallel driver
@@ -120,43 +136,67 @@ def run_parallel(function: Callable, tasks: list, threads: int, deadline: float)
 
 
 # ------------------------------------------------------------------ summary and output
+MAX_LISTED_MISMATCHES = 50  # per experiment, in the summary
+
+
+def _describe_mismatch(record: dict, exp: str) -> dict:
+    """The summary entry of a schedule whose distance in ``exp`` is not the predicted one."""
+    entry = {key: record[key] for key in ("pid", "pi", "legacy_idx", "expected", exp)}
+    entry["placement"] = placement_by_id(record["pid"])
+    entry["witness"] = {key: faults for key, faults in record.get("witness", {}).items()
+                        if key.startswith(exp + ":")}
+    return entry
+
+
+def _summarize_experiment(exp: str, records: list[dict]) -> dict:
+    """Histogram of the distances found in one experiment and the schedules that differ
+    from the prediction.  A circuit with several observables is counted under the tuple
+    of its distances and differs if any of them does."""
+    hist, mismatches = Counter(), []
+    for record in records:
+        distances = distances_of(record, exp)
+        hist[distances[0] if len(distances) == 1 else tuple(distances)] += 1
+        if any(distance != record["expected"] for distance in distances):
+            mismatches.append(_describe_mismatch(record, exp))
+    return {"hist": {str(key): count for key, count in sorted(hist.items())},
+            "n_match": len(records) - len(mismatches),
+            "n_mismatch": len(mismatches),
+            "mismatches": mismatches[:MAX_LISTED_MISMATCHES]}
+
+
 def summarize(name: str, d: int, exps: list[str], records: list[dict], wall: float,
               mapping: dict | None) -> dict:
     """Histograms, mismatches (with witnesses) and timings of the finished records."""
-    summary = {"set": name, "d": d, "experiments": exps, "n": len(records), "wall_seconds": round(wall, 1),
-               "cpu_seconds": round(sum(r["seconds"] for r in records), 1),
-               "cpu_seconds_per_schedule": {e: round(sum(r[f"t_{e}"] for r in records) / max(1, len(records)), 4)
-                                            for e in exps},
-               "expected_hist": dict(sorted(Counter(r["expected"] for r in records).items())),
-               "placements": len({r["pid"] for r in records}), "mapping_check": mapping, "per_experiment": {}}
-    for exp in exps:
-        hist, mismatches = Counter(), []
-        for r in records:
-            distances = r[exp] if isinstance(r[exp], list) else [r[exp]]
-            hist[tuple(distances) if len(distances) > 1 else distances[0]] += 1
-            if any(distance != r["expected"] for distance in distances):
-                mismatches.append({k: r[k] for k in ("pid", "pi", "legacy_idx", "expected", exp)} |
-                                  {"placement": placement_by_id(r["pid"]),
-                                   "witness": {k: v for k, v in r.get("witness", {}).items()
-                                               if k.startswith(exp + ":")}})
-        summary["per_experiment"][exp] = {
-            "hist": {str(k): v for k, v in sorted(hist.items())},
-            "n_match": len(records) - len(mismatches), "n_mismatch": len(mismatches),
-            "mismatches": mismatches[:50]}
-    return summary
+    n = len(records)
+    return {
+        "set": name,
+        "d": d,
+        "experiments": exps,
+        "n": n,
+        "wall_seconds": round(wall, 1),
+        "cpu_seconds": round(sum(record["seconds"] for record in records), 1),
+        "cpu_seconds_per_schedule": {exp: round(sum(record[f"t_{exp}"] for record in records) / max(1, n), 4)
+                                     for exp in exps},
+        "expected_hist": dict(sorted(Counter(record["expected"] for record in records).items())),
+        "placements": len({record["pid"] for record in records}),
+        "mapping_check": mapping,
+        "per_experiment": {exp: _summarize_experiment(exp, records) for exp in exps},
+    }
 
 
 def write_outputs(stem: str, summary: dict, records: list[dict], exps: list[str]) -> None:
-    """Write results/<stem>.json (summary) and results/<stem>.csv.gz (one row per schedule)."""
+    """Write results/<stem>.json (summary) and results/<stem>.csv.gz (one row per schedule;
+    the distances of a circuit with several observables are joined by "/")."""
     RESULTS_DIR.mkdir(exist_ok=True)
     (RESULTS_DIR / f"{stem}.json").write_text(json.dumps(summary, indent=1) + "\n")
     buffer = io.StringIO()
     writer = csv.writer(buffer)
     writer.writerow(["placement_id", "pi", "legacy_config_index", "expected", *exps, "seconds"])
-    for r in sorted(records, key=lambda r: (r["pid"], r["pi"])):
-        distances = [("/".join(map(str, r[e])) if isinstance(r[e], list) else r[e]) for e in exps]
-        writer.writerow([r["pid"], r["pi"], "" if r["legacy_idx"] is None else r["legacy_idx"],
-                         r["expected"], *distances, f"{r['seconds']:.3f}"])
+    for record in sorted(records, key=lambda record: (record["pid"], record["pi"])):
+        legacy_config_index = "" if record["legacy_idx"] is None else record["legacy_idx"]
+        distances = ["/".join(map(str, distances_of(record, exp))) for exp in exps]
+        writer.writerow([record["pid"], record["pi"], legacy_config_index, record["expected"], *distances,
+                         f"{record['seconds']:.3f}"])
     with gzip.open(RESULTS_DIR / f"{stem}.csv.gz", "wt", compresslevel=9) as f:
         f.write(buffer.getvalue())
 

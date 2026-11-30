@@ -2,7 +2,7 @@
 import random
 from typing import NamedTuple
 
-from twoflag_stim.distance import dem_mechanisms, dem_of, exact_distance, solver_input
+from twoflag_stim.distance import dem_mechanisms, dem_of, exact_distance
 from twoflag_stim.placements import legacy714_placement
 
 
@@ -32,7 +32,11 @@ def random_schedule(rng: random.Random, placements: list[str]) -> Schedule:
 
 
 def solver_text(circuit, max_weight: int) -> str:
-    """The dem_mindist input for observable 0 of a circuit."""
+    """The dem_mindist input for observable 0 of a circuit, written out here and not
+    through ``distance.solver_input``, which the package uses."""
     dem = dem_of(circuit)
-    rows = [(int(0 in observables), sorted(detectors)) for detectors, observables in dem_mechanisms(dem)]
-    return solver_input(dem.num_detectors, rows, max_weight)
+    mechanisms = dem_mechanisms(dem)
+    lines = [f"{dem.num_detectors} {len(mechanisms)} {max_weight}"]
+    lines += [f"{int(0 in observables)} {len(detectors)} " + " ".join(map(str, sorted(detectors)))
+              for detectors, observables in mechanisms]
+    return "\n".join(lines) + "\n"

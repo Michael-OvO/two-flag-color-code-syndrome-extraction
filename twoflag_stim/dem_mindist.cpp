@@ -4,7 +4,9 @@
 //                  then one line per mechanism: obs k det_1 ... det_k      (obs in {0, 1})
 // Output (stdout): "distance B" and "witness i_1 ... i_B" (mechanism indices, ascending),
 //                  or "none" if no logical of weight <= max_weight exists.
-// Exit status:     0 on success, 2 on malformed input, 3 if a witness fails re-verification.
+// Exit status:     0 on success, 2 on malformed input (reason on stderr), 3 if a witness fails
+//                  re-verification.
+// Limits:          max_weight <= 120, at most 65534 mechanisms.
 //
 // DEFINITIONS
 //   Mechanism m has a symptom s_m (a set of detectors) and an observable bit o_m.  For a set P
@@ -79,6 +81,7 @@
 #include <algorithm>
 #include <array>
 #include <cstdint>
+#include <initializer_list>
 #include <iostream>
 #include <utility>
 #include <vector>
@@ -192,14 +195,14 @@ private:
 };
 
 // ------------------------------------------------------------------ leaf table
-// For every symptom of 1..leaf_depth mechanisms and each observable parity: the size of a
-// smallest set producing it and the members of one such set.
+// For every symptom of 1..leaf_depth mechanisms and each observable parity: one smallest
+// set of mechanisms producing it.
 constexpr int MAX_LEAF_DEPTH = 3;
-constexpr uint16_t NO_MECHANISM = 0xFFFF;  // unused member slot; mechanism indices must stay below it
-constexpr uint8_t NO_SET = 255;            // no set with this symptom and parity
+constexpr int MAX_MECHANISMS = 0xFFFE;  // set members are stored as uint16_t
+constexpr uint8_t NO_SET = 255;         // size meaning "no set with this symptom and parity"
 struct LeafEntry {
-    uint8_t size[2];
-    uint16_t members[2][MAX_LEAF_DEPTH];
+    uint8_t size[2] = {NO_SET, NO_SET};   // per observable parity
+    uint16_t members[2][MAX_LEAF_DEPTH];  // per observable parity; the first `size` are valid
 };
 static SymptomMap leaf_map;
 static std::vector<LeafEntry> leaf_entries;
@@ -212,19 +215,38 @@ constexpr double MAX_PAIR_TABLE_SETS = 8e6;
 constexpr double MAX_TRIPLE_TABLE_SETS = 2e5;
 constexpr double MAX_TABLE_WORDS = 3e7;
 
+// The deepest table within the size limits, given the number of sets of each size.
+static int choose_leaf_depth(double singles, double pairs, double triples) {
+    auto fits = [](double sets, double max_sets) {
+        return sets <= max_sets && sets * num_words <= MAX_TABLE_WORDS;
+    };
+    int depth = 1;
+    if (fits(singles + pairs, MAX_PAIR_TABLE_SETS)) depth = 2;
+    if (fits(singles + pairs + triples, MAX_TRIPLE_TABLE_SETS)) depth = 3;
+#ifdef DEM_MINDIST_LEAF_DEPTH
+    depth = DEM_MINDIST_LEAF_DEPTH;  // test builds only
+#endif
+    return depth;
+}
+
+// Lists the set `members`, whose symptom is `s`, unless a set at most as large is already
+// listed for the same symptom and observable parity.
+static void record_leaf_set(const u64* s, std::initializer_list<int> members) {
+    int parity = 0;
+    for (int m : members) parity ^= observable_bit[m];
+    auto [id, inserted] = leaf_map.insert(s);
+    if (inserted) leaf_entries.push_back(LeafEntry{});
+    LeafEntry& entry = leaf_entries[id];
+    if (entry.size[parity] <= members.size()) return;
+    entry.size[parity] = (uint8_t)members.size();
+    std::copy(members.begin(), members.end(), entry.members[parity]);
+}
+
 static void build_leaf_table() {
     double singles = num_mechanisms;
     double pairs = (double)num_mechanisms * (num_mechanisms - 1) / 2;
     double triples = pairs * (num_mechanisms - 2) / 3;
-    auto fits = [&](double sets, double max_sets) {
-        return sets <= max_sets && sets * num_words <= MAX_TABLE_WORDS;
-    };
-    leaf_depth = 1;
-    if (fits(singles + pairs, MAX_PAIR_TABLE_SETS)) leaf_depth = 2;
-    if (fits(singles + pairs + triples, MAX_TRIPLE_TABLE_SETS)) leaf_depth = 3;
-#ifdef DEM_MINDIST_LEAF_DEPTH
-    leaf_depth = DEM_MINDIST_LEAF_DEPTH;
-#endif
+    leaf_depth = choose_leaf_depth(singles, pairs, triples);
     double sets = singles + (leaf_depth >= 2 ? pairs : 0) + (leaf_depth >= 3 ? triples : 0);
     // The cap can bind only in a fixed-depth test build; the tables grow on demand.
     size_t expected_entries = (size_t)std::min(sets, MAX_PAIR_TABLE_SETS);
@@ -232,35 +254,20 @@ static void build_leaf_table() {
     leaf_entries.clear();
     leaf_entries.reserve(expected_entries);
 
-    std::vector<u64> s(num_words);
-    auto record = [&](int size, int parity, int a, int b, int c) {
-        auto [id, inserted] = leaf_map.insert(s.data());
-        if (inserted)
-            leaf_entries.push_back(LeafEntry{{NO_SET, NO_SET},
-                                             {{NO_MECHANISM, NO_MECHANISM, NO_MECHANISM},
-                                              {NO_MECHANISM, NO_MECHANISM, NO_MECHANISM}}});
-        LeafEntry& entry = leaf_entries[id];
-        if (entry.size[parity] > size) {
-            entry.size[parity] = (uint8_t)size;
-            entry.members[parity][0] = (uint16_t)a;
-            entry.members[parity][1] = (uint16_t)b;
-            entry.members[parity][2] = (uint16_t)c;
-        }
-    };
+    std::vector<u64> s(num_words);  // the symptom of the set being listed
     for (int a = 0; a < num_mechanisms; a++) {
         const u64* sa = symptom(a);
-        for (int i = 0; i < num_words; i++) s[i] = sa[i];
-        record(1, observable_bit[a], a, NO_MECHANISM, NO_MECHANISM);
+        record_leaf_set(sa, {a});
         if (leaf_depth < 2) continue;
         for (int b = a + 1; b < num_mechanisms; b++) {
             const u64* sb = symptom(b);
             for (int i = 0; i < num_words; i++) s[i] = sa[i] ^ sb[i];
-            record(2, observable_bit[a] ^ observable_bit[b], a, b, NO_MECHANISM);
+            record_leaf_set(s.data(), {a, b});
             if (leaf_depth < 3) continue;
             for (int c = b + 1; c < num_mechanisms; c++) {
                 const u64* sc = symptom(c);
                 for (int i = 0; i < num_words; i++) s[i] = sa[i] ^ sb[i] ^ sc[i];
-                record(3, observable_bit[a] ^ observable_bit[b] ^ observable_bit[c], a, b, c);
+                record_leaf_set(s.data(), {a, b, c});
             }
         }
     }
@@ -315,13 +322,11 @@ static bool search(std::vector<u64>& s, int parity, int left) {
     if (left <= leaf_depth) {
         long id = leaf_map.find(s.data());
         int needed_parity = parity ^ 1;
-        if (id >= 0 && leaf_entries[id].size[needed_parity] <= left) {
-            witness = partial_set;
-            for (uint16_t member : leaf_entries[id].members[needed_parity])
-                if (member != NO_MECHANISM) witness.push_back(member);
-            return true;
-        }
-        return false;
+        if (id < 0 || leaf_entries[id].size[needed_parity] > left) return false;
+        const uint16_t* members = leaf_entries[id].members[needed_parity];
+        witness = partial_set;
+        witness.insert(witness.end(), members, members + leaf_entries[id].size[needed_parity]);
+        return true;
     }
     long id = refuted_map.find(s.data());
     if (id >= 0 && refuted_budget[id][parity] >= left) return false;
@@ -386,6 +391,7 @@ static int bad_input(const char* message) {
 // Reads the DEM from stdin.  Returns 0, or EXIT_BAD_INPUT after printing the reason.
 static int read_dem() {
     if (!(std::cin >> num_detectors >> num_mechanisms >> max_weight)) return EXIT_BAD_INPUT;
+    if (num_detectors < 0 || num_mechanisms < 0) return bad_input("negative size");
     if (max_weight > MAX_SUPPORTED_WEIGHT) return bad_input("max_weight too large");
     num_words = std::max(1, (num_detectors + 63) / 64);
     symptom_words.assign((size_t)num_mechanisms * num_words, 0);
@@ -393,12 +399,12 @@ static int read_dem() {
     covering.assign(std::max(num_detectors, 1), {});
     for (int m = 0; m < num_mechanisms; m++) {
         int observable, symptom_length;
-        std::cin >> observable >> symptom_length;
+        if (!(std::cin >> observable >> symptom_length)) return bad_input("truncated input");
         observable_bit[m] = observable & 1;
         u64* sm = &symptom_words[(size_t)m * num_words];
         for (int j = 0; j < symptom_length; j++) {
             int detector;
-            std::cin >> detector;
+            if (!(std::cin >> detector)) return bad_input("truncated input");
             if (detector < 0 || detector >= num_detectors) return bad_input("detector index out of range");
             sm[detector / 64] ^= (1ULL << (detector % 64));
         }
@@ -406,8 +412,7 @@ static int read_dem() {
         for (int detector = 0; detector < num_detectors; detector++)
             if (sm[detector / 64] >> (detector % 64) & 1) covering[detector].push_back(m);
     }
-    if (!std::cin) return bad_input("truncated input");
-    if (num_mechanisms >= NO_MECHANISM) return bad_input("too many mechanisms");
+    if (num_mechanisms > MAX_MECHANISMS) return bad_input("too many mechanisms");
     return 0;
 }
 

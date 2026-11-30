@@ -6,16 +6,19 @@ refutation table and hash collisions.  Both must return the brute-force minimum 
 and a witness that verifies.
 
 The instance families target the corner cases of the search: empty inputs, duplicate
-mechanisms, weight-1 logicals, mechanisms with an empty symptom, repeated detectors, a
-weight cap below or above the answer, DEMs without any logical, logicals of weight up
-to 12 (deep search), many stabilizers of both parities (shared symptoms in the
-refutation table) and symptoms longer than one 64-bit word.
+mechanisms, weight-1 logicals, mechanisms with an empty symptom, detectors listed
+several times in one mechanism (an even number of listings cancels), a weight cap below
+or above the answer, DEMs without any logical, minimum logicals of weight up to 10
+(deep search), many stabilizers of both parities (shared symptoms in the refutation
+table) and symptoms longer than one 64-bit word.
 
 Real circuits have far more mechanisms than brute force can handle, and for them the
-production build uses leaf-table depth 2.  The last test covers that regime with
-instances whose answer is known by construction.
+production build uses leaf-table depth 2.  ``test_pair_table_regime_known_answer``
+covers that regime with instances whose answer is known by construction.  The last
+tests fix the input format: repeated detectors and the rejection of malformed input.
 """
 import random
+import re
 
 import numpy as np
 import pytest
@@ -186,16 +189,36 @@ def multiword(rng):
     return wide, [(observable_bit, [new_index[d] for d in detectors]) for observable_bit, detectors in rows], max_weight
 
 
-# family -> number of instances
-FAMILIES = {small_random: 90, no_logical: 30, rings: 50, planted: 40, stabilizer_rich: 40, multiword: 50}
+def repeated_detectors(rng):
+    """An instance of another family in which mechanisms list detectors several times:
+    every listing of the original is written once or three times, and other detectors
+    are added two or four times.  Only the parity of the number of listings counts, so
+    the symptoms, and with them the answer, are those of the original instance."""
+    num_detectors, rows, max_weight = rng.choice([small_random, rings, planted, stabilizer_rich])(rng)
+    rewritten = []
+    for observable_bit, detectors in rows:
+        listed = [d for d in detectors for _ in range(rng.choice([1, 1, 3]))]
+        if num_detectors and rng.random() < 0.6:
+            for d in rng.sample(range(num_detectors), rng.randint(1, min(2, num_detectors))):
+                listed += [d] * rng.choice([2, 2, 4])
+        rng.shuffle(listed)
+        rewritten.append((observable_bit, listed))
+    return num_detectors, rewritten, max_weight
+
+
+# family -> (number of instances, largest brute-force answer among them).  The second
+# number pins the depth that the module docstring and the README state.
+FAMILIES = {small_random: (90, 3), no_logical: (30, None), rings: (50, 10), planted: (40, 7),
+            stabilizer_rich: (40, 5), multiword: (50, 10), repeated_detectors: (40, 7)}
 
 
 # ---------------------------------------------------------------- tests
 @pytest.mark.parametrize("family", FAMILIES, ids=lambda family: family.__name__)
 def test_matches_brute_force(family, solvers):
     rng = random.Random(f"dem_mindist {family.__name__}")
+    num_instances, largest_answer = FAMILIES[family]
     distances_seen = set()
-    for instance in range(FAMILIES[family]):
+    for instance in range(num_instances):
         num_detectors, rows, max_weight = family(rng)
         expected = brute_force_distance(rows, max_weight)
         distances_seen.add(expected)
@@ -209,6 +232,7 @@ def test_matches_brute_force(family, solvers):
         assert distances_seen == {None}
     else:  # the family is not degenerate: it produces "none" and several distinct distances
         assert None in distances_seen and len(distances_seen) >= 4, distances_seen
+        assert max(distances_seen - {None}) == largest_answer
 
 
 def test_pair_table_regime_known_answer(solvers):
@@ -280,3 +304,44 @@ def test_refutation_is_per_observable_parity(path_length, chain_length, solvers)
     for name, binary in solvers.items():
         distance, witness = run_solver(solver_input(num_detectors, rows, 20), binary=binary)
         assert distance == minimum_weight and is_logical(rows, witness), name
+
+
+# ---------------------------------------------------------------- input format
+@pytest.mark.parametrize("num_detectors, rows, minimum_logical", [
+    (6, [(1, [5]), (1, [0, 0])], [1]),                       # [0, 0] is the empty symptom
+    (6, [(1, [5]), (1, [2, 2, 2, 2])], [1]),                 # so is a detector listed four times
+    (6, [(1, [5, 3]), (0, [3, 5, 3, 3, 5, 5])], [0, 1]),     # three listings count once
+    (6, [(0, [4]), (1, [1, 4, 1]), (1, [4, 1])], [0, 1]),    # [1, 4, 1] is {4}, not {1, 4}
+    (130, [(1, [129, 3, 129]), (0, [3, 64, 64])], [0, 1]),   # the same beyond the first word
+])
+def test_repeated_detectors_cancel_in_pairs(num_detectors, rows, minimum_logical, solvers):
+    """A detector listed an even number of times in one mechanism is not in its symptom,
+    one listed an odd number of times is (header of dem_mindist.cpp).  The Python driver
+    never writes such input.  A solver that took the union of the listings would fail
+    every case but the third, which guards the odd counts."""
+    assert brute_force_distance(rows, max_weight=5) == len(minimum_logical)
+    for name, binary in solvers.items():
+        assert run_solver(solver_input(num_detectors, rows, 5), binary=binary) \
+            == (len(minimum_logical), minimum_logical), name
+
+
+@pytest.mark.parametrize("text, message", [
+    ("", ""),                                          # no header line
+    ("3 2\n", ""),                                     # incomplete header line
+    ("3 2 4\n", "truncated input"),                    # no mechanism lines
+    ("3 2 4\n1 2 0 1\n0 2 1", "truncated input"),      # the last mechanism is cut short
+    ("3 1 4\n1 1 x\n", "truncated input"),             # not a number
+    ("70000 65535 3\n", "truncated input"),            # large sizes and nothing else
+    ("3 1 4\n1 1 3\n", "detector index out of range"),
+    ("3 1 4\n1 1 -1\n", "detector index out of range"),
+    ("3 -1 4\n", "negative size"),
+    ("-3 1 4\n1 0\n", "negative size"),
+    ("3 1 121\n1 1 0\n", "max_weight too large"),
+    ("1 65535 1\n" + "0 1 0\n" * 65535, "too many mechanisms"),
+])
+def test_malformed_input_is_rejected(text, message, solvers):
+    """Exit status 2 and the reason on stderr, at once: no answer, no crash, no long
+    loop over sizes that the input does not back up."""
+    for binary in solvers.values():
+        with pytest.raises(RuntimeError, match=re.escape(f"dem_mindist failed (2): {message}") + "$"):
+            run_solver(text, timeout=10, binary=binary)
