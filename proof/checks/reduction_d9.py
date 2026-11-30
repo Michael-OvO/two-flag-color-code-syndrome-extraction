@@ -15,18 +15,8 @@ which is evaluated by the min-plus DP of common.min_bad_weight.
 Cases: D9-valid schedules (expected w* = 9), D7-valid schedules that are not
 D9-valid (expected w* = 8, the 3,072 schedules of Fact nest97) and a random
 schedule (exact value by a meet in the middle up to 6)."""
-import numpy as np
-
 from common import Code, Report, canonical_placements, kappa, load_valid, min_bad_weight, mu_table, random_schedules, rng
-from stimlib import bad_set_exists, dem_keys, min_weight, one_round_circuit, xor_levels_upto
-
-
-def brute_force_8(keys) -> int:
-    """Exact min(w*, 9) when w* >= 8 is expected: returns 9, 8 or 7 (meaning <= 7)."""
-    L = xor_levels_upto(keys, 4)
-    if bad_set_exists(L[3], L[4]):
-        return 7
-    return 8 if bad_set_exists(L[4], L[4]) else 9
+from stimlib import dem_keys, min_weight, one_round_circuit
 
 
 def main() -> int:
@@ -46,7 +36,7 @@ def main() -> int:
     for label, (pid, pi) in cases:
         s = P[pid]
         keys = dem_keys(one_round_circuit(9, pi, s, sector="X", order="XZ"))
-        bf = brute_force_8(keys)
+        bf = min_weight(keys, 8)
         dp = min_bad_weight(code, kappa(pi, s, cap=9), 9, True, mu)
         rep.check(f"D9 {label} {s} {''.join(map(str, pi))}: brute force == reduction theorem", bf == dp,
                   f"brute force {bf}, DP {dp}, {len(keys)} distinct symptoms")

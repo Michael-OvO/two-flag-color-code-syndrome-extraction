@@ -33,7 +33,7 @@ def violations(seq):
 def main() -> int:
     rep = Report("cb_contrast")
     n_v1 = n_none = 0
-    has = {}
+    has = {"hook+hook": 0, "flag+hook": 0}
     only = {}
     for s in labelled_strings():
         kind, found = violations(s)

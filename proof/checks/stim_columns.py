@@ -23,20 +23,9 @@ with w*(S) from the reduction theorem.  Variants (cycled over the cases):
 D3 exactly; D5 random and valid schedules; D7 random and valid schedules."""
 from common import (Code, Report, canonical_placements, kappa, load_valid, min_bad_weight, mu_table,
                     random_schedules, rng)
-from stimlib import RoundSpec, crossing_ok, dem_keys, min_weight, one_round_circuit
+from stimlib import crossing_ok, dem_keys, min_weight, one_round_circuit, round_layout
 
 ORDERS = ("XZ", "ZX", "alt", "perm", "random")
-
-
-def crossing_of(d, pi, seq, order, seed):
-    counter = [10 ** 6]
-
-    def newq():
-        counter[0] += 1
-        return counter[0]
-
-    spec = RoundSpec(d, pi, seq, newq)
-    return crossing_ok(spec, spec.sequence(order, seed=seed))
 
 
 def main() -> int:
@@ -63,7 +52,7 @@ def main() -> int:
         mism = n_circ = n_violating = n_random = 0
         hist = {}
         for i, (pi, seq) in enumerate(cases):
-            w = min_bad_weight(code, kappa(pi, seq, cap=d), d, mu=mu)
+            w = min_bad_weight(code, kappa(pi, seq, cap=d), d, fixed_cost=mu)
             hist[w] = hist.get(w, 0) + 1
             order = ORDERS[i % len(ORDERS)]
             idle = i % idle_every == 0
@@ -76,7 +65,7 @@ def main() -> int:
                 n_circ += 1
             if order == "random":
                 n_random += 1
-                n_violating += not crossing_of(d, pi, seq, order, i)
+                n_violating += not crossing_ok(*round_layout(d, pi, seq, order, seed=i))
         rep.note(f"D{d}: schedules by w*", dict(sorted(hist.items())))
         rep.check(f"D{d}: Stim D_X = D_Z = w*(S) (both sectors, reversed / flagless Z gadgets, all orders)", mism == 0,
                   f"{len(cases)} schedules, {n_circ} circuits, {mism} mismatches; {n_violating} of the {n_random} "

@@ -38,7 +38,7 @@ def main() -> int:
         mism = 0
         hist = {}
         for pi, seq in cases:
-            w = min_bad_weight(code, kappa(pi, seq), d, mu=mu)
+            w = min_bad_weight(code, kappa(pi, seq), d, fixed_cost=mu)
             hist[w] = hist.get(w, 0) + 1
             keys = column_keys(code, pi, seq)
             for t in ts:

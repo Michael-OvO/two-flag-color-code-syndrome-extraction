@@ -44,8 +44,8 @@ def main() -> int:
         for pi, seq in cases:
             tab = kappa(pi, seq, cap=d)
             lit = literal_min(code, tab, mu, d)
-            a = min_bad_weight(code, tab, d, prune=True, mu=mu)
-            b = min_bad_weight(code, tab, d, prune=False, mu=mu)
+            a = min_bad_weight(code, tab, d, prune=True, fixed_cost=mu)
+            b = min_bad_weight(code, tab, d, prune=False, fixed_cost=mu)
             mism += not (lit == a == b)
         rep.check(f"D{d}: literal tuple minimum == DP (pruned) == DP (unpruned)", mism == 0,
                   f"{len(cases)} schedules, {mism} mismatches")
@@ -61,8 +61,8 @@ def main() -> int:
     vals = []
     for pi, seq in cases:
         tab = kappa(pi, seq, cap=9)
-        a = min_bad_weight(code, tab, 9, prune=True, mu=mu9)
-        b = min_bad_weight(code, tab, 9, prune=False, mu=mu9)
+        a = min_bad_weight(code, tab, 9, prune=True, fixed_cost=mu9)
+        b = min_bad_weight(code, tab, 9, prune=False, fixed_cost=mu9)
         vals.append(a)
         mism += a != b
     rep.check("D9: DP pruned == unpruned", mism == 0, f"{len(cases)} schedules, values {vals}")

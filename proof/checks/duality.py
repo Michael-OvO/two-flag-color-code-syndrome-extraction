@@ -76,7 +76,7 @@ def main() -> int:
     mu5 = mu_table(5, 5)
     mism = 0
     for pi, seq in cases5:
-        wx = min_bad_weight(c5, kappa(pi, seq), 5, mu=mu5)
+        wx = min_bad_weight(c5, kappa(pi, seq), 5, fixed_cost=mu5)
         for zrev in (False, True):
             circ, _ = build_round(c5, pi, seq, z_events_reversed=zrev)
             wz = min(mitm_min_bad(z_sector_keys(c5, circ), 4), 5)
@@ -102,7 +102,7 @@ def main() -> int:
         cases7.append((pi, P[pid]))
     mu7 = mu_table(7, 7)
     for pi, seq in cases7:
-        wx = min_bad_weight(c7, kappa(pi, seq), 7, mu=mu7)
+        wx = min_bad_weight(c7, kappa(pi, seq), 7, fixed_cost=mu7)
         circ, _ = build_round(c7, pi, seq, z_events_reversed=True)
         bad = index_identity(c7, pi, seq, True)
         wz = min(mitm_min_bad(z_sector_keys(c7, circ), 6), 7)

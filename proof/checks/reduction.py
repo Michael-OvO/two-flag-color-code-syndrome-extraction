@@ -40,10 +40,10 @@ def main() -> int:
         mism = mism_stim = cap_mism = 0
         hist = {}
         for pi, seq in cases:
-            w_dp = min_bad_weight(code, kappa(pi, seq, cap=d), d, mu=mu)
+            w_dp = min_bad_weight(code, kappa(pi, seq, cap=d), d, fixed_cost=mu)
             w_bf = min(mitm_min_bad(column_keys(code, pi, seq), d - 1), d)
             w_st = min(min_weight(dem_keys(one_round_circuit(d, pi, seq, sector="X", order="XZ")), d - 1), d)
-            w_unc = min(min_bad_weight(code, kappa(pi, seq), d + 6, mu=mu_big), d)
+            w_unc = min(min_bad_weight(code, kappa(pi, seq), d + 6, fixed_cost=mu_big), d)
             hist[w_bf] = hist.get(w_bf, 0) + 1
             mism += w_dp != w_bf
             mism_stim += w_dp != w_st
@@ -54,7 +54,7 @@ def main() -> int:
                   f"{len(cases)} schedules, {mism_stim} mismatches")
         rep.check(f"D{d}: capped tables give the capped value", cap_mism == 0, f"{cap_mism} mismatches")
     c3 = Code(3)
-    w3_dp = min_bad_weight(c3, None, 3, mu=mu_table(3, 3))
+    w3_dp = min_bad_weight(c3, None, 3, fixed_cost=mu_table(3, 3))
     w3_bf = min(mitm_min_bad(column_keys(c3), 2), 3)
     w3_st = min(min_weight(dem_keys(one_round_circuit(3, None, None, sector="X")), 2), 3)
     rep.check("D3: reduction (no blocks) == brute force == Stim == 3", w3_dp == w3_bf == w3_st == 3,

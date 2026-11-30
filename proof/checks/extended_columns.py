@@ -13,7 +13,7 @@ V are exactly the flags left unbalanced by its location columns (the first
 step of the proof)."""
 import numpy as np
 
-from common import (BIG, IDENTITY, W4_EVENTS, Report, events, kappa_from_columns, labelled_strings, rng,
+from common import (UNREACHABLE, IDENTITY, W4_EVENTS, Report, events, kappa_from_columns, labelled_strings, rng,
                     suffix_columns)
 
 
@@ -46,7 +46,7 @@ def extended_table(evs, nbits=8, structure=False):
             loc_flags = np.concatenate([loc_flags, loc_flags])
             units = np.concatenate([units, units | fm])
     sel = flags == 0
-    t = np.full(1 << nbits, BIG, dtype=np.int64)
+    t = np.full(1 << nbits, UNREACHABLE, dtype=np.int64)
     np.minimum.at(t, data[sel], size[sel])
     ok_struct = True
     if structure:

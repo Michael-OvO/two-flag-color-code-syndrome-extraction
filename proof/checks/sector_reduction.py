@@ -62,7 +62,7 @@ def main() -> int:
     for i, (pi, seq) in enumerate(cases):
         keys = physical_keys(c5, pi, seq, "XZ" if i % 2 == 0 else "ZX")
         Dphys = min(physical_min(keys, 4), 5)
-        w = min_bad_weight(c5, kappa(pi, seq), 5, mu=mu)
+        w = min_bad_weight(c5, kappa(pi, seq), 5, fixed_cost=mu)
         agree += Dphys == w
         rep.check(f"D5 {seq} {''.join(map(str, pi))}: D(S) == w*(S)", Dphys == w, f"D={Dphys} w*={w}")
     rep.note("d5_cases", len(cases))
