@@ -2,8 +2,9 @@
 
 This directory holds a small, independent checker, `certcheck`, which turns the
 exhaustive sweep of `twoflag/` into a certificate that can be audited without
-trusting any of the `twoflag` mathematics: the toll-table decomposition, the
-`M` table, the S_8 relabeling lemma, and the orbit bookkeeping.
+trusting any of the `twoflag` code or mathematics: the toll-table
+decomposition, the `M` table, the S_8 relabeling lemma, and the orbit
+bookkeeping.
 
 ## The statement
 
@@ -63,7 +64,7 @@ The generator uses the `twoflag` decomposition to decide each schedule:
   the flag-measurement faults the residual flags need.
 - For a valid schedule it emits `V`.
 
-Fault names in the stream:
+Fault names in the stream (the header of `certcheck.cpp` is their definition):
 
 | token | fault |
 |---|---|
@@ -87,14 +88,17 @@ code:
    - the faults are distinct;
    - there are fewer than d of them;
    - every fault exists for that schedule.
-2. **Valid claims.** For every `V` line it runs its own exhaustive search,
-   described below, and must find no bad set of fewer than d faults.
+2. **Valid claims.** For every `V` line it proves the claim itself: it must
+   find no bad set of fewer than d faults. It has two exact methods for this,
+   the *block method* and the *plain search*, described below. A certificate
+   needs both on every valid schedule.
 3. **Coverage.** It checks that each of the 38,465,280 schedules (placement,
    pi) appears exactly once, and that every line parses.
 
 The certificate holds only if all three pass with zero exceptions. A count of
-"valid" is certified only when it equals both the number of exhaustively
-re-proved `V` lines and 38,465,280 minus the number of verified witnesses.
+"valid" is certified only when it equals the number of `V` lines proved by the
+block method, the number confirmed by the plain search, and 38,465,280 minus
+the number of verified witnesses.
 
 ## Why this is a proof
 
@@ -113,66 +117,115 @@ Then ker H = rowspace ⊕ {0, 1^n}. A zero-syndrome X error is therefore a
 nontrivial logical if and only if it has odd weight, which is when it
 anticommutes with Z^n.
 
-**Completeness of "valid".** Let h = (d−1)/2. The search works on the
-schedule's fault columns as follows.
+**Completeness of "valid".** Each fault has a *key*: its parity bit, syndrome
+bits and flag bits packed into one word. A set of faults is bad exactly when
+its keys XOR to 1 (odd parity, nothing else). For a bound W (W = d − 1 for a
+`V` claim) both methods decide, for one schedule, whether some set of at most
+W faults is bad. When either one answers "yes" it also produces the set, and
+`certcheck` reports it only after XORing its keys. So a `BAD` verdict rests on
+neither method.
 
-1. It deduplicates the columns by their packed (syndrome, flags, parity) key
-   and drops zero keys.
-2. A *minimal* bad set never contains a zero column or two faults with equal
-   keys, because removing them keeps the XOR equal to the logical. So a minimal
-   bad set of size w ≤ d−1 = 2h consists of distinct keys. It splits into
-   halves A and B of size at most h with xor(A) ⊕ xor(B) = (0 syndrome, 0 flags,
-   parity 1).
-3. Let S = { xor(A) : A a set of at most h distinct keys }. The halves above
-   put two members of S that differ only in the parity bit.
-4. Conversely, any two members x, x⊕1 of S give the bad set A △ B, of size at
-   most 2h < d.
-5. So "no bad set of fewer than d faults" holds exactly when S contains no pair
-   {x, x⊕1}. `certcheck` enumerates S completely.
+*The plain search* (`--method mitm`, section 7 of `certcheck.cpp`) is a
+meet-in-the-middle enumeration. Its argument is one lemma:
 
-At D9 that is 187 distinct nonzero columns and 50,422,494 subsets of size at
-most 4 per schedule.
+1. A smallest bad set never contains a fault with key 0 or two faults with
+   equal keys, because removing them keeps the XOR. So it is enough to look at
+   sets of distinct nonzero keys.
+2. Such a set of at most W keys splits into parts A and B with at most
+   L = ⌈W/2⌉ and R = ⌊W/2⌋ keys, and xor(A) ⊕ xor(B) = 1. Conversely, parts
+   A and B with these sizes and this XOR give the bad set A △ B of at most W
+   keys.
+3. So a bad set of at most W faults exists exactly when some value is reached,
+   up to the parity bit, by the XOR of a set of at most L keys and by the XOR
+   of a set of at most R keys, with opposite parities. `certcheck` enumerates
+   every set of at most L keys, files it under its XOR without the parity bit,
+   and looks for such a meeting.
 
-The pair search is exact. It runs in two stages:
-- **Stage 1** puts every member of S in a bucket keyed by a hash of x ≫ 1, so x
-  and x⊕1 always share a bucket. It stores a 32-bit fingerprint
-  (hash ≪ 1 | parity). A bucket is *alarmed* if it holds two fingerprints that
-  differ only in the last bit. If no bucket is alarmed, S has no pair. This is
-  a proof, with no probability involved.
-- **Stage 2** handles alarmed buckets. It re-enumerates S, collects the exact
-  64-bit members that fall in alarmed buckets, sorts them, and scans them.
-  Fingerprint collisions can therefore cost time but never change a verdict.
+At D9 that is 187 distinct nonzero keys and 50,422,494 sets of at most 4 keys
+per schedule. The values are compared exactly, as 64-bit words.
+
+*The block method* (`--method block`, the default; section 8) uses the
+structure of the keys: the flag bits of a check are touched only by the faults
+of that check's gadget. It works on the fault list cut into the data faults and
+one *block* per gadget, and it tests on the keys of every schedule that this
+structure holds (hypotheses H0–H2 in the source). If one of them fails, the
+method gives no verdict and the program stops.
+
+1. Once per run it tabulates, for every syndrome-and-parity value, the smallest
+   number of data faults with that XOR, up to 5 faults (2,138,410 sets at D9).
+2. Per schedule and per block it enumerates **all** subsets of the block's
+   faults (2^14 for a weight-8 gadget, 2^7 for a weight-4 gadget; 100,608
+   subsets per D9 schedule). It keeps, for each XOR value without flag bits,
+   the smallest subset, unless as few data faults give the same value.
+3. It then tries every choice of at most one kept subset per block with total
+   size at most W and asks the table whether data faults complete the choice
+   to a bad set within the bound.
+
+The source proves in five short lemmas (B1–B5) that this finds a bad set of at
+most W faults whenever one exists.
 
 **Coverage.** Each schedule is identified by certcheck's own (placement index,
 Lehmer rank). An array of 38,465,280 counters must end with every entry equal
 to 1.
 
 **What has to be trusted (the trusted computing base):**
-- `certcheck.cpp`, about 840 lines including a FIPS 180-4 SHA-256. Its SHA-256
-  is checked against the standard test vectors and against Python's `hashlib`
-  on every valid list.
+- `certcheck.cpp`, about 2,180 lines: about 520 comment lines, 475 lines of
+  self-test and a FIPS 180-4 SHA-256. Its header lists what each kind of
+  verdict rests on. The SHA-256 is checked against the standard test vectors
+  and against Python's `hashlib` on every valid list; no verdict depends on it.
 - The C++ compiler and the hardware.
-- For D9 only, the bookkeeping in `run_certification.py`. The 14,592 valid
-  claims are re-proved in three shards with `certcheck --check-list`. The
-  driver checks that the shards are exactly the contiguous slices of the valid
-  list, by recomputed slice hashes, and that every line came back `VALID`.
+- The bookkeeping in `run_certification.py`. The plain search runs on the valid
+  list in shards with `certcheck --check-list` (one shard for D5 and D7, three
+  for D9). The driver checks that the shards are exactly the contiguous slices
+  of the valid list, by recomputed slice hashes, that every line came back
+  `VALID`, and that the counts of both methods equal the number of `V` claims.
+  For the `gap` stage it also forms the set difference of two valid lists, and
+  it certifies the gap statement only if both of these lists are certified.
+
+**How independent the two methods are.** Neither method shares code with the
+generator. The plain search also shares no idea with it: it knows nothing about
+gadgets, tables or symmetry. The block method does share its central idea with
+the generator (per gadget, the cheapest fault sets that leave no flag; combined
+through a table of the data-qubit code), although it derives it from the bit
+positions of its own keys and tests the hypotheses on every schedule. A reader
+who doubts that idea itself is answered by the plain search, which is why the
+certificate requires both methods on every valid schedule and requires them to
+agree.
 
 The generator, the `twoflag` Python package, the decomposition theorem and the
 relabeling lemma are **not** trusted. A bug in any of them could only make
 certcheck reject the certificate. No κ-distinct-representative reduction was
-used: every valid schedule was re-proved individually.
+used: every valid schedule was proved individually, by both methods.
 
-**Tests** (`certify/tests/test_certcheck.py`) check that certcheck rejects each
-of the following:
+**Tests.** `certcheck --self-test` compares both methods with a brute-force
+enumeration on hand-made and random fault lists (bad sets spread over six
+gadgets, block subsets of 7 and 14 faults, data sets beyond the table). It
+also tests two things directly:
+- The plain search examines every bucket of its sort. One meeting is planted
+  among 40,000 keys that otherwise have none, in each of the 16 buckets in
+  turn, once at the bucket's first entry and once at its last, and each must
+  be found.
+- The block method refuses a verdict when its hypotheses fail. Each clause of
+  H0–H2 is violated alone, on a fault list where every other clause holds, and
+  must be reported under its own name.
+
+`certify/tests/test_certcheck.py` checks that certcheck rejects each of the
+following:
 - truncated witnesses;
 - repeated faults;
 - out-of-range qubits, positions and flags;
 - non-canonical placements;
 - non-permutations;
-- false `V` claims, which it refutes with an explicit bad set;
+- false `V` claims, which it refutes with an explicit bad set, by either method;
 - duplicated and missing schedules.
 
-They also run the complete D5 certificate.
+It also checks that the two methods give the same verdicts on random schedules
+for every bound, and runs the complete D5 stream.
+`certify/tests/test_run_certification.py` checks the driver's bookkeeping: a
+missing shard, a wrong slice hash, shards of two different splittings, a stage
+run with the wrong method or on other sources, and valid lists that are not
+nested each prevent `certified`; the gap statement is certified only if both
+valid lists it is built from are.
 
 ## Scope: what is *not* certified
 
@@ -196,22 +249,60 @@ They also run the complete D5 certificate.
   **upper bounds** on the minimum bad-set weight. The matching lower bounds rest
   on the generator's DP and are not certified. For valid schedules, the lower
   bound d is certified.
+- **Exact weight 8 on D7-valid minus D9-valid.** The `gap --distance 9` stage
+  does certify one family of lower bounds: for each of the 3,072 schedules
+  that are valid at d = 7 but not at d = 9, `certcheck --max-weight 7` must
+  find no bad set of at most 7 faults. The D9 stream holds a verified bad set
+  of fewer than 9 faults for each of them, so the minimum bad-set weight of
+  each is exactly 8. The same statement is false one step down (schedules
+  valid at d = 5 but not at d = 7 have minimum weight 5 or 6), so
+  `gap --distance 7` fails.
 
 ## Results and timings
 
-Machine: Apple M5 Pro (6 performance + 12 efficiency cores, 48 GB), 18 threads.
-The machine was shared with other heavy jobs during the run (load average
-40–90), so wall times are pessimistic.
+`results/certificate_summary.json` is the record: counts, coverage, witness
+histograms, the SHA-256 of each stream and valid list, the source hashes and
+the timings of the run that produced it.
 
-| d | stream bytes | generator | certcheck (stream) | exhaustive re-proof of valid | witness sizes (count) |
-|---|---:|---:|---:|---:|---|
-| 5 | 1,577,558,424 | 12.9 s | 13.1 s (inline) | 794,880 in 1.2 s | 2: 740,328 · 3: 5,423,640 · 4: 31,506,432 |
-| 7 | 2,007,237,699 | 15.7 s | 16.1 s (inline) | 17,664 in 3.6 s | 4: 196,312 · 5: 2,297,672 · 6: 35,953,632 |
-| 9 | 2,417,934,975 | 22.7 s | 22.7 s | 14,592 in 3 shards: 282.0 + 356.8 + 301.2 s (940 s wall) | 6: 196,312 · 7: 2,297,672 · 8: 35,956,704 |
+Two names in it need a warning. In the summary, `valid_proved_by_block_method`
+is the number of valid claims proved by the block method and
+`valid_exhaustively_verified` is the number confirmed by the plain search; the
+second name is kept from certcheck 1 because the report cites it. In the raw
+stream stage file `d{d}_stream.json`, the key `valid_exhaustively_verified` of
+certcheck's own output is the number of `V` claims certcheck proved inline, by
+whichever method it was run with, which in the stream stage is the block
+method.
 
-At D9 the exhaustive search costs about 0.42 core-seconds per schedule. The
-stream SHA-256 values are in `results/certificate_summary.json`. The stream is
-deterministic: two runs gave identical hashes.
+The stream is deterministic, so these values do not depend on the machine or
+on the number of threads:
+
+| d | stream bytes | witness sizes (count) |
+|---|---:|---|
+| 5 | 1,577,558,424 | 2: 740,328 · 3: 5,423,640 · 4: 31,506,432 |
+| 7 | 2,007,237,699 | 4: 196,312 · 5: 2,297,672 · 6: 35,953,632 |
+| 9 | 2,417,934,975 | 6: 196,312 · 7: 2,297,672 · 8: 35,956,704 |
+
+**Status of `results/`.** The stage files in `results/` were written by
+certcheck 1.0, which had the plain search only. `summarize` certifies only
+stages that ran on the present sources and with both methods, so all stages
+have to be run again (see Reproduce) before the summary says `certified` for
+certcheck 2.0. Until then `proof/checks/certificate_summary.py` reports the
+missing block-method proofs and the source hash mismatch.
+
+Cost of the two methods, measured with one thread on sample lists (Apple M5
+Pro, machine shared with other jobs):
+
+| sample | bound W | block method | plain search |
+|---|---:|---:|---:|
+| 64 D9-valid schedules | 8 | 0.06 s | 11.0 s |
+| 64 schedules valid at d = 7 but not at d = 9 | 7 | 0.02 s | 11.0 s |
+| the same, all with a bad set of 8 faults | 8 | 0.03 s | 7.5 s |
+| 256 D7-valid schedules | 6 | 0.013 s | 0.19 s |
+
+The block method proves all 14,592 D9-valid claims inside the stream stage in
+a few seconds. The plain search needs about 0.2 core-seconds and 0.4 GB of
+memory per thread for one D9 schedule, which is why the D9 list is cut into
+shards; for small bounds (D5, or W ≤ 4) it is the faster of the two.
 
 Supplementary exact-minimum histograms over the whole 954 × 8! space. Every
 witness was verified; "≥ d" is the certified valid count.
@@ -225,41 +316,56 @@ witness was verified; "≥ d" is the certified valid count.
 
 ```
 PY=.venv/bin/python
-$PY -m certify.run_certification build                 # compiles both programs; certcheck self-test
-$PY -m certify.run_certification stream --distance 5   # about 15 s
-$PY -m certify.run_certification stream --distance 7   # about 20 s
-$PY -m certify.run_certification stream --distance 9   # about 25 s; valid claims deferred
+$PY -m certify.run_certification build                    # compiles both programs; certcheck self-test
+$PY -m certify.run_certification stream --distance 5      # also 7 and 9: witnesses, coverage, block method
+$PY -m certify.run_certification exhaustive --distance 5  # also 7: plain search on the valid list
 for i in 0 1 2; do $PY -m certify.run_certification exhaustive --distance 9 --shard $i --nshards 3; done
-$PY -m certify.run_certification minimum --distance 5  # optional
-$PY -m certify.run_certification minimum --distance 7  # optional, about 2 min
-$PY -m certify.run_certification summarize             # writes results/certificate_summary.json
+$PY -m certify.run_certification gap --distance 9         # exact weight 8 on D7-valid minus D9-valid
+$PY -m certify.run_certification gap --distance 9 --method mitm   # optional: the same by the plain search
+$PY -m certify.run_certification minimum --distance 5     # optional
+$PY -m certify.run_certification minimum --distance 7     # optional
+$PY -m certify.run_certification summarize                # writes results/certificate_summary.json
 $PY -m pytest certify/tests -q
 ```
 
-Each D9 shard takes 3–6 minutes on 18 threads. Every stage runs as its own
-command; the driver kills its child processes on timeout. Every stage records
-the SHA-256 of both C++ sources, and `summarize` certifies only if all stages
-ran on the current sources.
+Every stage runs as its own command; the driver kills its child processes on
+timeout or Ctrl-C. The three D9 shards of the plain search are the long part:
+about 15 core-minutes each at the 0.2 core-seconds per schedule measured
+above. Every stage records the SHA-256 of both C++ sources, and `summarize`
+certifies only if all stages ran on the current sources. When it does not
+certify, `summarize` prints what is missing for each distance and the stage to
+run (`not_certified_because`).
+
+Options of the driver: `--threads N` (default: the environment variable
+`TWOFLAG_THREADS`, else all cores) and `--results-dir DIR` (default
+`certify/results`), which lets a run be tried without touching the recorded
+certificate.
 
 You can also run `certcheck` by hand:
 
 ```
 clang++ -std=c++20 -O3 -o certcheck certify/certcheck.cpp
 clang++ -std=c++20 -O3 -o twoflag_witness twoflag/cpp/twoflag.cpp
+./certcheck --self-test
 ./twoflag_witness --distance 7 --witness-stream | ./certcheck --distance 7
-./certcheck --distance 9 --check-list my_schedules.txt       # lines "<placement> <pi>"
+./certcheck --distance 9 --check-list my_schedules.txt                 # lines "<placement> <pi>"
+./certcheck --distance 9 --check-list my_schedules.txt --method mitm   # the plain search instead
+./certcheck --distance 9 --check-list my_schedules.txt --max-weight 7  # no bad set of at most 7 faults?
 ```
 
 ## Files
 
-- `certcheck.cpp`: the independent checker, documented at the top of the file.
+- `certcheck.cpp`: the independent checker. The header comment defines the
+  model, the fault names, the two modes and what each verdict rests on.
 - `run_certification.py`: the driver. It never imports `twoflag`.
 - `results/certificate_summary.json`: the certificate, with:
   - counts;
   - per-d coverage, witness histograms, stream and valid-list SHA-256;
+  - the number of valid claims proved by each method;
   - timings;
   - tool source hashes, compiler version and git HEAD.
-- `results/d{d}_stream.json`, `results/shards/d9_shard*of3.json`,
-  `results/d{d}_minimum_witnesses.json`: the raw stage outputs.
+- `results/d{d}_stream.json`, `results/shards/d{d}_shard*of*.json`,
+  `results/d{d}_gap_lower_bound*.json`, `results/d{d}_minimum_witnesses.json`:
+  the raw stage outputs.
 - `results/d{d}_valid.txt.gz`: the certified valid lists.
-- `tests/test_certcheck.py`: the tests.
+- `tests/test_certcheck.py`, `tests/test_run_certification.py`: the tests.

@@ -8,29 +8,40 @@ and connects them with a pipe:
   (valid: no bad set of fewer than d faults) or ``W <faults>`` (an explicit bad
   set of fewer than d faults);
 * the *independent checker* ``certify/certcheck.cpp``, which verifies every
-  witness by XOR of its own fault columns, re-proves every ``V`` claim by its
-  own exhaustive meet-in-the-middle search, and checks that each schedule of
-  the space occurs exactly once.
+  witness by XOR of its own fault columns, proves every ``V`` claim itself, and
+  checks that each schedule of the space occurs exactly once.
 
-Only certcheck has to be trusted (see certify/README.md); the generator may be
-wrong in any way without producing a false certificate.
+certcheck has two exact methods for a ``V`` claim, and a certificate needs both
+on every valid schedule:
+
+* the **block method** (fast; proves the claims inline in the ``stream`` stage);
+* the **plain search** (meet-in-the-middle; run by the ``exhaustive`` stage on
+  the valid list, in shards where it is slow).
+
+Only certcheck and the bookkeeping of this driver have to be trusted (see
+certify/README.md); the generator may be wrong in any way without producing a
+false certificate.
 
 Stages (each one is a separate command so that no command runs for long):
 
     python -m certify.run_certification build
     python -m certify.run_certification stream --distance 5        # also 7, 9
-    python -m certify.run_certification exhaustive --distance 9 --shard 0 --nshards 3
+    python -m certify.run_certification exhaustive --distance 5    # also 7
+    python -m certify.run_certification exhaustive --distance 9 --shard 0 --nshards 3   # also shards 1, 2
     python -m certify.run_certification minimum --distance 7       # optional extra
-    python -m certify.run_certification gap --distance 9           # exact w* = d-1 on V_{d-2} minus V_d
+    python -m certify.run_certification gap --distance 9           # minimum weight exactly 8 on V_7 minus V_9
+    python -m certify.run_certification gap --distance 9 --method mitm   # optional second proof of the same
     python -m certify.run_certification summarize
 
-``stream`` re-proves the valid schedules inline for d = 5, 7; for d = 9 it
-defers them to the ``exhaustive`` shards (about 0.4 core-seconds each).
-``summarize`` writes ``certify/results/certificate_summary.json``.
+Every stage except ``build`` takes ``--results-dir DIR`` (default
+``certify/results``); the stage files and ``certificate_summary.json`` are read
+from and written to that directory.  ``--threads`` defaults to the environment
+variable ``TWOFLAG_THREADS`` or, without it, to all cores.
 """
 from __future__ import annotations
 
 import argparse
+import contextlib
 import csv
 import gzip
 import hashlib
@@ -42,13 +53,13 @@ import subprocess
 import sys
 import tempfile
 import time
+from dataclasses import dataclass
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 BUILD = HERE / "build"
-RESULTS = HERE / "results"
-SHARDS = RESULTS / "shards"
+DEFAULT_RESULTS = HERE / "results"
 CERTCHECK_SRC = HERE / "certcheck.cpp"
 GENERATOR_SRC = ROOT / "twoflag" / "cpp" / "twoflag.cpp"
 CERTCHECK_BIN = BUILD / "certcheck"
@@ -56,8 +67,44 @@ GENERATOR_BIN = BUILD / "twoflag_witness"
 TWOFLAG_RESULTS = ROOT / "twoflag" / "results"
 SPACE = 954 * 40320
 DISTANCES = (5, 7, 9)
-DEFERRED = {9}  # distances whose valid schedules are re-proved in shards
 STAGE_TIMEOUT_S = 25 * 60
+MAX_LISTED_FAILURES = 20  # verdict lines quoted in a stage file when a check-list run is not all VALID
+
+
+@dataclass(frozen=True)
+class ResultFiles:
+    """Where the stage files of one certification run live."""
+
+    root: Path
+
+    def stream(self, d: int) -> Path:
+        return self.root / f"d{d}_stream.json"
+
+    def valid_list(self, d: int) -> Path:
+        return self.root / f"d{d}_valid.txt.gz"
+
+    def shard(self, d: int, shard: int, nshards: int) -> Path:
+        return self.root / "shards" / f"d{d}_shard{shard}of{nshards}.json"
+
+    def shards(self, d: int) -> list[Path]:
+        return sorted((self.root / "shards").glob(f"d{d}_shard*of*.json"))
+
+    def minimum(self, d: int) -> Path:
+        return self.root / f"d{d}_minimum_witnesses.json"
+
+    def gap(self, d: int, method: str) -> Path:
+        suffix = "" if method == "block" else f"_{method}"
+        return self.root / f"d{d}_gap_lower_bound{suffix}.json"
+
+    def summary(self) -> Path:
+        return self.root / "certificate_summary.json"
+
+    def display(self, path: Path) -> str:
+        """``path`` relative to the repository if it is inside it (as cited in the report)."""
+        try:
+            return path.resolve().relative_to(ROOT).as_posix()
+        except ValueError:
+            return str(path)
 
 
 # --------------------------------------------------------------------- helpers
@@ -95,8 +142,11 @@ def compile_atomic(source: Path, binary: Path) -> None:
             os.unlink(tmp)
 
 
+PROGRAMS = ((CERTCHECK_SRC, CERTCHECK_BIN), (GENERATOR_SRC, GENERATOR_BIN))
+
+
 def ensure_built() -> None:
-    for src, binary in ((CERTCHECK_SRC, CERTCHECK_BIN), (GENERATOR_SRC, GENERATOR_BIN)):
+    for src, binary in PROGRAMS:
         if not binary.exists() or binary.stat().st_mtime < src.stat().st_mtime:
             compile_atomic(src, binary)
 
@@ -107,7 +157,7 @@ def source_hashes() -> dict:
 
 
 def threads_default() -> int:
-    return max(1, os.cpu_count() or 1)
+    return int(os.environ.get("TWOFLAG_THREADS") or os.cpu_count() or 1)
 
 
 def git(*args: str) -> str:
@@ -117,6 +167,10 @@ def git(*args: str) -> str:
 def write_json(path: Path, obj) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(obj, indent=1, sort_keys=False) + "\n")
+
+
+def read_json(path: Path) -> dict:
+    return json.loads(path.read_text())
 
 
 def placements() -> list[str]:
@@ -147,30 +201,50 @@ def placements() -> list[str]:
     return sorted(out)
 
 
-def run_pipeline(producer: list[str], consumer: list[str], timeout: float) -> tuple[str, str, str, int, int]:
-    """Run ``producer | consumer``, each in its own process group; kill both on timeout.
+@dataclass(frozen=True)
+class Finished:
+    """One process of a finished pipeline.  ``stdout`` is captured for the last process only."""
 
-    Returns (consumer stdout, consumer stderr, producer stderr, producer rc, consumer rc).
+    stdout: str
+    stderr: str
+    returncode: int
+
+
+def run_pipeline(commands: list[list[str]], timeout: float) -> list[Finished]:
+    """Run ``commands[0] | commands[1] | ...`` and return one ``Finished`` per command.
+
+    Every process gets its own process group.  On timeout or Ctrl-C all of them
+    are killed and a RuntimeError is raised.  If the driver itself is killed by
+    another signal (SIGTERM, SIGKILL), the processes are not killed: they run to
+    their end, and no stage file is written.
     """
-    with tempfile.TemporaryFile() as perr, tempfile.TemporaryFile() as cerr:
-        prod = subprocess.Popen(producer, stdout=subprocess.PIPE, stderr=perr, start_new_session=True)
-        cons = subprocess.Popen(consumer, stdin=prod.stdout, stdout=subprocess.PIPE, stderr=cerr,
-                                start_new_session=True)
-        prod.stdout.close()
+    with contextlib.ExitStack() as stack:
+        stderr_files = [stack.enter_context(tempfile.TemporaryFile()) for _ in commands]
+        procs: list[subprocess.Popen] = []
+        for command, stderr_file in zip(commands, stderr_files):
+            stdin = procs[-1].stdout if procs else None
+            procs.append(subprocess.Popen(command, stdin=stdin, stdout=subprocess.PIPE, stderr=stderr_file,
+                                          start_new_session=True))
+            if stdin is not None:
+                stdin.close()
         try:
-            out, _ = cons.communicate(timeout=timeout)
-            prod.wait(timeout=60)
+            out, _ = procs[-1].communicate(timeout=timeout)
+            for p in procs[:-1]:
+                p.wait(timeout=60)
         except (subprocess.TimeoutExpired, KeyboardInterrupt):
-            for p in (prod, cons):
+            for p in procs:
                 try:
                     os.killpg(p.pid, signal.SIGKILL)
                 except ProcessLookupError:
                     pass
                 p.wait()
-            raise RuntimeError(f"pipeline exceeded {timeout} s (or was interrupted) and was killed")
-        perr.seek(0)
-        cerr.seek(0)
-        return (out.decode(), cerr.read().decode(), perr.read().decode(), prod.returncode, cons.returncode)
+            raise RuntimeError(f"{commands[-1][0]} exceeded {timeout} s (or was interrupted) and was killed")
+        finished = []
+        for p, stderr_file in zip(procs, stderr_files):
+            stderr_file.seek(0)
+            finished.append(Finished(out.decode() if p is procs[-1] else "", stderr_file.read().decode(),
+                                     p.returncode))
+        return finished
 
 
 def last_json(text: str) -> dict:
@@ -180,8 +254,8 @@ def last_json(text: str) -> dict:
     return json.loads(lines[-1])
 
 
-def read_valid_list(d: int) -> bytes:
-    with gzip.open(RESULTS / f"d{d}_valid.txt.gz", "rb") as f:
+def read_valid_list(files: ResultFiles, d: int) -> bytes:
+    with gzip.open(files.valid_list(d), "rb") as f:
         return f.read()
 
 
@@ -190,58 +264,39 @@ def twoflag_valid_lines(d: int) -> bytes | None:
     path = TWOFLAG_RESULTS / f"d{d}_valid.csv.gz"
     if not path.exists():
         return None
-    P = placements()
+    by_id = placements()
     with gzip.open(path, "rt") as f:
         rows = list(csv.reader(f))[1:]
-    return "".join(sorted(f"{P[int(r[0])]} {r[2]}\n" for r in rows)).encode()
+    return "".join(sorted(f"{by_id[int(r[0])]} {r[2]}\n" for r in rows)).encode()
 
 
-# --------------------------------------------------------------------- stages
-def stage_build(_args) -> int:
-    for src, binary in ((CERTCHECK_SRC, CERTCHECK_BIN), (GENERATOR_SRC, GENERATOR_BIN)):
-        compile_atomic(src, binary)
-    out = subprocess.run([str(CERTCHECK_BIN), "--self-test"], capture_output=True, text=True)
-    print(out.stdout.strip())
-    return out.returncode
+def check_list(d: int, schedules: list[str], method: str, threads: int, max_weight: int | None = None) -> dict:
+    """Ask certcheck for a verdict on each "<placement> <pi>" of ``schedules``.
 
-
-def stage_stream(args) -> int:
-    ensure_built()
-    d, threads = args.distance, args.threads
-    defer = d in DEFERRED
+    Returns the part of a stage record that describes the run.  ``all_valid`` is
+    true only if certcheck answered every schedule, in order, with ``VALID``.
+    """
     with tempfile.TemporaryDirectory() as tmp:
-        valid_txt = Path(tmp) / "valid.txt"
-        producer = [str(GENERATOR_BIN), "--distance", str(d), "--witness-stream", "--threads", str(threads)]
-        consumer = [str(CERTCHECK_BIN), "--distance", str(d), "--threads", str(threads),
-                    "--valid-out", str(valid_txt)] + (["--defer-exhaustive"] if defer else [])
+        src = Path(tmp) / "schedules.txt"
+        src.write_text("".join(s + "\n" for s in schedules))
+        command = [str(CERTCHECK_BIN), "--distance", str(d), "--threads", str(threads), "--method", method,
+                   "--check-list", str(src)]
+        if max_weight is not None:
+            command += ["--max-weight", str(max_weight)]
         t0 = time.time()
-        out, cerr, perr, prc, crc = run_pipeline(producer, consumer, STAGE_TIMEOUT_S)
+        (run,) = run_pipeline([command], STAGE_TIMEOUT_S)
         wall = time.time() - t0
-        check = last_json(out)
-        gen = last_json(perr)
-        data = valid_txt.read_bytes()
-    RESULTS.mkdir(parents=True, exist_ok=True)
-    with gzip.GzipFile(RESULTS / f"d{d}_valid.txt.gz", "wb", mtime=0) as f:
-        f.write(data)
-    ref = twoflag_valid_lines(d)
-    rec = {
-        "distance": d,
+    verdicts = run.stdout.splitlines()
+    return {
+        "method": method,
+        "n_valid": sum(v.endswith(" VALID") for v in verdicts),
+        "all_valid": verdicts == [s + " VALID" for s in schedules],
+        "not_confirmed": [v for v in verdicts if not v.endswith(" VALID")][:MAX_LISTED_FAILURES],
+        "certcheck_rc": run.returncode,
+        "certcheck": last_json(run.stderr),
         "wall_time_s": round(wall, 3),
-        "generator_rc": prc,
-        "certcheck_rc": crc,
-        "certcheck": check,
-        "generator": gen,
-        "valid_list_sha256_hashlib": sha256_bytes(data),
-        "valid_list_lines": data.count(b"\n"),
-        "matches_twoflag_results": None if ref is None else ref == data,
-        "certcheck_stderr": cerr.strip(),
-        "sources": source_hashes(),
+        "threads": threads,
     }
-    write_json(RESULTS / f"d{d}_stream.json", rec)
-    print(json.dumps({k: rec[k] for k in ("distance", "wall_time_s", "generator_rc", "certcheck_rc",
-                                          "matches_twoflag_results")} | {"ok": check.get("ok")}))
-    ok = crc == 0 and prc == 0 and check.get("ok") and rec["valid_list_sha256_hashlib"] == check["valid_list_sha256"]
-    return 0 if ok else 1
 
 
 def shard_slice(lines: list[bytes], shard: int, nshards: int) -> list[bytes]:
@@ -249,42 +304,88 @@ def shard_slice(lines: list[bytes], shard: int, nshards: int) -> list[bytes]:
     return lines[shard * n // nshards:(shard + 1) * n // nshards]
 
 
-def stage_exhaustive(args) -> int:
+def gap_schedules(files: ResultFiles, d: int) -> list[str]:
+    """The schedules valid at d - 2 but not at d, sorted.  Fails unless V_d is inside V_{d-2}."""
+    lower = set(read_valid_list(files, d - 2).decode().splitlines())
+    upper = set(read_valid_list(files, d).decode().splitlines())
+    if not upper <= lower:
+        raise RuntimeError(f"V_{d} is not a subset of V_{d - 2}")
+    return sorted(lower - upper)
+
+
+def lines_blob(lines: list[str]) -> bytes:
+    return "".join(line + "\n" for line in lines).encode()
+
+
+# --------------------------------------------------------------------- stages
+def stage_build(_args) -> int:
+    for src, binary in PROGRAMS:
+        compile_atomic(src, binary)
+    out = subprocess.run([str(CERTCHECK_BIN), "--self-test"], capture_output=True, text=True)
+    print(out.stdout.strip())
+    return out.returncode
+
+
+def stage_stream(args) -> int:
+    """Generator | certcheck: witnesses, coverage, and every V claim proved by the block method."""
     ensure_built()
+    files = ResultFiles(args.results_dir)
     d, threads = args.distance, args.threads
-    lines = read_valid_list(d).splitlines(keepends=True)
-    part = shard_slice(lines, args.shard, args.nshards)
     with tempfile.TemporaryDirectory() as tmp:
-        src = Path(tmp) / "slice.txt"
-        src.write_bytes(b"".join(part))
+        valid_txt = Path(tmp) / "valid.txt"
+        producer = [str(GENERATOR_BIN), "--distance", str(d), "--witness-stream", "--threads", str(threads)]
+        consumer = [str(CERTCHECK_BIN), "--distance", str(d), "--threads", str(threads), "--method", "block",
+                    "--valid-out", str(valid_txt)]
         t0 = time.time()
-        proc = subprocess.Popen([str(CERTCHECK_BIN), "--distance", str(d), "--threads", str(threads),
-                                 "--check-list", str(src)], stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                                start_new_session=True)
-        try:
-            out, err = proc.communicate(timeout=STAGE_TIMEOUT_S)
-        except subprocess.TimeoutExpired:
-            os.killpg(proc.pid, signal.SIGKILL)
-            proc.wait()
-            raise RuntimeError("exhaustive shard exceeded the time limit and was killed")
+        gen_run, check_run = run_pipeline([producer, consumer], STAGE_TIMEOUT_S)
         wall = time.time() - t0
-    results = out.decode().splitlines()
-    expected = [ln.decode().rstrip("\n") for ln in part]
-    verdict_ok = len(results) == len(expected) and all(
-        r == e + " VALID" for r, e in zip(results, expected))
-    bad = [r for r in results if not r.endswith(" VALID")][:20]
+        check = last_json(check_run.stdout)
+        data = valid_txt.read_bytes()
+    files.root.mkdir(parents=True, exist_ok=True)
+    with gzip.GzipFile(files.valid_list(d), "wb", mtime=0) as f:
+        f.write(data)
+    ref = twoflag_valid_lines(d)
+    rec = {
+        "distance": d,
+        "wall_time_s": round(wall, 3),
+        "generator_rc": gen_run.returncode,
+        "certcheck_rc": check_run.returncode,
+        "certcheck": check,
+        "generator": last_json(gen_run.stderr),
+        "valid_list_sha256_hashlib": sha256_bytes(data),
+        "valid_list_lines": data.count(b"\n"),
+        "matches_twoflag_results": None if ref is None else ref == data,
+        "certcheck_stderr": check_run.stderr.strip(),
+        "sources": source_hashes(),
+    }
+    write_json(files.stream(d), rec)
+    print(json.dumps({k: rec[k] for k in ("distance", "wall_time_s", "generator_rc", "certcheck_rc",
+                                          "matches_twoflag_results")} | {"ok": check.get("ok")}))
+    ok = (check_run.returncode == 0 and gen_run.returncode == 0 and check.get("ok")
+          and rec["valid_list_sha256_hashlib"] == check["valid_list_sha256"])
+    return 0 if ok else 1
+
+
+def stage_exhaustive(args) -> int:
+    """Second proof of the valid list, by the plain search, for one shard of it."""
+    if not 0 <= args.shard < args.nshards:
+        raise SystemExit(f"--shard must be in [0, {args.nshards})")
+    ensure_built()
+    files = ResultFiles(args.results_dir)
+    d = args.distance
+    part = shard_slice(read_valid_list(files, d).splitlines(keepends=True), args.shard, args.nshards)
+    run = check_list(d, [ln.decode().rstrip("\n") for ln in part], "mitm", args.threads)
     rec = {
         "distance": d, "shard": args.shard, "nshards": args.nshards,
         "n_lines": len(part), "slice_sha256": sha256_bytes(b"".join(part)),
-        "n_valid_confirmed": sum(r.endswith(" VALID") for r in results),
-        "all_valid": verdict_ok, "not_confirmed": bad, "certcheck_rc": proc.returncode,
-        "certcheck": last_json(err.decode()), "wall_time_s": round(wall, 3), "threads": threads,
-        "sources": source_hashes(),
+        "n_valid_confirmed": run["n_valid"], "all_valid": run["all_valid"], "not_confirmed": run["not_confirmed"],
+        "certcheck_rc": run["certcheck_rc"], "certcheck": run["certcheck"], "wall_time_s": run["wall_time_s"],
+        "threads": run["threads"], "sources": source_hashes(),
     }
-    write_json(SHARDS / f"d{d}_shard{args.shard}of{args.nshards}.json", rec)
+    write_json(files.shard(d, args.shard, args.nshards), rec)
     print(json.dumps({k: rec[k] for k in ("distance", "shard", "nshards", "n_lines", "n_valid_confirmed",
                                           "all_valid", "wall_time_s")}))
-    return 0 if verdict_ok and proc.returncode == 0 else 1
+    return 0 if rec["all_valid"] and rec["certcheck_rc"] == 0 else 1
 
 
 def stage_minimum(args) -> int:
@@ -292,24 +393,27 @@ def stage_minimum(args) -> int:
 
     The witness sizes are then exact minimum bad-set weights according to the
     generator; certcheck verifies each witness, which certifies them as upper
-    bounds (the lower bounds rest on the generator's exact DP).
+    bounds (the lower bounds rest on the generator's exact DP).  The V claims
+    of this stream are not proved again (``--defer-exhaustive``).
     """
     ensure_built()
+    files = ResultFiles(args.results_dir)
     d, threads = args.distance, args.threads
     producer = [str(GENERATOR_BIN), "--distance", str(d), "--witness-stream", "--witness-min",
                 "--threads", str(threads)]
     consumer = [str(CERTCHECK_BIN), "--distance", str(d), "--threads", str(threads), "--defer-exhaustive"]
     t0 = time.time()
-    out, cerr, perr, prc, crc = run_pipeline(producer, consumer, STAGE_TIMEOUT_S)
-    check, gen = last_json(out), last_json(perr)
-    rec = {"distance": d, "wall_time_s": round(time.time() - t0, 3), "generator_rc": prc, "certcheck_rc": crc,
-           "witnesses_verified": check["witnesses_verified"], "ok": check["ok"],
-           "min_weight_histogram_invalid": check["witness_size_histogram"],
-           "n_valid": check["valid_claims"], "certcheck": check, "generator": gen, "sources": source_hashes()}
-    write_json(RESULTS / f"d{d}_minimum_witnesses.json", rec)
+    gen_run, check_run = run_pipeline([producer, consumer], STAGE_TIMEOUT_S)
+    check = last_json(check_run.stdout)
+    rec = {"distance": d, "wall_time_s": round(time.time() - t0, 3), "generator_rc": gen_run.returncode,
+           "certcheck_rc": check_run.returncode, "witnesses_verified": check["witnesses_verified"],
+           "ok": check["ok"], "min_weight_histogram_invalid": check["witness_size_histogram"],
+           "n_valid": check["valid_claims"], "certcheck": check, "generator": last_json(gen_run.stderr),
+           "sources": source_hashes()}
+    write_json(files.minimum(d), rec)
     print(json.dumps({k: rec[k] for k in ("distance", "ok", "witnesses_verified", "min_weight_histogram_invalid",
                                           "wall_time_s")}))
-    return 0 if rec["ok"] and crc == 0 and prc == 0 else 1
+    return 0 if rec["ok"] and check_run.returncode == 0 and gen_run.returncode == 0 else 1
 
 
 def stage_gap(args) -> int:
@@ -319,136 +423,209 @@ def stage_gap(args) -> int:
     each of them.  Lower bound: certcheck --max-weight d-2 must answer VALID
     (no bad set of at most d - 2 faults) on every one.  Both lists come from
     certified valid lists, so nothing here rests on the generator or on Stim.
+    ``--method mitm`` repeats the lower bound with the plain search and writes
+    a second stage file.
     """
+    files = ResultFiles(args.results_dir)
+    d = args.distance
+    gap = gap_schedules(files, d)
     ensure_built()
-    d, threads = args.distance, args.threads
-    if d - 2 not in DISTANCES:
-        raise SystemExit("gap needs d - 2 in {5, 7}")
-    lo = set(read_valid_list(d - 2).decode().splitlines())
-    hi = set(read_valid_list(d).decode().splitlines())
-    if not hi <= lo:
-        raise RuntimeError(f"V_{d} is not a subset of V_{d - 2}")
-    gap = sorted(lo - hi)
-    blob = "".join(x + "\n" for x in gap).encode()
-    with tempfile.TemporaryDirectory() as tmp:
-        src = Path(tmp) / "gap.txt"
-        src.write_bytes(blob)
-        t0 = time.time()
-        proc = subprocess.Popen([str(CERTCHECK_BIN), "--distance", str(d), "--threads", str(threads),
-                                 "--check-list", str(src), "--max-weight", str(d - 2)],
-                                stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True)
-        try:
-            out, err = proc.communicate(timeout=STAGE_TIMEOUT_S)
-        except subprocess.TimeoutExpired:
-            os.killpg(proc.pid, signal.SIGKILL)
-            proc.wait()
-            raise RuntimeError("gap stage exceeded the time limit and was killed")
-        wall = time.time() - t0
-    results = out.decode().splitlines()
-    all_valid = len(results) == len(gap) and all(r == g + " VALID" for r, g in zip(results, gap))
-    rec = {"distance": d, "max_weight": d - 2, "n_gap": len(gap), "gap_sha256": sha256_bytes(blob),
-           "n_lower_bound_confirmed": sum(r.endswith(" VALID") for r in results),
-           "all_lower_bounds_hold": all_valid,
-           "not_confirmed": [r for r in results if not r.endswith(" VALID")][:20],
-           "certcheck_rc": proc.returncode, "certcheck": last_json(err.decode()),
-           "wall_time_s": round(wall, 3), "threads": threads, "sources": source_hashes()}
-    write_json(RESULTS / f"d{d}_gap_lower_bound.json", rec)
-    print(json.dumps({k: rec[k] for k in ("distance", "max_weight", "n_gap", "n_lower_bound_confirmed",
+    run = check_list(d, gap, args.method, args.threads, max_weight=d - 2)
+    rec = {"distance": d, "max_weight": d - 2, "method": args.method, "n_gap": len(gap),
+           "gap_sha256": sha256_bytes(lines_blob(gap)),
+           "n_lower_bound_confirmed": run["n_valid"], "all_lower_bounds_hold": run["all_valid"],
+           "not_confirmed": run["not_confirmed"], "certcheck_rc": run["certcheck_rc"],
+           "certcheck": run["certcheck"], "wall_time_s": run["wall_time_s"], "threads": run["threads"],
+           "sources": source_hashes()}
+    write_json(files.gap(d, args.method), rec)
+    print(json.dumps({k: rec[k] for k in ("distance", "max_weight", "method", "n_gap", "n_lower_bound_confirmed",
                                           "all_lower_bounds_hold", "wall_time_s")}))
-    return 0 if all_valid and proc.returncode == 0 else 1
+    return 0 if rec["all_lower_bounds_hold"] and rec["certcheck_rc"] == 0 else 1
 
 
-def distance_record(d: int, current: dict) -> dict:
-    st = json.loads((RESULTS / f"d{d}_stream.json").read_text())
-    stage_sources = [st.get("sources")]
-    c = st["certcheck"]
-    data = read_valid_list(d)
+# ------------------------------------------------------------------- summarize
+def coverage_complete(coverage: dict) -> bool:
+    """Every schedule of the space occurred exactly once and every line was accepted."""
+    return (coverage["lines"] == SPACE and coverage["missing"] == 0 and coverage["duplicated"] == 0
+            and coverage["malformed_or_bad_lines"] == 0)
+
+
+def block_method_record(stream: dict) -> tuple[dict, int]:
+    """The proofs of the V claims by the block method, inline in the stream stage.
+
+    Returns (description, number of V claims proved).  The number is 0 unless
+    the stream stage ran certcheck with the block method and without deferring.
+
+    In certcheck's stream summary the keys ``exhaustive_deferred``,
+    ``valid_exhaustively_verified`` and ``time_exhaustive_s`` describe the
+    inline proofs by whichever method was chosen (here: block); the names date
+    from certcheck 1.  In the certificate summary, ``valid_exhaustively_verified``
+    is a different number: the count confirmed by the plain search.
+    """
+    check = stream["certcheck"]
+    ran = check.get("method") == "block" and not check["exhaustive_deferred"]
+    description = {"method": "block", "mode": "inline", "ran": ran, "proof_time_s": check["time_exhaustive_s"],
+                   "max_distinct_nonzero_columns": check["max_distinct_nonzero_columns"]}
+    return description, check["valid_exhaustively_verified"] if ran else 0
+
+
+def plain_search_record(files: ResultFiles, d: int, valid_list: bytes) -> tuple[dict, int, list]:
+    """The second proofs of the valid list by the plain search, from the shard files.
+
+    Returns (description, number of schedules confirmed, sources of the shard
+    stages).  The number is 0 unless the shards are exactly the contiguous
+    slices of the valid list (recomputed slice hashes), every shard ran the
+    plain search, and every line came back VALID.
+    """
+    shards = [read_json(p) for p in files.shards(d)]
+    counts = {s["nshards"] for s in shards}
+    if len(counts) > 1:
+        raise RuntimeError(f"d={d}: shard files with different nshards: {sorted(counts)}")
+    nshards = counts.pop() if counts else 0
+    by_index = {s["shard"]: s for s in shards}
+    lines = valid_list.splitlines(keepends=True)
+    complete = nshards > 0 and sorted(by_index) == list(range(nshards)) and all(
+        by_index[i]["slice_sha256"] == sha256_bytes(b"".join(shard_slice(lines, i, nshards)))
+        for i in range(nshards))
+    plain = all(s["certcheck"].get("method") == "mitm" for s in shards)
+    confirmed = sum(s["n_valid_confirmed"] for s in shards if s["all_valid"] and s["certcheck_rc"] == 0)
+    description = {"method": "mitm", "mode": "sharded", "nshards": nshards,
+                   "shards_complete_and_match_list": complete,
+                   "shard_wall_times_s": [by_index[i]["wall_time_s"] for i in sorted(by_index)],
+                   "threads": sorted({s["threads"] for s in shards}),
+                   # The plain search enumerates sets of these columns; the largest number over the shards.
+                   "max_distinct_nonzero_columns": max(
+                       (s["certcheck"].get("max_distinct_nonzero_columns", 0) for s in shards), default=0)}
+    return description, confirmed if complete and plain else 0, [s.get("sources") for s in shards]
+
+
+def gap_record(files: ResultFiles, d: int, current: dict, valid_lists_certified: bool) -> dict:
+    """Summary entry of the gap stage.
+
+    ``certified`` needs the block run, the plain one if it is present, and
+    ``valid_lists_certified``: the gap list is V_{d-2} minus V_d, so the
+    statement means what it says only if both valid lists are certified.
+    """
+    gap_sha256 = sha256_bytes(lines_blob(gap_schedules(files, d)))
+
+    def holds(stage: dict) -> bool:
+        return bool(stage["all_lower_bounds_hold"] and stage["certcheck_rc"] == 0
+                    and stage.get("sources") == current and stage["gap_sha256"] == gap_sha256)
+
+    block = read_json(files.gap(d, "block"))
     rec = {
-        "space": c["space"],
-        "valid": c["valid_claims"],
-        "invalid": c["space"] - c["valid_claims"],
-        "witnesses_verified": c["witnesses_verified"],
-        "coverage": {"lines": c["lines"], "missing": c["missing"], "duplicated": c["duplicated"],
-                     "malformed_or_bad_lines": c["malformed_or_bad_lines"]},
-        "witness_size_histogram": c["witness_size_histogram"],
-        "stream_bytes": c["stream_bytes"],
-        "stream_sha256": c["stream_sha256"],
-        "valid_list_file": f"certify/results/d{d}_valid.txt.gz",
-        "valid_list_sha256": c["valid_list_sha256"],
-        "valid_list_sha256_matches_hashlib": c["valid_list_sha256"] == sha256_bytes(data),
-        "matches_twoflag_results": st["matches_twoflag_results"],
-        "timings_s": {"pipeline_wall": st["wall_time_s"], "generator": st["generator"]["time_s"],
-                      "certcheck_stream": c["time_stream_s"]},
+        "statement": f"every schedule valid at d={d - 2} but not at d={d} has minimum bad-set weight exactly {d - 1}",
+        "n": block["n_gap"], "lower_bound_confirmed": block["n_lower_bound_confirmed"],
+        "ran_on_current_sources": block.get("sources") == current,
+        "gap_list_matches_valid_lists": block["gap_sha256"] == gap_sha256,
+        "method": block.get("method"),
+        "wall_time_s": block["wall_time_s"],
+        "plain_search_cross_check": None,
     }
-    if c["exhaustive_deferred"]:
-        lines = data.splitlines(keepends=True)
-        shards = sorted(SHARDS.glob(f"d{d}_shard*of*.json"))
-        recs = [json.loads(p.read_text()) for p in shards]
-        stage_sources += [r.get("sources") for r in recs]
-        ks = {r["nshards"] for r in recs}
-        if len(ks) != 1:
-            raise RuntimeError(f"d={d}: shard files with different nshards: {sorted(ks)}")
-        K = ks.pop()
-        by_index = {r["shard"]: r for r in recs}
-        complete = sorted(by_index) == list(range(K)) and all(
-            by_index[i]["slice_sha256"] == sha256_bytes(b"".join(shard_slice(lines, i, K))) for i in range(K))
-        n_ok = sum(r["n_valid_confirmed"] for r in recs if r["all_valid"])
-        rec["valid_exhaustively_verified"] = n_ok if complete else 0
-        rec["exhaustive"] = {"mode": "sharded", "nshards": K, "shards_complete_and_match_list": complete,
-                             "shard_wall_times_s": [by_index[i]["wall_time_s"] for i in sorted(by_index)],
-                             "threads": sorted({r["threads"] for r in recs})}
-        rec["timings_s"]["exhaustive_total_wall"] = round(sum(r["wall_time_s"] for r in recs), 3)
-    else:
-        rec["valid_exhaustively_verified"] = c["valid_exhaustively_verified"]
-        rec["exhaustive"] = {"mode": "inline", "max_distinct_nonzero_columns": c["max_distinct_nonzero_columns"]}
-        rec["timings_s"]["exhaustive_total_wall"] = c["time_exhaustive_s"]
-    # every stage must have run on the current sources (certcheck is the trusted one)
-    rec["stages_ran_on_current_sources"] = all(x == current for x in stage_sources)
-    rec["certified"] = bool(
-        rec["stages_ran_on_current_sources"]
-        and c["ok"] and st["certcheck_rc"] == 0 and rec["valid_list_sha256_matches_hashlib"]
-        and rec["coverage"]["missing"] == 0 and rec["coverage"]["duplicated"] == 0
-        and rec["coverage"]["malformed_or_bad_lines"] == 0 and rec["coverage"]["lines"] == SPACE
-        and rec["witnesses_verified"] + rec["valid"] == SPACE
-        and rec["valid_exhaustively_verified"] == rec["valid"])
-    mpath = RESULTS / f"d{d}_minimum_witnesses.json"
-    if mpath.exists():
-        m = json.loads(mpath.read_text())
-        rec["supplementary_minimum_witnesses"] = {
-            "ok": m["ok"], "ran_on_current_sources": m.get("sources") == current, "witnesses_verified": m["witnesses_verified"],
-            "min_weight_histogram_invalid": m["min_weight_histogram_invalid"], "wall_time_s": m["wall_time_s"]}
-    gpath = RESULTS / f"d{d}_gap_lower_bound.json"
-    if gpath.exists():
-        g = json.loads(gpath.read_text())
-        rec["gap_exact_weight"] = {
-            "statement": f"every schedule valid at d={d - 2} but not at d={d} has minimum bad-set weight exactly {d - 1}",
-            "n": g["n_gap"], "lower_bound_confirmed": g["n_lower_bound_confirmed"],
-            "ran_on_current_sources": g.get("sources") == current,
-            "certified": bool(g["all_lower_bounds_hold"] and g["certcheck_rc"] == 0
-                              and g.get("sources") == current and rec["certified"]),
-            "wall_time_s": g["wall_time_s"]}
+    certified = holds(block) and block.get("method") == "block" and valid_lists_certified
+    if files.gap(d, "mitm").exists():
+        plain = read_json(files.gap(d, "mitm"))
+        rec["plain_search_cross_check"] = {
+            "lower_bound_confirmed": plain["n_lower_bound_confirmed"], "holds": holds(plain),
+            "ran_on_current_sources": plain.get("sources") == current, "wall_time_s": plain["wall_time_s"]}
+        certified = certified and holds(plain)
+    rec["certified"] = certified
     return rec
 
 
-def stage_summarize(_args) -> int:
+def distance_record(files: ResultFiles, d: int, current: dict) -> dict:
+    """Summary entry of distance d, from its stream stage file, valid list and shard files."""
+    stream = read_json(files.stream(d))
+    check = stream["certcheck"]
+    valid_list = read_valid_list(files, d)
+    block, block_proved = block_method_record(stream)
+    plain, plain_confirmed, shard_sources = plain_search_record(files, d, valid_list)
+    rec = {
+        "space": check["space"],
+        "valid": check["valid_claims"],
+        "invalid": check["space"] - check["valid_claims"],
+        "witnesses_verified": check["witnesses_verified"],
+        "coverage": {"lines": check["lines"], "missing": check["missing"], "duplicated": check["duplicated"],
+                     "malformed_or_bad_lines": check["malformed_or_bad_lines"]},
+        "witness_size_histogram": check["witness_size_histogram"],
+        "stream_bytes": check["stream_bytes"],
+        "stream_sha256": check["stream_sha256"],
+        "valid_list_file": files.display(files.valid_list(d)),
+        "valid_list_sha256": check["valid_list_sha256"],
+        "valid_list_sha256_matches_hashlib": check["valid_list_sha256"] == sha256_bytes(valid_list),
+        "matches_twoflag_results": stream["matches_twoflag_results"],
+        "timings_s": {"pipeline_wall": stream["wall_time_s"], "generator": stream["generator"]["time_s"],
+                      "certcheck_stream": check["time_stream_s"], "block_method": block["proof_time_s"],
+                      "exhaustive_total_wall": round(sum(plain["shard_wall_times_s"]), 3)},
+        "valid_proved_by_block_method": block_proved,
+        "block_method": block,
+        "valid_exhaustively_verified": plain_confirmed,
+        "exhaustive": plain,
+    }
+    rec["methods_agree_on_every_valid_schedule"] = (
+        rec["valid_proved_by_block_method"] == rec["valid"] == rec["valid_exhaustively_verified"])
+    # Every stage must have run on the current sources (certcheck is the trusted one).
+    rec["stages_ran_on_current_sources"] = all(s == current for s in [stream.get("sources"), *shard_sources])
+    rec["certified"] = bool(
+        rec["stages_ran_on_current_sources"]
+        and check["ok"] and stream["certcheck_rc"] == 0
+        and rec["valid_list_sha256_matches_hashlib"]
+        and coverage_complete(rec["coverage"])
+        and rec["witnesses_verified"] + rec["valid"] == SPACE
+        and rec["methods_agree_on_every_valid_schedule"])
+    if files.minimum(d).exists():
+        m = read_json(files.minimum(d))
+        rec["supplementary_minimum_witnesses"] = {
+            "ok": m["ok"], "ran_on_current_sources": m.get("sources") == current,
+            "witnesses_verified": m["witnesses_verified"],
+            "min_weight_histogram_invalid": m["min_weight_histogram_invalid"], "wall_time_s": m["wall_time_s"]}
+    return rec
+
+
+def open_points(d: int, rec: dict) -> list[str]:
+    """What keeps distance d from being certified, with the stage to run (empty if it is certified)."""
+    points = []
+    if not rec["stages_ran_on_current_sources"]:
+        points.append(f"a stage of d={d} ran on other sources than the present ones: run `stream --distance {d}` "
+                      f"and `exhaustive --distance {d}` again")
+    if rec["valid_proved_by_block_method"] != rec["valid"]:
+        points.append(f"the block method proved {rec['valid_proved_by_block_method']} of {rec['valid']} valid "
+                      f"claims: run `stream --distance {d}`")
+    if rec["valid_exhaustively_verified"] != rec["valid"]:
+        points.append(f"the plain search confirmed {rec['valid_exhaustively_verified']} of {rec['valid']} valid "
+                      f"schedules: run `exhaustive --distance {d}` (every shard, after the stream stage)")
+    if not rec["certified"] and not points:
+        points.append(f"the stream stage of d={d} did not verify the whole space: run `stream --distance {d}`")
+    return points
+
+
+def stage_summarize(args) -> int:
     ensure_built()
+    files = ResultFiles(args.results_dir)
     version = subprocess.run([str(CERTCHECK_BIN), "--version"], capture_output=True, text=True).stdout.strip()
     selftest = subprocess.run([str(CERTCHECK_BIN), "--self-test"], capture_output=True, text=True)
     # Source files only: the run itself rewrites certify/results and twoflag/results.
     status = git("status", "--porcelain", "--", "certify", "twoflag",
                  ":(exclude)certify/results", ":(exclude)twoflag/results")
     current = source_hashes()
-    dists = {str(d): distance_record(d, current) for d in DISTANCES}
+    records = {d: distance_record(files, d, current) for d in DISTANCES}
+    for d in DISTANCES:
+        if d - 2 in records and files.gap(d, "block").exists():
+            records[d]["gap_exact_weight"] = gap_record(
+                files, d, current, records[d]["certified"] and records[d - 2]["certified"])
+    dists = {str(d): rec for d, rec in records.items()}
     summary = {
         "statement": ("For each d in {5, 7, 9}, the schedules (placement, pi) of the 954 x 8! two-flag space "
                       "that admit no bad fault set of fewer than d faults in the one-round column model are "
                       "exactly the listed valid sets; every other schedule has a verified explicit bad set."),
-        "certified": all(r["certified"] for r in dists.values()),
+        "certified": all(r["certified"] for r in dists.values()) and selftest.returncode == 0,
         "counts": {d: r["valid"] for d, r in dists.items()},
         "distances": dists,
         "tools": {
             "certcheck": {"version": version, "source": "certify/certcheck.cpp",
-                          "source_sha256": sha256_file(CERTCHECK_SRC), "self_test_ok": selftest.returncode == 0},
+                          "source_sha256": sha256_file(CERTCHECK_SRC), "self_test_ok": selftest.returncode == 0,
+                          "valid_claims_proved_by": "block method (stream stage) and plain search "
+                                                    "(exhaustive stage); both are required"},
             "witness_generator": {"source": "twoflag/cpp/twoflag.cpp", "mode": "--witness-stream",
                                   "source_sha256": sha256_file(GENERATOR_SRC), "trusted": False},
             "compiler": compiler_version(), "compile_flags": "-std=c++20 -O3",
@@ -459,34 +636,45 @@ def stage_summarize(_args) -> int:
         "machine": {"platform": platform.platform(), "machine": platform.machine(), "cpus": os.cpu_count()},
         "generated": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
     }
-    write_json(RESULTS / "certificate_summary.json", summary)
-    print(json.dumps({"certified": summary["certified"], "counts": summary["counts"]}))
+    write_json(files.summary(), summary)
+    report = {"certified": summary["certified"], "counts": summary["counts"]}
+    if not summary["certified"]:
+        report["not_certified_because"] = [point for d, rec in records.items() for point in open_points(d, rec)]
+        if selftest.returncode != 0:
+            report["not_certified_because"].append("certcheck --self-test failed")
+    print(json.dumps(report))
     return 0 if summary["certified"] else 1
 
 
+# ------------------------------------------------------------------------- CLI
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="python -m certify.run_certification", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
+    common = argparse.ArgumentParser(add_help=False)
+    common.add_argument("--results-dir", type=Path, default=DEFAULT_RESULTS,
+                        help="directory of the stage files (default: certify/results)")
+    worker = argparse.ArgumentParser(add_help=False)
+    worker.add_argument("--threads", type=int, default=threads_default())
     sub = ap.add_subparsers(dest="stage", required=True)
+
     sub.add_parser("build").set_defaults(fn=stage_build)
-    p = sub.add_parser("gap")
-    p.add_argument("--distance", type=int, choices=(7, 9), required=True)
-    p.add_argument("--threads", type=int, default=threads_default())
-    p.set_defaults(fn=stage_gap)
     for name, fn in (("stream", stage_stream), ("minimum", stage_minimum)):
-        p = sub.add_parser(name)
+        p = sub.add_parser(name, parents=[common, worker])
         p.add_argument("--distance", type=int, choices=DISTANCES, required=True)
-        p.add_argument("--threads", type=int, default=threads_default())
         p.set_defaults(fn=fn)
-    p = sub.add_parser("exhaustive")
+    p = sub.add_parser("exhaustive", parents=[common, worker])
     p.add_argument("--distance", type=int, choices=DISTANCES, required=True)
-    p.add_argument("--shard", type=int, required=True)
-    p.add_argument("--nshards", type=int, required=True)
-    p.add_argument("--threads", type=int, default=threads_default())
+    p.add_argument("--shard", type=int, default=0)
+    p.add_argument("--nshards", type=int, default=1)
     p.set_defaults(fn=stage_exhaustive)
-    sub.add_parser("summarize").set_defaults(fn=stage_summarize)
-    a = ap.parse_args(argv)
-    return a.fn(a)
+    p = sub.add_parser("gap", parents=[common, worker])
+    p.add_argument("--distance", type=int, choices=(7, 9), required=True)
+    p.add_argument("--method", choices=("block", "mitm"), default="block")
+    p.set_defaults(fn=stage_gap)
+    sub.add_parser("summarize", parents=[common]).set_defaults(fn=stage_summarize)
+
+    args = ap.parse_args(argv)
+    return args.fn(args)
 
 
 if __name__ == "__main__":
