@@ -1,12 +1,12 @@
 {
- "generated_utc": "2026-11-30T09:45:08+00:00",
+ "generated_utc": "2026-11-30T09:53:28+00:00",
  "python": "3.11.15",
  "platform": "macOS-27.0.1-arm64-arm-64bit",
  "n_scripts": 36,
  "n_pass": 36,
  "n_subchecks": 319,
  "all_pass": true,
- "wall_s": 23.78,
+ "wall_s": 3.07,
  "checks": {
   "boundary_kernel": {
    "name": "boundary_kernel",
@@ -244,13 +244,13 @@
     }
    ],
    "info": {
-    "summary generated": "2026-11-30T04:22:47-0500",
+    "summary generated": "2026-11-30T04:53:06-0500",
     "certcheck.cpp SHA-256 (disk)": "90119e8de0d735623459c4b726718888af41f4020d615bcfdb3f5b2fa480e220",
     "twoflag.cpp SHA-256 (disk)": "850bc13271897bc21864e6675918b29206212d0874da45629f2789986b01d877",
     "summary written by the driver on disk (SHA-256 of certify/run_certification.py)": true,
     "recorded git head / uncommitted certify or twoflag source changes": [
-     "b1bce150325b6143cf1127d7d73aa651ccb0848e",
-     true
+     "dd8a6a2ead62917028f49b83ef0833ff2c45de94",
+     false
     ],
     "D9 witness histogram minus the D7 histogram shifted by 2": {
      "6": 0,
@@ -260,9 +260,9 @@
     "D5: supplementary minimum witnesses verified by the current checker source": true,
     "D7: supplementary minimum witnesses verified by the current checker source": true
    },
-   "elapsed_s": 4.48,
+   "elapsed_s": 2.77,
    "returncode": 0,
-   "wall_s": 5.02
+   "wall_s": 3.07
   },
   "certificates": {
    "name": "certificates",

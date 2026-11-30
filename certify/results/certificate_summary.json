@@ -312,14 +312,14 @@
   "python": "3.11.15"
  },
  "git": {
-  "head": "b1bce150325b6143cf1127d7d73aa651ccb0848e",
+  "head": "dd8a6a2ead62917028f49b83ef0833ff2c45de94",
   "branch": "two-flag-proof",
-  "uncommitted_source_changes": true
+  "uncommitted_source_changes": false
  },
  "machine": {
   "platform": "macOS-27.0.1-arm64-arm-64bit",
   "machine": "arm64",
   "cpus": 18
  },
- "generated": "2026-11-30T04:22:47-0500"
+ "generated": "2026-11-30T04:53:06-0500"
 }
