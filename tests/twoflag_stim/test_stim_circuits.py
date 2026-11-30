@@ -29,7 +29,9 @@ def test_code_is_valid_selfdual(d):
 def test_code_supports_match_twoflag_package():
     """The supports written out in circuits.py equal those of the canonical verifier."""
     tf = pytest.importorskip("twoflag.codes")
-    assert set(CODES) == set(tf.SUPPORTS)
+    # twoflag.codes also has D11 (certcheck 2.1); twoflag_stim has no d = 11 circuits (Stim at
+    # d = 11 is outside its scope), so D11 is the one table it may lack.
+    assert set(CODES) == set(tf.SUPPORTS) - {11}
     for d, (n, supports) in CODES.items():
         tf_n, tf_supports = tf.SUPPORTS[d]
         assert n == tf_n and [tuple(support) for support in supports] == list(tf_supports)
