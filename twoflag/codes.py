@@ -1,4 +1,4 @@
-"""The 4.8.8 color codes of distance 3, 5, 7 and 9.
+"""The 4.8.8 color codes of distance 3, 5, 7, 9 and 11.
 
 A code is given by its check supports.  All codes are self-dual CSS codes:
 the same supports serve as X and Z checks.  Every check has even weight and
@@ -17,6 +17,16 @@ Distance 3 is the Steane code written as the d = 3 triangle of the family:
 the D5 patch truncated to qubits 0..6, i.e. rows 0 and 1 of D5 plus the first
 half ``{2, 3, 5, 6}`` of the D5 weight-8 check.  It has no weight-8 check,
 so no two-flag schedule applies to it.
+
+Distance 11 (``[[71, 1, 11]]``, 35 checks, 10 of weight 8) continues the
+family.  Its table is the output of ``twoflag.family.rows(11)``, written out
+here as a literal (as the others are); ``tests/twoflag/test_family.py`` checks
+that the generator reproduces D3-D9 above exactly and D11, and that every
+weight-8 row lists its octagon's vertices in the same geometric order.  The
+``twoflag`` sweep itself (``twoflag/cpp/twoflag.cpp`` and the Python tables)
+supports only ``SWEEP_DISTANCES``: its dense tables over 2^(r+1) syndrome
+values do not fit at d = 11 (2^36 entries).  D11 is used by the checker
+(``certify/certcheck.cpp`` has its own literal copy) and by the tests.
 """
 from __future__ import annotations
 
@@ -47,15 +57,35 @@ _D9_ROWS = _D7_ROWS[:12] + (
     (34, 35, 42, 43), (38, 39, 46, 47), (31, 39, 47, 48),
 )
 
+# The D11 patch extends the D9 patch in the same way: its first 24 rows are the
+# faces of D9 in D9's order (rows 0-11 equal those of D7 and D9; the four
+# hypotenuse half octagons of D9 are full octagons here, rows 19-22, so the
+# qubits of the last layers are renumbered), then the 11 new faces.
+_D11_ROWS = _D7_ROWS[:12] + (
+    (18, 19, 25, 26, 33, 34, 42, 43), (20, 21, 27, 28, 35, 36, 44, 45),
+    (22, 23, 29, 30, 37, 38, 46, 47), (24, 25, 32, 33), (28, 29, 36, 37),
+    (26, 27, 34, 35), (30, 31, 38, 39), (32, 33, 41, 42, 51, 52, 62, 63),
+    (36, 37, 45, 46, 55, 56, 66, 67), (34, 35, 43, 44, 53, 54, 64, 65),
+    (38, 39, 47, 48, 57, 58, 68, 69), (31, 39, 48, 49), (40, 41, 50, 51),
+    (42, 43, 52, 53), (44, 45, 54, 55), (46, 47, 56, 57), (48, 49, 58, 59),
+    (40, 50, 60, 61), (50, 51, 61, 62), (52, 53, 63, 64), (54, 55, 65, 66),
+    (56, 57, 67, 68), (58, 59, 69, 70),
+)
+
 # distance -> (number of qubits, check supports)
 SUPPORTS: dict[int, tuple[int, tuple[tuple[int, ...], ...]]] = {
     3: (7, _D3_ROWS),
     5: (17, _D5_ROWS),
     7: (31, _D7_ROWS),
     9: (49, _D9_ROWS),
+    11: (71, _D11_ROWS),
 }
 
-DISTANCES = tuple(sorted(SUPPORTS))
+# Every distance with a check table.
+ALL_DISTANCES = tuple(sorted(SUPPORTS))
+# The distances the twoflag sweep (Python tables and twoflag/cpp/twoflag.cpp)
+# supports; its command line offers only these.
+DISTANCES = (3, 5, 7, 9)
 
 
 @dataclass(frozen=True)
@@ -164,6 +194,11 @@ def _span(vectors: list[int]) -> np.ndarray:
 _XORS_PER_BATCH = 1 << 21
 
 
+# Kernels of larger dimension are not enumerated; exact_distance uses
+# _distance_by_meet_in_the_middle instead (D11 has a kernel of dimension 36).
+_MAX_ENUMERATED_KERNEL_DIM = 30
+
+
 def exact_distance(code: ColorCode) -> int:
     """Exact minimum weight of a nontrivial logical X operator.
 
@@ -175,6 +210,8 @@ def exact_distance(code: ColorCode) -> int:
     one element from the span of each half of a kernel basis.
     """
     kernel_basis = gf2_nullspace(list(code.check_masks), code.n)
+    if len(kernel_basis) > _MAX_ENUMERATED_KERNEL_DIM:
+        return _distance_by_meet_in_the_middle(code, max_half=(code.distance - 1) // 2)
     half = len(kernel_basis) // 2
     left = _span(kernel_basis[:half])
     right = _span(kernel_basis[half:])
@@ -186,6 +223,61 @@ def exact_distance(code: ColorCode) -> int:
         if odd.size:
             best = min(best, int(odd.min()))
     return best
+
+
+def _subset_xors(keys: np.ndarray, max_size: int) -> list[tuple[np.ndarray, np.ndarray]]:
+    """Per size s = 0..max_size: (XORs, smallest index) of all s-subsets of ``keys``."""
+    n = len(keys)
+    levels = [(np.zeros(1, dtype=np.uint64), np.full(1, n, dtype=np.int16))]
+    for _ in range(max_size):
+        values, first = levels[-1]
+        new_values, new_first = [], []
+        for i in range(n):  # prepend index i to every subset whose indices are all larger than i
+            sel = first > i
+            new_values.append(values[sel] ^ keys[i])
+            new_first.append(np.full(int(sel.sum()), i, dtype=np.int16))
+        levels.append((np.concatenate(new_values), np.concatenate(new_first)))
+    return levels
+
+
+def _distance_by_meet_in_the_middle(code: ColorCode, max_half: int) -> int:
+    """Exact distance by meet in the middle on the data-qubit keys (for large kernels).
+
+    The key of qubit q is ``parity | syndrome << 1`` of the error X_q.  A set of
+    qubits is a nontrivial logical iff its keys XOR to 1 (zero syndrome, odd
+    weight; see exact_distance).  A smallest such set has distinct qubits and
+    splits into parts A, B with |A| <= ceil(w/2), |B| <= floor(w/2).  So, with
+    m(v) = the least size of a subset with XOR v (among subsets of size <= h),
+    the minimum weight, if at most 2h, is min over v of m(v) + m(v ^ 1): a
+    meeting gives the logical A xor B of at most m(v) + m(v ^ 1) qubits, and
+    a smallest logical gives a meeting of exactly its weight.  If there is no
+    logical of weight <= 2h, one of weight 2h + 1 is looked for as a set A of
+    h + 1 qubits (taken by smallest index, which stops at the first hit) and
+    a set B of <= h with xor(A) ^ xor(B) = 1.  Raises if neither exists.
+    """
+    if code.r + 1 > 63:
+        raise ValueError("keys do not fit in 63 bits")
+    keys = np.array([(1 | code.syndrome(1 << q) << 1) for q in range(code.n)], dtype=np.uint64)
+    levels = _subset_xors(keys, max_half)
+    values = np.concatenate([v for v, _ in levels])
+    sizes = np.concatenate([np.full(len(v), s, dtype=np.int8) for s, (v, _) in enumerate(levels)])
+    order = np.lexsort((sizes, values))
+    values, sizes = values[order], sizes[order]
+    first = np.ones(len(values), dtype=bool)
+    first[1:] = values[1:] != values[:-1]
+    values, sizes = values[first], sizes[first]           # each XOR value once, with its least size
+    partner = values ^ np.uint64(1)
+    pos = np.minimum(np.searchsorted(values, partner), len(values) - 1)
+    meets = values[pos] == partner
+    if meets.any():
+        return int((sizes[meets] + sizes[pos[meets]]).min())
+    top_values, top_first = levels[max_half]
+    for i in range(code.n):  # A = {i} plus a max_half-subset of larger indices
+        candidates = (top_values[top_first > i] ^ keys[i]) ^ np.uint64(1)
+        pos = np.minimum(np.searchsorted(values, candidates), len(values) - 1)
+        if (values[pos] == candidates).any():
+            return 2 * max_half + 1
+    raise ValueError(f"no logical of weight <= {2 * max_half + 1}")
 
 
 @dataclass(frozen=True)
