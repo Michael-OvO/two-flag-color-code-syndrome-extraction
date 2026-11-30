@@ -1,0 +1,1 @@
+d=13 seed=202: 120320 random tuples; per number of active blocks k: (samples, min of sum s_b + eta, #tight) = {2: (23997, 13, 12687), 3: (24017, 13, 2683), 4: (24240, 13, 245), 5: (24025, 13, 9), 6: (24041, 15, 0)}; all >= 13: True  [321s]

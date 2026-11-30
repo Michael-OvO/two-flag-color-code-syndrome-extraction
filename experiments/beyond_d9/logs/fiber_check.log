@@ -1,0 +1,12 @@
+fibre formula, D5 in D7, strip H: eta_big(e) == min_y [...] for 131072 patterns e on A (ALL)
+fibre formula, D5 in D7, strip T: eta_big(e) == min_y [...] for 131072 patterns e on A (ALL)
+fibre formula, D5 in D7, strip R: eta_big(e) == min_y [...] for 131072 patterns e on A (ALL)
+fibre formula, D7 in D9, strip H: eta_big(e) == min_y [...] for 6768 patterns e on A (random + all single-block)
+fibre formula, D7 in D9, strip T: eta_big(e) == min_y [...] for 6768 patterns e on A (random + all single-block)
+fibre formula, D7 in D9, strip R: eta_big(e) == min_y [...] for 6768 patterns e on A (random + all single-block)
+lifting defect  eta_big(phi e) - eta_7(e)  over all 2^24 tuples on the blocks of D7:
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/-Users-michael--claude-spares-spare-lFDNxC/77eb55f4-ba99-49a6-bd34-777660ee8e1b/scratchpad/research_theory/work/fiber_check.py", line 95, in <module>
+    st = Strip(7, side, bm); assert st.small is C7
+                                    ^^^^^^^^^^^^^^
+AssertionError

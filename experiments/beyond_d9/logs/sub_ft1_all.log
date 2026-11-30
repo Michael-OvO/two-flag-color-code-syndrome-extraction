@@ -1,0 +1,14 @@
+d=7 sub: items 34 max_states 8192 result 7
+d=7 all: items 34 max_states 8192 result 7
+d=7 ctrl: items 34 max_states 8192 result 6
+d=9 sub: items 55 max_states 32768 result 9
+d=9 all: items 55 max_states 32768 result 9
+d=9 ctrl: items 55 max_states 32768 result 8
+d=11 sub: items 81 max_states 1048576 result 11
+d=11 all: items 81 max_states 1048576 result 11
+d=11 ctrl: items 81 max_states 1048576 result 10
+d=13 sub: items 112 max_states 8388608 result 13
+d=13 all: items 112 max_states 8388608 result 13
+d=13 ctrl: items 112 max_states 8388608 result 12
+d=15 sub, ctrl: items 148 max_states 268435456 result 15 items 148 max_states 268435456 result 14 
+d=17 sub: items 189 max_states 2147483648 result 17

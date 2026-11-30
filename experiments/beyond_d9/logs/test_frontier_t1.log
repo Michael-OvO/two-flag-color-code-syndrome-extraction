@@ -1,0 +1,9 @@
+d=5 place=1: max state bits 8; d=5 place=2: max state bits 8; d=5 place=3: max state bits 8; d=5 place=4: max state bits 8; d=5 place=5: max state bits 9; d=5 place=6: max state bits 9; d=5 place=7: max state bits 9; d=5 place=8: max state bits 9; 
+d=7 place=1: max state bits 12; d=7 place=2: max state bits 12; d=7 place=3: max state bits 13; d=7 place=4: max state bits 13; d=7 place=5: max state bits 13; d=7 place=6: max state bits 13; d=7 place=7: max state bits 14; d=7 place=8: max state bits 14; 
+d=9 place=1: max state bits 16; d=9 place=2: max state bits 16; d=9 place=3: max state bits 15; d=9 place=4: max state bits 15; d=9 place=5: max state bits 17; d=9 place=6: max state bits 17; d=9 place=7: max state bits 19; d=9 place=8: max state bits 19; 
+d=11 place=1: max state bits 20; d=11 place=2: max state bits 20; d=11 place=3: max state bits 20; d=11 place=4: max state bits 20; d=11 place=5: max state bits 21; d=11 place=6: max state bits 21; d=11 place=7: max state bits 24; d=11 place=8: max state bits 24; 
+d=13 place=1: max state bits 24; d=13 place=2: max state bits 24; d=13 place=3: max state bits 23; d=13 place=4: max state bits 23; d=13 place=5: max state bits 25; d=13 place=6: max state bits 25; d=13 place=7: max state bits 29; d=13 place=8: max state bits 29; 
+d=5: FrontierT1 == repo verifier (min(w*, d)) on 70 schedules: True   [0.0s]
+d=7: FrontierT1 == repo verifier (min(w*, d)) on 70 schedules: True   [0.3s]
+d=9: FrontierT1 == repo verifier (min(w*, d)) on 70 schedules: True   [8.9s]
+ALL AGREE

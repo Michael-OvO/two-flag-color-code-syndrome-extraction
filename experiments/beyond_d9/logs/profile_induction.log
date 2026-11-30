@@ -1,0 +1,22 @@
+(1) d=5: all blocks of D_5 and of its mirror have the predicted profile (type formula)  [0s]
+(1) d=7: all blocks of D_7 and of its mirror have the predicted profile (type formula)  [0s]
+(1) d=9: all blocks of D_9 and of its mirror have the predicted profile (type formula)  [0s]
+(1) d=11: all blocks of D_11 and of its mirror have the predicted profile (type formula)  [2s]
+(1) d=13: all blocks of D_13 and of its mirror have the predicted profile (type formula)  [23s]
+(2) d=5 mirror=0: every block x pattern has an optimal logical with v_H = v_T = v_R = 1 (1 blocks x 256, minimisers re-verified)  [23s]
+(2) d=5 mirror=1: every block x pattern has an optimal logical with v_H = v_T = v_R = 1 (1 blocks x 256, minimisers re-verified)  [23s]
+(2) d=7 mirror=0: every block x pattern has an optimal logical with v_H = v_T = v_R = 1 (3 blocks x 256, minimisers re-verified)  [23s]
+(2) d=7 mirror=1: every block x pattern has an optimal logical with v_H = v_T = v_R = 1 (3 blocks x 256, minimisers re-verified)  [23s]
+(2) d=9 mirror=0: every block x pattern has an optimal logical with v_H = v_T = v_R = 1 (6 blocks x 256, minimisers re-verified)  [23s]
+(2) d=9 mirror=1: every block x pattern has an optimal logical with v_H = v_T = v_R = 1 (6 blocks x 256, minimisers re-verified)  [24s]
+(2) d=11 mirror=0: every block x pattern has an optimal logical with v_H = v_T = v_R = 1 (10 blocks x 256, minimisers re-verified)  [28s]
+(2) d=11 mirror=1: every block x pattern has an optimal logical with v_H = v_T = v_R = 1 (10 blocks x 256, minimisers re-verified)  [32s]
+(3) step coverage (big patch = D_{d+2} of the D family; the mirror family is the mirror image)
+    D_7: blocks not covered by the step from d=5: [((-1, 0), 'R', ''), ((0, 0), '', '')]
+    D_9: blocks not covered by the step from d=7: [((-1, 0), 'R', '')]
+    D_11: blocks not covered by the step from d=9: none
+    D_13: blocks not covered by the step from d=11: none
+    D_15: blocks not covered by the step from d=13: none
+    D_17: blocks not covered by the step from d=15: none
+    D_19: blocks not covered by the step from d=17: none
+    D_21: blocks not covered by the step from d=19: none

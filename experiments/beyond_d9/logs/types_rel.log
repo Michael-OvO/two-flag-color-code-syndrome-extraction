@@ -1,0 +1,17 @@
+T0 <= T1 pointwise: True  #strict: 36
+T2 <= T3 pointwise: True  #strict: 36
+T2 == T0 o rho: True   T3 == T1 o rho: True
+T0 vs T1: #(Ta<Tb)=36 #(Ta>Tb)=0
+T0 vs T2: #(Ta<Tb)=30 #(Ta>Tb)=30
+T0 vs T3: #(Ta<Tb)=54 #(Ta>Tb)=18
+T1 vs T2: #(Ta<Tb)=18 #(Ta>Tb)=54
+T1 vs T3: #(Ta<Tb)=22 #(Ta>Tb)=22
+T2 vs T3: #(Ta<Tb)=36 #(Ta>Tb)=0
+#sigma with T0(sigma E) = T0(E): 720; first few: [(0, 1, 2, 3, 4, 5, 6, 7), (0, 1, 2, 3, 4, 7, 6, 5), (0, 1, 2, 3, 6, 5, 4, 7), (0, 1, 2, 3, 6, 7, 4, 5)]
+#sigma with T1(sigma E) = T1(E): 96; first few: [(0, 1, 2, 3, 4, 5, 6, 7), (0, 1, 2, 3, 4, 5, 7, 6), (0, 1, 2, 5, 4, 3, 6, 7), (0, 1, 2, 5, 4, 3, 7, 6)]
+#sigma with T2(sigma E) = T0(E): 720; first few: [(0, 1, 3, 2, 5, 4, 7, 6), (0, 1, 3, 2, 5, 6, 7, 4), (0, 1, 3, 2, 7, 4, 5, 6), (0, 1, 3, 2, 7, 6, 5, 4)]
+#sigma with T3(sigma E) = T1(E): 96; first few: [(0, 1, 3, 2, 5, 4, 6, 7), (0, 1, 3, 2, 5, 4, 7, 6), (0, 1, 3, 4, 5, 2, 6, 7), (0, 1, 3, 4, 5, 2, 7, 6)]
+required toll, d>=9: max(T1,T3) histogram {0: 2, 1: 36, 2: 98, 3: 92, 4: 28}
+required toll, d=7:  max(T1,T2) histogram {0: 2, 1: 36, 2: 102, 3: 92, 4: 24}
+required toll, d=5:  T0 histogram {0: 2, 1: 76, 2: 116, 3: 52, 4: 10}
+#E where max(T1,T3) > max(T1,T2): 4  #E where max(T1,T2) > T0: 54

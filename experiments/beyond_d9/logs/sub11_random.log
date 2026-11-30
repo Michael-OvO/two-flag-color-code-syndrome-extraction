@@ -1,0 +1,1 @@
+d=11 seed=101: 400384 random tuples; per number of active blocks k: (samples, min of sum s_b + eta, #tight) = {4: (57308, 11, 401), 5: (57047, 11, 7), 6: (57235, 13, 0), 7: (56858, 15, 0), 8: (57155, 15, 0), 9: (57623, 17, 0), 10: (57158, 17, 0)}; all >= 11: True  [177s]

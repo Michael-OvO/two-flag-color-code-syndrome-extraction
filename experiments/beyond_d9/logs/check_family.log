@@ -1,0 +1,17 @@
+d=5: n=17 r=8; isomorphic to twoflag.codes with identical listed octagon order; block (i,j) -> repo row: {(0, 0): 7}
+d=7: n=31 r=15; isomorphic to twoflag.codes with identical listed octagon order; block (i,j) -> repo row: {(0, 0): 2, (0, -1): 4, (-1, 0): 6}
+d=9: n=49 r=24; isomorphic to twoflag.codes with identical listed octagon order; block (i,j) -> repo row: {(0, 0): 2, (0, -1): 4, (0, -2): 12, (-1, 0): 6, (-1, -1): 13, (-2, 0): 14}
+d=3 mirror=False: n=7 (expected 7) r=3 rank=3 k=1 commute=True weights=[4] blocks=0 corners=3 boundary=3 bulk=1
+d=3 mirror=True: n=7 (expected 7) r=3 rank=3 k=1 commute=True weights=[4] blocks=0 corners=3 boundary=3 bulk=1
+d=5 mirror=False: n=17 (expected 17) r=8 rank=8 k=1 commute=True weights=[4, 8] blocks=1 corners=3 boundary=9 bulk=5
+d=5 mirror=True: n=17 (expected 17) r=8 rank=8 k=1 commute=True weights=[4, 8] blocks=1 corners=3 boundary=9 bulk=5
+d=7 mirror=False: n=31 (expected 31) r=15 rank=15 k=1 commute=True weights=[4, 8] blocks=3 corners=3 boundary=15 bulk=13
+d=7 mirror=True: n=31 (expected 31) r=15 rank=15 k=1 commute=True weights=[4, 8] blocks=3 corners=3 boundary=15 bulk=13
+d=9 mirror=False: n=49 (expected 49) r=24 rank=24 k=1 commute=True weights=[4, 8] blocks=6 corners=3 boundary=21 bulk=25
+d=9 mirror=True: n=49 (expected 49) r=24 rank=24 k=1 commute=True weights=[4, 8] blocks=6 corners=3 boundary=21 bulk=25
+d=11 mirror=False: n=71 (expected 71) r=35 rank=35 k=1 commute=True weights=[4, 8] blocks=10 corners=3 boundary=27 bulk=41
+d=11 mirror=True: n=71 (expected 71) r=35 rank=35 k=1 commute=True weights=[4, 8] blocks=10 corners=3 boundary=27 bulk=41
+d=13 mirror=False: n=97 (expected 97) r=48 rank=48 k=1 commute=True weights=[4, 8] blocks=15 corners=3 boundary=33 bulk=61
+d=13 mirror=True: n=97 (expected 97) r=48 rank=48 k=1 commute=True weights=[4, 8] blocks=15 corners=3 boundary=33 bulk=61
+d=15 mirror=False: n=127 (expected 127) r=63 rank=63 k=1 commute=True weights=[4, 8] blocks=21 corners=3 boundary=39 bulk=85
+d=15 mirror=True: n=127 (expected 127) r=63 rank=63 k=1 commute=True weights=[4, 8] blocks=21 corners=3 boundary=39 bulk=85

@@ -1,0 +1,2 @@
+d=11: w* histogram over 160 random schedules of V9: {11: 160};  over 80 random schedules of V7\V9: {10: 80}   [146s]
+d=13: w* histogram over 20 random schedules of V9: {13: 20};  over 10 random schedules of V7\V9: {12: 10}   [184s]

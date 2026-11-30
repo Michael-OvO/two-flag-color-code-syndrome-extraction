@@ -1,0 +1,3 @@
+d=11: 10 blocks; non-dominated patterns per block (mod complement): [60, 60, 42, 60, 42, 42, 60, 42, 42, 42]
+d=11 k=2 part 1/4: 11 block sets, 27612 tuples, min of sum s_b + eta = 11 (>= 11: True), #tuples with value exactly 11: 14708   [11s]
+d=11 k=3 part 1/4: 30 block sets, 3392280 tuples, min of sum s_b + eta = 11 (>= 11: True), #tuples with value exactly 11: 464401   [1671s]

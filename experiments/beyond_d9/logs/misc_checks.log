@@ -1,0 +1,31 @@
+(a) for d+2 = 7..23: image blocks and r0-touching blocks are as stated: H: image = rows <= L-1, touching = row L-1; T: image = {b <= -1}, preimage (a, b+1), touching = {b = -1, a odd}; R: image = {a <= -1}, preimage (a+1, b), touching = {a = -1, b even}
+lifting defect  eta_big(phi e) - eta_7(e)  over all 2^24 tuples on the blocks of D7:
+   strip H (big = D9), tuples on {(0,0)}: defect histogram {2: 256}
+   strip H (big = D9), tuples on {(0,-1)}: defect histogram {0: 36, 2: 220}
+   strip H (big = D9), tuples on {(-1,0)}: defect histogram {0: 36, 2: 220}
+   strip H (big = D9), tuples on {(0,0),(0,-1)}: defect histogram {0: 9136, 2: 56400}
+   strip H (big = D9), tuples on {(0,0),(-1,0)}: defect histogram {0: 9344, 2: 56176, 4: 16}
+   strip H (big = D9), tuples on {(0,-1),(-1,0)}: defect histogram {0: 9216, 2: 55344, 4: 976}
+   strip H (big = D9), tuples on all three: defect histogram {0: 2486272, 2: 14215168, 4: 75776}
+   strip T (big = mirror D9), tuples on {(0,0)}: defect histogram {2: 256}
+   strip T (big = mirror D9), tuples on {(0,-1)}: defect histogram {2: 256}
+   strip T (big = mirror D9), tuples on {(-1,0)}: defect histogram {2: 256}
+   strip T (big = mirror D9), tuples on {(0,0),(0,-1)}: defect histogram {2: 65536}
+   strip T (big = mirror D9), tuples on {(0,0),(-1,0)}: defect histogram {2: 65536}
+   strip T (big = mirror D9), tuples on {(0,-1),(-1,0)}: defect histogram {2: 65536}
+   strip T (big = mirror D9), tuples on all three: defect histogram {2: 16777216}
+   strip R (big = mirror D9), tuples on {(0,0)}: defect histogram {2: 256}
+   strip R (big = mirror D9), tuples on {(0,-1)}: defect histogram {2: 256}
+   strip R (big = mirror D9), tuples on {(-1,0)}: defect histogram {2: 256}
+   strip R (big = mirror D9), tuples on {(0,0),(0,-1)}: defect histogram {2: 65536}
+   strip R (big = mirror D9), tuples on {(0,0),(-1,0)}: defect histogram {0: 608, 2: 64928}
+   strip R (big = mirror D9), tuples on {(0,-1),(-1,0)}: defect histogram {2: 65536}
+   strip R (big = mirror D9), tuples on all three: defect histogram {0: 36352, 2: 16740864}
+   min over the three strips: {0: 2509824, 2: 14267392}
+(b) w*(mirror D7; S) == w*(D7; rho S) (capped at 7) on 48 schedules: True; w*(mirror D7; S) != w*(D7; S) for 12 of them
+    D1DDDD2D1DD2 45023761: w*(mirror D7) = 7, w*(D7) = 7, w*(D9) = 9 (values capped at 9);  w*(D9) <= w*(mirror D7) + 2: True   [61s]
+    D1DD2DDD1D2D 23167054: w*(mirror D7) = 7, w*(D7) = 7, w*(D9) = 9 (values capped at 9);  w*(D9) <= w*(mirror D7) + 2: True   [126s]
+    1D2DD1DDDDD2 06723145: w*(mirror D7) = 7, w*(D7) = 7, w*(D9) = 9 (values capped at 9);  w*(D9) <= w*(mirror D7) + 2: True   [203s]
+    DDD12DDDD21D 45013276: w*(mirror D7) = 5, w*(D7) = 5, w*(D9) = 6 (values capped at 9);  w*(D9) <= w*(mirror D7) + 2: True   [286s]
+    DDDDDD1D21D2 61074532: w*(mirror D7) = 4, w*(D7) = 5, w*(D9) = 5 (values capped at 9);  w*(D9) <= w*(mirror D7) + 2: True   [358s]
+    D12DDDDDD2D1 61407532: w*(mirror D7) = 5, w*(D7) = 5, w*(D9) = 5 (values capped at 9);  w*(D9) <= w*(mirror D7) + 2: True   [447s]

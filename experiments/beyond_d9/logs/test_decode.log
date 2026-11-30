@@ -1,0 +1,10 @@
+d=5: frontier-DP profiles == repo danger_profiles for all 1 blocks x 256 patterns
+d=7: frontier-DP profiles == repo danger_profiles for all 3 blocks x 256 patterns
+d=9: frontier-DP profiles == repo danger_profiles for all 6 blocks x 256 patterns
+d=5: argmin check ok on 40 random patterns; eta(0) = 5 = d
+d=7: argmin check ok on 40 random patterns; eta(0) = 7 = d
+d=9: argmin check ok on 40 random patterns; eta(0) = 9 = d
+d=11: argmin check ok on 40 random patterns; eta(0) = 11 = d
+d=13: eta(0) = 13
+d=15: eta(0) = 15
+d=5: DP == brute force over all 256 odd kernel vectors on 300 random patterns

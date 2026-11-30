@@ -1,0 +1,14 @@
+d=5: logical weight histogram (first entries) {5: 51, 9: 187, 13: 17, 17: 1}; #min-weight = 51
+   block (0, 0): #patterns where min-weight logicals are not optimal: 0; with weight <= d+2 allowed: 0
+d=7: logical weight histogram (first entries) {7: 337, 11: 4506, 15: 19247, 19: 8108}; #min-weight = 337
+   block (0, 0): #patterns where min-weight logicals are not optimal: 0; with weight <= d+2 allowed: 0
+   block (0, -1): #patterns where min-weight logicals are not optimal: 0; with weight <= d+2 allowed: 0
+   block (-1, 0): #patterns where min-weight logicals are not optimal: 0; with weight <= d+2 allowed: 0
+   d=7 ALL 16777216 tuples: min-weight logicals not optimal for 8051280 tuples (max excess 8)  [6s]
+d=9: logical weight histogram (first entries) {9: 2035, 13: 56820, 17: 751125, 21: 4474240}; #min-weight = 2035
+   block (0, 0): #patterns where min-weight logicals are not optimal: 0; with weight <= d+2 allowed: 0
+   block (0, -1): #patterns where min-weight logicals are not optimal: 0; with weight <= d+2 allowed: 0
+   block (0, -2): #patterns where min-weight logicals are not optimal: 0; with weight <= d+2 allowed: 0
+   block (-1, 0): #patterns where min-weight logicals are not optimal: 0; with weight <= d+2 allowed: 0
+   block (-1, -1): #patterns where min-weight logicals are not optimal: 0; with weight <= d+2 allowed: 0
+   block (-2, 0): #patterns where min-weight logicals are not optimal: 0; with weight <= d+2 allowed: 0

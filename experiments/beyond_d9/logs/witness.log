@@ -1,0 +1,15 @@
+schedule 1D2DDD1DDD2D 20673415 violated patterns (local index sets): [[0, 1, 5, 6]] kappa: [3] required: [4]
+block (0, -1) = repo row 4 (8, 9, 13, 14, 19, 20, 26, 27): eta_9 = 5; hook qubits [8, 9, 20, 26]; data errors x = [6, 10, 15, 35, 42]; logical y = [6, 8, 9, 10, 15, 20, 26, 35, 42]
+    part on old qubits (D7): [6, 8, 9, 10, 15, 20, 26]  part on the new strip: [35, 42]  r0 (old hypotenuse row) = [24, 25, 26, 27, 28, 29, 30]
+block (-1, 0) = repo row 6 (10, 11, 15, 16, 21, 22, 28, 29): eta_9 = 5; hook qubits [10, 11, 22, 28]; data errors x = [0, 2, 17, 37, 44]; logical y = [0, 2, 10, 11, 17, 22, 28, 37, 44]
+    part on old qubits (D7): [0, 2, 10, 11, 17, 22, 28]  part on the new strip: [37, 44]  r0 (old hypotenuse row) = [24, 25, 26, 27, 28, 29, 30]
+gadget realisation of E: location columns (2, 5, 9) residual flag mask 0 cost 3  (events: (('f', 0), ('d', 2), ('f', 1), ('d', 0), ('d', 6), ('d', 7), ('f', 0), ('d', 3), ('d', 4), ('d', 1), ('f', 1), ('d', 5)) )
+D7 block (0, -1): eta_7(E) = 5 -> kappa + eta = 8 (>= 7)
+D7 block (-1, 0): eta_7(E) = 5 -> kappa + eta = 8 (>= 7)
+D7 block (0, 0): eta_7(E) = 5 -> kappa + eta = 8 (>= 7)
+D9 block (-2, 0): eta_9(E) = 7 -> kappa + eta = 10
+D9 block (-1, -1): eta_9(E) = 7 -> kappa + eta = 10
+D9 block (-1, 0): eta_9(E) = 5 -> kappa + eta = 8
+D9 block (0, -2): eta_9(E) = 7 -> kappa + eta = 10
+D9 block (0, -1): eta_9(E) = 5 -> kappa + eta = 8
+D9 block (0, 0): eta_9(E) = 7 -> kappa + eta = 10

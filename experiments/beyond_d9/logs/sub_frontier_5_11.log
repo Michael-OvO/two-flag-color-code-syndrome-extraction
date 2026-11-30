@@ -1,0 +1,4 @@
+d=5: 1 blocks, n=17, state bits 8: w*(c_b = profile of b) = 5  -> SUB(D_5): True;  w*(uniform max of the types present) = 5;  control (one toll lowered by 1): 4   [0s + 0s]
+d=7: 3 blocks, n=31, state bits 13: w*(c_b = profile of b) = 7  -> SUB(D_7): True;  w*(uniform max of the types present) = 7;  control (one toll lowered by 1): 6   [0s + 0s]
+d=9: 6 blocks, n=49, state bits 15: w*(c_b = profile of b) = 9  -> SUB(D_9): True;  w*(uniform max of the types present) = 9;  control (one toll lowered by 1): 8   [0s + 0s]
+d=11: 10 blocks, n=71, state bits 20: w*(c_b = profile of b) = 11  -> SUB(D_11): True;  w*(uniform max of the types present) = 11;  control (one toll lowered by 1): 10   [1s + 3s]

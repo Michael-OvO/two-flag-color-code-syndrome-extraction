@@ -1,0 +1,43 @@
+d=5 V9      1D2DDD2DDD1D 46713205: t1dp 5  repo 5  ok
+d=5 V9      D1D2DD1DDDD2 50762134: t1dp 5  repo 5  ok
+d=5 V9      D1DD2DDDDD12 07632154: t1dp 5  repo 5  ok
+d=5 V7\V9   1DD2DDD1DD2D 76312540: t1dp 5  repo 5  ok
+d=5 V7\V9   D12DDDD1DDD2 25043716: t1dp 5  repo 5  ok
+d=5 V7\V9   1DD2DDD1DD2D 76304521: t1dp 5  repo 5  ok
+d=5 V5\V7   1DDD2DDDDD21 41752630: t1dp 5  repo 5  ok
+d=5 V5\V7   1DDDDD2DDD21 27013456: t1dp 5  repo 5  ok
+d=5 V5\V7   1D2DD2DDDDD1 15423067: t1dp 5  repo 5  ok
+d=5 random  D1D2DDD2DD1D 73451062: t1dp 4  repo 4  ok
+d=5 random  1D1DDDD2DDD2 72104653: t1dp 3  repo 3  ok
+d=5 random  DD1D2DD12DDD 24065371: t1dp 3  repo 3  ok
+d=5 random  DDDD1DD12D2D 34072156: t1dp 4  repo 4  ok
+d=5 random  DD1D21DD2DDD 43056217: t1dp 4  repo 4  ok
+d=5 random  D1DDDD1D2D2D 15267430: t1dp 4  repo 4  ok
+   [0s]
+d=7 V9      1D2DDD2DDD1D 46713205: t1dp 7  repo 7  ok
+d=7 V9      D1D2DD1DDDD2 50762134: t1dp 7  repo 7  ok
+d=7 V9      D1DD2DDDDD12 07632154: t1dp 7  repo 7  ok
+d=7 V7\V9   1DD2DDD1DD2D 76312540: t1dp 7  repo 7  ok
+d=7 V7\V9   D12DDDD1DDD2 25043716: t1dp 7  repo 7  ok
+d=7 V7\V9   1DD2DDD1DD2D 76304521: t1dp 7  repo 7  ok
+d=7 V5\V7   1DDD2DDDDD21 41752630: t1dp 5  repo 5  ok
+d=7 V5\V7   1DDDDD2DDD21 27013456: t1dp 5  repo 5  ok
+d=7 V5\V7   1D2DD2DDDDD1 15423067: t1dp 6  repo 6  ok
+d=7 random  D1D2DDD2DD1D 73451062: t1dp 6  repo 6  ok
+d=7 random  1D1DDDD2DDD2 72104653: t1dp 4  repo 4  ok
+d=7 random  DD1D2DD12DDD 24065371: t1dp 5  repo 5  ok
+d=7 random  DDDD1DD12D2D 34072156: t1dp 5  repo 5  ok
+d=7 random  DD1D21DD2DDD 43056217: t1dp 4  repo 4  ok
+d=7 random  D1DDDD1D2D2D 15267430: t1dp 6  repo 6  ok
+   [0s]
+d=9 V9      1D2DDD2DDD1D 46713205: t1dp 9  repo 9  ok
+d=9 V9      D1D2DD1DDDD2 50762134: t1dp 9  repo 9  ok
+d=9 V9      D1DD2DDDDD12 07632154: t1dp 9  repo 9  ok
+d=9 V7\V9   1DD2DDD1DD2D 76312540: t1dp 8  repo 8  ok
+d=9 V7\V9   D12DDDD1DDD2 25043716: t1dp 8  repo 8  ok
+d=9 V7\V9   1DD2DDD1DD2D 76304521: t1dp 8  repo 8  ok
+d=9 V5\V7   1DDD2DDDDD21 41752630: t1dp 7  repo 7  ok
+d=9 V5\V7   1DDDDD2DDD21 27013456: t1dp 7  repo 7  ok
+d=9 V5\V7   1D2DD2DDDDD1 15423067: t1dp 8  repo 8  ok
+   [309s]
+ALL AGREE

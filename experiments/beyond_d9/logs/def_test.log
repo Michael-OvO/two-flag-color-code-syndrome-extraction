@@ -1,0 +1,6 @@
+delta tables: histograms [{0: 73, 2: 116, 4: 58, 6: 8, 8: 1}, {0: 95, 2: 108, 4: 44, 6: 8, 8: 1}, {0: 73, 2: 116, 4: 58, 6: 8, 8: 1}, {0: 95, 2: 108, 4: 44, 6: 8, 8: 1}]
+d=5: all 256 logicals: min over y of (wt(y) - d) - sum_b delta_b(y) = 0;  #violations = 0; #tight = 92; min-weight logicals with total deficiency 0: 51 of 51
+d=7: all 32768 logicals: min over y of (wt(y) - d) - sum_b delta_b(y) = -6;  #violations = 831; #tight = 4827; min-weight logicals with total deficiency 0: 337 of 337
+   worst y: 0b100001110001110111011101100 x = 8 sum delta = 14
+d=9: all 16777216 logicals: min over y of (wt(y) - d) - sum_b delta_b(y) = -12;  #violations = 475155; #tight = 1286507; min-weight logicals with total deficiency 0: 2035 of 2035
+   worst y: 0b11100000111000111110011111011100110100101100 x = 16 sum delta = 28
