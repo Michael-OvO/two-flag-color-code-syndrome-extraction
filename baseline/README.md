@@ -35,6 +35,18 @@ changes:
   `plot/figures.py` calls `matplotlib.cm.get_cmap`, which 3.9 removed. `pandas`
   is added, because the plotting code imports it.
 - This README: these notes, plus adjusted paths and caveats in the guide below.
+- Two-flag 4.8.8 d = 9 support for the 4.8.8-vs-Steane comparison
+  (`../experiments/488_vs_steane/`, 2026). These are additions only; the
+  existing code paths are unchanged:
+  - `src/error_correction/two_flag_488.h` (new): reads the extra schema keys
+    written by `schema488.py`, builds the effective parity matrix from each
+    check's time-ordered event list (generalising
+    `effective_parity_single_flag` to any number of flags per check), and maps
+    lookup bits to the padded measurement record (`PaddedFlagSyndromeBitLayout`).
+  - `src/experiments/lut488.cpp` (new, target `lut488` in `CMakeLists.txt`):
+    builds and writes the t = 4 lookup table for one schedule, and reports
+    whether every combination of at most 4 faults is distinguishable.
+  - `src/experiments/online_decode.cpp`: a new `-c 488_d9` branch.
 
 Between 2025 and 2026, Michael Wang made larger edits to Balint's files for
 the legacy two-flag search: D9 effective parity in `flags.h`, a schema-parser

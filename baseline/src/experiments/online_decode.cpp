@@ -4,6 +4,7 @@
 //
 
 #include "../error_correction/lut_decoder.h"
+#include "../error_correction/two_flag_488.h"
 #include "../lib/config.h"
 #include "../lib/errors.h"
 #include "../lib/flags.h"
@@ -218,6 +219,34 @@ int main(int argc, char *argv[]) {
           nArg.getValue(), maxErrorsArg.getValue(), seedArg.getValue(),
           overcountingProtection.getValue());
       // hack to stagger thread starting logs
+      this_thread::sleep_for(100ms);
+    }
+    for (auto &th : threads) {
+      th.join();
+    }
+
+  } else if (codeArg.getValue() == "488_d9") {
+    // Two-flag 4.8.8 d = 9 (two-flag project; not in the original release).
+    // Schema from experiments/488_vs_steane/schema488.py; the table is read
+    // from 488d9_<placement>_<pi>.dat (written by lut488) if it exists.
+    SyndromeMeasurerWithSchema schema(inputFileArg.getValue());
+    Matrix<GF2, 24, 49> h = schema.dense_parity_check_matrix();
+    auto info = TwoFlagSchemaInfo::read(inputFileArg.getValue());
+    auto h_eff = effective_parity_events<24, 49, 30, 180>(h, info);
+    std::string lut_file =
+        file_exists(info.lut_filename()) ? info.lut_filename() : "";
+    SpaceDecoder<49> *space_decoder = new StrongCSSLutDecoder<24, 49, 55, 259>(
+        h, h_eff, 4, meetInTheMiddleArg.getValue() ? 3 : 0, lut_file,
+        new PaddedFlagSyndromeBitLayout(info.lut_record_index,
+                                        info.lut_generator_index));
+
+    vector<thread> threads;
+    for (int t = 0; t < n_threads; t++) {
+      threads.emplace_back(
+          experiment<49>, t, filename, inputFileArg.getValue(), experiment_type,
+          params, space_decoder, timeDecoderArg.getValue(), 4, pArg.getValue(),
+          nArg.getValue(), maxErrorsArg.getValue(), seedArg.getValue(),
+          overcountingProtection.getValue());
       this_thread::sleep_for(100ms);
     }
     for (auto &th : threads) {

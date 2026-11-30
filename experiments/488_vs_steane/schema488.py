@@ -11,9 +11,13 @@ uses identical circuits apart from the code and the octagon gadgets:
                 schedule order; ancilla H, M; flags M.
 
 Checks run one after another, never in parallel, as in the baseline. Measurement record
-of each circuit: for every check in "checks" order, the ancilla, then its flags
-(flag 1, flag 2). Squares carry one flag and octagons two, so the record has
-24 + 18 + 2*6 = 54 bits per check type.
+of each circuit (padded so that it alternates syndrome bit, flag bit, which the
+baseline's time decoders assume: even positions are generators, odd ones flags):
+  square:  ancilla, flag
+  octagon: ancilla, flag 1, PAD, flag 2
+PAD is a noiseless R/M of a spare qubit, always 0; the time decoder sees it as an extra
+generator bit that never fires. Per check type: 18*2 + 6*4 = 60 bits, i.e. 24 real
+syndrome bits, 30 flag bits and 6 pads.
 
 Noise (iti, as in the baseline's Noise.ITI): DEPOLARIZE1(p) after every H,
 DEPOLARIZE2(p) after every CX, X_ERROR(p) after every reset and before every
@@ -24,8 +28,15 @@ The per-check CNOT order and flag positions come from twoflag_stim.circuits.make
 support[pi[i]]; squares use "d f1s d d f1e d"). The same (placement, pi) runs on every
 octagon and in both check types.
 
-Extra JSON keys, ignored by the C++ schema reader, describe the measurement layout for
-the decoder side (S7): "flags_per_check", "check_events", "schedule".
+Extra JSON keys, ignored by the C++ schema reader, describe the layout for the decoder
+side (S7):
+  "flags_per_check", "check_events", "schedule";
+  "record_layout": per record position ["syn", check] | ["flag", check, k] | ["pad"];
+  "events_global": per check, the time-ordered partners, data qubit q as q and flag
+      number g (global, in check order) as -(g+1);
+  "lut_record_index", "lut_generator_index": the 54 lookup-table bits (per check: its
+      syndrome bit, then its flags) as record positions, and the check index of each
+      syndrome bit (-1 for a flag bit).
 """
 from __future__ import annotations
 
@@ -45,6 +56,8 @@ N_DATA, SUPPORTS = CODES[D]
 N_CHECKS = len(SUPPORTS)
 ANCILLA0 = N_DATA                  # ancilla of check i: 49 + i (as in the baseline)
 FLAG0 = N_DATA + N_CHECKS          # flags follow all ancillas: 73, 74, ...
+N_FLAGS = sum(1 if len(s) == 4 else 2 for s in SUPPORTS)   # 30
+PAD_QUBIT = FLAG0 + N_FLAGS        # 103: noiseless padding measurement
 
 
 def placement_tokens(placement: str) -> str:
@@ -116,11 +129,24 @@ def measurement_circuit(gadgets: list[dict], check_type: str, p: float | None) -
         if check_type == "X":
             t.op("H", a)
         t.measure(a)
-        for f in flags:
+        for k, f in enumerate(flags):
             if check_type == "Z":
                 t.op("H", f)
+            if k > 0:                       # PAD before every flag after the first
+                t.lines += [f"R {PAD_QUBIT}", f"M {PAD_QUBIT}"]
             t.measure(f)
     return "\n".join(t.lines) + "\n"
+
+
+def record_layout(gadgets: list[dict]) -> list[list]:
+    out = []
+    for i, g in enumerate(gadgets):
+        out.append(["syn", i])
+        for k in range(len(g["flags"])):
+            if k > 0:
+                out.append(["pad"])
+            out.append(["flag", i, k])
+    return out
 
 
 def face_colors() -> dict[str, list[int]]:
@@ -149,7 +175,15 @@ def face_colors() -> dict[str, list[int]]:
 
 def schema(placement: str, pi, p: float) -> dict:
     gadgets = check_gadgets(placement, pi)
+    layout = record_layout(gadgets)
+    flag_number = {f: n for n, f in enumerate(f for g in gadgets for f in g["flags"])}
+    lut = [pos for pos, e in enumerate(layout) if e[0] != "pad"]
     return {
+        "record_layout": layout,
+        "events_global": [[q if kind == "d" else -(flag_number[q] + 1) for kind, q in g["events"]]
+                          for g in gadgets],
+        "lut_record_index": lut,
+        "lut_generator_index": [layout[pos][1] if layout[pos][0] == "syn" else -1 for pos in lut],
         "checks": [[q for kind, q in g["events"] if kind == "d"] for g in gadgets],
         "indices": face_colors(),
         "noisy_measure_x": measurement_circuit(gadgets, "X", p),

@@ -211,6 +211,7 @@ entrypoint(online_decode src/experiments/online_decode.cpp)
 entrypoint(offline_decode src/experiments/offline_decode.cpp)
 entrypoint(find_488_d5_logicals src/experiments/find_488_d5_logicals.cpp)
 entrypoint(lookup_tables src/experiments/lookup_tables.cpp)
+entrypoint(lut488 src/experiments/lut488.cpp)
 
 # ###################### Test ##############################
 

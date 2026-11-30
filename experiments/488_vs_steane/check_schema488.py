@@ -64,8 +64,11 @@ def memory_circuit(sch: dict, basis: str) -> stim.Circuit:
     the sector where it is deterministic, every flag of the noisy round, and the readout
     against the last round. Observable: Z^n (basis Z) or X^n (basis X)."""
     det_type = "Z" if basis == "Z" else "X"   # checks whose outcomes are deterministic
-    flags = sch["flags_per_check"]
-    n_checks = len(flags)
+    layout = sch["record_layout"]
+    n_checks = len(sch["checks"])
+    syn_pos = [pos for pos, e in enumerate(layout) if e[0] == "syn"]
+    flag_pos = [pos for pos, e in enumerate(layout) if e[0] == "flag"]
+    assert [layout[pos][1] for pos in syn_pos] == list(range(n_checks))
     c = stim.Circuit()
     c.append("R" if basis == "Z" else "RX", range(N))
     m = 0                                       # measurements so far
@@ -74,14 +77,13 @@ def memory_circuit(sch: dict, basis: str) -> stim.Circuit:
         r = {}
         flag_meas = []
         for t in ("Z", "X"):
-            c += stim.Circuit(sch[f"{kind}_measure_{t.lower()}"])
-            anc, k = [], m
-            for i in range(n_checks):
-                anc.append(k)
-                flag_meas += [(t, k + 1 + j) for j in range(flags[i])] if kind == "noisy" else []
-                k += 1 + flags[i]
-            r[t] = anc
-            m = k
+            circ = stim.Circuit(sch[f"{kind}_measure_{t.lower()}"])
+            assert circ.num_measurements == len(layout)
+            c += circ
+            r[t] = [m + pos for pos in syn_pos]
+            if kind == "noisy":
+                flag_meas += [(t, m + pos) for pos in flag_pos]
+            m += len(layout)
         if kind == "noisy":
             for _, k in flag_meas:
                 c.append("DETECTOR", [stim.target_rec(k - m)])
