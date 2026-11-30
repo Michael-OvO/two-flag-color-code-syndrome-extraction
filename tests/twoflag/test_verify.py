@@ -2,10 +2,11 @@
 import random
 
 import pytest
+from schedule_sampling import random_schedule
 
 from twoflag import bruteforce
 from twoflag.codes import get_code
-from twoflag.schedule import N_PERMS, Schedule, all_placements, legacy_to_canonical
+from twoflag.schedule import N_PERMS, Schedule, legacy_to_canonical
 from twoflag.verify import Verifier
 
 
@@ -17,10 +18,6 @@ def V5():
 @pytest.fixture(scope="module")
 def V7():
     return Verifier.for_distance(7)
-
-
-def random_schedule(rng):
-    return Schedule(tuple(rng.sample(range(8), 8)), rng.choice(all_placements()))
 
 
 def _compare(V, schedules):
@@ -44,7 +41,7 @@ def test_d3_preserves():
 def test_decomposition_equals_bruteforce_d5(V5, legacy_d5_valid):
     rng = random.Random(5)
     sched = [random_schedule(rng) for _ in range(1600)]
-    sched += [Schedule.from_legacy(int(i)) for i in rng.sample(list(legacy_d5_valid), 300)]
+    sched += [Schedule.from_legacy714(int(i)) for i in rng.sample(list(legacy_d5_valid), 300)]
     # near-valid: valid placements with random pi, and placements outside the legacy 714
     outside = sorted(set(range(954)) - set(legacy_to_canonical()))
     sched += [Schedule.from_ids(rng.choice(outside), rng.sample(range(8), 8)) for _ in range(200)]
@@ -56,7 +53,7 @@ def test_decomposition_equals_bruteforce_d5(V5, legacy_d5_valid):
 def test_decomposition_equals_bruteforce_d7(V7, legacy_d7_valid):
     rng = random.Random(7)
     sched = [random_schedule(rng) for _ in range(200)]
-    sched += [Schedule.from_legacy(int(i)) for i in rng.sample(list(legacy_d7_valid), 60)]
+    sched += [Schedule.from_legacy714(int(i)) for i in rng.sample(list(legacy_d7_valid), 60)]
     # D5-valid schedules are the interesting near-misses for D7
     V5 = Verifier.for_distance(5)
     while len(sched) < 320:
@@ -82,7 +79,7 @@ def test_decomposition_equals_bruteforce_d7_extended(V7):
 def test_legacy_valid_rows_pass_d5(V5, legacy_d5_valid):
     rng = random.Random(50)
     for i in rng.sample(list(legacy_d5_valid), 4000):
-        assert V5.preserves(Schedule.from_legacy(int(i)))
+        assert V5.preserves(Schedule.from_legacy714(int(i)))
 
 
 def test_legacy_invalid_rows_fail_d5(V5, legacy_d5_valid):
@@ -94,13 +91,13 @@ def test_legacy_invalid_rows_fail_d5(V5, legacy_d5_valid):
         idx = rng.choice(pairs) * N_PERMS + rng.randrange(N_PERMS) if n % 2 else rng.randrange(714 * N_PERMS)
         if idx in valid:
             continue
-        assert not V5.preserves(Schedule.from_legacy(idx))
+        assert not V5.preserves(Schedule.from_legacy714(idx))
         n += 1
 
 
 def test_legacy_d7_rows(V7, legacy_d7_valid):
     valid = set(int(i) for i in legacy_d7_valid)
-    assert all(V7.preserves(Schedule.from_legacy(i)) for i in valid)
+    assert all(V7.preserves(Schedule.from_legacy714(i)) for i in valid)
     rng = random.Random(71)
     pairs = sorted({i // N_PERMS for i in valid})
     n = 0
@@ -108,5 +105,5 @@ def test_legacy_d7_rows(V7, legacy_d7_valid):
         idx = rng.choice(pairs) * N_PERMS + rng.randrange(N_PERMS)
         if idx in valid:
             continue
-        assert not V7.preserves(Schedule.from_legacy(idx))
+        assert not V7.preserves(Schedule.from_legacy714(idx))
         n += 1

@@ -1,4 +1,11 @@
+"""Placements, data orders, the legacy714 encoding and schedules.
+
+Every name is imported from ``twoflag.schedule``, which re-exports the
+placement, permutation and legacy714 modules.
+"""
 import itertools
+
+from known_schedules import D7_INVALID_D5_VALID_TWISTED
 
 from twoflag.schedule import (N_PERMS, Schedule, all_placements, canonical, canonical_to_legacy,
                               flag_gaps, is_admissible, legacy_pairs, legacy_sequence,
@@ -71,12 +78,13 @@ def test_lehmer_roundtrip_and_lexicographic():
 
 
 def test_from_legacy_config_index():
-    s = Schedule.from_legacy(25846609)  # twisted pair 641 of the legacy CSV
-    assert s.pi == (0, 3, 1, 5, 2, 4, 7, 6)
-    assert s.placement == "1DD21DDDDD2D"
-    assert s.legacy_index == 25846609
+    known = D7_INVALID_D5_VALID_TWISTED  # twisted pair 641
+    s = Schedule.from_legacy714(known.legacy714_index)
+    assert s.pi == (0, 3, 1, 5, 2, 4, 7, 6) == tuple(int(c) for c in known.pi)
+    assert s.placement == "1DD21DDDDD2D" == known.placement
+    assert s.legacy714_index == 25846609 == known.legacy714_index
     for idx in (0, 1573969, 28788479, 630 * N_PERMS):
-        assert Schedule.from_legacy(idx).legacy_index == idx
+        assert Schedule.from_legacy714(idx).legacy714_index == idx
 
 
 def test_reversal():

@@ -6,9 +6,9 @@ search.  It shares no code with twoflag.  Experiment A (noiseless round, noisy
 round, noiseless round, perfect readout) is the circuit version of the column
 model, so its exact distance must equal twoflag's minimum bad-set weight.
 
-Rows (legacy config indices): 6184974 is D7-valid but not D9-valid (weight 8),
-7606505 is D9-valid.  Two more random D9-valid / D9-invalid rows from the full
-954 space are drawn from the committed sweep results.
+Cases: one known D9-valid schedule, one known schedule that is D7-valid but
+not D9-valid (weight 8), and one random D9-valid and one random D7-valid,
+D9-invalid schedule from the committed sweep results over all 954 placements.
 """
 from __future__ import annotations
 
@@ -18,6 +18,7 @@ import random
 from pathlib import Path
 
 import pytest
+from known_schedules import D9_INVALID_D7_VALID, D9_VALID
 
 from twoflag import cppcore
 from twoflag.schedule import Schedule, all_placements
@@ -54,7 +55,8 @@ def _results_rows(d: int) -> set[tuple[int, str]]:
 
 @pytest.fixture(scope="module")
 def d9_cases() -> list[tuple[Schedule, int]]:
-    cases = [(Schedule.from_legacy(6184974), 8), (Schedule.from_legacy(7606505), 9)]
+    cases = [(Schedule.from_legacy714(known.legacy714_index), known.min_bad_weight[9])
+             for known in (D9_INVALID_D7_VALID, D9_VALID)]
     if (RESULTS / "d9_valid.csv.gz").exists():
         rng = random.Random(909)
         v9 = sorted(_results_rows(9))
@@ -73,7 +75,7 @@ def test_d9_python_and_cpp_agree_with_stim(d9_cases):
         if expect is not None:
             assert w == expect, (s, w)
     if cppcore.compiler() is not None:
-        cpp, _ = cppcore.min_weights(9, [(s.placement_id, s.pi) for s, _ in d9_cases], threads=2)
+        cpp, _ = cppcore.min_weights(9, [(s.placement_id, s.pi) for s, _ in d9_cases])
         assert cpp == py
     for (s, _), w in zip(d9_cases, py):
         res = exact_distance(experiment_a(9, list(s.pi), stim_tokens(s.placement)), 8, want_witness=False)

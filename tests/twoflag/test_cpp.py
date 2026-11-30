@@ -1,9 +1,11 @@
-"""The C++ fast path agrees with the Python package."""
+"""The C++ generator agrees with the Python package."""
 import csv
 import random
+import subprocess
 
 import numpy as np
 import pytest
+from known_schedules import D9_VALID_ID34
 
 from twoflag import cppcore
 from twoflag.codes import DISTANCES, get_code
@@ -43,22 +45,18 @@ def test_min_weights_agree_with_python(d, k, rng, legacy_d7_valid):
         V5 = Verifier.for_distance(5)
         while len(sched) < k + 60:
             pid, pi = _random_schedules(rng, 1)[0]
-            if V5.preserves(_sched(pid, pi)):
+            if V5.preserves(Schedule.from_ids(pid, pi)):
                 sched.append((pid, pi))
     if d == 9:
         for i in rng.sample(list(legacy_d7_valid), 40):
-            s = Schedule.from_legacy(int(i))
+            s = Schedule.from_legacy714(int(i))
             sched.append((s.placement_id, s.pi))
-    cpp, info = cppcore.min_weights(d, sched, threads=4)
-    py = [V.min_bad_weight(_sched(pid, pi)) for pid, pi in sched]
+    cpp, info = cppcore.min_weights(d, sched)
+    py = [V.min_bad_weight(Schedule.from_ids(pid, pi)) for pid, pi in sched]
     assert cpp == py
     assert info["n_schedules"] == len(sched)
     if d > 5:
         assert d in py and min(py) < d
-
-
-def _sched(pid, pi):
-    return Schedule.from_ids(pid, pi)
 
 
 def test_d5_sweep_reproduces_legacy_exactly(tmp_path, legacy_d5_valid):
@@ -89,7 +87,7 @@ def test_d7_sweep_reproduces_legacy_exactly(tmp_path, legacy_d7_valid):
     extra = [r for r in rows if not r[1]]
     assert extra
     for r in extra:
-        assert V.preserves(_sched(int(r[0]), [int(c) for c in r[2]]))
+        assert V.preserves(Schedule.from_ids(int(r[0]), [int(c) for c in r[2]]))
 
 
 # ---------------------------------------------------------------- input validation
@@ -103,7 +101,6 @@ def test_d7_sweep_reproduces_legacy_exactly(tmp_path, legacy_d7_valid):
     ("12", "bad schedule line"),
 ])
 def test_schedules_mode_rejects_bad_input(tmp_path, line, message):
-    import subprocess
     src = tmp_path / "in.csv"
     src.write_text(line + "\n")
     proc = subprocess.run([str(cppcore.ensure_built()), "--distance", "5", "--schedules", str(src)],
@@ -112,7 +109,8 @@ def test_schedules_mode_rejects_bad_input(tmp_path, line, message):
 
 
 def test_schedules_mode_accepts_both_row_formats(tmp_path):
-    import subprocess
+    known = D9_VALID_ID34
+    assert (known.placement_id, known.legacy714_index, known.pi) == (34, 2907270, "06723145")
     src = tmp_path / "in.csv"
     src.write_text("placement_id,legacy_config_index,pi\n34,2907270,06723145\n34,06723145\n")
     proc = subprocess.run([str(cppcore.ensure_built()), "--distance", "7", "--schedules", str(src)],
@@ -121,7 +119,6 @@ def test_schedules_mode_accepts_both_row_formats(tmp_path):
 
 
 def test_witness_stream_flags_parse():
-    import subprocess
     proc = subprocess.run([str(cppcore.ensure_built()), "--distance", "4", "--witness-stream"],
                           capture_output=True, text=True)
     assert proc.returncode == 2

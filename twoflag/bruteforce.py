@@ -1,19 +1,18 @@
 """Deliberately simple exact checker, used only for cross-validation.
 
-No decomposition and no shared column code: the columns are rebuilt here by
-propagating a single ancilla X fault through each gadget, CNOT by CNOT, and
-the minimum bad-set weight is found by meet-in-the-middle over all subsets
-of at most ceil((d-1)/2) distinct columns.
+It uses no decomposition and shares no column code with the rest of the
+package: the columns are rebuilt here by propagating a single ancilla X fault
+through each gadget, CNOT by CNOT, and the minimum bad-set weight is found by
+meet-in-the-middle over all sets of at most ``ceil((d-1)/2)`` distinct
+columns.
 
-Correctness of the MITM: columns are deduplicated on their key
-``(signature, parity)`` (a duplicate never helps mod 2) and zero columns are
-dropped.  If a bad set B with |B| = w <= d-1 exists, split it into halves of
-sizes ceil(w/2), floor(w/2) <= h; both halves have the same signature and
-opposite parity, so they appear as keys k and k ^ 1 in the subset tables.
-Conversely two subsets with keys k, k ^ 1 give a bad set (their symmetric
-difference) of size <= their size sum.  The weight-1 case is the empty set
-paired with a zero-signature odd-parity column, the weight-2 case is two
-equal-signature columns of opposite parity.
+Why the meet-in-the-middle is exact.  Columns are deduplicated on their key
+(two equal columns cancel mod 2) and zero columns are dropped.  If a bad set
+of size w <= d - 1 exists, split it into halves of sizes ceil(w/2) and
+floor(w/2); both are within the enumerated size, and their XORs have the same
+signature and opposite parity, i.e. keys k and k ^ 1.  Conversely two sets
+with keys k and k ^ 1 give a bad set (their symmetric difference) no larger
+than their sizes combined.
 """
 from __future__ import annotations
 
@@ -21,91 +20,108 @@ import numpy as np
 
 from .codes import ColorCode
 
+# Two column sets form a bad set iff their keys differ exactly in the parity bit.
+_PARITY_BIT = np.uint64(1)
 
-def _propagate(events, start: int):
-    """X fault on the ancilla before event ``start``: return (data set, flag set)."""
-    anc_x = True
+
+def _propagate(events, start: int) -> tuple[set, set]:
+    """X fault on the ancilla just before event ``start``: the (data qubits, flags) it flips."""
     data, flags = set(), set()
-    for k, (kind, target) in enumerate(events):
-        if k < start:
-            continue
-        # CNOT ancilla -> target copies the ancilla's X onto the target.
-        if anc_x:
-            (data if kind == "d" else flags).symmetric_difference_update({target})
+    for kind, target in events[start:]:
+        # A CNOT ancilla -> target copies the ancilla's X onto the target.
+        (data if kind == "d" else flags).symmetric_difference_update({target})
     return data, flags
 
 
 def column_keys(code: ColorCode, pi=None, placement: str | None = None) -> list[int]:
-    """Packed keys ``(syndrome | flags << r) << 1 | parity`` of every column."""
-    r = code.r
-    checks = [set(s) for s in code.checks]
-    w4 = [i for i, s in enumerate(code.checks) if len(s) == 4]
-    w8 = [i for i, s in enumerate(code.checks) if len(s) == 8]
-    nflags = len(w4) + 2 * len(w8)
+    """Packed keys ``((syndrome | flags << r) << 1) | parity`` of every column.
 
-    def key(qubits, flag_ids):
-        syn = 0
-        for i, s in enumerate(checks):
-            if len(qubits & s) % 2:
-                syn |= 1 << i
-        sig = syn
-        for f in flag_ids:
-            sig ^= 1 << (r + f)
-        return (sig << 1) | (len(qubits) % 2)
+    Order: data qubits, flag measurements, then the ancilla locations of the
+    weight-4 gadgets and of the weight-8 gadgets.
+    """
+    checks = [set(support) for support in code.checks]
+    w4_rows = [row for row, support in enumerate(code.checks) if len(support) == 4]
+    w8_rows = [row for row, support in enumerate(code.checks) if len(support) == 8]
+    n_flags = len(w4_rows) + 2 * len(w8_rows)
+
+    def key(qubits, flag_ids) -> int:
+        signature = 0
+        for row, support in enumerate(checks):
+            if len(qubits & support) % 2:
+                signature |= 1 << row
+        for flag in flag_ids:
+            signature ^= 1 << (code.r + flag)
+        return (signature << 1) | (len(qubits) % 2)
+
+    gadgets = []  # event lists over qubit indices and global flag indices
+    for j, row in enumerate(w4_rows):
+        q = code.checks[row]
+        gadgets.append([("d", q[0]), ("f", j), ("d", q[1]), ("d", q[2]), ("f", j), ("d", q[3])])
+    for block, row in enumerate(w8_rows):
+        q = code.checks[row]
+        events = []
+        data_cnots_done = 0
+        for ch in placement:
+            if ch == "D":
+                events.append(("d", q[pi[data_cnots_done]]))
+                data_cnots_done += 1
+            else:
+                events.append(("f", len(w4_rows) + 2 * block + int(ch) - 1))
+        gadgets.append(events)
 
     keys = [key({q}, ()) for q in range(code.n)]
-    keys += [key(set(), (f,)) for f in range(nflags)]
-    for j, row in enumerate(w4):
-        sup = code.checks[row]
-        ev = [("d", sup[0]), ("f", j), ("d", sup[1]), ("d", sup[2]), ("f", j), ("d", sup[3])]
-        for k in range(len(ev)):
-            dq, fq = _propagate(ev, k)
-            keys.append(key(dq, fq))
-    if w8:
-        for b, row in enumerate(w8):
-            sup = code.checks[row]
-            ev, g = [], 0
-            for ch in placement:
-                if ch == "D":
-                    ev.append(("d", sup[pi[g]]))
-                    g += 1
-                else:
-                    ev.append(("f", len(w4) + 2 * b + int(ch) - 1))
-            for k in range(len(ev)):
-                dq, fq = _propagate(ev, k)
-                keys.append(key(dq, fq))
+    keys += [key(set(), (flag,)) for flag in range(n_flags)]
+    for events in gadgets:
+        keys += [key(*_propagate(events, start)) for start in range(len(events))]
     return keys
 
 
+def _sorted_unique(values: np.ndarray) -> np.ndarray:
+    """The distinct values in increasing order.
+
+    Same result as ``np.unique``, which is several times slower on these
+    arrays (numpy 2.4 deduplicates through a hash table before sorting).
+    """
+    values = np.sort(values)
+    is_first = np.ones(len(values), dtype=bool)
+    is_first[1:] = values[1:] != values[:-1]
+    return values[is_first]
+
+
+def _subset_xors(columns: np.ndarray, max_size: int) -> list[np.ndarray]:
+    """For each size t = 0..max_size: the distinct XORs of t distinct columns, sorted."""
+    xors = [np.zeros(1, dtype=np.uint64)]  # the empty set
+    # Largest column index in each set; extending only by larger indices builds every set once.
+    last_index = [np.full(1, -1, dtype=np.int64)]
+    for _ in range(max_size):
+        smaller_xors, smaller_last = xors[-1], last_index[-1]
+        new_xors, new_last = [], []
+        for j, column in enumerate(columns):
+            extendable = smaller_last < j
+            if extendable.any():
+                new_xors.append(smaller_xors[extendable] ^ column)
+                new_last.append(np.full(int(extendable.sum()), j, dtype=np.int64))
+        xors.append(np.concatenate(new_xors) if new_xors else np.zeros(0, dtype=np.uint64))
+        last_index.append(np.concatenate(new_last) if new_last else np.zeros(0, dtype=np.int64))
+    return [_sorted_unique(x) for x in xors]
+
+
 def min_bad_weight_keys(keys, bound: int) -> int:
-    """Smallest size of a bad set if <= bound, else bound + 1."""
-    uniq = np.array(sorted({int(k) for k in keys if k}), dtype=np.uint64)
-    h = (bound + 1) // 2
-    levels = [np.zeros(1, dtype=np.uint64)]
-    last = [np.full(1, -1, dtype=np.int64)]
-    for _t in range(h):
-        xs, ls = [], []
-        px, pl = levels[-1], last[-1]
-        for j in range(len(uniq)):
-            sel = pl < j
-            if sel.any():
-                xs.append(px[sel] ^ uniq[j])
-                ls.append(np.full(int(sel.sum()), j, dtype=np.int64))
-        levels.append(np.concatenate(xs) if xs else np.zeros(0, dtype=np.uint64))
-        last.append(np.concatenate(ls) if ls else np.zeros(0, dtype=np.int64))
-    sets = [np.unique(x) for x in levels]
-    one = np.uint64(1)
-    for w in range(1, bound + 1):
-        for a in range(0, min(h, w) + 1):
-            b = w - a
-            if b < a or b > h:
+    """Smallest size of a bad set if it is at most ``bound``, else ``bound + 1``."""
+    columns = np.array(sorted({int(k) for k in keys if k}), dtype=np.uint64)
+    half = (bound + 1) // 2
+    xors = _subset_xors(columns, half)
+    for weight in range(1, bound + 1):
+        for small in range(0, min(half, weight) + 1):
+            large = weight - small
+            if large < small or large > half:
                 continue
-            if np.isin(sets[a] ^ one, sets[b], assume_unique=True).any():
-                return w
+            if np.isin(xors[small] ^ _PARITY_BIT, xors[large], assume_unique=True).any():
+                return weight
     return bound + 1
 
 
 def min_bad_weight(code: ColorCode, pi=None, placement: str | None = None, d: int | None = None) -> int:
-    """Exact minimum bad-set weight, capped at d (= code distance by default)."""
+    """Exact minimum bad-set weight, capped at d (default: the code distance)."""
     d = code.distance if d is None else d
     return min(min_bad_weight_keys(column_keys(code, pi, placement), d - 1), d)
