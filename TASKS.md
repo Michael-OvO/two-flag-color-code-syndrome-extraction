@@ -25,7 +25,7 @@ Rules:
 |---|---|---|---|
 | O1 | Confirm the old D9 Stim runs and D5 SAT solution (C9, C10) were joint work with Balint | sending the WhatsApp message (S1) | todo |
 | O2 | Send the WhatsApp message to Balint | S2, S3 | blocked (O1) |
-| O3 | Approve the d = 11 certcheck DCC run (about 1,100 core-hours) | R2 | todo |
+| O3 | Approve the d = 11 certcheck DCC run (measured: about 2,440 core-hours plain search + 6 block) | R2 | done (2026-11-30, owner: "Yes, submit both") |
 | O4 | Author block: Balint Pato and Kenneth R. Brown added (2026-11-30, commit 6907902); confirm author order (Wang, Pato, Brown) and all three affiliations | R9 | doing (names done; order and affiliations open) |
 | O5 | Supply TODO-AUTHOR facts: affiliation, e-mail, funding, licence, Zenodo DOI, AI-tool versions, author contributions | R9 | todo |
 | O6 | Commit the untracked ops files (`TASKS.md`, `experiments/488_vs_steane/`, `hpc/baseline_*.sbatch`) | none | done (2026-11-30, committed to `two-flag-proof` under the standing commit-and-push instruction) |
@@ -35,8 +35,8 @@ Rules:
 
 | # | Task | Status |
 |---|---|---|
-| R1 | certcheck 2.1 for d = 11 on branch `certcheck-d11` (unpushed); regression running as DCC job `agent-big-jw927` | doing |
-| R2 | Full d = 11 certificate on DCC | blocked (O3) |
+| R1 | certcheck 2.1 for d = 11 on branch `certcheck-d11` (pushed, 01453d5): d <= 9 regression on DCC 135/135 fields identical; d = 11 smoke test passes | done (2026-11-30) |
+| R2 | d = 11, V9 ⊆ V11 by both methods: SLURM arrays 63030539 (block, 16 shards) and 63030540 (mitm, 912 shards, %25) on scavenger, outputs /work/jw927/twoflag-d11/run; then `d11_shards merge`. The other inclusion needs R12 | doing |
 | R3 | Fable audit of the certcheck 2.1 extension before calling d = 11 certified (owner chose: Opus writes now, Fable audits), planned for 2026-12-04 | todo |
 | R4 | Independent referee (Fable, after 2026-12-04) of C31 (`experiments/beyond_d9`) and C32 (`experiments/d11`): port the scripts to the current tree and re-run d = 5 to 17 on DCC | todo |
 | R5 | All-d proof of V_d = V9 for odd d >= 9 (Fable): missing pieces are the subadditivity lemma SUB for d >= 19 and a typeset proof of the ladder Lemma L; candidate route is a fixed point of the frontier DP under adding one lattice period | todo (after R4) |
