@@ -37,13 +37,13 @@ def test_block_types():
                    (9, 2, "interior", s9), (9, 3, "boundary", ident), (9, 4, "boundary", ident),
                    (9, 5, "boundary", ident)]
     for b in T.block_types():  # m_d = (d - 5) + mu o sigma^{-1}
-        ref = T.reference_profiles()[b.type]
+        ref = T.type_profiles()[b.type]
         m = danger_profiles(b.d)[b.block]
         assert np.array_equal(m[pattern_action(b.sigma)], ref + (b.d - 5))
 
 
 def test_danger_profiles_depend_only_on_orbit_counts():
-    refs = T.reference_profiles()
+    refs = T.type_profiles()
     for name, parts in (("boundary", [(3, 5, 7), (0, 1, 2, 4, 6)]), ("interior", [(0, 1, 2, 4), (3, 5), (6, 7)])):
         seen = {}
         for E in range(256):

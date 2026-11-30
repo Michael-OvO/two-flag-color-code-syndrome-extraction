@@ -1,195 +1,216 @@
-"""Structure of the valid sets: per-block conditions, block types, danger profiles.
+"""Structure of the valid sets: per-block conditions, block types, certificates.
 
-Main facts established here (all exhaustive over the 954 x 8! space)
+Three facts, each checked exhaustively over the 954 x 8! schedules (the
+numbers are pinned in ``tests/analysis/test_structure.py``).  The vocabulary is
+defined in :mod:`twoflag.analysis.common`.
 
-1. **Validity is local.**  A schedule preserves distance d iff every
-   weight-8 block passes its own condition
+1. **Validity is local.**  A schedule preserves distance d iff every weight-8
+   block passes its own condition
 
        kappa_S(E) + m_d^b(E) >= d   for every local pattern E,
 
-   i.e. multi-block witnesses never decide validity (:func:`per_block_pass`,
-   :func:`local_rule_is_exact`).  A single-block witness is always a real bad
-   set, so the conjunction is necessary; sufficiency is the computational
-   statement checked against the exact sweep.
+   i.e. bad sets that span several blocks never decide validity
+   (:func:`per_block_pass`, :func:`local_rule_is_exact`).  A single-block
+   witness is always a real bad set, so the conjunction is necessary;
+   sufficiency is the computational statement checked against the exact sweep.
 
-2. **Two block types.**  Up to a relabelling of the local indices, every
-   block's danger profile is ``m_d^b = (d - 5) + mu_type o sigma_b^{-1}`` with
-   ``mu_boundary`` = the D5 octagon profile and ``mu_interior`` = the profile of
-   an octagon surrounded by the bulk (:func:`block_types`).  Hence the toll
-   a block demands, ``d - m_d^b(E) = 5 - mu_type(sigma_b^{-1} E)``, does not
-   depend on d.  The valid set at distance d is the intersection of a few
-   "oriented type conditions"; the nesting D9 c D7 c D5 follows from the
-   inclusion of these lists of conditions.
+2. **Two block types.**  Every block's danger profile is
+   ``m_d^b(E) = (d - 5) + mu_type(sigma_b^{-1} E)`` for a relabelling
+   ``sigma_b`` and one of two type profiles: ``mu_boundary`` (the D5 octagon)
+   or ``mu_interior`` (an octagon surrounded by the bulk); see
+   :func:`block_types`.  Hence the toll a block requires,
+   ``d - m_d^b(E) = 5 - mu_type(sigma_b^{-1} E)``, does not depend on d, and
+   the valid set at distance d is the intersection of a few "oriented type
+   conditions".  The nesting D9 c D7 c D5 follows from the inclusion of these
+   lists of conditions.
 
-3. **Boundary-kernel certificate.**  For a pattern E write ``q_pi(E)`` for its
-   boundary cost: the number of membership changes of E along the CNOT order
-   (the cheapest way to make E from flagless suffix faults, minimised over the
-   complement).  Then ``kappa(E) - q_pi(E)`` is the extra toll paid because
-   cheap realisations must expose flags (the kernel/flag toll).  A schedule is
-   valid iff every dangerous pattern gets ``kappa(E) >= 5 - mu(E)``
-   (:func:`certificate`).
+3. **Boundary-kernel certificate.**  The boundary cost ``q_pi(E)`` of a
+   pattern is the number of membership changes of E along the CNOT order,
+   minimised over the complement: the cheapest way to make E from ancilla
+   faults when flags are ignored.  ``kappa(E) - q_pi(E)`` is the extra toll
+   paid because cheap realisations expose flags.  :func:`certificate` lists,
+   for one block, every pattern with its required toll, its toll and the
+   slack between them; the block passes iff no slack is negative.
 """
 from __future__ import annotations
 
 from collections import Counter, defaultdict
 from dataclasses import dataclass
+from functools import lru_cache
 
 import numpy as np
 
 from ..codes import get_code
-from ..schedule import Schedule, all_placements, flag_gaps
-from .common import (N_PERMS, OCTAGON_CYCLE, PATTERNS, PERMS, closed_base_tables, danger_profiles,
-                     local_to_time_all, pattern_action, popcount8, valid_matrix)
+from ..schedule import N_DATA, N_PERMS, Schedule, all_placements, flag_gaps
+from ..tables import permute_table
+from .common import (ALL_ONES, N_PATTERNS, OCTAGON_CYCLE, PATTERNS, PERMS, all_pattern_actions, closed_table_classes,
+                     danger_profile, danger_profiles, local_to_time_all, pattern_action, popcount8,
+                     schedule_toll_table, valid_matrix)
 
-TYPE_NAMES = ("boundary", "interior")
+#: Type profiles are normalised to distance 5, the smallest code with an octagon.
+REFERENCE_DISTANCE = 5
 
 
 # ===================================================================== per-block conditions
+@lru_cache(maxsize=None)
+def _minimum_per_table_class(profile_bytes: bytes) -> np.ndarray:
+    """``(n_classes, 40320)`` int8: ``min_E hat_kappa(E) + profile(E)`` per closed-table class and CNOT order.
+
+    The profile arrives as the bytes of an int16 array, so that blocks with
+    equal profiles share one cached result.
+    """
+    profile = np.frombuffer(profile_bytes, dtype=np.int16)
+    distinct_tables, _ = closed_table_classes()
+    local_to_time = local_to_time_all().astype(np.intp)
+    minimum = np.empty((len(distinct_tables), N_PERMS), dtype=np.int8)
+    for i, table in enumerate(distinct_tables):
+        minimum[i] = (table[local_to_time] + profile[None, :]).min(axis=1)
+    return minimum
+
+
 def block_minimum(d: int, block: int) -> np.ndarray:
     """``(954, 40320)`` int8: ``min_E kappa_S(E) + m_d^b(E)`` (capped at d) for every schedule.
 
-    Uses the data-closed tables: ``min_E hat_kappa(E) + m(E)`` equals
-    ``min_E kappa(E) + m(E)`` because m is 1-Lipschitz in the Hamming metric
-    (m is a distance to a set) and complement-invariant.
+    Computed from the closed tables: ``min_E hat_kappa(E) + m(E)`` equals
+    ``min_E kappa(E) + m(E)`` because m is a distance to a set (1-Lipschitz in
+    the Hamming metric) and complement-invariant.  The constant ``d - 5`` is
+    taken out of the minimum, so blocks at different distances whose profiles
+    differ only by that constant are computed once.
     """
-    m = danger_profiles(d)[block]
-    tabs = closed_base_tables()
-    uniq, inv = np.unique(tabs, axis=0, return_inverse=True)
-    inv = inv.ravel()
-    l2t = local_to_time_all().astype(np.intp)
-    out = np.empty((len(uniq), N_PERMS), dtype=np.int8)
-    for i, t in enumerate(uniq):
-        out[i] = np.minimum((t[l2t] + m[None, :]).min(axis=1), d)
-    return out[inv]
+    shift = d - REFERENCE_DISTANCE
+    per_class = _minimum_per_table_class(block_type_profile(d, block).tobytes())
+    _, class_of_placement = closed_table_classes()
+    return np.minimum(per_class + shift, d).astype(np.int8)[class_of_placement]
 
 
 def per_block_pass(d: int) -> list[np.ndarray]:
     """Per block, the boolean ``(954, 40320)`` matrix of schedules passing that block's condition."""
-    return [block_minimum(d, b) >= d for b in range(len(get_code(d).weight8))]
+    return [block_minimum(d, block) >= d for block in range(len(get_code(d).weight8))]
 
 
 def local_rule_is_exact(d: int) -> bool:
-    """True iff the conjunction of per-block conditions equals the exact valid set."""
-    ok = np.logical_and.reduce(per_block_pass(d))
-    return bool(np.array_equal(ok, valid_matrix(d)))
+    """True iff the conjunction of the per-block conditions equals the exact valid set."""
+    passes_every_block = np.logical_and.reduce(per_block_pass(d))
+    return bool(np.array_equal(passes_every_block, valid_matrix(d)))
 
 
 # ===================================================================== block types
 @dataclass(frozen=True)
 class BlockType:
     d: int
-    block: int
-    row: int
-    type: str
+    block: int  # index among the weight-8 checks
+    row: int  # check row in the code
+    type: str  # "boundary" or "interior"
     sigma: tuple[int, ...]  # m_d^b(E) = (d - 5) + mu_type(sigma^{-1} E)
 
 
-def reference_profiles() -> dict[str, np.ndarray]:
-    """``mu_boundary`` (D5 octagon) and ``mu_interior`` (D7 block 0, shifted by 2)."""
-    return {"boundary": danger_profiles(5)[0], "interior": danger_profiles(7)[0] - 2}
+def block_type_profile(d: int, block: int) -> np.ndarray:
+    """``m_d^b - (d - 5)``: the type profile of a block, in the block's own labelling."""
+    return danger_profile(d, block) - (d - REFERENCE_DISTANCE)
 
 
-def find_relabelling(target: np.ndarray, ref: np.ndarray) -> tuple[int, ...] | None:
-    """A sigma with ``target(E) = ref(sigma^{-1} E)``, i.e. ``target(sigma F) = ref(F)``; None if none."""
-    for p in PERMS:
-        if np.array_equal(target[pattern_action(p)], ref):
-            return tuple(int(x) for x in p)
-    return None
+def type_profiles() -> dict[str, np.ndarray]:
+    """The two type profiles: ``mu_boundary`` (the D5 octagon) and ``mu_interior`` (D7 block 0)."""
+    return {"boundary": block_type_profile(5, 0), "interior": block_type_profile(7, 0)}
+
+
+def find_relabelling(target: np.ndarray, reference: np.ndarray) -> tuple[int, ...] | None:
+    """The first sigma (in rank order) with ``target(sigma E) = reference(E)`` for all E; None if there is none."""
+    matches = np.flatnonzero((target[all_pattern_actions()] == reference).all(axis=1))
+    return tuple(int(x) for x in PERMS[matches[0]]) if len(matches) else None
 
 
 def block_types(distances=(5, 7, 9)) -> list[BlockType]:
-    refs = reference_profiles()
+    """The type and relabelling of every weight-8 block of the given codes."""
+    references = type_profiles()
     out = []
     for d in distances:
         code = get_code(d)
-        for b, m in enumerate(danger_profiles(d)):
-            for name, ref in refs.items():
-                s = find_relabelling(m - (d - 5), ref)
-                if s is not None:
-                    out.append(BlockType(d, b, code.weight8[b], name, s))
+        for block, row in enumerate(code.weight8):
+            profile = block_type_profile(d, block)
+            for name, reference in references.items():
+                sigma = find_relabelling(profile, reference)
+                if sigma is not None:
+                    out.append(BlockType(d, block, row, name, sigma))
                     break
             else:
-                raise AssertionError(f"block {b} of d={d} matches no reference profile")
+                raise AssertionError(f"block {block} of d={d} matches no type profile")
     return out
 
 
-# ===================================================================== danger profile table
-def reduced_weight(E) -> np.ndarray:
-    w = popcount8(E)
-    return np.minimum(w, 8 - w)
-
-
-def octagon_picture(E: int, cycle=OCTAGON_CYCLE) -> str:
+# ===================================================================== danger profile tables
+def octagon_picture(pattern: int, cycle=OCTAGON_CYCLE) -> str:
     """The pattern as an 8-character string read around the octagon ('#' = in E, '.' = not)."""
-    return "".join("#" if E >> lab & 1 else "." for lab in cycle)
+    return "".join("#" if pattern >> label & 1 else "." for label in cycle)
 
 
-def danger_table(profile: np.ndarray, group) -> list[dict]:
+def danger_table(type_profile: np.ndarray, group) -> list[dict]:
     """Patterns grouped into orbits of ``group``: representative, |E|, mu, size, required toll.
 
-    Only patterns modulo complement are listed (E and its complement are the
-    same local error up to the stabilizer).  ``required`` is ``5 - mu``: the
-    toll a schedule must charge, at every distance, for a block of this type.
+    Only patterns modulo complement are listed.  ``required_toll`` is
+    ``5 - mu``: the toll a schedule must charge, at every distance, for a
+    block of this type.
     """
-    acts = [pattern_action(s) for s in group]
-    seen = np.zeros(256, dtype=bool)
+    actions = [pattern_action(sigma) for sigma in group]
+    listed = np.zeros(N_PATTERNS, dtype=bool)
     rows = []
-    for E in range(1, 255):
-        if seen[E]:
+    for pattern in range(1, ALL_ONES):
+        if listed[pattern]:
             continue
-        orb = {int(a[E]) for a in acts}
-        orb |= {255 - x for x in orb}
-        for x in orb:
-            seen[x] = True
-        rep = min((x for x in orb if bin(x).count("1") <= 4), key=lambda x: (bin(x).count("1"), x))
-        rows.append({"rep": rep, "picture": octagon_picture(rep), "weight": bin(rep).count("1"),
-                     "mu": int(profile[rep]), "n_patterns": len(orb) // 2, "required_toll": 5 - int(profile[rep])})
-    rows.sort(key=lambda r: (r["mu"], r["weight"], r["rep"]))
+        orbit = {int(action[pattern]) for action in actions}
+        orbit |= {ALL_ONES - x for x in orbit}
+        listed[list(orbit)] = True
+        rep = min((x for x in orbit if x.bit_count() <= N_DATA // 2), key=lambda x: (x.bit_count(), x))
+        mu = int(type_profile[rep])
+        rows.append({"rep": rep, "picture": octagon_picture(rep), "weight": rep.bit_count(), "mu": mu,
+                     "n_patterns": len(orbit) // 2, "required_toll": REFERENCE_DISTANCE - mu})
+    rows.sort(key=lambda row: (row["mu"], row["weight"], row["rep"]))
     return rows
 
 
 def danger_histogram(d: int) -> list[dict[int, int]]:
     """``m_d^b`` value histogram (over all 256 patterns) for every block."""
-    return [dict(sorted(Counter(m.tolist()).items())) for m in danger_profiles(d)]
+    return [dict(sorted(Counter(profile.tolist()).items())) for profile in danger_profiles(d)]
 
 
 # ===================================================================== certificate
-def boundary_cost(T) -> np.ndarray:
-    """Number of membership changes of time pattern T (bit g = slot g), minimised over complement."""
-    T = np.asarray(T, dtype=np.int64)
-    shifted = (T << 1) & 0xFF  # bit g holds T_{g-1}, T_{-1} = 0
-    q = popcount8(T ^ shifted)
-    Tc = 255 - T
-    qc = popcount8(Tc ^ ((Tc << 1) & 0xFF))
-    return np.minimum(q, qc)
+def boundary_cost(time_patterns) -> np.ndarray:
+    """Number of membership changes along the time slots (bit g = slot g), minimised over the complement."""
+
+    def changes(t):  # bit g of t << 1 holds T_{g-1}, with T_{-1} = 0
+        return popcount8(t ^ ((t << 1) & ALL_ONES))
+
+    t = np.asarray(time_patterns, dtype=np.int64)
+    return np.minimum(changes(t), changes(ALL_ONES - t))
+
+
+def _complement_representatives() -> list[int]:
+    """One nonzero pattern of each pair {E, complement of E}: the lighter one, or the smaller of two weight-4 ones."""
+    half = N_DATA // 2
+    return [E for E in range(1, N_PATTERNS)
+            if E.bit_count() < half or (E.bit_count() == half and E < ALL_ONES - E)]
 
 
 def certificate(schedule: Schedule, d: int, block: int = 0, max_required: int = 1) -> list[dict]:
-    """The boundary-kernel certificate of one block: every pattern with required toll > max_required.
+    """The boundary-kernel certificate of one block: every pattern with required toll > ``max_required``.
 
     Columns: pattern E, its octagon picture, mu = m_d - (d - 5), required toll
     5 - mu, kappa(E), boundary cost q_pi(E), kernel toll kappa - q and slack
     kappa - required (>= 0 for every pattern iff the block passes).
     """
-    from ..tables import schedule_kappa
-
-    m = danger_profiles(d)[block]
-    kap = schedule_kappa(schedule, 13).astype(np.int64)
-    T = np.zeros(256, dtype=np.int64)
-    for g, loc in enumerate(schedule.pi):
-        T |= ((PATTERNS >> loc) & 1) << g
-    q = boundary_cost(T)
+    danger = danger_profile(d, block)
+    toll = schedule_toll_table(schedule).astype(np.int64)
+    boundary = boundary_cost(permute_table(PATTERNS, schedule.pi))  # the permuted identity is the time pattern
     rows = []
-    for E in range(1, 256):
-        if bin(E).count("1") > 4 or (bin(E).count("1") == 4 and E > 255 - E):
+    for E in _complement_representatives():
+        kappa = int(min(toll[E], toll[ALL_ONES - E]))
+        required = d - int(danger[E])
+        if required <= max_required:
             continue
-        k = int(min(kap[E], kap[255 - E]))
-        req = d - int(m[E])
-        if req <= max_required:
-            continue
-        rows.append({"E": E, "picture": octagon_picture(E), "mu": 5 - req, "required": req, "kappa": k,
-                     "boundary_cost": int(q[E]), "kernel_toll": k - int(q[E]), "slack": k - req})
-    rows.sort(key=lambda r: (r["slack"], -r["required"], r["E"]))
+        rows.append({"E": E, "picture": octagon_picture(E), "mu": REFERENCE_DISTANCE - required,
+                     "required": required, "kappa": kappa, "boundary_cost": int(boundary[E]),
+                     "kernel_toll": kappa - int(boundary[E]), "slack": kappa - required})
+    rows.sort(key=lambda row: (row["slack"], -row["required"], row["E"]))
     return rows
 
 
@@ -197,64 +218,58 @@ def certificate(schedule: Schedule, d: int, block: int = 0, max_required: int = 
 def covers_both_ends(placement: str) -> bool:
     """True iff some flag window starts in gap 0 or 1 and some flag window ends in gap 7 or 8.
 
-    Every placement with a valid order at d = 5, 7 or 9 has this property
-    (335 of the 954 placements do; 212 / 128 / 128 of them are used).
+    Every placement with a valid order at d = 5, 7 or 9 has this property.
     """
-    (s1, e1), (s2, e2) = flag_gaps(placement)
-    return min(s1, s2) <= 1 and max(e1, e2) >= 7
+    (start1, end1), (start2, end2) = flag_gaps(placement)
+    return min(start1, start2) <= 1 and max(end1, end2) >= N_DATA - 1
 
 
 def cyclic_shape(pi, cycle=OCTAGON_CYCLE) -> tuple[int, ...]:
     """The CNOT order as octagon positions, canonical under the dihedral group D8.
 
-    Position of local label i is its index in ``cycle``.  The canonical form is
-    the lexicographically smallest sequence over the 16 rotations/reflections.
+    The position of local label i is its index in ``cycle``.  The canonical
+    form is the lexicographically smallest sequence over the 16 rotations and
+    reflections.
     """
-    pos = {lab: k for k, lab in enumerate(cycle)}
-    seq = [pos[int(x)] for x in pi]
-    forms = []
-    for r in range(8):
-        for sgn in (1, -1):
-            forms.append(tuple((sgn * p + r) % 8 for p in seq))
-    return min(forms)
+    position = {label: k for k, label in enumerate(cycle)}
+    sequence = [position[int(label)] for label in pi]
+    return min(tuple((sign * p + rotation) % N_DATA for p in sequence)
+               for rotation in range(N_DATA) for sign in (1, -1))
 
 
 def shape_string(shape) -> str:
-    """Steps between consecutive octagon positions, e.g. '+1+1+2-3...' (mod 8, in -3..4)."""
+    """Steps between consecutive octagon positions, e.g. '+1 +1 +2 -3 ...' (mod 8, in -3..4)."""
     steps = []
     for a, b in zip(shape, shape[1:]):
-        s = (b - a) % 8
-        s = s - 8 if s > 4 else s
-        steps.append(f"{s:+d}")
+        step = (b - a) % N_DATA
+        steps.append(f"{step - N_DATA if step > N_DATA // 2 else step:+d}")
     return f"start {shape[0]}: " + " ".join(steps)
 
 
 def describe_valid_set(d: int) -> dict:
-    """Placement classes (identical valid-order sets) and cyclic CNOT-order shapes of the valid set."""
-    V = valid_matrix(d)
-    pl = all_placements()
-    tabs = closed_base_tables()
-    _, tclass = np.unique(tabs, axis=0, return_inverse=True)
-    tclass = tclass.ravel()
-    groups: dict[bytes, list[int]] = defaultdict(list)
-    for p in np.flatnonzero(V.any(axis=1)):
-        groups[V[p].tobytes()].append(int(p))
+    """Placement classes (placements with identical valid-order sets) and cyclic CNOT-order shapes."""
+    valid = valid_matrix(d)
+    placements = all_placements()
+    _, table_class = closed_table_classes()
+    members_by_order_set: dict[bytes, list[int]] = defaultdict(list)
+    for p in np.flatnonzero(valid.any(axis=1)):
+        members_by_order_set[valid[p].tobytes()].append(int(p))
     classes = []
-    for key, ps in groups.items():
-        ranks = np.flatnonzero(V[ps[0]])
-        shapes = Counter(cyclic_shape(PERMS[r]) for r in ranks)
+    for members in members_by_order_set.values():
+        ranks = np.flatnonzero(valid[members[0]])
+        shape_counts = Counter(cyclic_shape(PERMS[r]) for r in ranks)
         classes.append({
-            "placements": [pl[p] for p in ps],
-            "flag_gaps": sorted({flag_gaps(pl[p]) for p in ps}),
-            "n_closed_tables": len({int(tclass[p]) for p in ps}),
+            "placements": [placements[p] for p in members],
+            "flag_gaps": sorted({flag_gaps(placements[p]) for p in members}),
+            "n_closed_tables": len({int(table_class[p]) for p in members}),
             "n_orders": int(len(ranks)),
-            "n_cyclic_shapes": len(shapes),
-            "shape_multiplicity": dict(sorted(Counter(shapes.values()).items())),
+            "n_cyclic_shapes": len(shape_counts),
+            "shape_multiplicity": dict(sorted(Counter(shape_counts.values()).items())),
         })
     classes.sort(key=lambda c: (-c["n_orders"], c["placements"][0]))
-    all_ranks = np.flatnonzero(V.any(axis=0))
-    shapes = Counter(cyclic_shape(PERMS[r]) for r in all_ranks)
-    return {"d": d, "n_valid": int(V.sum()), "n_placements": int(V.any(axis=1).sum()),
-            "n_orders": int(len(all_ranks)), "n_placement_classes": len(classes),
+    used_ranks = np.flatnonzero(valid.any(axis=0))
+    shapes = sorted({cyclic_shape(PERMS[r]) for r in used_ranks})
+    return {"d": d, "n_valid": int(valid.sum()), "n_placements": int(valid.any(axis=1).sum()),
+            "n_orders": int(len(used_ranks)), "n_placement_classes": len(classes),
             "n_cyclic_shapes": len(shapes), "classes": classes,
-            "shapes": [shape_string(s) for s in sorted(shapes)]}
+            "shapes": [shape_string(shape) for shape in shapes]}

@@ -3,7 +3,7 @@ import numpy as np
 import pytest
 
 from twoflag.analysis import symmetry as S
-from twoflag.analysis.common import closed_base_tables, valid_matrix
+from twoflag.analysis.common import PERMS, closed_base_tables, load_valid, valid_matrix
 from twoflag.codes import get_code
 
 
@@ -23,19 +23,29 @@ def test_validity_stabilizer(d, order, orbits):
     assert sorted(S.generate_group(S.generators(L))) == L
 
 
-@pytest.mark.slow
+@pytest.mark.parametrize("d", (7, 9))
+def test_validity_stabilizer_matches_exhaustive_test_of_every_candidate(d):
+    # the definition, without the probe and the group closure: every pi_1 o pi_0^{-1} tried on the whole valid set
+    valid = valid_matrix(d)
+    placement_ids, ranks = load_valid(d)
+    orders = PERMS[np.flatnonzero(valid[placement_ids[0]])]
+    candidates = [tuple(int(x) for x in order[np.argsort(orders[0])]) for order in orders]
+    direct = sorted(sigma for sigma in candidates if valid[placement_ids, S.rank_map(sigma)[ranks]].all())
+    assert direct == S.validity_stabilizer(d)
+
+
 def test_validity_stabilizer_d5_is_s5_x_s3():
     L = S.validity_stabilizer(5)
     assert len(L) == 720 and S.label_orbits(L) == [[0, 1, 2, 4, 6], [3, 5, 7]]
-    assert set(L) == set(S.profile_group(5))
+    assert set(L) == set(S.profile_permuting_group(5))
 
 
 def test_profile_groups():
-    assert set(S.profile_group(7)) == set(S.validity_stabilizer(7))
+    assert set(S.profile_permuting_group(7)) == set(S.validity_stabilizer(7))
     # at d = 9 the danger-profile family has only 8 symmetries; the other 24 come from
     # redundancy of block conditions (see test_structure.test_irredundant_conditions)
-    assert len(S.profile_group(9)) == 8
-    assert [len(g) for g in S.profile_group(9, per_block=True)] == [96, 96, 96, 720, 720, 720]
+    assert len(S.profile_permuting_group(9)) == 8
+    assert [len(g) for g in S.profile_automorphism_groups(9)] == [96, 96, 96, 720, 720, 720]
 
 
 def test_d8_intersections():
@@ -76,21 +86,42 @@ def test_verdict_depends_only_on_closed_table():
 
 
 def test_steane_automorphism_group_is_gl32():
-    assert S.AutSearch(get_code(3)).order() == 168
+    assert S.AutomorphismSearch(get_code(3)).order() == 168
 
 
 def test_aut_search_extends_identity():
     code = get_code(5)
-    A = S.AutSearch.preserving_blocks(code)
+    A = S.AutomorphismSearch.preserving_blocks(code)
     assert A.extend({q: q for q in code.checks[code.weight8[0]]}) is not None
     assert A.realizes_uniform(tuple(range(8)))
 
 
-@pytest.mark.slow
+def test_extend_returns_a_code_automorphism():
+    code = get_code(7)
+    stabilizers = set(S.rowspace(code).tolist())
+    automorphism = S.AutomorphismSearch(code).extend({0: 1})
+    assert automorphism[0] == 1 and sorted(automorphism) == list(range(code.n))
+    for check in code.checks:
+        assert sum(1 << automorphism[q] for q in check) in stabilizers
+    assert S.AutomorphismSearch(code).extend({0: 1, 1: 1}) is None  # not injective
+
+
+@pytest.mark.parametrize("d,blocks_only", [(3, False), (5, False), (5, True)])
+def test_group_order_matches_exhaustive_orbit_count(d, blocks_only):
+    # orbit-stabilizer with every candidate image searched on its own, without reusing found automorphisms
+    code = get_code(d)
+    search = S.AutomorphismSearch.preserving_blocks(code) if blocks_only else S.AutomorphismSearch(code)
+    direct = 1
+    for b in range(code.n):
+        fixed = {q: q for q in range(b)}
+        direct *= sum(search.extend({**fixed, b: x}) is not None for x in range(b, code.n))
+    assert search.order() == direct
+
+
 def test_code_automorphisms():
     code5, code7 = get_code(5), get_code(7)
-    assert S.AutSearch(code5).order() == 322560
-    assert S.AutSearch.preserving_blocks(code5).order() == 2880
-    A7 = S.AutSearch.preserving_blocks(code7)
+    assert S.AutomorphismSearch(code5).order() == 322560
+    assert S.AutomorphismSearch.preserving_blocks(code5).order() == 2880
+    A7 = S.AutomorphismSearch.preserving_blocks(code7)
     # none of the 7 nontrivial validity symmetries at d = 7 is a code automorphism
     assert [A7.realizes_uniform(s) for s in S.validity_stabilizer(7)].count(True) == 1
