@@ -2,23 +2,24 @@
 
 This package builds real Stim circuits for the 4.8.8 color code (d = 3, 5, 7, 9) with single-flag weight-4 gadgets and two-flag weight-8 gadgets, computes the **exact** circuit-level fault distance from the full detector error model (DEM), and compares it with what the canonical κ-table verifier (`twoflag/`) predicts.
 
-It does not import the legacy `stim_analysis` package (removed; kept in git tag `archive/pre-cleanup`) or `twoflag` for any circuit or distance computation. The code supports are written into `circuits.py` by hand from the legacy spec, and the placement-id convention is re-derived in `placements.py`. `twoflag` is touched in exactly two places, both as *the thing being checked*: `campaign.py` reads the valid lists `twoflag/results/d{5,7,9}_valid.csv.gz` and asks the twoflag C++ binary for the reference weights of random D5 schedules, and one test compares the two placement lists.
+Nothing here imports `twoflag` for a circuit or a distance computation. The check supports are written out in `circuits.py` and the placement-id convention is derived again in `placements.py`. `twoflag` appears only as *the thing being checked*: `schedule_sets.py` reads the valid lists `twoflag/results/d{5,7,9}_valid.csv.gz` and asks the twoflag C++ verifier for the predicted weights of random schedules, and two tests compare the supports and the placement list of the two packages.
 
 ## Files
-- `placements.py`: the 954 placements, their 12-character codes and ids, the legacy (gap, twist) encoding, Lehmer rank/unrank.
+- `placements.py`: the 954 placements, their 12-character strings and ids, the legacy-714 (gaps, twist) encoding, Lehmer rank/unrank.
 - `circuits.py`: codes, gadgets, circuit builder (`build_circuit`, `experiment_a`, `experiment_b`, `experiment_both`).
-- `distance.py`: three exact solvers on the hyperedge DEM (`decompose_errors=False`):
-  - `exact_distance` / `exact_distances`: the C++ search `dem_mindist.cpp` (default; compiled on first use into `_build/`).
-  - `stim_search`: `search_for_undetectable_logical_errors` with every limit disabled.
-  - `milp_distance`: parity ILP solved by HiGHS through scipy.
-- `campaign.py`: whole-set confirmation runs (writes `results/`).
-- `solver_check.py`: re-validation of the C++ search against `stim_search` (D5) and the MILP (D7).
-- `compare.py`: the earlier comparison against the legacy `fcc_port` / `ref.py` (needs `--spec DIR`).
-- `results/`: summaries (tracked; see `.gitignore`).
-- Tests: `tests/twoflag_stim/test_twoflag_stim.py`.
+- `distance.py`: the DEM of a circuit and three solvers for its minimum-weight logical error on the hypergraph DEM (`decompose_errors=False`):
+  - `exact_distance` / `exact_distances`: the C++ search `dem_mindist.cpp`, compiled on first use into `build/` with `$CXX` (default `clang++`). Every distance reported below comes from it.
+  - `milp_distance`: reference solver, a parity integer program solved by HiGHS through scipy.
+  - `stim_search`: reference solver, Stim's `search_for_undetectable_logical_errors` with every truncation disabled (see "Reference solvers").
+- `dem_mindist.cpp`: the exact search; its header states the algorithm and proves it correct.
+- `schedule_sets.py`: the named schedule sets of the campaigns (`SETS`) and the distance predicted for each schedule.
+- `campaign.py`: whole-set confirmation runs (`EXPERIMENTS`; writes `results/`).
+- `solver_check.py`: comparison of the C++ search with `stim_search` (D5) and the MILP (D7).
+- `results/`: summaries and per-schedule tables (tracked; see `.gitignore`).
+- Tests: `tests/twoflag_stim/` (placements, circuits, column model, sectors, solver, brute-force comparison and input format of `dem_mindist`, pinned circuit text, drivers).
 
 ## Placement ids
-A placement is the time order of the 12 CNOTs of a weight-8 gadget: 8 data CNOTs and two CNOTs per flag, each flag window enclosing at least one data CNOT, modulo swapping the two flag labels. Written as a 12-character string over `D`, `1`, `2` whose first flag character is `1`, there are 954 of them; the id is the index in the ASCII-sorted list (`1 < 2 < D`). `placements.py` derives this list itself. `campaign.check_valid_mapping` then checks every row of a valid list that carries a legacy config index: the id must equal that of the legacy pair `idx // 8!` (converted to a token string by `legacy_placement`), and π must equal the Lehmer unranking of `idx mod 8!`. All 16,128 legacy-indexed D7 rows, 13,056 D9 rows and 679,680 D5 rows pass, and the list is identical to `twoflag.schedule.all_placements()`.
+A placement is the time order of the 12 CNOTs of a weight-8 gadget: 8 data CNOTs and two CNOTs per flag, each flag window enclosing at least one data CNOT, modulo swapping the two flag labels. Written as a 12-character string over `D`, `1`, `2` whose first flag character is `1`, there are 954 of them; the id is the index in the ASCII-sorted list (`1 < 2 < D`). `placements.py` derives this list itself. `schedule_sets.check_valid_mapping` then checks every row of a valid list that carries a legacy config index: the id must equal that of the legacy triple `idx // 8!` (converted to a token string by `legacy714_placement`), and π must equal the Lehmer unranking of `idx mod 8!`. All 16,128 legacy-indexed D7 rows, 13,056 D9 rows and 679,680 D5 rows pass, and the list is identical to `twoflag.schedule.all_placements()`.
 
 ## Circuits
 Both sectors use the same event sequence (same π, same flag placement and twist):
@@ -39,11 +40,30 @@ Both sectors use the same event sequence (same π, same flag placement and twist
 **Noise** in a noisy round: a two-qubit channel after every CNOT, a one-qubit channel on every idle qubit in each CNOT layer and on the data at round start, flips after resets and on measurement results. Kind `depolarize` uses `DEPOLARIZE1/2` and flips in both bases. Kind `x` is its X projection (`PAULI_CHANNEL_2` with IX, XI, XX, `X_ERROR`, Z-basis flips only); kind `z` is the Z projection. A projection is enough for a single-sector memory: the X part of any depolarizing fault is itself a fault of the model, and the X-sector detectors and Z^n see only X components (dually for `z`). The full depolarizing combined circuit checks this directly.
 
 ## Why the computed distance is exact
-1. **DEM = fault sets.** With `decompose_errors=False` every Pauli component of every noise channel is one hyperedge mechanism; mechanisms with identical (detectors, observables) are merged (`approximate_disjoint_errors` only changes probabilities, not supports). So the minimum number of mechanisms with empty symptom and odd observable parity equals the minimum number of fault locations forming an undetectable logical error.
-2. **The search is complete** (`dem_mindist.cpp`). Iterative deepening on the bound B means a set found at B has minimum weight, hence is *minimal*. The search roots at the smallest-index observable mechanism of the set and branches over the mechanisms covering the least-covered unsatisfied detector (some mechanism of the remainder must cover it). Pruned are only: partial sets with empty symptom and even parity (the remainder would be a smaller logical), symptom counts above `remaining × max_degree`, and transposition-table states already refuted with at least the same budget (sound by the exchange argument in the source header). Leaves with budget ≤ T (T = 2 here; 3 for tiny DEMs) are resolved by an exact table of all symptoms of ≤ T mechanisms.
-3. **Exact keys.** Both tables identify a symptom by its full detector bit words. The hash only selects a probe position and a 32-bit tag filter; every hit is confirmed by comparing all words, so a collision can cost time but never changes the answer. (The earlier version keyed both tables by a 64-bit hash alone; a collision could have pruned a live branch or missed a leaf, i.e. overstated a distance. A test builds a variant whose hash has only 4096 values and checks it gives identical answers.)
+A *logical* is a set of DEM mechanisms whose combined symptom is empty and which flips the observable; the distance is the minimum size of a logical.
+
+1. **DEM = fault sets.** With `decompose_errors=False` every Pauli component of every noise channel is one hyperedge mechanism; mechanisms with identical (detectors, observables) are merged (`approximate_disjoint_errors` only changes probabilities, not supports). So the minimum size of a logical equals the minimum number of fault locations forming an undetectable logical error. `dem_mechanisms` drops what cannot be part of a minimum logical: `error(0)` instructions (the error cannot occur; Stim never emits one from a circuit and its own searches skip them), mechanisms without any effect, and repetitions of a mechanism.
+2. **The search is exact** (`dem_mindist.cpp`; the header of the file has the full proof). For B = 1, 2, ... the program looks for a logical of size exactly B, knowing that none of smaller size exists. Every observable-flipping mechanism r is tried as a root: the search starts from P = {r} and does not use observable-flipping mechanisms of index below r. At a partial set P with symptom S, parity o and `left` = B − |P| mechanisms to go, it branches over the mechanisms that cover the least-covered detector of S.
+   *Invariant:* if the search of P fails, no set R of at most `left` usable mechanisms has symptom S and parity o + 1. It holds for each way a node fails:
+   - S is empty and o is even: R would be a logical of size below B.
+   - S has more detectors than `left` mechanisms can flip.
+   - `left` ≤ T: a table of all sets of at most T mechanisms lists no such R (T = 2 on these circuits, 3 for tiny DEMs).
+   - (S, o) was refuted before, during the same B, with at least the same budget. That search ran under the same or an earlier root, so it could use every mechanism this one can; the invariant involves P only through (S, o, `left`), so it carries over.
+   - every child failed: R would contain a mechanism covering the chosen detector, and that child was searched.
+
+   *Completeness:* a logical L of size B whose smallest observable-flipping mechanism is r gives R = L − {r} at root r, so that root cannot fail. If every root fails there is no logical of size B.
+3. **Exact keys.** Both tables identify a symptom by its full detector bit words. The hash only selects a probe position and a 32-bit tag filter; every hit is confirmed by comparing all words, so a collision can cost time but never changes the answer.
 4. **Witness check.** Every reported set is re-verified in C++ and again in Python (distinct mechanisms, empty symptom, odd parity, size B).
 5. **Cap.** The search runs up to `expected − 1` (or 8 at D9). A result of d means "no logical of weight ≤ d − 1"; since a weight-d data logical is always undetectable, d is then the exact distance.
+6. **Regression tests.** `tests/twoflag_stim/test_dem_mindist_brute_force.py` compares the production build and a stress build (leaf-table depth 1 and only 4096 hash values, so that small inputs reach the branching, the refutation table and hash collisions) with brute force over all subsets on 340 small random hypergraph DEMs: duplicate mechanisms, empty symptoms, weight-1 logicals, detectors listed several times in one mechanism (even and odd counts), caps below the answer, DEMs without a logical, minimum logicals up to weight 10, symptoms longer than one 64-bit word. The test asserts the largest answer of each instance family, so these numbers cannot go stale silently. Designed cases cover the two properties of the refutation table (budget and parity), the cancelling of repeated detectors and the rejection of malformed input.
+
+## Reference solvers
+`stim_search` and `milp_distance` exist only to cross-check `exact_distance` (`solver_check.py` and the tests); no reported distance comes from them.
+
+Stim documents `search_for_undetectable_logical_errors` as a heuristic: its `dont_explore_*` arguments truncate the search, a truncated search can miss the shortest logical, and Stim gives no guarantee about what it finds. `stim_search` therefore calls it with both size limits above the number of detectors and with the degree-increase cut off, so that nothing is truncated; its agreement with `exact_distance` is evidence from an independent implementation, not a proof.
+
+## Stim version
+The stored results were produced with Stim 1.16.0 (`distance.STIM_VERSION_OF_RESULTS`). The DEM of a circuit is computed by Stim, so results from another version need the same checks again. New campaign and solver-check summaries record `stim_version`, and the test that pins the text of 40 circuits is skipped under another version. The version is recorded, not enforced: `pyproject.toml` requires `stim` without a version, so install `stim==1.16.0` to reproduce the stored results exactly.
 
 ## Results (2026-11-29)
 Every run compares each schedule's exact circuit distance with the value the κ-table verifier predicts (`expected`). Full per-schedule tables are in `results/*.csv.gz`, summaries (histograms, mismatches with witnesses, timings) in `results/*.json`. **No mismatch anywhere.**
@@ -74,9 +94,9 @@ The combined circuit (both gadget types flagged, full `DEPOLARIZE1/2` noise, obs
 
 Exp A with full depolarizing noise on the Z-basis memory (`Adep`) equals the X-projected value on the same 6,180 D5 schedules.
 
-### Solver re-validation (after the exact-key fix)
-- Old (hash-only) and new (exact-key) binaries on identical DEMs: 2,280 cases (D5 400 × {A, AX, B2}, D7 300 × 3, D9 60 × 3), 0 differences.
-- `stim_search` (exhaustive): 400 D5 schedules (300 random, 100 valid) × {A, AX, B2}, 0 mismatches; distances 2: 20, 3: 94, 4: 179, 5: 107.
+### Solver validation
+- An earlier solver version that keyed its tables by a 64-bit hash alone and the exact-key solver on identical DEMs: 2,280 cases (D5 400 × {A, AX, B2}, D7 300 × 3, D9 60 × 3), 0 differences. The hash-only version was never committed (the first committed `dem_mindist.cpp`, in 5ccb9be, already compares full words), so this comparison cannot be repeated from the repository.
+- `stim_search` (untruncated): 400 D5 schedules (300 random, 100 valid) × {A, AX, B2}, 0 mismatches; distances 2: 20, 3: 94, 4: 179, 5: 107.
 - HiGHS MILP: 100 D5 combined circuits per observable (200 values), 0 mismatches; 30 D7 schedules (15 D7-valid, 15 random) × {A, AX}, all solved to optimality, 0 mismatches (MILP 0.3-10 s each).
 - Weak-hash build (4096 hash values) gives identical answers (test).
 
@@ -87,14 +107,15 @@ Exp A with full depolarizing noise on the Z-basis memory (`Adep`) equals the X-p
 | D7 | 0.016 | 0.016 | 0.024 | 0.045 | 1.25 |
 | D9 | 0.05 | 0.05 | 0.40 | 0.82 | ~465 |
 
-The leaf-table depth T = 2 (previously 3 whenever the triple table fit) made D9 Exp A about 40× faster: building a 6M-entry triple table cost far more than the search it saved. Circuits are now assembled as Stim text and parsed once (≈100× faster than `Circuit.append` per instruction).
+The leaf table has depth T = 2 on these circuits: a triple table (6M entries at D9) costs far more to build than the search it saves. Circuits are assembled as Stim text and parsed once, which is about 100× faster than `Circuit.append` per instruction.
 
 ### Earlier comparison with the legacy column model
-`compare.py` (seeds 2026 and 99): D5 1,190 schedules and D7 490 schedules, A, B2 and B3 all equal to the legacy column model's exact value, and 8 D9 schedules equal to `fcc_port` pass/fail. That run used the X sector only and the hash-keyed solver; everything it covered is re-covered above.
+`twoflag_stim/compare.py` (in commits 5ccb9be to 7b9b4ef, removed afterwards) gave, for seeds 2026 and 99: D5 1,190 schedules and D7 490 schedules, A, B2 and B3 all equal to the legacy column model's exact value, and 8 D9 schedules equal to `fcc_port` pass/fail. The script needed two legacy inputs, `ref.py` and a compiled `fcc_port`, passed through `--spec DIR`; neither was ever committed to this repository, so the run cannot be repeated from it. It used the X sector only and the hash-keyed solver; everything it covered is re-covered above.
 
 ## Running
 ```
 .venv/bin/python -m pytest tests/twoflag_stim -q
-.venv/bin/python -m twoflag_stim.campaign d7valid@9 --exps A,AX,B2      # see campaign.py for sets/experiments
-.venv/bin/python -m twoflag_stim.solver_check
+.venv/bin/python -m twoflag_stim.campaign d7valid@9 --exps A,AX,B2 --threads 4   # sets: schedule_sets.py, experiments: campaign.py
+.venv/bin/python -m twoflag_stim.solver_check --threads 4
 ```
+Both drivers write into `results/`; give a campaign a `--tag` to keep a stored result file of the same set and experiments. `--threads` is the number of worker processes (default: all cores but one; `--procs` is accepted as an alias).

@@ -1,302 +1,437 @@
 // Exact minimum-weight undetectable logical error of a detector error model (DEM).
 //
-// Input (stdin):  line 1: num_detectors num_mechanisms max_weight
-//                 then one line per mechanism: obs k det_1 ... det_k   (obs in {0,1})
-// Output (stdout): "distance W" followed by "witness i1 i2 ..." (mechanism indices),
-//                  or "none" if no undetectable logical of weight <= max_weight exists.
+// Input (stdin):   line 1: num_detectors num_mechanisms max_weight
+//                  then one line per mechanism: obs k det_1 ... det_k      (obs in {0, 1})
+// Output (stdout): "distance B" and "witness i_1 ... i_B" (mechanism indices, ascending),
+//                  or "none" if no logical of weight <= max_weight exists.
+// Exit status:     0 on success, 2 on malformed input (reason on stderr), 3 if a witness fails
+//                  re-verification.
+// Limits:          max_weight <= 120, at most 65534 mechanisms.
 //
-// A "logical" is a set L of mechanisms whose detector symptoms XOR to zero and whose
-// observable bits XOR to one.  We return the minimum |L| (up to max_weight).
+// DEFINITIONS
+//   Mechanism m has a symptom s_m (a set of detectors) and an observable bit o_m.  For a set P
+//   of mechanisms, S(P) is the XOR of its symptoms and o(P) the XOR of its observable bits.
+//   A *logical* is a set L with S(L) = 0 and o(L) = 1; its weight is |L|.  The program returns
+//   the minimum weight of a logical.  A detector listed twice in one mechanism cancels, and
+//   duplicate mechanisms are allowed.
 //
-// Algorithm: iterative deepening on the weight bound B = 1..max_weight.  When bound B is
-// searched, every bound < B has already been refuted, so any logical found at bound B has
-// minimum weight and is therefore *minimal* (no proper nonempty subset is a stabilizer,
-// i.e. has zero symptom and even observable parity).
-//  * Root: a minimal logical contains an odd number of observable-flipping mechanisms; the
-//    search starts from its smallest-index one (m0) and forbids observable mechanisms with
-//    a smaller index below that root.
-//  * Branching: for a partial set P of L with symptom S != 0, every detector in S is
-//    covered by a mechanism of L \ P, so branching over the mechanisms covering one
-//    (the least-covered) detector of S is complete.
-//  * If P has empty symptom and even observable parity then L \ P is a smaller logical,
-//    contradicting minimality: prune.
-//  * Symptom-count bound: |S| <= remaining * max_degree.
-//  * Leaf table: for every symptom reachable with <= T mechanisms, the minimal weight for
-//    each observable parity plus a representative subset.  When the remaining budget is
-//    <= T the node is resolved by one exact lookup.
-//  * Transposition table on (S, obs) -> largest remaining budget already refuted.  Reuse
-//    across different partial sets with the same (S, obs) is sound: if P1 was refuted with
-//    budget b1 >= b2 = B - |P2| and P2 u R were a logical of weight B, then P1 xor R is a
-//    logical of weight <= B, either strictly smaller (contradiction) or a minimum one that
-//    the refuted P1 subtree would have found.
+// ALGORITHM
+//   For B = 1, 2, ..., max_weight the program searches for a logical of weight exactly B,
+//   knowing that none of weight < B exists (hypothesis H_B; H_1 holds because o(empty) = 0).
+//   The first B with a hit is the minimum weight.
 //
-// Exactness of the tables: both tables identify symptoms by their *full* detector bit
-// words.  A 64-bit hash is used only to pick a probe position; every probe compares the
-// stored words with the query words, so hash collisions can cost time but never change
-// the answer.  Every reported witness is re-verified (empty symptom, odd parity, size B).
+//   Roots.  A logical contains an odd number of observable mechanisms (o_m = 1).  For each
+//   observable mechanism r, in increasing index order, the search starts from P = {r} and
+//   does not use observable mechanisms with index < r: under root r it looks only for
+//   logicals whose smallest observable mechanism is r.
 //
-// Compile: clang++ -std=c++20 -O3 dem_mindist.cpp -o dem_mindist
-// (-DDEM_MINDIST_WEAK_HASH builds a test variant whose hash has only 4096 values, used by
-// the tests to show that answers do not depend on the hash.)
+//   search(P), with S = S(P), o = o(P) and budget left = B - |P|, handles a node as follows.
+//     (1) S = 0: if o = 1, P is a logical: report it.  If o = 0: fail.
+//     (2) left = 0: fail.
+//     (3) |S| > left * (largest symptom size): fail.
+//     (4) left <= leaf_depth: look S up in the leaf table, which holds, for every symptom of
+//         1..leaf_depth mechanisms and each observable parity, a smallest set producing it.
+//         If a set R of at most `left` mechanisms with S(R) = S and o(R) = o + 1 is listed,
+//         report P + R; otherwise fail.
+//     (5) The refutation table holds (S, o) with a budget >= left: fail.
+//     (6) Take the detector of S that the fewest mechanisms cover and recurse on P + {m} for
+//         every mechanism m covering it that is not in P and is allowed under the root.  If
+//         every child fails, store (S, o) -> left in the refutation table and fail.
+//
+// CORRECTNESS
+//   Let A_r be the family of sets whose observable mechanisms all have index >= r.
+//
+//   Invariant.  Assume H_B.  If search(P) fails under root r, then no set R in A_r with
+//   |R| <= left has S(R) = S and o(R) = o + 1.
+//
+//   Such an R would make P xor R a logical of weight <= |P| + |R| <= B, so by H_B it would
+//   be disjoint from P and have exactly `left` elements.  The invariant mentions P only
+//   through (S, o, left); this is why the refutation table may be keyed by (S, o).
+//   Proof, by induction over the order in which calls return, one case per failing step:
+//     (1) R would be a logical of weight <= left < B, which H_B excludes.
+//     (2) R is empty, but S != 0.
+//     (3) `left` mechanisms flip at most left * (largest symptom size) detectors.
+//     (4) The leaf table is exhaustive over all sets of at most leaf_depth mechanisms.
+//     (5) The entry was stored, for the same B, by a failed call with the same (S, o), a
+//         budget left' >= left and a root r' <= r.  Since A_r is contained in A_r', the
+//         invariant of that call implies the invariant of this one.
+//     (6) R contains a mechanism m covering the chosen detector.  m is not in P and is
+//         allowed under r, so the loop tried it; R - {m} contradicts the invariant of that
+//         failed child.
+//
+//   Completeness.  Let L be a logical of weight B and r its smallest observable mechanism.
+//   R = L - {r} lies in A_r and has |R| = B - 1, S(R) = s_r, o(R) = 0, so by the invariant
+//   the root call for r does not fail.  Hence, if every root fails, no logical of weight B
+//   exists, which together with H_B is H_{B+1}.
+//
+//   Soundness.  main re-verifies every reported set (distinct mechanisms, |L| = B, S(L) = 0,
+//   o(L) = 1) before printing it, so a printed witness is a logical whatever the search did.
+//   It has minimum weight because bound B is reached only after all smaller bounds failed.
+//
+//   Exact tables.  Both tables identify a symptom by its full detector words.  The 64-bit
+//   hash only selects a probe position and a 32-bit tag used as a filter; every probe
+//   compares all stored words with the query, so a hash collision costs time but cannot
+//   change an answer.
+//
+// BUILD
+//   clang++ -std=c++20 -O3 dem_mindist.cpp -o dem_mindist
+//   Test variants (never used for results):
+//     -DDEM_MINDIST_WEAK_HASH      the hash takes only 4096 values, so collisions are massive
+//     -DDEM_MINDIST_LEAF_DEPTH=n   fixed leaf-table depth n in {1, 2, 3}
 #include <algorithm>
 #include <array>
 #include <cstdint>
-#include <cstdio>
-#include <cstring>
+#include <initializer_list>
 #include <iostream>
+#include <utility>
 #include <vector>
 
 using u64 = uint64_t;
 using u32 = uint32_t;
 
-static int ND, M, MAXW, W;                   // detectors, mechanisms, weight cap, words/symptom
-static std::vector<u64> sig;                 // M * W symptom words
-static std::vector<int> obsb;                // M observable bits
-static std::vector<std::vector<int>> cover;  // detector -> mechanisms touching it
-static int maxdeg = 1;
+// ------------------------------------------------------------------ the DEM
+static int num_detectors, num_mechanisms, max_weight;
+static int num_words;                            // 64-bit words per symptom
+static std::vector<u64> symptom_words;           // num_mechanisms * num_words
+static std::vector<int> observable_bit;          // per mechanism
+static std::vector<std::vector<int>> covering;   // detector -> mechanisms whose symptom contains it
+static int max_symptom_size = 1;
 
-static inline u64 mix(u64 x) {
-    x ^= x >> 33; x *= 0xff51afd7ed558ccdULL; x ^= x >> 33; x *= 0xc4ceb9fe1a85ec53ULL; x ^= x >> 33;
-    return x;
+static inline const u64* symptom(int mechanism) { return &symptom_words[(size_t)mechanism * num_words]; }
+
+static int popcount(const u64* s) {
+    int count = 0;
+    for (int i = 0; i < num_words; i++) count += __builtin_popcountll(s[i]);
+    return count;
 }
-static inline u64 hash_words(const u64* s) {
-    u64 h = 0x9e3779b97f4a7c15ULL;
-    for (int i = 0; i < W; i++) h = mix(h ^ (s[i] + 0x632be59bd9b4e019ULL * (i + 1)));
-#ifdef DEM_MINDIST_WEAK_HASH
-    h &= 0xFFF;  // test build: massive collisions, tags all zero -> word compares decide
-#endif
-    return h;
-}
+
 static inline bool words_equal(const u64* a, const u64* b) {
-    for (int i = 0; i < W; i++)
+    for (int i = 0; i < num_words; i++)
         if (a[i] != b[i]) return false;
     return true;
 }
 
+// ------------------------------------------------------------------ hash (probe position only)
+// MurmurHash3 64-bit finalizer.
+static inline u64 mix(u64 x) {
+    x ^= x >> 33; x *= 0xff51afd7ed558ccdULL; x ^= x >> 33; x *= 0xc4ceb9fe1a85ec53ULL; x ^= x >> 33;
+    return x;
+}
+
+static inline u64 hash_words(const u64* s) {
+    u64 h = 0x9e3779b97f4a7c15ULL;
+    for (int i = 0; i < num_words; i++) h = mix(h ^ (s[i] + 0x632be59bd9b4e019ULL * (i + 1)));
+#ifdef DEM_MINDIST_WEAK_HASH
+    h &= 0xFFF;  // 4096 hash values; all 32-bit tags are zero, so word comparison decides every hit
+#endif
+    return h;
+}
+
 // ------------------------------------------------------------------ exact symptom map
-// Open-addressing hash map from a symptom (W words, compared in full) to a dense entry id.
-// Entry ids index caller-owned payload vectors.
+// Open-addressing hash map from a symptom (compared word by word) to a dense entry id
+// 0, 1, 2, ... in insertion order.  Entry ids index payload vectors owned by the caller.
 class SymptomMap {
 public:
-    void reset(size_t expected) {
-        size_t slots = 16;
-        while (slots < 2 * expected + 2) slots <<= 1;
-        slot_.assign(slots, Slot{0, 0});
+    void reset(size_t expected_entries) {
+        size_t slots = MIN_SLOTS;
+        while (slots < 2 * expected_entries + 2) slots <<= 1;
+        slots_.assign(slots, Slot{0, 0});
         mask_ = slots - 1;
         count_ = 0;
         words_.clear();
-        if (expected) words_.reserve(expected * W);
+        if (expected_entries) words_.reserve(expected_entries * num_words);
     }
-    size_t size() const { return count_; }
-    // Returns entry id or -1.
+
+    // Returns the entry id of `s`, or -1 if it is absent.
     long find(const u64* s) const {
         u64 h = hash_words(s);
         for (size_t i = h & mask_;; i = (i + 1) & mask_) {
-            const Slot& e = slot_[i];
-            if (e.id1 == 0) return -1;
-            if (e.tag == (u32)(h >> 32) && words_equal(&words_[(size_t)(e.id1 - 1) * W], s)) return e.id1 - 1;
+            const Slot& slot = slots_[i];
+            if (slot.id_plus_one == 0) return -1;
+            if (slot.tag == tag_of(h) && words_equal(entry_words(slot), s)) return slot.id_plus_one - 1;
         }
     }
-    // Returns (entry id, inserted?).
+
+    // Returns (entry id of `s`, whether it was inserted by this call).
     std::pair<size_t, bool> insert(const u64* s) {
-        if (2 * (count_ + 1) > slot_.size()) grow();
+        if (2 * (count_ + 1) > slots_.size()) grow();
         u64 h = hash_words(s);
         for (size_t i = h & mask_;; i = (i + 1) & mask_) {
-            Slot& e = slot_[i];
-            if (e.id1 == 0) {
-                words_.insert(words_.end(), s, s + W);
-                e.tag = (u32)(h >> 32);
-                e.id1 = (u32)++count_;
+            Slot& slot = slots_[i];
+            if (slot.id_plus_one == 0) {
+                words_.insert(words_.end(), s, s + num_words);
+                slot.tag = tag_of(h);
+                slot.id_plus_one = (u32)++count_;
                 return {count_ - 1, true};
             }
-            if (e.tag == (u32)(h >> 32) && words_equal(&words_[(size_t)(e.id1 - 1) * W], s))
-                return {e.id1 - 1, false};
+            if (slot.tag == tag_of(h) && words_equal(entry_words(slot), s)) return {slot.id_plus_one - 1, false};
         }
     }
 
 private:
-    // tag = high hash bits (a filter only); id1 = 0: empty, else entry id + 1
-    struct Slot { u32 tag; u32 id1; };
+    static constexpr size_t MIN_SLOTS = 16;
+    // tag: high hash bits, a filter that saves most word comparisons.  id_plus_one = 0: empty slot.
+    struct Slot { u32 tag; u32 id_plus_one; };
+
+    static u32 tag_of(u64 hash) { return (u32)(hash >> 32); }
+    const u64* entry_words(const Slot& slot) const { return &words_[(size_t)(slot.id_plus_one - 1) * num_words]; }
+
     void grow() {
         std::vector<Slot> old;
-        old.swap(slot_);
-        slot_.assign(old.size() * 2, Slot{0, 0});
-        mask_ = slot_.size() - 1;
-        for (const Slot& e : old) {
-            if (!e.id1) continue;
-            size_t i = hash_words(&words_[(size_t)(e.id1 - 1) * W]) & mask_;
-            while (slot_[i].id1) i = (i + 1) & mask_;
-            slot_[i] = e;
+        old.swap(slots_);
+        slots_.assign(old.size() * 2, Slot{0, 0});
+        mask_ = slots_.size() - 1;
+        for (const Slot& slot : old) {
+            if (!slot.id_plus_one) continue;
+            size_t i = hash_words(entry_words(slot)) & mask_;
+            while (slots_[i].id_plus_one) i = (i + 1) & mask_;
+            slots_[i] = slot;
         }
     }
-    std::vector<Slot> slot_;
+
+    std::vector<Slot> slots_;
     size_t mask_ = 0, count_ = 0;
-    std::vector<u64> words_;  // full symptom words of entry id at [id * W, (id + 1) * W)
+    std::vector<u64> words_;  // symptom of entry id at [id * num_words, (id + 1) * num_words)
 };
 
 // ------------------------------------------------------------------ leaf table
-constexpr uint16_t NONE = 0xFFFF;  // empty representative slot (hence M <= 65535)
-struct LeafPayload { uint8_t w[2]; uint16_t rep[2][3]; };
+// For every symptom of 1..leaf_depth mechanisms and each observable parity: one smallest
+// set of mechanisms producing it.
+constexpr int MAX_LEAF_DEPTH = 3;
+constexpr int MAX_MECHANISMS = 0xFFFE;  // set members are stored as uint16_t
+constexpr uint8_t NO_SET = 255;         // size meaning "no set with this symptom and parity"
+struct LeafEntry {
+    uint8_t size[2] = {NO_SET, NO_SET};   // per observable parity
+    uint16_t members[2][MAX_LEAF_DEPTH];  // per observable parity; the first `size` are valid
+};
 static SymptomMap leaf_map;
-static std::vector<LeafPayload> leaf;
-static int T = 0;
+static std::vector<LeafEntry> leaf_entries;
+static int leaf_depth = 0;
+
+// Table size limits.  A pair table is built whenever it fits.  A triple table is built only
+// for tiny DEMs: on the D5-D9 circuits a large one costs far more to build than the search
+// it saves.
+constexpr double MAX_PAIR_TABLE_SETS = 8e6;
+constexpr double MAX_TRIPLE_TABLE_SETS = 2e5;
+constexpr double MAX_TABLE_WORDS = 3e7;
+
+// The deepest table within the size limits, given the number of sets of each size.
+static int choose_leaf_depth(double singles, double pairs, double triples) {
+    auto fits = [](double sets, double max_sets) {
+        return sets <= max_sets && sets * num_words <= MAX_TABLE_WORDS;
+    };
+    int depth = 1;
+    if (fits(singles + pairs, MAX_PAIR_TABLE_SETS)) depth = 2;
+    if (fits(singles + pairs + triples, MAX_TRIPLE_TABLE_SETS)) depth = 3;
+#ifdef DEM_MINDIST_LEAF_DEPTH
+    depth = DEM_MINDIST_LEAF_DEPTH;  // test builds only
+#endif
+    return depth;
+}
+
+// Lists the set `members`, whose symptom is `s`, unless a set at most as large is already
+// listed for the same symptom and observable parity.
+static void record_leaf_set(const u64* s, std::initializer_list<int> members) {
+    int parity = 0;
+    for (int m : members) parity ^= observable_bit[m];
+    auto [id, inserted] = leaf_map.insert(s);
+    if (inserted) leaf_entries.push_back(LeafEntry{});
+    LeafEntry& entry = leaf_entries[id];
+    if (entry.size[parity] <= members.size()) return;
+    entry.size[parity] = (uint8_t)members.size();
+    std::copy(members.begin(), members.end(), entry.members[parity]);
+}
 
 static void build_leaf_table() {
-    // T = 2 whenever the pair table fits (<= 8e6 subsets, <= 3e7 stored words).  T = 3 is
-    // used only for tiny DEMs: benchmarks on D5-D9 circuits showed that building a large
-    // triple table costs far more than the search it saves.
-    double c1 = M, c2 = (double)M * (M - 1) / 2, c3 = c2 * (M - 2) / 3;
-    auto ok = [&](double subsets, double cap) { return subsets <= cap && subsets * W <= 3e7; };
-    T = 1;
-    if (ok(c1 + c2, 8e6)) T = 2;
-    if (ok(c1 + c2 + c3, 2e5)) T = 3;
-    double tot = c1 + (T >= 2 ? c2 : 0) + (T >= 3 ? c3 : 0);
-    leaf_map.reset((size_t)std::min(tot, 8e6));
-    leaf.clear();
-    leaf.reserve((size_t)std::min(tot, 8e6));
-    std::vector<u64> s(W);
-    auto put = [&](int w, int o, int a, int b, int c) {
-        auto [id, fresh] = leaf_map.insert(s.data());
-        if (fresh) leaf.push_back(LeafPayload{{255, 255}, {{NONE, NONE, NONE}, {NONE, NONE, NONE}}});
-        LeafPayload& e = leaf[id];
-        if (e.w[o] > w) {
-            e.w[o] = (uint8_t)w;
-            e.rep[o][0] = (uint16_t)a; e.rep[o][1] = (uint16_t)b; e.rep[o][2] = (uint16_t)c;
-        }
-    };
-    for (int a = 0; a < M; a++) {
-        for (int i = 0; i < W; i++) s[i] = sig[(size_t)a * W + i];
-        put(1, obsb[a], a, -1, -1);
-        if (T < 2) continue;
-        for (int b = a + 1; b < M; b++) {
-            for (int i = 0; i < W; i++) s[i] = sig[(size_t)a * W + i] ^ sig[(size_t)b * W + i];
-            put(2, obsb[a] ^ obsb[b], a, b, -1);
-            if (T < 3) continue;
-            for (int c = b + 1; c < M; c++) {
-                for (int i = 0; i < W; i++)
-                    s[i] = sig[(size_t)a * W + i] ^ sig[(size_t)b * W + i] ^ sig[(size_t)c * W + i];
-                put(3, obsb[a] ^ obsb[b] ^ obsb[c], a, b, c);
+    double singles = num_mechanisms;
+    double pairs = (double)num_mechanisms * (num_mechanisms - 1) / 2;
+    double triples = pairs * (num_mechanisms - 2) / 3;
+    leaf_depth = choose_leaf_depth(singles, pairs, triples);
+    double sets = singles + (leaf_depth >= 2 ? pairs : 0) + (leaf_depth >= 3 ? triples : 0);
+    // The cap can bind only in a fixed-depth test build; the tables grow on demand.
+    size_t expected_entries = (size_t)std::min(sets, MAX_PAIR_TABLE_SETS);
+    leaf_map.reset(expected_entries);
+    leaf_entries.clear();
+    leaf_entries.reserve(expected_entries);
+
+    std::vector<u64> s(num_words);  // the symptom of the set being listed
+    for (int a = 0; a < num_mechanisms; a++) {
+        const u64* sa = symptom(a);
+        record_leaf_set(sa, {a});
+        if (leaf_depth < 2) continue;
+        for (int b = a + 1; b < num_mechanisms; b++) {
+            const u64* sb = symptom(b);
+            for (int i = 0; i < num_words; i++) s[i] = sa[i] ^ sb[i];
+            record_leaf_set(s.data(), {a, b});
+            if (leaf_depth < 3) continue;
+            for (int c = b + 1; c < num_mechanisms; c++) {
+                const u64* sc = symptom(c);
+                for (int i = 0; i < num_words; i++) s[i] = sa[i] ^ sb[i] ^ sc[i];
+                record_leaf_set(s.data(), {a, b, c});
             }
         }
     }
 }
 
-// ------------------------------------------------------------------ transposition table
-static SymptomMap memo_map;
-static std::vector<std::array<int8_t, 2>> memo;  // refuted budget per observable parity
+// ------------------------------------------------------------------ refutation table
+// (symptom, observable parity) -> largest budget with which the search already failed there,
+// during the current bound B.
+constexpr int8_t NOTHING_REFUTED = -1;
+constexpr int MAX_SUPPORTED_WEIGHT = 120;  // budgets are stored in int8_t
+constexpr size_t REFUTATION_TABLE_INITIAL_ENTRIES = 1024;
+static SymptomMap refuted_map;
+static std::vector<std::array<int8_t, 2>> refuted_budget;
 
 // ------------------------------------------------------------------ search
-static std::vector<int> chosen;
-static std::vector<char> inset;
-static std::vector<int> found;
-static int m0_global;
+static int root;                         // the observable mechanism the current search started from
+static std::vector<int> partial_set;     // P, in the order the mechanisms were added
+static std::vector<char> in_partial_set; // per mechanism
+static std::vector<int> witness;         // the set reported by the last successful search
 
-static int popc(const u64* s) {
-    int c = 0;
-    for (int i = 0; i < W; i++) c += __builtin_popcountll(s[i]);
-    return c;
+static int least_covered_detector(const std::vector<u64>& s) {
+    int best = -1;
+    size_t best_cover = SIZE_MAX;
+    for (int i = 0; i < num_words; i++) {
+        u64 word = s[i];
+        while (word) {
+            int detector = i * 64 + __builtin_ctzll(word);
+            word &= word - 1;
+            if (covering[detector].size() < best_cover) {
+                best_cover = covering[detector].size();
+                best = detector;
+            }
+        }
+    }
+    return best;
 }
 
-static bool dfs(std::vector<u64>& S, int obs, int left) {
-    int pc = popc(S.data());
-    if (pc == 0) {
-        if (obs == 1) { found = chosen; return true; }
-        return false;  // stabilizer subset: prune (minimality)
-    }
-    if (left == 0) return false;
-    if (pc > left * maxdeg) return false;
-    if (left <= T) {
-        long id = leaf_map.find(S.data());
-        int need = obs ^ 1;
-        if (id >= 0 && leaf[id].w[need] <= left) {
-            found = chosen;
-            for (uint16_t r : leaf[id].rep[need]) if (r != NONE) found.push_back(r);
-            return true;  // re-verified by the caller
+// Steps (1)-(6) of the header.  `s` and `parity` are S(P) and o(P) of the current partial
+// set; `left` is the number of mechanisms that may still be added.  Returns true iff a
+// candidate logical was stored in `witness`.
+static bool search(std::vector<u64>& s, int parity, int left) {
+    int symptom_size = popcount(s.data());
+    if (symptom_size == 0) {
+        if (parity == 1) {
+            witness = partial_set;
+            return true;
         }
         return false;
     }
-    long id = memo_map.find(S.data());
-    if (id >= 0 && memo[id][obs] >= left) return false;
-    // least-covered detector of S
-    int best = -1;
-    size_t bc = SIZE_MAX;
-    for (int i = 0; i < W; i++) {
-        u64 w = S[i];
-        while (w) {
-            int b = __builtin_ctzll(w);
-            w &= w - 1;
-            int dd = i * 64 + b;
-            if (cover[dd].size() < bc) { bc = cover[dd].size(); best = dd; }
-        }
+    if (left == 0) return false;
+    if (symptom_size > left * max_symptom_size) return false;
+    if (left <= leaf_depth) {
+        long id = leaf_map.find(s.data());
+        int needed_parity = parity ^ 1;
+        if (id < 0 || leaf_entries[id].size[needed_parity] > left) return false;
+        const uint16_t* members = leaf_entries[id].members[needed_parity];
+        witness = partial_set;
+        witness.insert(witness.end(), members, members + leaf_entries[id].size[needed_parity]);
+        return true;
     }
-    for (int m : cover[best]) {
-        if (inset[m]) continue;
-        if (obsb[m] && m < m0_global) continue;
-        inset[m] = 1; chosen.push_back(m);
-        for (int i = 0; i < W; i++) S[i] ^= sig[(size_t)m * W + i];
-        bool r = dfs(S, obs ^ obsb[m], left - 1);
-        for (int i = 0; i < W; i++) S[i] ^= sig[(size_t)m * W + i];
-        inset[m] = 0; chosen.pop_back();
-        if (r) return true;
+    long id = refuted_map.find(s.data());
+    if (id >= 0 && refuted_budget[id][parity] >= left) return false;
+
+    for (int m : covering[least_covered_detector(s)]) {
+        if (in_partial_set[m]) continue;
+        if (observable_bit[m] && m < root) continue;
+        in_partial_set[m] = 1;
+        partial_set.push_back(m);
+        const u64* sm = symptom(m);
+        for (int i = 0; i < num_words; i++) s[i] ^= sm[i];
+        bool hit = search(s, parity ^ observable_bit[m], left - 1);
+        for (int i = 0; i < num_words; i++) s[i] ^= sm[i];
+        in_partial_set[m] = 0;
+        partial_set.pop_back();
+        if (hit) return true;
     }
-    auto [mid, fresh] = memo_map.insert(S.data());
-    if (fresh) memo.push_back({-1, -1});
-    memo[mid][obs] = (int8_t)std::max<int>(memo[mid][obs], left);
+    auto [entry, inserted] = refuted_map.insert(s.data());
+    if (inserted) refuted_budget.push_back({NOTHING_REFUTED, NOTHING_REFUTED});
+    refuted_budget[entry][parity] = (int8_t)std::max<int>(refuted_budget[entry][parity], left);
     return false;
+}
+
+// Returns true iff a logical of weight `bound` was stored in `witness`, assuming that no
+// logical of smaller weight exists.
+static bool search_bound(int bound) {
+    refuted_map.reset(REFUTATION_TABLE_INITIAL_ENTRIES);
+    refuted_budget.clear();
+    std::vector<u64> s(num_words);
+    for (root = 0; root < num_mechanisms; root++) {
+        if (!observable_bit[root]) continue;
+        for (int i = 0; i < num_words; i++) s[i] = symptom(root)[i];
+        in_partial_set[root] = 1;
+        partial_set = {root};
+        bool hit = search(s, 1, bound - 1);
+        in_partial_set[root] = 0;
+        if (hit) return true;
+    }
+    return false;
+}
+
+// Returns true iff `set` (sorted) consists of `weight` distinct mechanisms with S = 0 and o = 1.
+static bool is_logical_of_weight(const std::vector<int>& set, int weight) {
+    bool distinct = std::adjacent_find(set.begin(), set.end()) == set.end();
+    std::vector<u64> s(num_words, 0);
+    int parity = 0;
+    for (int m : set) {
+        for (int i = 0; i < num_words; i++) s[i] ^= symptom(m)[i];
+        parity ^= observable_bit[m];
+    }
+    return distinct && parity == 1 && (int)set.size() == weight && popcount(s.data()) == 0;
+}
+
+// ------------------------------------------------------------------ input and output
+constexpr int EXIT_BAD_INPUT = 2, EXIT_VERIFICATION_FAILED = 3;
+
+static int bad_input(const char* message) {
+    std::cerr << message << "\n";
+    return EXIT_BAD_INPUT;
+}
+
+// Reads the DEM from stdin.  Returns 0, or EXIT_BAD_INPUT after printing the reason.
+static int read_dem() {
+    if (!(std::cin >> num_detectors >> num_mechanisms >> max_weight)) return EXIT_BAD_INPUT;
+    if (num_detectors < 0 || num_mechanisms < 0) return bad_input("negative size");
+    if (max_weight > MAX_SUPPORTED_WEIGHT) return bad_input("max_weight too large");
+    num_words = std::max(1, (num_detectors + 63) / 64);
+    symptom_words.assign((size_t)num_mechanisms * num_words, 0);
+    observable_bit.assign(num_mechanisms, 0);
+    covering.assign(std::max(num_detectors, 1), {});
+    for (int m = 0; m < num_mechanisms; m++) {
+        int observable, symptom_length;
+        if (!(std::cin >> observable >> symptom_length)) return bad_input("truncated input");
+        observable_bit[m] = observable & 1;
+        u64* sm = &symptom_words[(size_t)m * num_words];
+        for (int j = 0; j < symptom_length; j++) {
+            int detector;
+            if (!(std::cin >> detector)) return bad_input("truncated input");
+            if (detector < 0 || detector >= num_detectors) return bad_input("detector index out of range");
+            sm[detector / 64] ^= (1ULL << (detector % 64));
+        }
+        max_symptom_size = std::max(max_symptom_size, popcount(sm));
+        for (int detector = 0; detector < num_detectors; detector++)
+            if (sm[detector / 64] >> (detector % 64) & 1) covering[detector].push_back(m);
+    }
+    if (num_mechanisms > MAX_MECHANISMS) return bad_input("too many mechanisms");
+    return 0;
 }
 
 int main() {
     std::ios::sync_with_stdio(false);
-    if (!(std::cin >> ND >> M >> MAXW)) return 2;
-    if (MAXW > 120) { std::cerr << "max_weight too large\n"; return 2; }
-    W = std::max(1, (ND + 63) / 64);
-    sig.assign((size_t)M * W, 0);
-    obsb.assign(M, 0);
-    cover.assign(std::max(ND, 1), {});
-    for (int m = 0; m < M; m++) {
-        int o, k;
-        std::cin >> o >> k;
-        obsb[m] = o & 1;
-        for (int j = 0; j < k; j++) {
-            int dd;
-            std::cin >> dd;
-            if (dd < 0 || dd >= ND) { std::cerr << "detector index out of range\n"; return 2; }
-            sig[(size_t)m * W + dd / 64] ^= (1ULL << (dd % 64));
-        }
-        maxdeg = std::max(maxdeg, popc(&sig[(size_t)m * W]));
-        for (int dd = 0; dd < ND; dd++)
-            if (sig[(size_t)m * W + dd / 64] >> (dd % 64) & 1) cover[dd].push_back(m);
-    }
-    if (!std::cin) { std::cerr << "truncated input\n"; return 2; }
-    if (M >= NONE) { std::cerr << "too many mechanisms\n"; return 2; }
+    if (int status = read_dem()) return status;
     build_leaf_table();
-    inset.assign(M, 0);
-    std::vector<u64> S(W);
-    for (int B = 1; B <= MAXW; B++) {
-        memo_map.reset(1024);
-        memo.clear();
-        for (int m0 = 0; m0 < M; m0++) {
-            if (!obsb[m0]) continue;
-            m0_global = m0;
-            for (int i = 0; i < W; i++) S[i] = sig[(size_t)m0 * W + i];
-            inset[m0] = 1; chosen = {m0};
-            bool r = dfs(S, 1, B - 1);
-            inset[m0] = 0;
-            if (r) {
-                std::vector<u64> x(W, 0);
-                int o = 0;
-                std::sort(found.begin(), found.end());
-                bool distinct = std::adjacent_find(found.begin(), found.end()) == found.end();
-                for (int f : found) { for (int i = 0; i < W; i++) x[i] ^= sig[(size_t)f * W + i]; o ^= obsb[f]; }
-                bool ok = distinct && o == 1 && (int)found.size() == B;
-                for (int i = 0; i < W; i++) ok = ok && x[i] == 0;
-                if (!ok) { std::cerr << "internal verification failed\n"; return 3; }
-                std::cout << "distance " << B << "\nwitness";
-                for (int f : found) std::cout << " " << f;
-                std::cout << "\n";
-                return 0;
-            }
+    in_partial_set.assign(num_mechanisms, 0);
+    for (int bound = 1; bound <= max_weight; bound++) {
+        if (!search_bound(bound)) continue;
+        std::sort(witness.begin(), witness.end());
+        if (!is_logical_of_weight(witness, bound)) {
+            std::cerr << "internal verification failed\n";
+            return EXIT_VERIFICATION_FAILED;
         }
+        std::cout << "distance " << bound << "\nwitness";
+        for (int m : witness) std::cout << " " << m;
+        std::cout << "\n";
+        return 0;
     }
     std::cout << "none\n";
     return 0;

@@ -1,133 +1,178 @@
-"""Re-validate the exact C++ DEM search against two independent exact solvers.
+"""Validate the exact C++ DEM search against two independent reference solvers.
 
-* D5: ``exact_distance`` (dem_mindist.cpp) vs ``stim_search`` (stim's exhaustive
-  undetectable-logical search with every pruning limit disabled) on random schedules
-  over the 954 x 8! space and on D5-valid schedules, for Exp A in both bases and Exp B
-  (R=2).  The combined two-observable depolarizing circuit is checked per observable
-  against the MILP instead (stim_search needs ~16 GB and ~1 min per such circuit).
-* D7: ``exact_distance`` vs the HiGHS parity MILP (``milp_distance``) on a few
-  D7-valid and random schedules, X and Z sector.
+* D5: ``exact_distance`` (dem_mindist.cpp) against ``stim_search`` (Stim's own search
+  with every truncation disabled) on random schedules over the 954 x 8! space and on
+  D5-valid schedules, for experiments A, AX and B2.  The combined two-observable
+  depolarizing circuit ("Both") is compared per observable with the MILP instead: an
+  untruncated ``stim_search`` needs about 16 GB and a minute per such circuit.
+* D7: ``exact_distance`` against the HiGHS parity MILP (``milp_distance``) on D7-valid
+  and random schedules, for experiments A and AX.
 
-Usage: python -m twoflag_stim.solver_check [--n5 300] [--n5valid 100] [--n7 4]
+Usage: python -m twoflag_stim.solver_check [--n5 300] [--n5valid 100] [--n7 6] [--threads N]
 Writes results/solver_validation.json.
 """
 from __future__ import annotations
 
 import argparse
 import json
-import multiprocessing as mp
 import random
 import time
 from collections import Counter
+from typing import NamedTuple
 
-from .campaign import RESULTS, load_valid, random_schedules
-from .circuits import experiment_a, experiment_b, experiment_both
+import stim
+
+from .campaign import EXPERIMENTS, RESULTS_DIR, default_threads, run_parallel
 from .distance import exact_distance, milp_distance, stim_search
 from .placements import pi_from_string, placement_by_id
+from .schedule_sets import load_valid, random_schedules
+
+D5_EXPERIMENTS = ("A", "AX", "B2")   # compared with stim_search
+D7_EXPERIMENTS = ("A", "AX")         # compared with the MILP
+MILP_TIME_LIMIT = 600.0              # seconds per D7 circuit
+CONSOLE_CHARS = 3000                 # the printed summary is cut to this length
 
 
-def _circuits(d, pi, pl):
-    return {"A": experiment_a(d, pi, pl), "AX": experiment_a(d, pi, pl, basis="X"),
-            "B2": experiment_b(d, pi, pl, R=2), "Both": experiment_both(d, pi, pl)}
+class Case(NamedTuple):
+    """One schedule to check."""
+    d: int                   # 5: stim_search comparison (check_d5); 7: MILP comparison (check_d7)
+    placement_id: int
+    pi: str
+    group: str               # the set the schedule was drawn from: "random", "d5valid" or "d7valid"
+    with_both: bool = False  # D5 only: also compare the combined circuit with the MILP
 
 
-def check_d5(task) -> dict:
-    """A, AX, B2 against stim_search; the combined circuit per observable against the
-    MILP (stim_search needs ~16 GB and ~1 min per combined D5 circuit)."""
-    pid, pi_s, tag, with_both = task
-    pi, pl = pi_from_string(pi_s), placement_by_id(pid)
-    rec = {"pid": pid, "pi": pi_s, "tag": tag}
-    for name, c in _circuits(5, pi, pl).items():
-        if name == "Both":
-            if with_both:
-                rec["Both_milp"] = [(exact_distance(c, 4, want_witness=False, observable=k).distance,
-                                     min(5, milp_distance(c, want_witness=False, observable=k).distance))
-                                    for k in range(2)]
-            continue
-        rec[name] = (exact_distance(c, 4, want_witness=False).distance, stim_search(c).distance)
-    return rec
+class Pair(NamedTuple):
+    """The two distances found for one circuit (written to JSON as a two-element list)."""
+    exact: int               # dem_mindist
+    reference: int | None    # stim_search or the MILP; None: the MILP did not finish
+
+    @property
+    def mismatch(self) -> bool:
+        return self.reference is not None and self.exact != self.reference
 
 
-def check_d7(task) -> dict:
-    """A and AX against the MILP."""
-    pid, pi_s, tag = task
-    pi, pl = pi_from_string(pi_s), placement_by_id(pid)
-    rec = {"pid": pid, "pi": pi_s, "tag": tag}
-    for name in ("A", "AX"):
-        c = _circuits(7, pi, pl)[name]
-        t = time.time()
-        ex = exact_distance(c, 6, want_witness=False).distance
-        t_ex = time.time() - t
+def _new_record(case: Case) -> dict:
+    return {"pid": case.placement_id, "pi": case.pi, "tag": case.group}
+
+
+def check_d5(case: Case) -> dict:
+    """The Pair of every D5 experiment of one schedule (reference: stim_search) and, if
+    requested, of each observable of the combined circuit (reference: the MILP, under
+    "Both_milp").  Distances are capped at 5."""
+    d = 5
+    pi, placement = pi_from_string(case.pi), placement_by_id(case.placement_id)
+    record = _new_record(case)
+    for name in D5_EXPERIMENTS:
+        circuit = EXPERIMENTS[name](d, pi, placement)
+        record[name] = Pair(exact_distance(circuit, d - 1, want_witness=False).distance,
+                            stim_search(circuit).distance)
+    if case.with_both:
+        circuit = EXPERIMENTS["Both"](d, pi, placement)
+        record["Both_milp"] = [
+            Pair(exact_distance(circuit, d - 1, want_witness=False, observable=k).distance,
+                 min(d, milp_distance(circuit, want_witness=False, observable=k).distance))
+            for k in range(circuit.num_observables)]
+    return record
+
+
+def check_d7(case: Case) -> dict:
+    """The Pair of every D7 experiment of one schedule (reference: the MILP), capped at 7,
+    and under "t_<experiment>" the seconds the two solvers took.  The reference is None if
+    HiGHS did not prove optimality within the time limit."""
+    d = 7
+    pi, placement = pi_from_string(case.pi), placement_by_id(case.placement_id)
+    record = _new_record(case)
+    for name in D7_EXPERIMENTS:
+        circuit = EXPERIMENTS[name](d, pi, placement)
+        start = time.time()
+        exact = exact_distance(circuit, d - 1, want_witness=False).distance
+        exact_seconds = time.time() - start
         try:
-            m = milp_distance(c, time_limit=600, want_witness=False)
-        except RuntimeError:  # MILP not proven optimal within the time limit
-            rec[name] = (ex, None)
+            reference = milp_distance(circuit, time_limit=MILP_TIME_LIMIT, want_witness=False)
+        except RuntimeError:
+            record[name] = Pair(exact, None)
             continue
-        rec[name] = (ex, min(m.distance, 7))
-        rec[f"t_{name}"] = (round(t_ex, 3), round(m.seconds, 1))
-    return rec
+        record[name] = Pair(exact, min(reference.distance, d))
+        record[f"t_{name}"] = (round(exact_seconds, 3), round(reference.seconds, 1))
+    return record
 
 
-def _dispatch(task):
-    kind, payload = task
-    return kind, (check_d5 if kind == "d5" else check_d7)(payload)
+def check(case: Case) -> tuple[int, dict]:
+    """(d, record) of one case; the pool returns records in completion order."""
+    return case.d, (check_d5 if case.d == 5 else check_d7)(case)
+
+
+def sample_cases(n5: int, n5valid: int, n7: int, nboth: int, seed: int) -> tuple[list[Case], list[Case]]:
+    """D5 cases (random, then D5-valid) and D7 cases (D7-valid, then random).  The
+    combined circuit is checked on the first ``nboth`` / 2 cases of each D5 group."""
+    rng = random.Random(seed)
+    half_both = nboth // 2
+    d5 = [Case(5, placement, pi, "random", with_both=k < half_both)
+          for k, (placement, _, pi) in enumerate(random_schedules(n5, seed))]
+    d5 += [Case(5, placement, pi, "d5valid", with_both=k < nboth - half_both)
+           for k, (placement, _, pi) in enumerate(rng.sample(load_valid(5), n5valid))]
+    half7 = n7 // 2
+    d7 = [Case(7, placement, pi, "d7valid") for placement, _, pi in rng.sample(load_valid(7), half7)]
+    d7 += [Case(7, placement, pi, "random") for placement, _, pi in random_schedules(n7 - half7, seed + 1)]
+    return d5, d7
+
+
+def _exact_histogram(pairs: list[Pair]) -> dict[str, int]:
+    return {str(distance): count for distance, count in sorted(Counter(pair.exact for pair in pairs).items())}
+
+
+def summarize(records5: list[dict], records7: list[dict]) -> dict:
+    """Mismatch counts and distance histograms per experiment."""
+    summary = {"d5": {}, "d7": {}}
+    for name in D5_EXPERIMENTS:
+        pairs = [record[name] for record in records5]
+        summary["d5"][name] = {
+            "n": len(pairs),
+            "n_mismatch": sum(pair.mismatch for pair in pairs),
+            "hist": _exact_histogram(pairs),
+            "mismatches": [record for record in records5 if record[name].mismatch][:20]}
+    both = [pair for record in records5 for pair in record.get("Both_milp", [])]
+    summary["d5"]["Both_vs_milp_per_observable"] = {
+        "n_circuits": sum("Both_milp" in record for record in records5),
+        "n_mismatch": sum(pair.mismatch for pair in both),
+        "hist": _exact_histogram(both)}
+    for name in D7_EXPERIMENTS:
+        pairs = [record[name] for record in records7]
+        summary["d7"][name] = {
+            "n": len(pairs),
+            "n_unsolved_milp": sum(pair.reference is None for pair in pairs),
+            "n_mismatch": sum(pair.mismatch for pair in pairs)}
+    summary["d7"]["records"] = records7
+    return summary
+
+
+def parse_args(argv=None) -> argparse.Namespace:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--n5", type=int, default=300, help="random D5 schedules")
+    ap.add_argument("--n5valid", type=int, default=100, help="D5-valid schedules")
+    ap.add_argument("--n7", type=int, default=6, help="D7 schedules (half D7-valid, half random)")
+    ap.add_argument("--nboth", type=int, default=100, help="D5 cases also checked on 'Both'")
+    ap.add_argument("--seed", type=int, default=7)
+    ap.add_argument("--threads", "--procs", dest="threads", type=int, default=default_threads(),
+                    help="worker processes (--procs is an alias)")
+    ap.add_argument("--deadline", type=float, default=1500.0, help="wall-clock limit (s)")
+    return ap.parse_args(argv)
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--n5", type=int, default=300)
-    ap.add_argument("--n5valid", type=int, default=100)
-    ap.add_argument("--n7", type=int, default=6)
-    ap.add_argument("--nboth", type=int, default=100, help="D5 cases also checked on 'Both'")
-    ap.add_argument("--seed", type=int, default=7)
-    ap.add_argument("--procs", type=int, default=17)
-    ap.add_argument("--deadline", type=float, default=1500.0)
-    a = ap.parse_args(argv)
-    rng = random.Random(a.seed)
-    hb = a.nboth // 2
-    d5 = [(p, pi, "random", k < hb) for k, (p, _, pi) in enumerate(random_schedules(a.n5, a.seed))]
-    d5 += [(p, pi, "d5valid", k < a.nboth - hb)
-           for k, (p, _, pi) in enumerate(rng.sample(load_valid(5), a.n5valid))]
-    h7 = a.n7 // 2
-    d7 = [(p, pi, "d7valid") for p, _, pi in rng.sample(load_valid(7), h7)]
-    d7 += [(p, pi, "random") for p, _, pi in random_schedules(a.n7 - h7, a.seed + 1)]
-    t0 = time.time()
-    tasks = [("d7", t) for t in d7] + [("d5", t) for t in d5]
-    ctx = mp.get_context("spawn")
-    pool = ctx.Pool(a.procs)
-    recs5, recs7, complete = [], [], True
-    try:
-        it = pool.imap_unordered(_dispatch, tasks, chunksize=1)
-        for _ in tasks:
-            remaining = a.deadline - (time.time() - t0)
-            try:
-                kind, rec = it.next(timeout=max(0.01, remaining))
-            except mp.TimeoutError:
-                complete = False
-                break
-            (recs5 if kind == "d5" else recs7).append(rec)
-    finally:
-        pool.terminate()
-        pool.join()
-    out = {"wall_seconds": round(time.time() - t0, 1), "complete": complete, "d5": {}, "d7": {}}
-    for name in ("A", "AX", "B2"):
-        pairs = [r[name] for r in recs5 if name in r]
-        out["d5"][name] = {"n": len(pairs), "n_mismatch": sum(x != y for x, y in pairs),
-                           "hist": {str(k): v for k, v in sorted(Counter(x for x, _ in pairs).items())},
-                           "mismatches": [r for r in recs5 if name in r and r[name][0] != r[name][1]][:20]}
-    both = [pr for r in recs5 for pr in r.get("Both_milp", [])]
-    out["d5"]["Both_vs_milp_per_observable"] = {
-        "n_circuits": sum("Both_milp" in r for r in recs5), "n_mismatch": sum(x != y for x, y in both),
-        "hist": {str(k): v for k, v in sorted(Counter(x for x, _ in both).items())}}
-    for name in ("A", "AX"):
-        out["d7"][name] = {"n": len(recs7), "n_unsolved_milp": sum(r[name][1] is None for r in recs7),
-                           "n_mismatch": sum(r[name][1] is not None and r[name][0] != r[name][1]
-                                             for r in recs7)}
-    out["d7"]["records"] = recs7
-    RESULTS.mkdir(exist_ok=True)
-    (RESULTS / "solver_validation.json").write_text(json.dumps(out, indent=1) + "\n")
-    print(json.dumps({k: v for k, v in out["d5"].items()}, default=str)[:2000])
-    print(json.dumps(out["d7"], default=str)[:3000])
+    args = parse_args(argv)
+    d5_cases, d7_cases = sample_cases(args.n5, args.n5valid, args.n7, args.nboth, args.seed)
+    start = time.time()
+    results, complete = run_parallel(check, d7_cases + d5_cases, args.threads, args.deadline)
+    summary = {"wall_seconds": round(time.time() - start, 1), "complete": complete,
+               **summarize([record for d, record in results if d == 5],
+                           [record for d, record in results if d == 7]),
+               "stim_version": stim.__version__}
+    RESULTS_DIR.mkdir(exist_ok=True)
+    (RESULTS_DIR / "solver_validation.json").write_text(json.dumps(summary, indent=1) + "\n")
+    print(json.dumps(summary["d5"], default=str)[:CONSOLE_CHARS])
+    print(json.dumps(summary["d7"], default=str)[:CONSOLE_CHARS])
     return 0
 
 
