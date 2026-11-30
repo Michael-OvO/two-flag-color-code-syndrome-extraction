@@ -94,7 +94,7 @@ static constexpr u32 LOGICAL_KEY = 1;
 // ------------------------------------------------------------------ utilities
 enum ExitCode { EXIT_BAD_INPUT = 2, EXIT_INTERNAL_ERROR = 3 };
 
-[[noreturn]] __attribute__((format(printf, 2, 3)))
+__attribute__((noreturn, format(printf, 2, 3)))
 static void die(ExitCode code, const char* format, ...) {
     va_list args;
     va_start(args, format);
@@ -611,8 +611,8 @@ struct SearchScratch {
 
     std::vector<std::vector<BlockMove>> moves;  // per weight-8 check
     std::vector<u8> cost;                       // per state: cheapest cost so far; UNREACHED between calls
-    std::vector<u32> reached;                   // the states with cost != UNREACHED
-    std::vector<ReachedState> snapshot;
+    std::vector<u32> reached;                   // the states with cost != UNREACHED, in the order they were reached
+    std::vector<ReachedState> snapshot;         // the reached states as they were before the current check
     // Only when a search records patterns (node_of takes 4 bytes per key, so it is allocated on first use).
     bool recording = false;
     std::vector<Node> nodes;
@@ -1068,12 +1068,12 @@ static int run_schedules(const Options& opt) {
         permute_table(base[id], schedules[i].pi, tables[i]);
     }
     const TableClasses classes = group_equal_tables(tables);
+    std::vector<SearchScratch> scratch(opt.threads, SearchScratch(fp));
     const double time_model = watch.lap();
 
     // With --verdict-only the weight of an invalid schedule is only an upper bound below d.
     const SearchMode mode = opt.verdict_only ? SearchMode::First : SearchMode::Minimum;
     std::vector<int> class_weight(classes.size());
-    std::vector<SearchScratch> scratch(opt.threads, SearchScratch(fp));
     parallel_for(classes.size(), opt.threads, [&](int c, int thread) {
         class_weight[c] = search_bad_set(fp, tables[classes.representative[c]], scratch[thread], mode);
     });
