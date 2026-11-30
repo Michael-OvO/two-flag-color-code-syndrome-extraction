@@ -1,0 +1,31 @@
+name: tests
+
+on:
+  push:
+    branches: [main, two-flag-proof]
+  pull_request:
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      CXX: clang++
+      TWOFLAG_THREADS: "4"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.11"
+      - name: Install the package and test dependencies
+        run: |
+          uv venv .venv
+          uv pip install --python .venv/bin/python -e ".[test]"
+      - name: Compiler
+        run: clang++ --version
+      - name: Checker self-test
+        run: |
+          clang++ -std=c++20 -O3 -pthread -o /tmp/certcheck certify/certcheck.cpp
+          /tmp/certcheck --self-test
+      - name: Test suite
+        run: .venv/bin/python -m pytest -q -p no:cacheprovider
