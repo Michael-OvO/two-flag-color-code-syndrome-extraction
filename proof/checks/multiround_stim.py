@@ -29,98 +29,126 @@ CNOT step.
 D3 and D5 (valid and invalid schedules), R = 1, 2."""
 from common import (Code, Report, canonical_placements, kappa, load_valid, min_bad_weight, mu_table,
                     random_schedules, rng)
-from stimlib import crossing_ok, dem_keys, is_deterministic, memory_circuit, min_weight
+from stimlib import crossing_ok, dem_keys, is_deterministic, memory_circuit, min_weight, round_layout
 
-SUB = ("XZ", "ZX")
+SEED = 83
+ROUNDS = (1, 2)
+SUB_ROUND_ORDERS = ("XZ", "ZX")
+N_ROWS = {3: 3, 5: 8}
+# The 'pair' interleavings run a Z-check gadget inside the X-check gadget of this row: the largest check of
+# the code (the weight-8 check of D5, a weight-4 check of D3), which has this many CNOTs (flags included).
+HOST_ROW = {3: 2, 5: 7}
+HOST_CNOTS = {3: 6, 5: 12}
+N_RANDOM_INTERLEAVINGS = 6                  # per schedule and number of rounds, in (a)
+N_VALID_PAIRS = 2                           # 'pair' interleavings added to the variants of (b)
+N_SCHEDULES_A = 3
+N_VALID_SCHEDULES = 3
+INVALID_SCHEDULES_WANTED = {2: 2, 3: 2, 4: 2}       # {w*: number of D5 schedules} for (b), (c)
+N_CANDIDATES = 400                          # random schedules searched for the invalid ones
 
 
-def dcirc(c, d):
-    return min(min_weight(dem_keys(c), d - 1), d)
+def check_determinism(report: Report, gen) -> None:
+    """(a)"""
+    agreements = total = nondeterministic = 0
+
+    def compare(d, pi, seq, rounds, **interleaving):
+        nonlocal agreements, total, nondeterministic
+        circuit, layouts = memory_circuit(d, pi, seq, rounds, p=0, **interleaving)
+        deterministic = is_deterministic(circuit)
+        agreements += crossing_ok(*layouts[0]) == deterministic
+        nondeterministic += not deterministic
+        total += 1
+
+    cases = [(None, None, 3)] + [(pi, seq, 5) for pi, seq in random_schedules(N_SCHEDULES_A, gen)]
+    for pi, seq, d in cases:
+        for rounds in ROUNDS:
+            for guest_row in range(N_ROWS[d]):
+                for cut in range(HOST_CNOTS[d] + 1):
+                    compare(d, pi, seq, rounds, order="pair", pair=(HOST_ROW[d], guest_row, cut))
+            for seed in range(N_RANDOM_INTERLEAVINGS):
+                compare(d, pi, seq, rounds, order="random", seed=seed)
+    report.check("noiseless detectors deterministic <=> crossing condition (CNOT-level interleavings)",
+                 agreements == total,
+                 f"{total} circuits (D3, D5; R = 1, 2), {nondeterministic} nondeterministic, "
+                 f"{total - agreements} disagreements")
 
 
-def main() -> int:
-    rep = Report("multiround_stim")
-    g = rng(83)
-    P = canonical_placements()
+def distance_cases(gen) -> list[tuple]:
+    """(pi, seq, d, w*) for (b), (c): D3, listed D5-valid schedules, and random
+    D5 schedules with the wanted values of w*."""
+    placements = canonical_placements()
     code = Code(5)
     mu = mu_table(5, 5)
-    # ---------------------------------------------------------------- (a)
-    agree = total = n_nondet = 0
-    cases_a = [(None, None, 3)] + [(pi, s, 5) for pi, s in random_schedules(3, g)]
-    for pi, s, d in cases_a:
-        n, rows = (7, 3) if d == 3 else (17, 8)
-        block = 2 if d == 3 else 7          # the X-check gadget that hosts the inserted Z-check gadget
-        m = 6 if d == 3 else 12
-        for R in (1, 2):
-            for kz in range(rows):
-                for cut in range(m + 1):
-                    c, specs = memory_circuit(d, pi, s, R, order="pair", pair=(block, kz, cut), p=0)
-                    spec, sc = specs[0]
-                    pred, det = crossing_ok(spec, sc), is_deterministic(c)
-                    agree += pred == det
-                    n_nondet += not det
-                    total += 1
-            for seed in range(6):
-                c, specs = memory_circuit(d, pi, s, R, order="random", seed=seed, p=0)
-                spec, sc = specs[0]
-                pred, det = crossing_ok(spec, sc), is_deterministic(c)
-                agree += pred == det
-                n_nondet += not det
-                total += 1
-    rep.check("noiseless detectors deterministic <=> crossing condition (CNOT-level interleavings)", agree == total,
-              f"{total} circuits (D3, D5; R = 1, 2), {n_nondet} nondeterministic, {total - agree} disagreements")
-    # ---------------------------------------------------------- (b), (c)
     cases = [(None, None, 3, 3)]
     valid = load_valid(5)
     if valid:
-        for i in g.choice(len(valid), 3, replace=False):
-            pid, pi = valid[int(i)]
-            cases.append((pi, P[pid], 5, 5))
-    want = {2: 2, 3: 2, 4: 2}
-    for pi, s in random_schedules(400, g):
-        w = min_bad_weight(code, kappa(pi, s, cap=5), 5, True, mu)
-        if want.get(w, 0) > 0:
-            want[w] -= 1
-            cases.append((pi, s, 5, w))
-        if not any(want.values()):
+        for i in gen.choice(len(valid), N_VALID_SCHEDULES, replace=False):
+            placement_id, pi = valid[int(i)]
+            cases.append((pi, placements[placement_id], 5, 5))
+    wanted = dict(INVALID_SCHEDULES_WANTED)
+    for pi, seq in random_schedules(N_CANDIDATES, gen):
+        w = min_bad_weight(code, kappa(pi, seq, cap=5), 5, True, mu)
+        if wanted.get(w, 0) > 0:
+            wanted[w] -= 1
+            cases.append((pi, seq, 5, w))
+        if not any(wanted.values()):
             break
-    low_fail = eq_fail_sub = 0
-    eq_other = n_other = n_sub = n_low = 0
-    hist = {}
-    for ci, (pi, s, d, w) in enumerate(cases):
-        hist[w] = hist.get(w, 0) + 1
-        m = 6 if d == 3 else 12
-        block = 2 if d == 3 else 7
-        for R in (1, 2):
+    return cases
+
+
+def valid_pair_interleavings(d, pi, seq) -> list[tuple]:
+    """The first N_VALID_PAIRS 'pair' interleavings (guest row >= 1, cut strictly
+    inside the host gadget) that satisfy the crossing condition."""
+    pairs = []
+    for guest_row in range(1, N_ROWS[d]):
+        for cut in range(1, HOST_CNOTS[d]):
+            pair = (HOST_ROW[d], guest_row, cut)
+            if crossing_ok(*round_layout(d, pi, seq, "pair", pair=pair)):
+                pairs.append(pair)
+                if len(pairs) == N_VALID_PAIRS:
+                    return pairs
+    return pairs
+
+
+def check_distance(report: Report, gen) -> None:
+    """(b), (c)"""
+    below_w = sub_round_unequal = 0
+    n_circuits = n_sub_round = n_other = other_equal = 0
+    histogram = {}
+    for case, (pi, seq, d, w) in enumerate(distance_cases(gen)):
+        histogram[w] = histogram.get(w, 0) + 1
+        for rounds in ROUNDS:
             variants = [("XZ", {}), ("ZX", {}), ("XZ", dict(zrev=True)), ("ZX", dict(z_flags=False)),
-                        ("alt", {}), ("perm", dict(seed=ci + 10 * R))]
-            # two CNOT-level interleavings that satisfy the crossing condition
-            found = 0
-            for kz in range(1, 8 if d == 5 else 3):
-                for cut in range(1, m):
-                    c0, specs = memory_circuit(d, pi, s, R, order="pair", pair=(block, kz, cut), p=0)
-                    if crossing_ok(*specs[0]) and found < 2:
-                        variants.append(("pair", dict(pair=(block, kz, cut))))
-                        found += 1
-            for vi, (order, kw) in enumerate(variants):
-                c, specs = memory_circuit(d, pi, s, R, order=order, idle=(vi == 1 and ci % 2 == 0), **kw)
-                assert crossing_ok(*specs[0])
-                D = dcirc(c, d)
-                n_low += 1
-                low_fail += D < w
-                if order in SUB:
-                    n_sub += 1
-                    eq_fail_sub += D != w
+                        ("alt", {}), ("perm", dict(seed=case + 10 * rounds))]
+            variants += [("pair", dict(pair=pair)) for pair in valid_pair_interleavings(d, pi, seq)]
+            for variant, (order, options) in enumerate(variants):
+                idle = variant == 1 and case % 2 == 0
+                circuit, layouts = memory_circuit(d, pi, seq, rounds, order=order, idle=idle, **options)
+                assert crossing_ok(*layouts[0])
+                d_circ = min(min_weight(dem_keys(circuit), d - 1), d)
+                n_circuits += 1
+                below_w += d_circ < w
+                if order in SUB_ROUND_ORDERS:
+                    n_sub_round += 1
+                    sub_round_unequal += d_circ != w
                 else:
                     n_other += 1
-                    eq_other += D == w
-    rep.note("schedules by w*", dict(sorted(hist.items())))
-    rep.check("T6(a): d_circ >= w*(S) for every tested interleaving satisfying the crossing condition", low_fail == 0,
-              f"{n_low} circuits, {low_fail} failures")
-    rep.check("T6(b),(c): d_circ = w*(S) under sub-rounds (also reversed / flagless Z-check gadgets, idle noise)",
-              eq_fail_sub == 0, f"{n_sub} circuits, {eq_fail_sub} failures")
-    rep.note("equality d_circ = w* for whole-gadget orders and valid CNOT-level interleavings", f"{eq_other} of {n_other}")
-    return rep.finish()
+                    other_equal += d_circ == w
+    report.note("schedules by w*", dict(sorted(histogram.items())))
+    report.check("T6(a): d_circ >= w*(S) for every tested interleaving satisfying the crossing condition",
+                 below_w == 0, f"{n_circuits} circuits, {below_w} failures")
+    report.check("T6(b),(c): d_circ = w*(S) under sub-rounds (also reversed / flagless Z-check gadgets, idle noise)",
+                 sub_round_unequal == 0, f"{n_sub_round} circuits, {sub_round_unequal} failures")
+    report.note("equality d_circ = w* for whole-gadget orders and valid CNOT-level interleavings",
+                f"{other_equal} of {n_other}")
+
+
+def main() -> int:
+    report = Report("multiround_stim")
+    gen = rng(SEED)
+    check_determinism(report, gen)
+    check_distance(report, gen)
+    return report.finish()
 
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
-"""Theorem T8 (boundary-kernel structure of kappa).
+"""Theorem T8 (boundary-kernel formula) and Corollary (toll decomposition).
 
 Write T = pi^{-1} E for the time pattern of a local pattern E.
 (a) bare gadget: kappa_bare(E) = q_pi(E) := |boundary(T)| = #{g : T_g != T_(g-1)},
@@ -14,80 +14,94 @@ Write T = pi^{-1} E for the time pattern of a local pattern E.
     distribution of max_E tau_S is reported."""
 import numpy as np
 
-from common import IDENTITY, Report, base_kappa, canonical_placements, events, gf2_rank, kappa_direct, rng, suffix_columns, time_index
+from common import (IDENTITY, Report, base_kappa, canonical_placements, events, gf2_rank, kappa_direct, rng,
+                    suffix_columns, time_index)
+
+SEED = 73
+BARE = "D" * 8
+N_RANDOM_ORDERS = 20
+N_SUBSETS_PER_PLACEMENT = 8
+N_EVENTS = 12
 
 
-def boundary_bits(c):
-    """Number of transitions in a 0/1 array (last axis), with a leading 0."""
-    prev = np.concatenate([np.zeros(c.shape[:-1] + (1,), dtype=c.dtype), c[..., :-1]], axis=-1)
-    return (c != prev).sum(axis=-1)
+def boundary_size(c: np.ndarray) -> np.ndarray:
+    """|boundary(c)| along the last axis: the number of positions i with c_i != c_(i-1), c_(-1) = 0."""
+    previous = np.concatenate([np.zeros(c.shape[:-1] + (1,), dtype=c.dtype), c[..., :-1]], axis=-1)
+    return (c != previous).sum(axis=-1)
 
 
-def kernel_formula(seq):
-    dpos = [i for i, ch in enumerate(seq) if ch == "D"]
-    fpos = [i for i, ch in enumerate(seq) if ch == "1"] + [i for i, ch in enumerate(seq) if ch == "2"]
+def kernel_formula(seq: str) -> np.ndarray:
+    """The right-hand side of (c) for every time pattern T (pi = id)."""
+    data_positions = [i for i, ch in enumerate(seq) if ch == "D"]
+    flag_positions = [i for i, ch in enumerate(seq) if ch == "1"] + [i for i, ch in enumerate(seq) if ch == "2"]
     T = np.arange(256)
     z = np.arange(16)
-    c = np.zeros((256, 16, len(seq)), dtype=np.int8)
-    for g, p in enumerate(dpos):
-        c[:, :, p] = ((T >> g) & 1)[:, None]
-    for j, p in enumerate(fpos):
-        c[:, :, p] = ((z >> j) & 1)[None, :]
-    cost = boundary_bits(c) + (c[:, :, fpos[0]] != c[:, :, fpos[1]]) + (c[:, :, fpos[2]] != c[:, :, fpos[3]])
-    return cost.min(axis=1)
+    c = np.zeros((256, 16, len(seq)), dtype=np.int8)            # c[T, z, position]
+    for g, position in enumerate(data_positions):
+        c[:, :, position] = ((T >> g) & 1)[:, None]
+    for j, position in enumerate(flag_positions):
+        c[:, :, position] = ((z >> j) & 1)[None, :]
+    flag1_raised = c[:, :, flag_positions[0]] != c[:, :, flag_positions[1]]
+    flag2_raised = c[:, :, flag_positions[2]] != c[:, :, flag_positions[3]]
+    return (boundary_size(c) + flag1_raised + flag2_raised).min(axis=1)
+
+
+def prefix_parity_identity_holds(gadget_events, columns, subset: int) -> bool:
+    """(b) for one set Y of locations (a bit mask): sum_(k in Y) sigma_k = sum_i c_i e_i and Y = boundary(c)."""
+    data = flags = 0
+    for k in range(N_EVENTS):
+        if subset >> k & 1:
+            data ^= columns[k][0]
+            flags ^= columns[k][1]
+    c = [(subset & ((2 << i) - 1)).bit_count() & 1 for i in range(N_EVENTS)]      # c_i = |Y cap [0, i]| mod 2
+    data_from_c = flags_from_c = 0
+    for c_i, (kind, target) in zip(c, gadget_events):
+        if c_i and kind == "d":
+            data_from_c ^= 1 << target
+        elif c_i:
+            flags_from_c ^= 1 << target
+    boundary = sum(1 << i for i in range(N_EVENTS) if c[i] != (c[i - 1] if i else 0))
+    return (data, flags) == (data_from_c, flags_from_c) and boundary == subset
 
 
 def main() -> int:
-    rep = Report("boundary_kernel")
-    g = rng(73)
+    report = Report("boundary_kernel")
+    gen = rng(SEED)
     T = np.arange(256)
-    bits = ((T[:, None] >> np.arange(8)[None, :]) & 1).astype(np.int8)
-    q_id = boundary_bits(bits)
-    ok = np.array_equal(kappa_direct(IDENTITY, "D" * 8), q_id)
-    for _ in range(20):
-        pi = tuple(int(x) for x in g.permutation(8))
-        ok &= np.array_equal(kappa_direct(pi, "D" * 8), q_id[time_index(pi)])
-    rep.check("bare gadget: kappa = q_pi = |boundary(pi^-1 E)|", ok, "pi = id and 20 random pi")
-    P = canonical_placements()
-    bad_rank = bad_pref = 0
-    for s in P:
-        cols = suffix_columns(events(IDENTITY, s))
-        rank = gf2_rank([dm for dm, _ in cols])
-        bad_rank += rank != 8
-        ev = events(IDENTITY, s)
-        for Y in g.integers(0, 1 << 12, 8):
-            Y = int(Y)
-            dm = fm = 0
-            for k in range(12):
-                if Y >> k & 1:
-                    dm ^= cols[k][0]
-                    fm ^= cols[k][1]
-            cbits = [bin(Y & ((2 << i) - 1)).count("1") & 1 for i in range(12)]
-            dm2 = fm2 = 0
-            for i, (kind, x) in enumerate(ev):
-                if cbits[i]:
-                    if kind == "d":
-                        dm2 ^= 1 << x
-                    else:
-                        fm2 ^= 1 << x
-            Yb = sum(1 << i for i in range(12) if cbits[i] != (cbits[i - 1] if i else 0))
-            bad_pref += (dm, fm) != (dm2, fm2) or Yb != Y
-    rep.check("data map has rank 8, kernel dimension 4 (all 954 placements)", bad_rank == 0)
-    rep.check("sum_Y sigma = sum_i c_i e_i with c = prefix parity of Y, Y = boundary(c)", bad_pref == 0,
-              f"{8 * len(P)} random Y, {bad_pref} failures")
-    bad_k = bad_tau = 0
-    tau_max = {}
-    for s in P:
-        B = base_kappa(s)
-        bad_k += not np.array_equal(kernel_formula(s), B)
-        tau = B - q_id
-        bad_tau += bool(np.any(tau < 0))
-        tm = int(tau.max())
-        tau_max[tm] = tau_max.get(tm, 0) + 1
-    rep.check("kernel formula (min over 16 flag assignments) == kappa, all 954 placements", bad_k == 0, f"{bad_k} failures")
-    rep.check("tau_S = kappa_S - q_pi >= 0, all 954 placements", bad_tau == 0)
-    rep.note("distribution of max_E tau_S over the 954 placements", dict(sorted(tau_max.items())))
-    return rep.finish()
+    time_bits = ((T[:, None] >> np.arange(8)[None, :]) & 1).astype(np.int8)
+    q_identity = boundary_size(time_bits)                       # q_id(T) = |boundary(T)|
+    ok = np.array_equal(kappa_direct(IDENTITY, BARE), q_identity)
+    for _ in range(N_RANDOM_ORDERS):
+        pi = tuple(int(x) for x in gen.permutation(8))
+        ok &= np.array_equal(kappa_direct(pi, BARE), q_identity[time_index(pi)])
+    report.check("bare gadget: kappa = q_pi = |boundary(pi^-1 E)|", ok, f"pi = id and {N_RANDOM_ORDERS} random pi")
+
+    placements = canonical_placements()
+    wrong_rank = prefix_failures = 0
+    for seq in placements:
+        gadget_events = events(IDENTITY, seq)
+        columns = suffix_columns(gadget_events)
+        wrong_rank += gf2_rank([data for data, _ in columns]) != 8
+        for subset in gen.integers(0, 1 << N_EVENTS, N_SUBSETS_PER_PLACEMENT):
+            prefix_failures += not prefix_parity_identity_holds(gadget_events, columns, int(subset))
+    report.check("data map has rank 8, kernel dimension 4 (all 954 placements)", wrong_rank == 0)
+    report.check("sum_Y sigma = sum_i c_i e_i with c = prefix parity of Y, Y = boundary(c)", prefix_failures == 0,
+                 f"{N_SUBSETS_PER_PLACEMENT * len(placements)} random Y, {prefix_failures} failures")
+
+    formula_failures = negative_tau = 0
+    max_tau_distribution = {}
+    for seq in placements:
+        base = base_kappa(seq)
+        formula_failures += not np.array_equal(kernel_formula(seq), base)
+        tau = base - q_identity
+        negative_tau += bool(np.any(tau < 0))
+        max_tau = int(tau.max())
+        max_tau_distribution[max_tau] = max_tau_distribution.get(max_tau, 0) + 1
+    report.check("kernel formula (min over 16 flag assignments) == kappa, all 954 placements", formula_failures == 0,
+                 f"{formula_failures} failures")
+    report.check("tau_S = kappa_S - q_pi >= 0, all 954 placements", negative_tau == 0)
+    report.note("distribution of max_E tau_S over the 954 placements", dict(sorted(max_tau_distribution.items())))
+    return report.finish()
 
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
-"""Lemma (single-fault mapping) and Lemma (realisability) on the real circuit.
+"""Lemma (single-fault mapping) and Lemma (one-round realisability) on the real circuit.
 
 For one round of flagged extraction (X sub-round and Z sub-round, both
 orders), every single circuit fault -- any nontrivial Pauli after any
@@ -12,103 +12,120 @@ same event order; the reversed vectors in the reversed variant).
 Realisability: every column is the X-effect of a single X-type fault with
 zero Z-effect, and the faults chosen for distinct columns sit at distinct
 locations (with and without time-0 data faults)."""
-from common import (Code, REVERSAL, Report, W4_EVENTS, build_round, column_list, random_schedules,
-                    rng)
+from common import Code, REVERSAL, Report, W4_EVENTS, build_round, column_list, random_schedules, rng
+
+SEED = 7
+N_D5 = 6
+N_D7 = 2
 
 
-def split_effect(circ, n, fault):
-    x, z, flips = circ.effect(fault)
-    xf = zf = 0
-    j = 0
+def split_effect(circuit, n: int, fault):
+    """The effect of a fault by sector: ((data X part, X-check flag flips), (data Z part, Z-check flag flips))."""
+    x, z, flips = circuit.effect(fault)
+    x_flags = z_flags = 0
+    measurement = 0
     while flips:
         if flips & 1:
-            tag = circ.tags[j]
-            if tag[0] == "xflag":
-                xf ^= 1 << tag[1]
-            elif tag[0] == "zflag":
-                zf ^= 1 << tag[1]
+            kind, number = circuit.tags[measurement]
+            if kind == "xflag":
+                x_flags ^= 1 << number
+            elif kind == "zflag":
+                z_flags ^= 1 << number
         flips >>= 1
-        j += 1
-    mask = (1 << n) - 1
-    return (x & mask, xf), (z & mask, zf)
+        measurement += 1
+    data_qubits = (1 << n) - 1
+    return (x & data_qubits, x_flags), (z & data_qubits, z_flags)
 
 
-def colset(code, pi, seq, reverse=False):
-    if reverse:
-        pr = None if pi is None else tuple(pi[i] for i in REVERSAL)
-        sr = None if seq is None else seq[::-1]
-        cols = column_list(code, pr, sr, W4_EVENTS[::-1])
-    else:
-        cols = column_list(code, pi, seq)
-    return cols
+def model_columns(code: Code, pi, seq, reversed_gadgets: bool = False):
+    """The columns of the model, or of the model with every gadget run backwards."""
+    if not reversed_gadgets:
+        return column_list(code, pi, seq)
+    reversed_pi = None if pi is None else tuple(pi[i] for i in REVERSAL)
+    reversed_seq = None if seq is None else seq[::-1]
+    return column_list(code, reversed_pi, reversed_seq, W4_EVENTS[::-1])
 
 
-def run_case(rep, code, pi, seq, order, zrev, label):
-    circ, data = build_round(code, pi, seq, order=order, z_events_reversed=zrev)
-    assert data == list(range(code.n))
-    cx = {(dm, fm) for _, dm, fm in colset(code, pi, seq)}
-    cz = {(dm, fm) for _, dm, fm in colset(code, pi, seq, reverse=zrev)}
-    nf = badx = badz = 0
-    for loc, fault in circ.single_faults(data_qubits=range(code.n), paulis="full"):
-        ex, ez = split_effect(circ, code.n, fault)
-        nf += 1
-        if ex != (0, 0) and ex not in cx:
-            badx += 1
-        if ez != (0, 0) and ez not in cz:
-            badz += 1
-    ok = rep.check(f"{label} single faults map to columns", badx == 0 and badz == 0,
-                   f"{nf} single faults; X-sector misses {badx}, Z-sector misses {badz}")
-    # realisability
-    cols = column_list(code, pi, seq)
-    first_zcx = {}
+def check_fault_mapping(report: Report, code: Code, circuit, pi, seq, zrev: bool, label: str) -> None:
+    x_columns = {(data, flags) for _, data, flags in model_columns(code, pi, seq)}
+    z_columns = {(data, flags) for _, data, flags in model_columns(code, pi, seq, reversed_gadgets=zrev)}
+    n_faults = x_misses = z_misses = 0
+    for _, fault in circuit.single_faults(data_qubits=range(code.n), paulis="full"):
+        x_effect, z_effect = split_effect(circuit, code.n, fault)
+        n_faults += 1
+        x_misses += x_effect != (0, 0) and x_effect not in x_columns
+        z_misses += z_effect != (0, 0) and z_effect not in z_columns
+    report.check(f"{label} single faults map to columns", x_misses == 0 and z_misses == 0,
+                 f"{n_faults} single faults; X-sector misses {x_misses}, Z-sector misses {z_misses}")
+
+
+def first_z_check_cnot_on(code: Code, circuit) -> dict:
+    """{data qubit: index of the first Z-check CNOT that it controls}."""
+    first = {}
     for row in range(code.r):
-        for rec in circ.gadgets[("Z", row)]:
-            for i in rec["cx"]:
-                c_, t_ = circ.ops[i][1], circ.ops[i][2]
-                if c_ < code.n and c_ not in first_zcx:
-                    first_zcx[c_] = i
-    for variant in ("time0", "zcnot"):
-        locs, wrong = [], 0
-        for lab, dm, fm in cols:
-            if lab.startswith("data"):
-                q = int(lab[4:])
-                if variant == "time0":
-                    loc, fault = ("data", q), (0, 1 << q, 0)
-                else:
-                    i = first_zcx[q]
-                    loc, fault = ("cx", i), (i + 1, 1 << q, 0)
-            elif lab.startswith("flag"):
-                f = int(lab[4:])
-                j = circ.tags.index(("xflag", f))
-                loc, fault = ("meas", j), ("flip", j)
-            else:
-                gname, k = lab.split("loc")
-                row = int(gname[3:-1])
-                rec = circ.gadgets[("X", row)][0]
-                k = int(k)
-                i = rec["prep"] if k == 0 else rec["cx"][k - 1]
-                loc, fault = ("op", i), (i + 1, 1 << rec["anc"], 0)
-            ex, ez = split_effect(circ, code.n, fault)
-            if ex != (dm, fm) or ez != (0, 0):
-                wrong += 1
-            locs.append(loc)
-        rep.check(f"{label} realisability ({variant})", wrong == 0 and len(set(locs)) == len(locs),
-                  f"{len(cols)} columns, {wrong} wrong effects, {len(locs) - len(set(locs))} shared locations")
-    return ok
+        for gadget in circuit.gadgets[("Z", row)]:
+            for op in gadget["cx"]:
+                control = circuit.ops[op][1]
+                if control < code.n and control not in first:
+                    first[control] = op
+    return first
+
+
+def realising_fault(code: Code, circuit, label: str, data_fault_at: str, first_z_cnot: dict):
+    """(location, X-type fault) meant to realise the column ``label``.
+
+    A data column is realised at time 0 or, with ``data_fault_at`` = 'zcnot',
+    after the first Z-check CNOT on the qubit; a flag column by flipping the
+    flag measurement; a location column by an X on the ancilla right after
+    the preceding operation of its gadget."""
+    if label.startswith("data"):
+        q = int(label.removeprefix("data"))
+        if data_fault_at == "time0":
+            return ("data", q), (0, 1 << q, 0)
+        op = first_z_cnot[q]
+        return ("cx", op), (op + 1, 1 << q, 0)
+    if label.startswith("flag"):
+        measurement = circuit.tags.index(("xflag", int(label.removeprefix("flag"))))
+        return ("meas", measurement), ("flip", measurement)
+    gadget_name, k = label.split("loc")                 # 'w4[row]' or 'w8[row]', location k
+    gadget = circuit.gadgets[("X", int(gadget_name[3:-1]))][0]
+    op = gadget["prep"] if int(k) == 0 else gadget["cx"][int(k) - 1]
+    return ("op", op), (op + 1, 1 << gadget["anc"], 0)
+
+
+def check_realisability(report: Report, code: Code, circuit, pi, seq, label: str) -> None:
+    columns = column_list(code, pi, seq)
+    first_z_cnot = first_z_check_cnot_on(code, circuit)
+    for data_fault_at in ("time0", "zcnot"):
+        locations, wrong_effects = [], 0
+        for column_label, data, flags in columns:
+            location, fault = realising_fault(code, circuit, column_label, data_fault_at, first_z_cnot)
+            x_effect, z_effect = split_effect(circuit, code.n, fault)
+            wrong_effects += x_effect != (data, flags) or z_effect != (0, 0)
+            locations.append(location)
+        n_shared = len(locations) - len(set(locations))
+        report.check(f"{label} realisability ({data_fault_at})", wrong_effects == 0 and n_shared == 0,
+                     f"{len(columns)} columns, {wrong_effects} wrong effects, {n_shared} shared locations")
+
+
+def check_round(report: Report, code: Code, pi, seq, order: str, zrev: bool, label: str) -> None:
+    circuit, data = build_round(code, pi, seq, order=order, z_events_reversed=zrev)
+    assert data == list(range(code.n))
+    check_fault_mapping(report, code, circuit, pi, seq, zrev, label)
+    check_realisability(report, code, circuit, pi, seq, label)
 
 
 def main() -> int:
-    rep = Report("fault_mapping")
-    g = rng(7)
-    run_case(rep, Code(3), None, None, "XZ", False, "D3 XZ")
-    run_case(rep, Code(3), None, None, "ZX", True, "D3 ZX zrev")
-    c5 = Code(5)
-    for i, (pi, seq) in enumerate(random_schedules(6, g)):
-        run_case(rep, c5, pi, seq, "XZ" if i % 2 == 0 else "ZX", i % 3 == 0, f"D5 #{i} {seq} {''.join(map(str, pi))}")
-    c7 = Code(7)
-    for i, (pi, seq) in enumerate(random_schedules(2, g)):
-        run_case(rep, c7, pi, seq, "XZ", i == 1, f"D7 #{i} {seq} {''.join(map(str, pi))}")
-    return rep.finish()
+    report = Report("fault_mapping")
+    gen = rng(SEED)
+    check_round(report, Code(3), None, None, "XZ", False, "D3 XZ")
+    check_round(report, Code(3), None, None, "ZX", True, "D3 ZX zrev")
+    for i, (pi, seq) in enumerate(random_schedules(N_D5, gen)):
+        check_round(report, Code(5), pi, seq, "XZ" if i % 2 == 0 else "ZX", i % 3 == 0,
+                    f"D5 #{i} {seq} {''.join(map(str, pi))}")
+    for i, (pi, seq) in enumerate(random_schedules(N_D7, gen)):
+        check_round(report, Code(7), pi, seq, "XZ", i == 1, f"D7 #{i} {seq} {''.join(map(str, pi))}")
+    return report.finish()
 
 
 if __name__ == "__main__":
