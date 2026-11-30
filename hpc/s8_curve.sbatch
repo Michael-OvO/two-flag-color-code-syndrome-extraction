@@ -7,6 +7,7 @@
 # Schemas: /work/jw927/s8/curve/<NAME>/p<P>.json, from
 #   experiments/488_vs_steane/schema488.py --placement .. --pi .. -p <P>
 # Submit from ~/proj/tf:  sbatch --export=ALL,NAME=<placement>_<pi> hpc/s8_curve.sbatch
+# An invalid control has no conflict-free t = 4 table: add LUT_T=3.
 #SBATCH --job-name=s8-curve
 #SBATCH --account=brownlab
 #SBATCH --partition=common
@@ -18,19 +19,19 @@
 set -uo pipefail
 : "${NAME:?set NAME=<placement>_<pi>}"
 T=$SLURM_CPUS_PER_TASK
+LUT_T=${LUT_T:-4}
 B="$HOME/proj/tf/baseline/build"
 DIR=/work/jw927/s8/curve/$NAME
 cd "$DIR"
-echo "== $(date) on $(hostname), $NAME, $T threads"
-# the table, once (online_decode reads 488d9_<placement>_<pi>.dat from cwd);
-# an invalid control has no t = 4 table, so online_decode builds its own
-ls 488d9_*.dat > /dev/null 2>&1 || "$B/lut488" --in p0.0010.json | grep -E "RESULT|wrote"
+echo "== $(date) on $(hostname), $NAME, $T threads, lut t=$LUT_T"
+# the table, once (online_decode reads 488d9_<placement>_<pi>.dat from cwd)
+ls 488d9_*.dat > /dev/null 2>&1 || "$B/lut488" --in p0.0010.json --t "$LUT_T" | grep -E "RESULT|wrote"
 
 PER_THREAD_ERRORS=$(( (1000 + T - 1) / T ))
 for P in 0.0010 0.00126 0.0016 0.0020 0.0025 0.0032 0.0040; do
   start=$(date +%s)
   "$B/online_decode" --in "p$P.json" -p "$P" -o "out_p${P}_" -n 100000000 \
-    -c 488_d9 -a twotail_twopart.zx.delta_no_flags.exit_early --mim \
+    -c 488_d9 --lut_t "$LUT_T" -a twotail_twopart.zx.delta_no_flags.exit_early --mim \
     -j "$T" --max_errors "$PER_THREAD_ERRORS" > "p$P.stdout" 2>&1
   echo "== p=$P exit=$? wall=$(( $(date +%s) - start ))s"
 done

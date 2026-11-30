@@ -134,6 +134,11 @@ int main(int argc, char *argv[]) {
                              true, 100000, "long", cmd);
   TCLAP::SwitchArg meetInTheMiddleArg("m", "mim", "enable meet in the middle",
                                       cmd, false);
+  TCLAP::ValueArg<int> lutTArg(
+      "", "lut_t",
+      "488_d9 only: max fault size of the lookup table (an invalid control "
+      "schedule needs 3)",
+      false, 4, "int", cmd);
   TCLAP::SwitchArg overcountingProtection(
       "v", "no_overcount", "enable overcount protection (slow)", cmd, false);
 
@@ -236,7 +241,8 @@ int main(int argc, char *argv[]) {
     std::string lut_file =
         file_exists(info.lut_filename()) ? info.lut_filename() : "";
     SpaceDecoder<49> *space_decoder = new StrongCSSLutDecoder<24, 49, 55, 259>(
-        h, h_eff, 4, meetInTheMiddleArg.getValue() ? 3 : 0, lut_file,
+        h, h_eff, lutTArg.getValue(), meetInTheMiddleArg.getValue() ? 3 : 0,
+        lut_file,
         new PaddedFlagSyndromeBitLayout(info.lut_record_index,
                                         info.lut_generator_index));
 
