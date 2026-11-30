@@ -148,7 +148,8 @@ per schedule. The values are compared exactly, as 64-bit words.
 structure of the keys: the flag bits of a check are touched only by the faults
 of that check's gadget. It works on the fault list cut into the data faults and
 one *block* per gadget, and it tests on the keys of every schedule that this
-structure holds (hypotheses H0–H2 in the source; the program stops otherwise).
+structure holds (hypotheses H0–H2 in the source). If one of them fails, the
+method gives no verdict and the program stops.
 
 1. Once per run it tabulates, for every syndrome-and-parity value, the smallest
    number of data faults with that XOR, up to 5 faults (2,138,410 sets at D9).
@@ -168,7 +169,7 @@ Lehmer rank). An array of 38,465,280 counters must end with every entry equal
 to 1.
 
 **What has to be trusted (the trusted computing base):**
-- `certcheck.cpp`, about 1,950 lines: about 460 comment lines, 370 lines of
+- `certcheck.cpp`, about 2,180 lines: about 520 comment lines, 475 lines of
   self-test and a FIPS 180-4 SHA-256. Its header lists what each kind of
   verdict rests on. The SHA-256 is checked against the standard test vectors
   and against Python's `hashlib` on every valid list; no verdict depends on it.
@@ -178,7 +179,8 @@ to 1.
   for D9). The driver checks that the shards are exactly the contiguous slices
   of the valid list, by recomputed slice hashes, that every line came back
   `VALID`, and that the counts of both methods equal the number of `V` claims.
-  For the `gap` stage it also forms the set difference of two valid lists.
+  For the `gap` stage it also forms the set difference of two valid lists, and
+  it certifies the gap statement only if both of these lists are certified.
 
 **How independent the two methods are.** Neither method shares code with the
 generator. The plain search also shares no idea with it: it knows nothing about
@@ -197,8 +199,16 @@ used: every valid schedule was proved individually, by both methods.
 
 **Tests.** `certcheck --self-test` compares both methods with a brute-force
 enumeration on hand-made and random fault lists (bad sets spread over six
-gadgets, block subsets of 7 and 14 faults, data sets beyond the table) and
-checks that each violated hypothesis of the block method is reported.
+gadgets, block subsets of 7 and 14 faults, data sets beyond the table). It
+also tests two things directly:
+- The plain search examines every bucket of its sort. One meeting is planted
+  among 40,000 keys that otherwise have none, in each of the 16 buckets in
+  turn, once at the bucket's first entry and once at its last, and each must
+  be found.
+- The block method refuses a verdict when its hypotheses fail. Each clause of
+  H0–H2 is violated alone, on a fault list where every other clause holds, and
+  must be reported under its own name.
+
 `certify/tests/test_certcheck.py` checks that certcheck rejects each of the
 following:
 - truncated witnesses;
@@ -214,7 +224,8 @@ for every bound, and runs the complete D5 stream.
 `certify/tests/test_run_certification.py` checks the driver's bookkeeping: a
 missing shard, a wrong slice hash, shards of two different splittings, a stage
 run with the wrong method or on other sources, and valid lists that are not
-nested each prevent `certified`.
+nested each prevent `certified`; the gap statement is certified only if both
+valid lists it is built from are.
 
 ## Scope: what is *not* certified
 
@@ -251,8 +262,19 @@ nested each prevent `certified`.
 
 `results/certificate_summary.json` is the record: counts, coverage, witness
 histograms, the SHA-256 of each stream and valid list, the source hashes and
-the timings of the run that produced it. The stream is deterministic, so these
-values do not depend on the machine or on the number of threads:
+the timings of the run that produced it.
+
+Two names in it need a warning. In the summary, `valid_proved_by_block_method`
+is the number of valid claims proved by the block method and
+`valid_exhaustively_verified` is the number confirmed by the plain search; the
+second name is kept from certcheck 1 because the report cites it. In the raw
+stream stage file `d{d}_stream.json`, the key `valid_exhaustively_verified` of
+certcheck's own output is the number of `V` claims certcheck proved inline, by
+whichever method it was run with, which in the stream stage is the block
+method.
+
+The stream is deterministic, so these values do not depend on the machine or
+on the number of threads:
 
 | d | stream bytes | witness sizes (count) |
 |---|---:|---|
@@ -272,10 +294,10 @@ Pro, machine shared with other jobs):
 
 | sample | bound W | block method | plain search |
 |---|---:|---:|---:|
-| 64 D9-valid schedules | 8 | 0.06 s | 11.8 s |
-| 64 schedules valid at d = 7 but not at d = 9 | 7 | 0.02 s | 12.2 s |
-| the same, all with a bad set of 8 faults | 8 | 0.04 s | 8.4 s |
-| 256 D7-valid schedules | 6 | 0.015 s | 0.21 s |
+| 64 D9-valid schedules | 8 | 0.06 s | 11.0 s |
+| 64 schedules valid at d = 7 but not at d = 9 | 7 | 0.02 s | 11.0 s |
+| the same, all with a bad set of 8 faults | 8 | 0.03 s | 7.5 s |
+| 256 D7-valid schedules | 6 | 0.013 s | 0.19 s |
 
 The block method proves all 14,592 D9-valid claims inside the stream stage in
 a few seconds. The plain search needs about 0.2 core-seconds and 0.4 GB of
@@ -307,10 +329,12 @@ $PY -m pytest certify/tests -q
 ```
 
 Every stage runs as its own command; the driver kills its child processes on
-timeout. The three D9 shards of the plain search are the long part: about 15
-core-minutes each at the 0.2 core-seconds per schedule measured above. Every
-stage records the SHA-256 of both C++ sources, and `summarize` certifies only
-if all stages ran on the current sources.
+timeout or Ctrl-C. The three D9 shards of the plain search are the long part:
+about 15 core-minutes each at the 0.2 core-seconds per schedule measured
+above. Every stage records the SHA-256 of both C++ sources, and `summarize`
+certifies only if all stages ran on the current sources. When it does not
+certify, `summarize` prints what is missing for each distance and the stage to
+run (`not_certified_because`).
 
 Options of the driver: `--threads N` (default: the environment variable
 `TWOFLAG_THREADS`, else all cores) and `--results-dir DIR` (default

@@ -37,7 +37,9 @@
 //                                                                       (section 10).
 //   It prints a JSON summary and exits 0 iff everything verified.  --valid-out
 //   writes the sorted V claims.  --defer-exhaustive skips (b); the V claims are then
-//   proved later in check-list mode.
+//   proved later in check-list mode.  In the summary, "valid_exhaustively_verified"
+//   is the number of V claims proved in (b) by the chosen method, whichever it is,
+//   and "time_exhaustive_s" the time that took (the names date from certcheck 1).
 //
 // CHECK-LIST MODE
 //     certcheck --distance d --check-list FILE [--method block|mitm]
@@ -626,9 +628,10 @@ static bool is_bad_set(const std::vector<u64>& keys, const std::vector<int>& fau
 //             reached with both parities, at least once by a small set.  That is
 //             (2), with B the small one.
 //             W <= 8 because the enumeration is written out for sizes up to 4.
-// CHECKED BY  self-test "plain search: ..." (the subset enumeration and the merge
-//             table, directly), "synthetic: ..." (same verdict as brute force and as
-//             the block method for every bound 1..8) and "real schedules: ...".
+// CHECKED BY  self-test "plain search: ..." (directly: the subset enumeration, the
+//             merge table, and a single meeting planted in each bucket in turn),
+//             "synthetic: ..." (same verdict as brute force and as the block method
+//             for every bound 1..8) and "real schedules: ...".
 // =============================================================================
 static constexpr int MAX_HALF = 4;                // largest subset size the enumeration is written for
 static constexpr u64 TARGET_BUCKET_LOAD = 4096;   // subsets per bucket; keeps one bucket's table in cache
@@ -694,27 +697,73 @@ static u64 n_small_subsets(u64 n, int max_size) {
 }
 
 // An enumerated subset A is stored as one ENTRY:  (xor(A) >> 1) << 4 | markers.
-// The markers say which parity xor(A) has and whether A is small.  Entries of the
-// same xor >> 1 are merged by OR, so the markers of a merged entry describe all
-// subsets with that value.
+// The VALUE of the entry is xor(A) >> 1.  The markers say which parity xor(A) has
+// and whether A is small.  Entries of the same value are merged by OR, so the
+// markers of a merged entry describe all subsets with that value.  An entry is
+// never 0, because it has a marker.
 static constexpr int MARKER_BITS = 4;
 static constexpr u64 EVEN_SEEN = 1, EVEN_SMALL_SEEN = 2, ODD_SEEN = 4, ODD_SMALL_SEEN = 8;
-static_assert(ODD_SEEN == EVEN_SEEN << 2 && ODD_SMALL_SEEN == EVEN_SMALL_SEEN << 2, "see subset_entry");
+// MARKERS[parity of xor(A)][A is small]
+static constexpr u64 MARKERS[2][2] = {{EVEN_SEEN, EVEN_SEEN | EVEN_SMALL_SEEN}, {ODD_SEEN, ODD_SEEN | ODD_SMALL_SEEN}};
 
-static u64 subset_entry(u64 x, bool small) {
-    const u64 even_markers = small ? (EVEN_SEEN | EVEN_SMALL_SEEN) : EVEN_SEEN;
-    return (x >> 1) << MARKER_BITS | even_markers << (2 * (x & 1));  // odd markers = even markers << 2
-}
+static u64 subset_entry(u64 x, bool small) { return (x >> 1) << MARKER_BITS | MARKERS[x & 1][small]; }
 
 // Returns true iff the markers show both parities, at least one from a small subset.
 static bool markers_show_pair(u64 entry) {
     return ((entry & EVEN_SMALL_SEEN) && (entry & ODD_SEEN)) || ((entry & EVEN_SEEN) && (entry & ODD_SMALL_SEEN));
 }
 
+// The entries of all enumerated subsets, sorted into buckets: bucket b is
+// entries[bucket_start[b] .. bucket_start[b + 1]).  The buckets only keep the
+// merge table of one bucket small; which bucket a value goes to does not matter,
+// as long as all entries of one value go to the same one.
 struct MitmScratch {
     std::vector<u32> bucket_start, fill_position;
     std::vector<u64> entries, table;
 };
+
+// Returns the smallest number of bits for which `n_subsets` subsets, spread over
+// 2^bits buckets, give at most TARGET_BUCKET_LOAD per bucket on average.
+static int bucket_bits_for(u64 n_subsets) {
+    int bucket_bits = 0;
+    while ((n_subsets >> bucket_bits) > TARGET_BUCKET_LOAD) ++bucket_bits;
+    return bucket_bits;
+}
+
+// Returns the bucket, in [0, 2^bucket_bits), of the entries with this value.
+static u64 bucket_of_value(u64 value, int bucket_bits) {
+    return bucket_bits ? (value * BUCKET_HASH_MULTIPLIER) >> (64 - bucket_bits) : 0;
+}
+
+// Fills scratch.entries with the entry of every subset of `keys` of size <= max_left
+// (marked small if its size is <= max_right), sorted by bucket, and
+// scratch.bucket_start with the bucket boundaries.  Returns the number of buckets.
+//   Counting sort: count the subsets of each bucket, turn the counts into start
+//   positions, then enumerate again and put each entry at the next free position of
+//   its bucket.  Both passes are the same enumeration, so each bucket is filled
+//   exactly; the two tests that stop the program guard the array bounds.
+static u64 sort_subsets_into_buckets(const std::vector<u64>& keys, int max_left, int max_right, MitmScratch& scratch) {
+    const u64 total = n_small_subsets(keys.size(), max_left);
+    if (total > UINT32_MAX) die("plain search: too many subsets");
+    const int bucket_bits = bucket_bits_for(total);
+    const u64 n_buckets = u64(1) << bucket_bits;
+    auto& start = scratch.bucket_start;
+    start.assign(n_buckets + 1, 0);
+    u64 counted = 0;
+    for_each_small_subset(keys, max_left, [&](u64 x, int) {
+        ++start[bucket_of_value(x >> 1, bucket_bits) + 1];
+        ++counted;
+    });
+    if (counted != total) die("plain search: internal: the number of subsets is not the expected one");
+    for (u64 b = 0; b < n_buckets; ++b) start[b + 1] += start[b];
+    scratch.entries.resize(total);
+    scratch.fill_position.assign(start.begin(), start.end() - 1);
+    for_each_small_subset(keys, max_left, [&](u64 x, int size) {
+        scratch.entries[scratch.fill_position[bucket_of_value(x >> 1, bucket_bits)]++] =
+            subset_entry(x, size <= max_right);
+    });
+    return n_buckets;
+}
 
 // Returns the slot of `value` in an open-addressed table of 2^table_bits entries: the
 // first slot, in the probe order of this value, that is empty (0) or holds entries
@@ -728,51 +777,45 @@ static u64& slot_of_value(std::vector<u64>& table, int table_bits, u64 value) {
     return table[slot];
 }
 
+// Returns true iff, for some value, the markers of the entries [first, last) with
+// that value together show a pair; *merged_entry is then that value with the merged
+// markers.
+//   The table gets at least twice as many slots as there are entries, so it is at
+//   most half full.  A slot holds 0 or the OR of the entries of one value seen so
+//   far (slot_of_value).  Markers only grow, so the test after each insertion sees
+//   a pair when its second half arrives.
+static bool bucket_shows_pair(const u64* first, const u64* last, std::vector<u64>& table, u64* merged_entry) {
+    int table_bits = 4;
+    while ((u64(1) << table_bits) < 2 * u64(last - first)) ++table_bits;
+    table.assign(size_t(1) << table_bits, 0);
+    for (const u64* entry = first; entry < last; ++entry) {
+        u64& merged = slot_of_value(table, table_bits, *entry >> MARKER_BITS);
+        merged |= *entry;
+        if (!markers_show_pair(merged)) continue;
+        *merged_entry = merged;
+        return true;
+    }
+    return false;
+}
+
 // Returns true iff subsets A, B of `keys` exist with |A| <= max_left, |B| <= max_right
 // and xor(A) ^ xor(B) = 1.  Then *xor_a and *xor_b are the XORs of one such pair.
-//
-// All subsets of size <= max_left are sorted into buckets by a hash of xor >> 1, so
-// that subsets with equal xor >> 1 share a bucket.  Inside a bucket a table merges
-// the entries with equal xor >> 1 (slot_of_value).  The markers of a slot are the OR
-// over all subsets with that value seen so far, and they only grow, so a pair is
-// noticed when its second half arrives.
+//   A and B form such a pair iff their entries have the same value, opposite parity
+//   markers, and B is marked small.  Entries of one value lie in one bucket, and
+//   every bucket is examined, so the pair exists iff some bucket shows one.
 static bool find_parity_pair(const std::vector<u64>& keys, int max_left, int max_right, MitmScratch& scratch,
                              u64* xor_a, u64* xor_b) {
-    const u64 total = n_small_subsets(keys.size(), max_left);
-    if (total > UINT32_MAX) die("plain search: too many subsets");
-    int bucket_bits = 0;
-    while ((total >> bucket_bits) > TARGET_BUCKET_LOAD) ++bucket_bits;
-    const u64 n_buckets = u64(1) << bucket_bits;
-    auto bucket_of = [&](u64 x) -> u64 {
-        return bucket_bits ? ((x >> 1) * BUCKET_HASH_MULTIPLIER) >> (64 - bucket_bits) : 0;
-    };
-
-    // Counting sort of the entries by bucket: count, prefix sums, fill.
-    auto& start = scratch.bucket_start;
-    start.assign(n_buckets + 1, 0);
-    for_each_small_subset(keys, max_left, [&](u64 x, int) { ++start[bucket_of(x) + 1]; });
-    for (u64 b = 0; b < n_buckets; ++b) start[b + 1] += start[b];
-    scratch.entries.resize(total);
-    scratch.fill_position.assign(start.begin(), start.end() - 1);
-    for_each_small_subset(keys, max_left, [&](u64 x, int size) {
-        scratch.entries[scratch.fill_position[bucket_of(x)]++] = subset_entry(x, size <= max_right);
-    });
-
-    auto& table = scratch.table;
+    const u64 n_buckets = sort_subsets_into_buckets(keys, max_left, max_right, scratch);
+    const u64* entries = scratch.entries.data();
     for (u64 b = 0; b < n_buckets; ++b) {
-        int table_bits = 4;
-        while ((u64(1) << table_bits) < 2 * u64(start[b + 1] - start[b])) ++table_bits;
-        table.assign(size_t(1) << table_bits, 0);  // 0 = empty slot; an entry is never 0 (it has a marker)
-        for (u32 i = start[b]; i < start[b + 1]; ++i) {
-            const u64 value = scratch.entries[i] >> MARKER_BITS;
-            u64& merged = slot_of_value(table, table_bits, value);
-            merged |= scratch.entries[i];
-            if (!markers_show_pair(merged)) continue;
-            const bool small_is_even = (merged & EVEN_SMALL_SEEN) && (merged & ODD_SEEN);
-            *xor_b = value << 1 | (small_is_even ? 0 : 1);
-            *xor_a = *xor_b ^ 1;
-            return true;
-        }
+        u64 merged = 0;
+        if (!bucket_shows_pair(entries + scratch.bucket_start[b], entries + scratch.bucket_start[b + 1],
+                               scratch.table, &merged))
+            continue;
+        const bool small_is_even = (merged & EVEN_SMALL_SEEN) && (merged & ODD_SEEN);
+        *xor_b = (merged >> MARKER_BITS) << 1 | (small_is_even ? 0 : 1);
+        *xor_a = *xor_b ^ 1;
+        return true;
     }
     return false;
 }
@@ -818,8 +861,10 @@ static bool mitm_no_bad_set(const std::vector<u64>& fault_keys, int max_weight, 
 // =============================================================================
 // 8  Block method (--method block)                             [PROOF: valid]
 //
-// CLAIM       block_no_bad_set(prover, keys, ...) returns true iff no set of at most
-//             W = prover.max_weight of the listed faults has key XOR 1.
+// CLAIM       If the hypotheses H0-H2 below hold for the keys, block_no_bad_set(prover,
+//             keys, ...) returns true iff no set of at most W = prover.max_weight of
+//             the listed faults has key XOR 1.  If one of them fails, it returns
+//             false and names it.
 //
 // SETTING     The fault list is cut into the DATA FAULTS and one BLOCK per gadget
 //             (its flag faults and its ancilla faults), as described by a
@@ -828,11 +873,13 @@ static bool mitm_no_bad_set(const std::vector<u64>& fault_keys, int max_weight, 
 //             block_structure_violation tests on the keys of every schedule that
 //               (H0) G is the mask of the data table (so bit 0, the parity, is in
 //                    G), and G, P_0, P_1, ... are pairwise disjoint;
-//               (H1) every data key lies inside G (it is the key in the data table);
-//               (H2) every key of block b lies inside G | P_b;
-//             and the program stops if one of them fails.  Nothing else about the
-//             circuit is used: were the layout wrong while H0-H2 held, the method
-//             would still be exact.
+//               (H1) the data faults are those of the data table, key by key (so
+//                    every data key lies inside G);
+//               (H2) every key of block b lies inside G | P_b.
+//             If one of them fails, block_no_bad_set gives no verdict and the
+//             program stops (section 9).  Nothing else about the circuit is used:
+//             were the layout wrong while H0-H2 held, the method would still be
+//             exact.
 //
 // WHY         Write xor(Y) for the XOR of the keys of a set of faults Y.
 //
@@ -876,7 +923,8 @@ static bool mitm_no_bad_set(const std::vector<u64>& fault_keys, int max_weight, 
 //             plain search for every bound 1..8 and several table radii, on hand-made
 //             and random fault lists; the hand-made ones need six gadgets at once,
 //             a block subset of seven faults, and data sets beyond the radius),
-//             "structure: ..." (each violated hypothesis is reported) and
+//             "structure: ..." (each clause of H0-H2, violated alone, is reported
+//             by block_no_bad_set under its own name, and no verdict is given) and
 //             "real schedules: ...".
 // =============================================================================
 static constexpr int DATA_TABLE_RADIUS = 5;    // the data table is exact up to this many data faults
@@ -1018,16 +1066,12 @@ struct BlockProver {
     BlockLayout layout;
     DataTable table;
     int max_weight = 0;
-    bool data_faults_alone_bad = false;  // some set of at most max_weight data faults is bad
 };
 
 static BlockProver make_block_prover(const BlockLayout& layout, const std::vector<u64>& data_keys, int max_weight,
                                      int radius) {
     if (max_weight < 0 || max_weight > MAX_WEIGHT_BOUND) die("block method: the weight bound must be in [0, 8]");
-    BlockProver prover{layout, build_data_table(data_keys, layout.global_mask, radius), max_weight, false};
-    DataSetSearch alone{prover.table, 1, max_weight, {}, 0};
-    prover.data_faults_alone_bad = find_data_set(alone);
-    return prover;
+    return {layout, build_data_table(data_keys, layout.global_mask, radius), max_weight};
 }
 
 // A flag-neutral subset of one block, the cheapest for its value.
@@ -1070,34 +1114,29 @@ static void block_options(const u64* key, int n_faults, const BlockProver& prove
     options.resize(kept);
 }
 
-// The search of B5 over choices of at most one option per block.
+// The search of B5 over choices of at most one option per block.  While completes()
+// runs, `chosen` is the current choice.  When completes() returns true it has
+// stopped at a successful choice: `chosen` is that choice and `data_part` holds
+// the data faults that complete it to a bad set (see DataSetSearch).
 struct OptionSearch {
     const BlockProver& prover;
     const std::vector<std::vector<Option>>& options;  // options[b] = options of block b
-    std::vector<std::pair<int, int>> chosen;          // (block, position of its chosen option), blocks ascending
-    DataSetSearch data_part;                          // after success: the data faults of the bad set
-
-    // Returns true iff a set of at most max_weight - cost data faults has XOR
-    // value ^ 1, i.e. completes the current choice (XOR `value`) to a bad set.
-    // With nothing chosen the question does not depend on the schedule and was
-    // answered in make_block_prover.
-    bool data_faults_complete(u64 value, int cost) {
-        if (chosen.empty() && !prover.data_faults_alone_bad) return false;
-        data_part.target = value ^ 1;
-        data_part.budget = prover.max_weight - cost;
-        return find_data_set(data_part);
-    }
+    std::vector<std::pair<int, int>> chosen;          // (block, position of its option), blocks ascending
+    DataSetSearch data_part;
 
     // Returns true iff the current choice (XOR `value`, total `cost` <= max_weight),
     // or an extension of it by options of blocks >= first_block, is completed to a
-    // bad set by data faults.
+    // bad set by data faults: by a set of at most max_weight - cost data faults
+    // with XOR value ^ 1 (B2 answers that).
     //   Every choice of options of distinct blocks with total cost <= max_weight is
     //   an increasing list of blocks; each of its prefixes also has cost <=
     //   max_weight, so by induction the recursion reaches it, unless it has already
     //   returned true.  Options over budget are skipped one by one; no order of the
     //   options is assumed.
     bool completes(int first_block, u64 value, int cost) {
-        if (data_faults_complete(value, cost)) return true;
+        data_part.target = value ^ 1;
+        data_part.budget = prover.max_weight - cost;
+        if (find_data_set(data_part)) return true;
         for (int b = first_block; b < int(options.size()); ++b) {
             for (int i = 0; i < int(options[b].size()); ++i) {
                 const Option& option = options[b][i];
@@ -1116,13 +1155,31 @@ struct BlockScratch {
     std::vector<int> block_start;  // position of each block's first fault in the fault list
 };
 
-// Returns true iff no set of at most prover.max_weight of the listed faults has key
-// XOR 1.  Otherwise *bad_set receives candidate positions of such a set (the caller
-// verifies them with is_bad_set; the reconstruction below is not relied on).
+// Returns the positions, in the fault list, of the set that a successful search
+// stopped at: the data faults of search.data_part and the subsets of the chosen
+// options.  Used only to report a bad set, which is then verified.
+static std::vector<int> bad_set_found(const OptionSearch& search, const std::vector<int>& block_start) {
+    const DataSetSearch& data = search.data_part;
+    std::vector<int> faults =
+        symmetric_difference(data.enumerated, data_faults_from_table(data.table, data.table_part));
+    for (const auto& [b, i] : search.chosen)
+        for (int fault = 0; fault < search.prover.layout.block_size[b]; ++fault)
+            if (search.options[b][i].subset >> fault & 1) faults.push_back(block_start[b] + fault);
+    std::sort(faults.begin(), faults.end());
+    return faults;
+}
+
+// Returns true iff H0-H2 hold for these keys and no set of at most prover.max_weight
+// of the listed faults has key XOR 1.  When it returns false, either
+//   *violation names a hypothesis that failed: there is no verdict, and *bad_set is
+//   empty (so a caller that overlooked the violation still stops at is_bad_set); or
+//   *violation is nullptr and *bad_set receives candidate positions of a bad set
+//   (the caller verifies them with is_bad_set; bad_set_found is not relied on).
 static bool block_no_bad_set(const BlockProver& prover, const std::vector<u64>& fault_keys, BlockScratch& scratch,
-                             std::vector<int>* bad_set) {
-    if (const char* violation = block_structure_violation(prover.layout, prover.table, fault_keys))
-        die(std::string("block method: ") + violation);
+                             std::vector<int>* bad_set, const char** violation) {
+    bad_set->clear();
+    *violation = block_structure_violation(prover.layout, prover.table, fault_keys);
+    if (*violation) return false;
     const int n_blocks = int(prover.layout.block_size.size());
     scratch.options.resize(n_blocks);
     scratch.block_start.resize(n_blocks);
@@ -1134,13 +1191,7 @@ static bool block_no_bad_set(const BlockProver& prover, const std::vector<u64>& 
     }
     OptionSearch search{prover, scratch.options, {}, {prover.table, 0, 0, {}, 0}};
     if (!search.completes(0, 0, 0)) return true;
-
-    *bad_set = symmetric_difference(search.data_part.enumerated,
-                                    data_faults_from_table(prover.table, search.data_part.table_part));
-    for (const auto& [b, i] : search.chosen)
-        for (int fault = 0; fault < prover.layout.block_size[b]; ++fault)
-            if (scratch.options[b][i].subset >> fault & 1) bad_set->push_back(scratch.block_start[b] + fault);
-    std::sort(bad_set->begin(), bad_set->end());
+    *bad_set = bad_set_found(search, scratch.block_start);
     return false;
 }
 
@@ -1165,9 +1216,10 @@ static BlockLayout gadget_block_layout(const Model& model, const Schedule& any_s
 //             bad set of at most prover.max_weight faults; otherwise *witness names
 //             a bad set of at most that many faults.
 // WHY         The faults are those of all_columns (section 5); the verdict is that
-//             of the chosen method on their keys (CLAIM of section 7 or 8).  A set
-//             is reported only after is_bad_set accepted it (section 6), so a BAD
-//             verdict never depends on either search.
+//             of the chosen method on their keys (CLAIM of section 7 or 8).  If
+//             the block method reports a violated hypothesis, the program stops.
+//             A set is reported only after is_bad_set accepted it (section 6), so
+//             a BAD verdict never depends on either search.
 // CHECKED BY  certify tests: test_check_list_verdicts, test_methods_agree,
 //             test_false_valid_claim_is_refuted_and_duplicates_detected.
 // =============================================================================
@@ -1217,9 +1269,11 @@ static bool no_bad_set(const Prover& prover, const Schedule& schedule, ProofScra
         std::max(scratch.max_distinct_columns, distinct_nonzero_keys(scratch.keys).key.size());
 
     std::vector<int> bad_set;
+    const char* violation = nullptr;
     const bool none = prover.method == Method::Block
-                          ? block_no_bad_set(prover.block, scratch.keys, scratch.block, &bad_set)
+                          ? block_no_bad_set(prover.block, scratch.keys, scratch.block, &bad_set, &violation)
                           : mitm_no_bad_set(scratch.keys, prover.max_weight, scratch.mitm, &bad_set);
+    if (violation) die(std::string("block method: ") + violation);
     if (none) return true;
     if (!is_bad_set(scratch.keys, bad_set, prover.max_weight)) die("internal: a search reported a set that is not bad");
     witness->clear();
@@ -1433,57 +1487,114 @@ static std::string json_escape(const std::string& s) {
     return out;
 }
 
+// One JSON object, written field by field in the order of the calls.
+struct JsonObject {
+    std::string body;
+
+    void json(const char* name, const std::string& value_as_json) {
+        body += (body.empty() ? "\"" : ", \"") + std::string(name) + "\": " + value_as_json;
+    }
+    void text(const char* name, const std::string& value) { json(name, "\"" + json_escape(value) + "\""); }
+    void number(const char* name, long long value) { json(name, std::to_string(value)); }
+    void flag(const char* name, bool value) { json(name, value ? "true" : "false"); }
+    void seconds(const char* name, double value) {
+        char b[32];
+        snprintf(b, sizeof b, "%.3f", value);
+        json(name, b);
+    }
+    std::string closed() const { return "{" + body + "}"; }
+};
+
+// Everything run_stream reports.
+struct StreamResult {
+    int distance = 0, threads = 0;
+    Method method = Method::Block;
+    bool deferred = false;       // --defer-exhaustive: no V claim was proved here
+    size_t placements = 0, space = 0;
+    StreamTally tally;
+    Coverage coverage;
+    ProofTally proofs;
+    u64 stream_bytes = 0;
+    std::string stream_sha256, valid_list_sha256;
+    double time_stream_s = 0, time_proofs_s = 0, time_total_s = 0;
+
+    long proved() const { return deferred ? 0 : long(tally.valid.size()) - proofs.refuted; }
+    // The condition in the CLAIM of this section.  (A deferred run has refuted == 0.)
+    bool ok() const {
+        return tally.rejected == 0 && proofs.refuted == 0 && coverage.missing == 0 && coverage.duplicated == 0 &&
+               tally.lines == long(space);
+    }
+};
+
+// Prints the JSON summary of stream mode.  The three keys with "exhaustive" in their
+// names keep the names they had in certcheck 1, where the plain search was the only
+// method.  They describe the proofs of the V claims by `method`, whichever it is.
+static void print_stream_summary(const StreamResult& r) {
+    JsonObject histogram, summary;
+    for (int size = 0; size < HISTOGRAM_BINS; ++size)
+        if (r.tally.witness_size_count[size])
+            histogram.number(std::to_string(size).c_str(), r.tally.witness_size_count[size]);
+    std::string errors;
+    for (const auto& error : r.tally.errors) errors += (errors.empty() ? "\"" : ", \"") + json_escape(error) + "\"";
+
+    summary.text("tool", VERSION);
+    summary.number("distance", r.distance);
+    summary.text("method", method_name(r.method));
+    summary.flag("ok", r.ok());
+    summary.number("placements", r.placements);
+    summary.number("space", r.space);
+    summary.number("lines", r.tally.lines);
+    summary.number("witnesses_verified", r.tally.witnesses);
+    summary.number("valid_claims", r.tally.valid_claims);
+    summary.flag("exhaustive_deferred", r.deferred);
+    summary.number("valid_exhaustively_verified", r.proved());
+    summary.number("valid_refuted", r.proofs.refuted);
+    summary.number("malformed_or_bad_lines", r.tally.rejected);
+    summary.number("missing", r.coverage.missing);
+    summary.number("duplicated", r.coverage.duplicated);
+    summary.json("witness_size_histogram", histogram.closed());
+    summary.number("max_distinct_nonzero_columns", r.proofs.max_distinct_columns);
+    summary.number("stream_bytes", r.stream_bytes);
+    summary.text("stream_sha256", r.stream_sha256);
+    summary.text("valid_list_sha256", r.valid_list_sha256);
+    summary.number("threads", r.threads);
+    summary.seconds("time_stream_s", r.time_stream_s);
+    summary.seconds("time_exhaustive_s", r.time_proofs_s);
+    summary.seconds("time_total_s", r.time_total_s);
+    summary.json("errors", "[" + errors + "]");
+    printf("%s\n", summary.closed().c_str());
+}
+
 static int run_stream(int d, Method method, int threads, const std::string& valid_out, bool defer) {
     const double t_start = now_s();
     const Context ctx = make_context(d);
-    const size_t space = ctx.placements.size() * N_PERMUTATIONS;
-    std::vector<std::atomic<u8>> times_seen(space);
+    StreamResult r;
+    r.distance = d; r.threads = threads; r.method = method; r.deferred = defer;
+    r.placements = ctx.placements.size();
+    r.space = r.placements * N_PERMUTATIONS;
+    std::vector<std::atomic<u8>> times_seen(r.space);
     for (auto& counter : times_seen) counter.store(0, std::memory_order_relaxed);
 
     // (a) every line: W claims are verified, V claims collected
     Sha256 stream_hash;
-    u64 stream_bytes = 0;
-    StreamTally tally = verify_stream(ctx, threads, times_seen, stream_hash, stream_bytes);
-    std::sort(tally.valid.begin(), tally.valid.end());
-    const double t_stream = now_s() - t_start;
+    r.tally = verify_stream(ctx, threads, times_seen, stream_hash, r.stream_bytes);
+    std::sort(r.tally.valid.begin(), r.tally.valid.end());
+    r.stream_sha256 = stream_hash.hex();
+    r.time_stream_s = now_s() - t_start;
 
     // (c) coverage: every schedule exactly once
-    const Coverage coverage = count_coverage(times_seen);
+    r.coverage = count_coverage(times_seen);
 
     // (b) every V claim is proved here, unless deferred to check-list mode
     const double t_proofs_start = now_s();
-    ProofTally proofs;
-    if (!defer) proofs = prove_valid_claims(ctx, make_prover(ctx, method, d - 1), tally.valid, threads);
-    const double t_proofs = now_s() - t_proofs_start;
-    for (const auto& error : proofs.errors) tally.report(error);
+    if (!defer) r.proofs = prove_valid_claims(ctx, make_prover(ctx, method, d - 1), r.tally.valid, threads);
+    r.time_proofs_s = now_s() - t_proofs_start;
+    for (const auto& error : r.proofs.errors) r.tally.report(error);
 
-    const std::string valid_list_sha256 = write_sorted_valid_list(ctx, tally.valid, valid_out);
-
-    const bool ok = tally.rejected == 0 && proofs.refuted == 0 && coverage.missing == 0 &&
-                    coverage.duplicated == 0 && tally.lines == long(space);
-    const long proved = defer ? 0 : long(tally.valid.size()) - proofs.refuted;
-    printf("{\"tool\": \"%s\", \"distance\": %d, \"method\": \"%s\", \"ok\": %s, \"placements\": %zu, "
-           "\"space\": %zu, \"lines\": %ld, \"witnesses_verified\": %ld, \"valid_claims\": %ld, "
-           "\"exhaustive_deferred\": %s, \"valid_exhaustively_verified\": %ld, \"valid_refuted\": %ld, "
-           "\"malformed_or_bad_lines\": %ld, \"missing\": %ld, \"duplicated\": %ld, \"witness_size_histogram\": {",
-           VERSION, d, method_name(method), ok ? "true" : "false", ctx.placements.size(), space, tally.lines,
-           tally.witnesses, tally.valid_claims, defer ? "true" : "false", proved, proofs.refuted, tally.rejected,
-           coverage.missing, coverage.duplicated);
-    bool first = true;
-    for (int size = 0; size < HISTOGRAM_BINS; ++size) {
-        if (!tally.witness_size_count[size]) continue;
-        printf("%s\"%d\": %ld", first ? "" : ", ", size, tally.witness_size_count[size]);
-        first = false;
-    }
-    printf("}, \"max_distinct_nonzero_columns\": %zu, \"stream_bytes\": %llu, \"stream_sha256\": \"%s\", "
-           "\"valid_list_sha256\": \"%s\", \"threads\": %d, \"time_stream_s\": %.3f, "
-           "\"time_exhaustive_s\": %.3f, \"time_total_s\": %.3f, \"errors\": [",
-           proofs.max_distinct_columns, (unsigned long long)stream_bytes, stream_hash.hex().c_str(),
-           valid_list_sha256.c_str(), threads, t_stream, t_proofs, now_s() - t_start);
-    for (size_t i = 0; i < tally.errors.size(); ++i)
-        printf("%s\"%s\"", i ? ", " : "", json_escape(tally.errors[i]).c_str());
-    printf("]}\n");
-    return ok ? 0 : 1;
+    r.valid_list_sha256 = write_sorted_valid_list(ctx, r.tally.valid, valid_out);
+    r.time_total_s = now_s() - t_start;
+    print_stream_summary(r);
+    return r.ok() ? 0 : 1;
 }
 
 // =============================================================================
@@ -1527,11 +1638,17 @@ static int run_check_list(int d, Method method, int threads, const std::string& 
         max_distinct_columns[t] = scratch.max_distinct_columns;
     });
     for (const auto& result : results) printf("%s\n", result.c_str());
-    fprintf(stderr,
-            "{\"tool\": \"%s\", \"distance\": %d, \"method\": \"%s\", \"max_weight\": %d, \"n\": %zu, "
-            "\"max_distinct_nonzero_columns\": %zu, \"time_s\": %.3f, \"threads\": %d}\n",
-            VERSION, d, method_name(method), max_weight, lines.size(),
-            *std::max_element(max_distinct_columns.begin(), max_distinct_columns.end()), now_s() - t_start, threads);
+    JsonObject summary;
+    summary.text("tool", VERSION);
+    summary.number("distance", d);
+    summary.text("method", method_name(method));
+    summary.number("max_weight", max_weight);
+    summary.number("n", lines.size());
+    summary.number("max_distinct_nonzero_columns",
+                   *std::max_element(max_distinct_columns.begin(), max_distinct_columns.end()));
+    summary.seconds("time_s", now_s() - t_start);
+    summary.number("threads", threads);
+    fprintf(stderr, "%s\n", summary.closed().c_str());
     return not_schedules ? 2 : 0;
 }
 
@@ -1544,8 +1661,10 @@ static int run_check_list(int d, Method method, int threads, const std::string& 
 //             sets larger than the table radius, an option that two data faults
 //             almost replace, a value reached by a cheap and a dear block subset,
 //             a block of 14 faults, and random lists.  Real schedules add searches
-//             with many buckets.  The subset enumeration, the merge table and
-//             is_bad_set are also tested directly.
+//             with many buckets.  Tested directly: is_bad_set; of the plain search
+//             the subset enumeration, the merge table, and that a single meeting
+//             is found in whichever bucket it lies; of the block method that each
+//             clause of H0-H2, violated alone, is reported under its own name.
 // =============================================================================
 struct SelfTest {
     int failures = 0;
@@ -1572,6 +1691,7 @@ static void test_bad_set_check(SelfTest& test) {
     const std::vector<u64> keys = {bit(0) | bit(1), bit(1), bit(2), bit(2)};
     test.expect(is_bad_set(keys, {0, 1}, 2), "is_bad_set: accepts a bad set");
     test.expect(!is_bad_set(keys, {0}, 2), "is_bad_set: rejects a wrong XOR");
+    test.expect(!is_bad_set(keys, {}, 2), "is_bad_set: rejects the empty set");
     test.expect(!is_bad_set(keys, {0, 1}, 1), "is_bad_set: rejects more faults than the bound");
     test.expect(!is_bad_set(keys, {0, 1, 2, 2}, 4), "is_bad_set: rejects a repeated fault");
     test.expect(!is_bad_set(keys, {0, 1, 4}, 4), "is_bad_set: rejects a position outside the list");
@@ -1618,6 +1738,49 @@ static void test_merge_table(SelfTest& test) {
             as_a_map &= slot_of_value(table, table_bits, value) == (value << MARKER_BITS | markers);
     }
     test.expect(as_a_map, "plain search: the merge table keeps the markers of each value");
+}
+
+// find_parity_pair must examine every bucket, from its first to its last entry.
+// 40,000 random keys with distinct values and bound 2 (the subsets are the empty
+// set and the single keys) fill 16 buckets and have no meeting.  Then one key at a
+// time gets a partner that differs from it in the parity bit only: now exactly one
+// value meets, in the bucket of that key.  For every bucket this is done with the
+// key the enumeration puts first into the bucket and with the one it puts last.
+static void test_single_meeting_in_every_bucket(SelfTest& test) {
+    const int n_keys = 40000;
+    const int bucket_bits = bucket_bits_for(n_small_subsets(n_keys + 1, 1));
+    const int n_buckets = 1 << bucket_bits;
+    u64 rng = 40000;
+    std::vector<u64> keys;
+    for (int i = 0; i < n_keys; ++i) keys.push_back((next_random(rng) >> 4) | 2);  // nonzero value, below 2^61
+    std::sort(keys.begin(), keys.end());
+    bool distinct_values = true;
+    for (int i = 1; i < n_keys; ++i) distinct_values &= (keys[i] >> 1) != (keys[i - 1] >> 1);
+    std::vector<int> first_key(n_buckets, -1), last_key(n_buckets, -1);
+    for (int i = 0; i < n_keys; ++i) {
+        const int bucket = int(bucket_of_value(keys[i] >> 1, bucket_bits));
+        if (first_key[bucket] < 0) first_key[bucket] = i;
+        last_key[bucket] = i;
+    }
+    bool keys_in_every_bucket = n_buckets == 16;
+    for (int bucket = 0; bucket < n_buckets; ++bucket) keys_in_every_bucket &= first_key[bucket] >= 0;
+    test.expect(distinct_values && keys_in_every_bucket,
+                "plain search: the test keys are distinct and fill 16 buckets");
+    if (!distinct_values || !keys_in_every_bucket) return;
+
+    MitmScratch scratch;
+    u64 xor_a = 0, xor_b = 0;
+    keys.push_back(0);  // the partner; with key 0 it meets nothing but is counted, so the buckets stay the same
+    test.expect(!find_parity_pair(keys, 1, 1, scratch, &xor_a, &xor_b),
+                "plain search: no meeting among keys with distinct values");
+    for (int bucket = 0; bucket < n_buckets; ++bucket) {
+        for (int i : {first_key[bucket], last_key[bucket]}) {
+            keys.back() = keys[i] ^ 1;
+            const bool found = find_parity_pair(keys, 1, 1, scratch, &xor_a, &xor_b);
+            test.expect(found && (xor_a ^ xor_b) == 1 && (xor_a >> 1) == (keys[i] >> 1),
+                        "plain search: the single meeting in bucket " + std::to_string(bucket) + " is found");
+        }
+    }
 }
 
 // Returns true iff some set of exactly `size` positions >= first has key XOR acc ^ 1.
@@ -1682,7 +1845,8 @@ static int expect_methods_agree(SelfTest& test, const SyntheticFaults& faults, c
         for (int radius : SELF_TEST_RADII) {
             const BlockProver prover = make_block_prover(faults.layout(), faults.data, max_weight, radius);
             const std::string with = at + ", radius " + std::to_string(radius);
-            test.expect(block_no_bad_set(prover, keys, block_scratch, &bad_set) == none,
+            const char* violation = nullptr;
+            test.expect(block_no_bad_set(prover, keys, block_scratch, &bad_set, &violation) == none && !violation,
                         with + ": block method verdict");
             test.expect(none || is_bad_set(keys, bad_set, max_weight), with + ": block method bad set");
         }
@@ -1690,8 +1854,9 @@ static int expect_methods_agree(SelfTest& test, const SyntheticFaults& faults, c
     return min_weight;
 }
 
-// Hand-made fault lists.  In each, the stated set is the only bad set (the keys
-// outside it are independent of it), so the minimum bad weight is known.
+// Hand-made fault lists.  Each is built around one bad set that needs a particular
+// part of the searches; the minimum bad weight stated for it is what brute force
+// must return (expect_methods_agree), so it is tested, not assumed.
 static void test_handmade_fault_lists(SelfTest& test) {
     {   // Six gadgets, one fault each: the keys chain bit 0 to bit 5, and only all six together give 1.
         SyntheticFaults faults;
@@ -1794,7 +1959,9 @@ static void test_random_fault_lists(SelfTest& test) {
     }
 }
 
-// Each hypothesis of the block method, violated in turn, must be reported.
+// Each clause of the structure test, violated alone, must make block_no_bad_set
+// refuse a verdict and name that clause.  "Alone" matters: every case below keeps
+// all other clauses satisfied, so only the clause under test can report it.
 static void test_block_structure_check(SelfTest& test) {
     SyntheticFaults good;
     good.global_mask = bit(3) - 1;
@@ -1802,35 +1969,87 @@ static void test_block_structure_check(SelfTest& test) {
     good.add_block(bit(4), {bit(1) | bit(4), bit(4)});
     good.add_block(bit(5), {bit(2) | bit(5), bit(5)});
     const DataTable table = build_data_table(good.data, good.global_mask, DATA_TABLE_RADIUS);
-    auto violated = [&](const BlockLayout& layout, const std::vector<u64>& keys) {
-        return block_structure_violation(layout, table, keys) != nullptr;
+    BlockScratch scratch;
+    // Returns true iff block_no_bad_set gives no verdict and reports a violation that starts with `clause`.
+    auto refused = [&](const BlockLayout& layout, const std::vector<u64>& keys, const std::string& clause) {
+        const BlockProver prover{layout, table, 2};
+        std::vector<int> bad_set = {0};
+        const char* violation = nullptr;
+        const bool none = block_no_bad_set(prover, keys, scratch, &bad_set, &violation);
+        return !none && bad_set.empty() && violation && std::string(violation).rfind(clause, 0) == 0;
     };
-    test.expect(!violated(good.layout(), good.fault_keys()), "structure: a proper fault list is accepted");
+    {
+        const BlockProver prover{good.layout(), table, 2};
+        std::vector<int> bad_set;
+        const char* violation = "unset";
+        test.expect(block_no_bad_set(prover, good.fault_keys(), scratch, &bad_set, &violation) && !violation,
+                    "structure: a proper fault list is accepted");
+    }
 
     BlockLayout layout = good.layout();
-    layout.global_mask = bit(4) - 1;
-    test.expect(violated(layout, good.fault_keys()), "structure: (H0) global bits differ from the data table");
+    layout.private_mask.pop_back();
+    test.expect(refused(layout, good.fault_keys(), "layout: one private mask"), "structure: a private mask is missing");
     layout = good.layout();
-    layout.private_mask[1] = bit(4);
-    test.expect(violated(layout, good.fault_keys()), "structure: (H0) two blocks share a private bit");
+    layout.block_size[1] = MAX_BLOCK_FAULTS + 1;
+    std::vector<u64> keys = good.fault_keys();
+    keys.resize(good.data.size() + 2 + MAX_BLOCK_FAULTS + 1, bit(5));  // the right number of faults, all inside G | P_1
+    test.expect(refused(layout, keys, "layout: a block has more than"), "structure: a block of 21 faults");
+    keys = good.fault_keys();
+    keys.push_back(bit(5));
+    test.expect(refused(good.layout(), keys, "the number of faults"), "structure: fault count differs from the layout");
+
+    layout = good.layout();
+    layout.global_mask = bit(4) - 1;
+    layout.private_mask[0] = bit(6);  // so that the larger G does not overlap a private bit
+    keys = good.fault_keys();
+    keys[2] = bit(1) | bit(6);
+    keys[3] = bit(6);
+    test.expect(refused(layout, keys, "(H0) the data table"), "structure: (H0) global bits differ from the data table");
+    layout = good.layout();
+    layout.private_mask[1] = bit(4) | bit(5);  // every key stays inside G and the mask of its own block
+    test.expect(refused(layout, good.fault_keys(), "(H0) private bits"),
+                "structure: (H0) two blocks share a private bit");
     layout = good.layout();
     layout.private_mask[0] = bit(2) | bit(4);
-    test.expect(violated(layout, good.fault_keys()), "structure: (H0) a private bit is a global bit");
+    test.expect(refused(layout, good.fault_keys(), "(H0) private bits"),
+                "structure: (H0) a private bit is a global bit");
+    {   // What H0 is for: if two blocks could share a private bit, the faults bit 0 | bit 4 of block 0 and
+        // bit 4 of block 1 would be a bad set of two faults that no choice of flag-neutral subsets contains.
+        SyntheticFaults shared;
+        shared.global_mask = bit(3) - 1;
+        shared.data = {bit(1)};
+        shared.add_block(bit(4), {bit(0) | bit(4)});
+        shared.add_block(bit(4), {bit(4)});
+        const DataTable shared_table = build_data_table(shared.data, shared.global_mask, DATA_TABLE_RADIUS);
+        const BlockProver prover{shared.layout(), shared_table, 2};
+        std::vector<int> bad_set;
+        const char* violation = nullptr;
+        test.expect(is_bad_set(shared.fault_keys(), {1, 2}, 2) &&
+                        !block_no_bad_set(prover, shared.fault_keys(), scratch, &bad_set, &violation) && violation &&
+                        std::string(violation).rfind("(H0) private bits", 0) == 0,
+                    "structure: (H0) a shared private bit that would hide a bad set");
+    }
 
-    std::vector<u64> keys = good.fault_keys();
+    layout = good.layout();
+    layout.n_data = 1;
+    layout.block_size[0] = 3;  // the second data fault is counted as a fault of block 0; its key is inside G
+    test.expect(refused(layout, good.fault_keys(), "(H1) the data table"),
+                "structure: (H1) the table has other data faults than the layout");
+    keys = good.fault_keys();
+    keys[0] ^= bit(2);
+    test.expect(refused(good.layout(), keys, "(H1) a data fault"),
+                "structure: (H1) a data fault differs from the table");
+    keys = good.fault_keys();
     keys[0] ^= bit(4);
-    test.expect(violated(good.layout(), keys), "structure: (H1) a data fault touches a private bit");
+    test.expect(refused(good.layout(), keys, "(H1) a data fault"),
+                "structure: (H1) a data fault touches a private bit");
 
     keys = good.fault_keys();
     keys[2] ^= bit(5);
-    test.expect(violated(good.layout(), keys), "structure: (H2) a block fault touches another block's bit");
+    test.expect(refused(good.layout(), keys, "(H2)"), "structure: (H2) a block fault touches another block's bit");
     keys = good.fault_keys();
     keys[5] ^= bit(7);
-    test.expect(violated(good.layout(), keys), "structure: (H2) a block fault touches an unowned bit");
-
-    keys = good.fault_keys();
-    keys.push_back(bit(5));
-    test.expect(violated(good.layout(), keys), "structure: fault count differs from the layout");
+    test.expect(refused(good.layout(), keys, "(H2)"), "structure: (H2) a block fault touches an unowned bit");
 }
 
 // On pseudo-random schedules of the real codes, both methods must give the same
@@ -1898,6 +2117,7 @@ static int run_self_test() {
     test_bad_set_check(test);
     test_subset_enumeration(test);
     test_merge_table(test);
+    test_single_meeting_in_every_bucket(test);
     test_handmade_fault_lists(test);
     test_random_fault_lists(test);
     test_block_structure_check(test);

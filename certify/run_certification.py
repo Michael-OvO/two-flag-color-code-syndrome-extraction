@@ -213,8 +213,10 @@ class Finished:
 def run_pipeline(commands: list[list[str]], timeout: float) -> list[Finished]:
     """Run ``commands[0] | commands[1] | ...`` and return one ``Finished`` per command.
 
-    Every process gets its own process group; on timeout or Ctrl-C all of them
-    are killed and a RuntimeError is raised, so no child outlives the stage.
+    Every process gets its own process group.  On timeout or Ctrl-C all of them
+    are killed and a RuntimeError is raised.  If the driver itself is killed by
+    another signal (SIGTERM, SIGKILL), the processes are not killed: they run to
+    their end, and no stage file is written.
     """
     with contextlib.ExitStack() as stack:
         stderr_files = [stack.enter_context(tempfile.TemporaryFile()) for _ in commands]
@@ -453,10 +455,17 @@ def block_method_record(stream: dict) -> tuple[dict, int]:
 
     Returns (description, number of V claims proved).  The number is 0 unless
     the stream stage ran certcheck with the block method and without deferring.
+
+    In certcheck's stream summary the keys ``exhaustive_deferred``,
+    ``valid_exhaustively_verified`` and ``time_exhaustive_s`` describe the
+    inline proofs by whichever method was chosen (here: block); the names date
+    from certcheck 1.  In the certificate summary, ``valid_exhaustively_verified``
+    is a different number: the count confirmed by the plain search.
     """
     check = stream["certcheck"]
     ran = check.get("method") == "block" and not check["exhaustive_deferred"]
-    description = {"method": "block", "mode": "inline", "ran": ran, "proof_time_s": check["time_exhaustive_s"]}
+    description = {"method": "block", "mode": "inline", "ran": ran, "proof_time_s": check["time_exhaustive_s"],
+                   "max_distinct_nonzero_columns": check["max_distinct_nonzero_columns"]}
     return description, check["valid_exhaustively_verified"] if ran else 0
 
 
@@ -483,12 +492,20 @@ def plain_search_record(files: ResultFiles, d: int, valid_list: bytes) -> tuple[
     description = {"method": "mitm", "mode": "sharded", "nshards": nshards,
                    "shards_complete_and_match_list": complete,
                    "shard_wall_times_s": [by_index[i]["wall_time_s"] for i in sorted(by_index)],
-                   "threads": sorted({s["threads"] for s in shards})}
+                   "threads": sorted({s["threads"] for s in shards}),
+                   # The plain search enumerates sets of these columns; the largest number over the shards.
+                   "max_distinct_nonzero_columns": max(
+                       (s["certcheck"].get("max_distinct_nonzero_columns", 0) for s in shards), default=0)}
     return description, confirmed if complete and plain else 0, [s.get("sources") for s in shards]
 
 
-def gap_record(files: ResultFiles, d: int, current: dict, distance_certified: bool) -> dict:
-    """Summary entry of the gap stage; ``certified`` needs the block run and, if present, the plain one."""
+def gap_record(files: ResultFiles, d: int, current: dict, valid_lists_certified: bool) -> dict:
+    """Summary entry of the gap stage.
+
+    ``certified`` needs the block run, the plain one if it is present, and
+    ``valid_lists_certified``: the gap list is V_{d-2} minus V_d, so the
+    statement means what it says only if both valid lists are certified.
+    """
     gap_sha256 = sha256_bytes(lines_blob(gap_schedules(files, d)))
 
     def holds(stage: dict) -> bool:
@@ -505,7 +522,7 @@ def gap_record(files: ResultFiles, d: int, current: dict, distance_certified: bo
         "wall_time_s": block["wall_time_s"],
         "plain_search_cross_check": None,
     }
-    certified = holds(block) and block.get("method") == "block" and distance_certified
+    certified = holds(block) and block.get("method") == "block" and valid_lists_certified
     if files.gap(d, "mitm").exists():
         plain = read_json(files.gap(d, "mitm"))
         rec["plain_search_cross_check"] = {
@@ -517,13 +534,12 @@ def gap_record(files: ResultFiles, d: int, current: dict, distance_certified: bo
 
 
 def distance_record(files: ResultFiles, d: int, current: dict) -> dict:
+    """Summary entry of distance d, from its stream stage file, valid list and shard files."""
     stream = read_json(files.stream(d))
     check = stream["certcheck"]
     valid_list = read_valid_list(files, d)
     block, block_proved = block_method_record(stream)
     plain, plain_confirmed, shard_sources = plain_search_record(files, d, valid_list)
-    # A property of the valid schedules; the plain search enumerates sets of these columns.
-    plain["max_distinct_nonzero_columns"] = check["max_distinct_nonzero_columns"]
     rec = {
         "space": check["space"],
         "valid": check["valid_claims"],
@@ -563,9 +579,24 @@ def distance_record(files: ResultFiles, d: int, current: dict) -> dict:
             "ok": m["ok"], "ran_on_current_sources": m.get("sources") == current,
             "witnesses_verified": m["witnesses_verified"],
             "min_weight_histogram_invalid": m["min_weight_histogram_invalid"], "wall_time_s": m["wall_time_s"]}
-    if files.gap(d, "block").exists():
-        rec["gap_exact_weight"] = gap_record(files, d, current, rec["certified"])
     return rec
+
+
+def open_points(d: int, rec: dict) -> list[str]:
+    """What keeps distance d from being certified, with the stage to run (empty if it is certified)."""
+    points = []
+    if not rec["stages_ran_on_current_sources"]:
+        points.append(f"a stage of d={d} ran on other sources than the present ones: run `stream --distance {d}` "
+                      f"and `exhaustive --distance {d}` again")
+    if rec["valid_proved_by_block_method"] != rec["valid"]:
+        points.append(f"the block method proved {rec['valid_proved_by_block_method']} of {rec['valid']} valid "
+                      f"claims: run `stream --distance {d}`")
+    if rec["valid_exhaustively_verified"] != rec["valid"]:
+        points.append(f"the plain search confirmed {rec['valid_exhaustively_verified']} of {rec['valid']} valid "
+                      f"schedules: run `exhaustive --distance {d}` (every shard, after the stream stage)")
+    if not rec["certified"] and not points:
+        points.append(f"the stream stage of d={d} did not verify the whole space: run `stream --distance {d}`")
+    return points
 
 
 def stage_summarize(args) -> int:
@@ -577,7 +608,12 @@ def stage_summarize(args) -> int:
     status = git("status", "--porcelain", "--", "certify", "twoflag",
                  ":(exclude)certify/results", ":(exclude)twoflag/results")
     current = source_hashes()
-    dists = {str(d): distance_record(files, d, current) for d in DISTANCES}
+    records = {d: distance_record(files, d, current) for d in DISTANCES}
+    for d in DISTANCES:
+        if d - 2 in records and files.gap(d, "block").exists():
+            records[d]["gap_exact_weight"] = gap_record(
+                files, d, current, records[d]["certified"] and records[d - 2]["certified"])
+    dists = {str(d): rec for d, rec in records.items()}
     summary = {
         "statement": ("For each d in {5, 7, 9}, the schedules (placement, pi) of the 954 x 8! two-flag space "
                       "that admit no bad fault set of fewer than d faults in the one-round column model are "
@@ -601,7 +637,12 @@ def stage_summarize(args) -> int:
         "generated": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
     }
     write_json(files.summary(), summary)
-    print(json.dumps({"certified": summary["certified"], "counts": summary["counts"]}))
+    report = {"certified": summary["certified"], "counts": summary["counts"]}
+    if not summary["certified"]:
+        report["not_certified_because"] = [point for d, rec in records.items() for point in open_points(d, rec)]
+        if selftest.returncode != 0:
+            report["not_certified_because"].append("certcheck --self-test failed")
+    print(json.dumps(report))
     return 0 if summary["certified"] else 1
 
 
