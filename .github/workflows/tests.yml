@@ -19,7 +19,7 @@ jobs:
           python-version: "3.11"
       - name: Install the package and test dependencies
         run: |
-          uv venv .venv
+          uv venv --clear .venv
           uv pip install --python .venv/bin/python -e ".[test]"
       - name: Compiler
         run: clang++ --version
