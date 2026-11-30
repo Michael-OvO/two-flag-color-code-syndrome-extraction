@@ -1,29 +1,33 @@
 \begin{abstract}
-Pato, Tansuwannont, and Brown proved that one flag qubit per stabilizer
-generator cannot preserve the distance of the triangular 4.8.8 color codes
-for $d\ge5$, because of the weight-8 (octagon) checks.  We treat the next
-case at $d=5$, $7$, and $9$: each octagon is measured with one syndrome
-ancilla and two flag qubits, the same circuit on every octagon.  There are
-$954\times8!=\val{cert.space}$ such circuits up to an exchange of the two
-flags (954 placements of the flag gates, times the orders of the data
-gates), and no other circuit of this type can preserve these distances.  In
-the one-round fault model of the earlier work, exactly $\val{cert.5.valid}$,
-$\val{cert.7.valid}$, and $\val{cert.9.valid}$ of them preserve $d=5$, $7$,
-and $9$, and the three sets are nested.  The classification is
-computer-certified: every failing circuit carries an explicit fault set
-checked by propagation, and every valid one is proved valid by two exact
-searches of a checker that shares no code with the program that found the
-circuits.  We prove that the criterion is a lower bound on the circuit
-distance of a memory experiment with any number of rounds, under a parity
-condition on the interleaving of the $X$- and $Z$-type circuits, with equality
-when the two types run in separate sub-rounds.  The
-circuits are not $t$-flag circuits in the sense of Chamberland and
-Beverland: distance preservation is a property of the code, the circuit,
-and a decoder that uses every flag bit.  In a short $Z$-basis memory
-experiment ($\val{mem.5.rounds}$ rounds at $d=5$, $\val{mem.7.rounds}$ at
-$d=7$), a minimum-weight lookup decoder shows the expected order of the
-logical error rate, while a standard BP+OSD decoder does not.  With idle
-errors, at $p=10^{-3}$ and $d=5$ the valid representative has a
-$\val{mem.idle.worse.lo}$ to $\val{mem.idle.worse.hi}$ times higher
-logical error rate than invalid ones, which have fewer fault locations.
+Pato, Tansuwannont, and Brown [Phys.\ Rev.\ A \textbf{110}, 032411 (2024)]
+proved that measuring each stabilizer generator with a single flag qubit
+cannot preserve the code distance of the triangular 4.8.8 color codes for
+$d\ge5$, because of hook errors on the weight-8 (octagon) checks.  Here we
+resolve the two-flag case at $d=5$, $7$, and $9$: each octagon check is
+measured with one syndrome ancilla and two private flag qubits, each coupled
+to the ancilla by two CNOTs, using the same circuit on every octagon.  Up to
+exchanging the two flags, there are $954\times8!=\val{cert.space}$
+admissible schedules ($954$ placements of the flag gates times $8!$ orders
+of the data gates), and no other circuit of this type can preserve these
+distances.  In the one-round fault model of the earlier work, exactly
+$\val{cert.5.valid}$, $\val{cert.7.valid}$, and $\val{cert.9.valid}$
+schedules preserve $d=5$, $7$, and $9$, respectively, forming a nested
+hierarchy $V_9\subset V_7\subset V_5$.  The classification is
+computer-certified schedule by schedule: every failing schedule carries an
+explicit fault set checked by propagation, while every valid schedule is
+proved valid by two independent exact searches in a standalone checker that
+shares no code with the schedule generator.  We prove that the one-round
+fault distance lower-bounds the circuit distance of an $R$-round memory
+experiment for any $R\ge1$ under a parity condition on $X$/$Z$ gadget
+interleaving, with equality for separate $X$ and $Z$ sub-rounds.  Unlike the
+$t$-flag gadgets of Chamberland and Beverland, these two-flag circuits are
+not fault tolerant in isolation: distance preservation is a joint property
+of the code, the schedule, and a decoder that uses every flag bit.  In a
+short $Z$-basis memory experiment ($\val{mem.5.rounds}$ rounds at $d=5$,
+$\val{mem.7.rounds}$ at $d=7$), a minimum-weight lookup decoder (which does
+not scale) shows the expected leading order of the logical error rate, while
+a standard BP+OSD decoder does not.  With idle errors, at $p=10^{-3}$ and
+$d=5$ the valid representative has a $\val{mem.idle.worse.lo}$ to
+$\val{mem.idle.worse.hi}$ times higher logical error rate than invalid
+representatives, which have fewer fault locations.
 \end{abstract}

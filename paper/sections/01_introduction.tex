@@ -1,194 +1,198 @@
 \section{Introduction}\label{sec:intro}
 
-Measuring a stabilizer generator with a single ancilla qubit is cheap in
-qubits but fragile.  A fault on the ancilla in the middle of the sequence of
-CNOT gates is copied onto every data qubit that the ancilla touches
-afterwards.  For a generator of weight $w$ such a \emph{hook} error has
-weight up to $w/2$ after multiplication by the generator, so a single fault
-can produce a data error that a distance-$d$ code would expect only from
-several independent faults~\cite{Dennis2002TopologicalMemory}.  Ancilla
-states of the Shor or Steane type~\cite{Shor1996FT,Steane1997Active} avoid
-the problem at the price of many qubits; a suitable order of the CNOTs
-avoids it for the surface code~\cite{TomitaSvore2014} but not in general.
-Flag fault tolerance~\cite{ChaoReichardt2018TwoExtra,ChamberlandBeverland2018,
-ChaoReichardt2020AnyCode} adds a few \emph{flag} qubits, each coupled to the
-syndrome ancilla by a pair of CNOTs.  A hook that starts between the two
-CNOTs of a flag flips the measurement of that flag, and a decoder that sees
-the flags can treat the hook as the single fault it is.
+Measuring a stabilizer generator with a single bare ancilla qubit minimizes
+qubit overhead but is vulnerable to \emph{hook} errors: a single fault on
+the ancilla midway through the CNOT sequence propagates to every data qubit
+touched afterwards.  For a weight-$w$ generator, such a hook has weight up
+to $w/2$ modulo the generator itself, so a single fault can produce a data
+error that a distance-$d$ code would otherwise expect only from several
+independent faults~\cite{Dennis2002TopologicalMemory}.  Shor- or
+Steane-style ancilla states~\cite{Shor1996FT,Steane1997Active} avoid hooks
+at the price of many qubits, while carefully chosen CNOT orders avoid
+distance loss in the surface code~\cite{TomitaSvore2014} but do not
+generalize directly to higher-weight checks.  Flag fault
+tolerance~\cite{ChaoReichardt2018TwoExtra,ChamberlandBeverland2018,
+ChaoReichardt2020AnyCode} adds a few \emph{flag} qubits, each coupled to
+the syndrome ancilla by a pair of CNOTs, so that a hook starting between
+the two CNOTs flips that flag's measurement and allows a decoder to treat
+the hook as the single fault it is.
 
-The two-dimensional color codes~\cite{BombinMartinDelgado2006} are natural
+Two-dimensional color codes~\cite{BombinMartinDelgado2006} are natural
 targets for flagged syndrome extraction: they are self-dual
-Calderbank-Shor-Steane (CSS) codes, but their generators have weight $6$ on
-the hexagonal (6.6.6) lattice and weights $4$ and $8$ on the square-octagon
-(4.8.8) lattice.  The triangular 4.8.8 codes use few qubits for their
-distance~\cite{LandahlAndersonRice2011}: the patches studied here have
-$n=(d^2+2d-1)/2=\val{code.5.n}$, $\val{code.7.n}$, and $\val{code.9.n}$ qubits
-at $d=5$, $7$, and $9$, against $19$, $37$, and $61$ for the triangular
-6.6.6 codes.  The price is the weight-8 checks on the octagons.
+Calderbank-Shor-Steane (CSS) codes whose generators have weight $6$ on the
+hexagonal (6.6.6) lattice and weights $4$ and $8$ on the square-octagon
+(4.8.8) lattice.  The triangular 4.8.8 patches use few data qubits for
+their distance~\cite{LandahlAndersonRice2011}: $n=(d^2+2d-1)/2=\val{code.5.n}$,
+$\val{code.7.n}$, and $\val{code.9.n}$ qubits at $d=5$, $7$, and $9$,
+compared with $19$, $37$, and $61$ for the triangular 6.6.6 codes.  The
+price is the weight-8 checks on the octagonal faces.
 
-For the 6.6.6 family, stabilizer measurements with one-flag circuits
-preserve the full distance for every $d$~\cite{ChamberlandKubicaYoderZhu2020},
-and Tansuwannont and Leung show that one flag per generator suffices for
-every order of the CNOTs~\cite[Theorem~2]{TansuwannontLeung2022Capped}.  The
-arguments use that the faces have weight six, and they do not extend to
-faces of weight eight.  Pato, Tansuwannont, and Brown showed that the obstacle is
+For the 6.6.6 family, single-flag syndrome extraction preserves the full
+distance for every $d$~\cite{ChamberlandKubicaYoderZhu2020}, and
+Tansuwannont and Leung showed that one flag per generator suffices for
+every data-CNOT order~\cite[Theorem~2]{TansuwannontLeung2022Capped}.  Those
+arguments rely on the face weight being six and do not extend to faces of
+weight eight.  Pato, Tansuwannont, and Brown showed that the obstruction is
 real~\cite[Appendix~B]{Pato2024ConcatenatedSteane}: if each weight-8
 generator of a triangular 4.8.8 code is measured with one syndrome ancilla
-and one flag qubit, coupled at any two of the nine positions around the
-eight data CNOTs, then for every $d\ge5$ and every order of the data CNOTs
-there is a set of fewer than $d$ faults that causes a logical error while
-the syndrome and all flags stay trivial.  Their failing fault sets are of
-two kinds at $d=5$: a single fault that raises no flag and leaves a
-weight-2 error, which three further faults complete to a logical operator,
-and two faults whose flag flips cancel and which leave an error of weight
-three or four, completed by two or one further faults.  Their paper is
-about the concatenated Steane code, which has the same parameters
-$[[49,1,9]]$ as the distance-9 4.8.8 code, and it concludes that the 4.8.8
-code needs more flags.
+and one flag qubit coupled at any two of the nine slots around the eight
+data CNOTs, then for every $d\ge5$ and every data-CNOT order there is a set
+of fewer than $d$ faults causing a logical error while the syndrome and all
+flags remain trivial.  At $d=5$, their failing fault sets take two forms: a
+single unflagged fault leaving a weight-2 data error (completed to a
+logical operator by three further faults), and two faults whose flag flips
+cancel while leaving a weight-3 or weight-4 error (completed by two or one
+further faults).  Their paper studies the $[[49,1,9]]$ concatenated Steane
+code, which shares the parameters of the distance-9 4.8.8 code, and
+concludes that the 4.8.8 code needs more flags.
 
-How many more is the question of this paper.  The known flag circuits for
-the octagon use three flag qubits: Chamberland and
-Beverland~\cite{ChamberlandBeverland2018} construct such a circuit and
-verify their fault-tolerance condition for the 17-qubit ($d=5$) 4.8.8 code
-by enumeration [their Fig.~7(b) is a 2-flag circuit for a weight-8
-operator with three flag qubits], and Liou and Lai~\cite{LiouLai2025FlagSharing}
-also use three flags on the octagon at $d=5$.  The generic scheme of Chao and
-Reichardt~\cite{ChaoReichardt2020AnyCode} uses $d+1$ extra qubits for the
-whole code when qubits can be measured and reset quickly.  In a different
-direction, Shutty~\cite{Shutty2026Denser} recently proposed superdense
-4.8.8 circuits without dedicated flag qubits and reports full circuit
-distance at $d=3$, $7$, $11$, and $15$, with the distances $d=5,9,\dots$
-left open there.  We ask:
+How many more is the question of this paper.  Known flag circuits for
+weight-8 checks use three flag qubits: Chamberland and
+Beverland~\cite{ChamberlandBeverland2018} construct such a circuit [their
+Fig.~7(b), a 2-flag circuit for a weight-8 operator using three flag
+qubits] and verify their fault-tolerance condition on the 17-qubit ($d=5$)
+4.8.8 code by enumeration, and Liou and Lai~\cite{LiouLai2025FlagSharing}
+likewise use three flags per octagon at $d=5$.  The general scheme of Chao
+and Reichardt~\cite{ChaoReichardt2020AnyCode} uses $d+1$ extra qubits for
+the whole code when fast measurement and reset are available.  In a
+different direction, Shutty~\cite{Shutty2026Denser} recently proposed
+superdense 4.8.8 circuits without dedicated flag qubits and reports full
+circuit distance at $d=3$, $7$, $11$, and $15$, leaving $d=5,9,\dots$ open.
+We ask:
 \begin{quote}
 \emph{Is there a circuit for the weight-8 checks of the 4.8.8 color code,
-with one syndrome ancilla and two flag qubits each coupled by two CNOTs,
-that preserves the distance $d=5$, $7$, or $9$?  If so, which circuits do,
-and how many are there?}
+with one syndrome ancilla and two private flag qubits each coupled by two
+CNOTs, that preserves distance $d=5$, $7$, or $9$?  If so, which circuits
+succeed, and how many are there?}
 \end{quote}
-``Preserves the distance'' is meant in the sense of the parent
-paper~\cite[Sec.~III]{Pato2024ConcatenatedSteane}.  In its one-round fault
-model, one noisy round of flagged syndrome extraction is followed by a
-perfect syndrome readout, and a circuit preserves distance $d$ if no set of
-at most $d-1$ faults in the noisy round produces a nontrivial logical error
-while the syndrome and every flag are trivial.  Section~\ref{sec:setting}
-makes this precise.
+Following Ref.~\cite[Sec.~III]{Pato2024ConcatenatedSteane}, ``preserves
+distance $d$'' refers to the one-round fault model: one noisy round of
+flagged syndrome extraction followed by a noiseless syndrome readout admits
+no set of at most $d-1$ faults producing a nontrivial logical error with
+trivial syndrome and trivial flag outcomes (Sec.~\ref{sec:setting}).
 
 This is a weaker notion than fault tolerance of the individual circuit.
 The gadgets studied here are not $t$-flag circuits in the sense of
 Chamberland and Beverland~\cite{ChamberlandBeverland2018}
-(Sec.~\ref{sec:cbflag}): distance preservation is a property of the code,
-the schedule, and a decoder that uses each flag bit separately, not of one
-circuit alone.  What the third flag of the circuits of
-Ref.~\cite{ChamberlandBeverland2018} buys is a guarantee that is local to
-the circuit and independent of the code, which their generic
-error-correction protocol requires; the two-flag gadgets offer no such
-guarantee.
+(Sec.~\ref{sec:cbflag}): distance preservation is a joint property of the
+code, the schedule, and a decoder that uses each flag bit separately, not
+of one circuit alone.  Whereas the third flag of
+Ref.~\cite{ChamberlandBeverland2018} buys a local, code-independent
+guarantee required by their generic protocol, the two-flag gadgets offer no
+such local guarantee.
 
-The answer is yes at all three distances, and we can say exactly which
-circuits work.  Our contributions, each with the kind of evidence behind
-it, are the following.
+We answer the question affirmatively at all three distances and classify
+the entire schedule space.  Our contributions, each with its kind of
+evidence, are:
 
-(i)~\emph{An exact classification.}  The circuits in question form a space
-of $954\times8!=\val{cert.space}$ \emph{schedules}, where $954$ is the
-number of admissible placements of the four flag CNOTs up to exchanging the
-two flags ($\val{lists.placements.admissible}/2$) and $8!$ the number of
-orders of the data CNOTs; we show that this space
-is complete for the stated family (Proposition~\ref{prop:complete}).
-Exactly $\val{cert.5.valid}$, $\val{cert.7.valid}$, and $\val{cert.9.valid}$
-of them preserve $d=5$, $7$, and $9$ (Result~\ref{res:counts}), the three
-sets are nested, and each of the $\val{cert.gap.n}$ schedules that work at
-$d=7$ but not at $d=9$ fails at $d=9$ by exactly one fault
-(Result~\ref{res:gap}), whereas the $\val{cert.diff.n}$ schedules that
-work at $d=5$ but not at $d=7$ fail at $d=7$ by one or by two faults
+\begin{enumerate}
+\item[(i)] \emph{An exact classification.}  The circuits form a uniform
+schedule space $\cS$ of $954\times8!=\val{cert.space}$ schedules ($954$
+canonical admissible placements of the four flag CNOTs up to flag exchange,
+times $8!$ data-CNOT orders); we show that this space is complete for the
+stated family (Proposition~\ref{prop:complete}, with one exhaustive
+computation).  Exactly $\val{cert.5.valid}$, $\val{cert.7.valid}$, and
+$\val{cert.9.valid}$ schedules preserve $d=5$, $7$, and $9$
+(Result~\ref{res:counts}); the three sets are nested, every schedule in
+$V_7\setminus V_9$ ($\val{cert.gap.n}$ schedules) fails at $d=9$ by exactly
+one fault (Result~\ref{res:gap}), and schedules in $V_5\setminus V_7$
+($\val{cert.diff.n}$ schedules) fail at $d=7$ by one or two faults
 (Result~\ref{res:diff}).  These statements are \kwcert{}
-(Sec.~\ref{sec:cert}): every schedule was decided individually by a checker
-that verifies an explicit fault set for each schedule that fails and proves
-each schedule that works by two exact methods.
+(Sec.~\ref{sec:cert}): a standalone checker verifies an explicit fault set
+for every failing schedule and proves every valid schedule by two
+independent exact methods.
 
-(ii)~\emph{The model, proved.}  We state the circuit model as explicit
-assumptions and prove that the combinatorial ``column model'' in which the
-classification is carried out equals the fault distance of the physical
-one-round circuit in both sectors (Proposition~\ref{prop:column}), that it
-is equivalent to distinguishability of the fault set in the sense of
-Tansuwannont and Leung~\cite{TansuwannontLeung2022Capped}
-(Proposition~\ref{prop:TL}), and that it is a lower bound on the circuit
-distance of a memory experiment with any number of rounds when the
-interleaving of $X$- and $Z$-type circuits satisfies a parity condition,
-with equality for separate sub-rounds (Theorem~\ref{thm:rounds}).
+\item[(ii)] \emph{Circuit model and repeated-round theorem.}  We state the
+circuit model via explicit assumptions and prove that the combinatorial
+column model equals the one-round fault distance of the physical circuit in
+both sectors (Proposition~\ref{prop:column}), is equivalent to
+distinguishability of the fault set in the sense of Tansuwannont and
+Leung~\cite{TansuwannontLeung2022Capped} (Proposition~\ref{prop:TL}), and
+lower-bounds the circuit distance of an $R$-round memory experiment for any
+$R\ge1$ under a crossing-parity condition on $X$/$Z$ interleaving, with
+equality for separate sub-rounds (Theorem~\ref{thm:rounds}).
 
-(iii)~\emph{A reduction.}  We prove that the minimum weight of an
-undetected logical fault set is a min-plus combination of one 256-entry
-``toll table'' per octagon and a coset-weight table of the code
-(Theorem~\ref{thm:reduction}), and that the order of the data CNOTs acts on
-the table by a permutation of coordinates (Theorem~\ref{thm:relabel}).  This
-decides the whole space in seconds.  The classification does not rest on
-it; the program that uses it only proposes verdicts to the checker.
+\item[(iii)] \emph{Local toll-table reduction.}  We prove that the minimum
+undetected logical fault weight is a min-plus combination of one 256-entry
+local \emph{toll table} per octagon and the code's coset-weight table
+(Theorem~\ref{thm:reduction}), with data-CNOT orders acting by coordinate
+relabeling (Theorem~\ref{thm:relabel}).  This decides $\cS$ in seconds and
+explains the structure of valid schedules; the certified counts do not rest
+on it, as the reduction program serves only as an untrusted generator.
 
-(iv)~\emph{Corroboration on physical circuits.}  Exact circuit-level
-distances, computed from Stim circuits~\cite{Gidney2021Stim} with our own
-exact search of the detector error model, agree with the classification on
-every schedule tested, including all $\val{cert.7.valid}$ schedules that
-are valid at $d=7$ (Sec.~\ref{sec:rounds}).  This is evidence, and no claim
-rests on it.
+\item[(iv)] \emph{Physical circuit corroboration and short memory
+simulations.}  Exact circuit-level distances computed from Stim
+circuits~\cite{Gidney2021Stim} with our own exact detector-error-model
+(DEM) search agree with the classification on every schedule tested,
+including all $\val{cert.7.valid}$ schedules of $V_7$ at $d=7$ and $d=9$
+(Sec.~\ref{sec:stim}); this is independent corroboration, and no claim of
+the paper rests on it.  Short $Z$-basis memory simulations
+($\val{mem.5.rounds}$ noisy rounds at $d=5$, $\val{mem.7.rounds}$ at
+$d=7$; Sec.~\ref{sec:memory}) serve as a consistency check showing the
+leading order $\lceil D/2\rceil$ under a minimum-weight lookup decoder
+(which does not scale), while off-the-shelf BP+OSD fails at $O(p^2)$ and
+idle errors leave the valid representative at a disadvantage at
+$p\approx10^{-3}$.
 
-(v)~\emph{Structure.}  Whether a schedule works is decided octagon by
-octagon, and every placement that works has a flag window that opens
-before the second data CNOT and one that closes after the second-to-last
-(\kwassist{}; Sec.~\ref{sec:structure}).  We observe, but do not prove,
-that the octagons come in two types whose requirements do not depend on the
-distance (Conjecture~\ref{conj:types}).
+\item[(v)] \emph{Structural properties.}  At $d=7$ and $9$, validity is
+decided octagon by octagon, and every valid placement has a flag window
+opening before the second data CNOT and one closing after the
+second-to-last (\kwassist{}; Sec.~\ref{sec:structure}).  Across the
+octagons of $D_5$, $D_7$, and $D_9$, only two distance-independent octagon
+profiles occur up to relabeling (Conjecture~\ref{conj:types}).
+\end{enumerate}
 
 Together with the no-go theorem of
-Ref.~\cite{Pato2024ConcatenatedSteane}, the result says that, in this model
-and for circuits with one syndrome ancilla per check and flags coupled by
-two CNOTs each, two flag qubits per octagon suffice at $d=5$, $7$, and $9$,
-and are necessary when the same circuit is used on every octagon (at $d=5$,
-which has a single octagon, this is no restriction).  Whether one flag can
-suffice on some of the octagons of $D_7$ and $D_9$ when the others have two
-is not settled here (Sec.~\ref{sec:discussion}).  We are not aware of earlier work that shows that two
-flags suffice at any of these distances or that counts such circuits; this
-statement rests on a literature search and has the caveats listed in
-Sec.~\ref{sec:related}.  At $d=7$ our circuits are not the first 4.8.8
+Ref.~\cite{Pato2024ConcatenatedSteane}, these results show that within the
+family of single-ancilla gadgets with two CNOTs per private flag, two flag
+qubits per octagon suffice at $d=5$, $7$, and $9$, and are necessary when
+the same circuit is used on every octagon (at $d=5$, which has a single
+octagon, this is no restriction).  Whether one flag can suffice on some
+octagons of $D_7$ and $D_9$ when the others have two is not settled here
+(Sec.~\ref{sec:discussion}).  We are not aware of earlier work showing that
+two flags suffice at any of these distances or counting such circuits; this
+statement rests on a literature search and carries the caveats noted in
+Sec.~\ref{sec:related}.  At $d=7$, our circuits are not the first 4.8.8
 extraction circuits with full distance, since Ref.~\cite{Shutty2026Denser}
 reports circuits of a different kind there.
 
 The scope should be stated at the outset.  The classification concerns one
 noisy round followed by a perfect syndrome readout; repeated rounds are
 covered by a theorem, not by the certificate.  The same schedule is used on
-every octagon.  The distances are $d\le9$.  Logical error rates are treated
-only by a short $Z$-basis memory experiment ($\val{mem.5.rounds}$ noisy
-rounds at $d=5$, $\val{mem.7.rounds}$ at $d=7$; Sec.~\ref{sec:memory}),
-which is a consistency check.  Its decoder that realizes the distance uses
-exact tables and does not scale, a standard BP+OSD decoder does not realize
-it, and with idle errors the valid schedules do not have lower logical error
-rates at $p\approx10^{-3}$; thresholds and scalable decoders are not
-studied.
-Section~\ref{sec:discussion} discusses these limits.
+every octagon, and the distances are $d\le9$.  Logical error rates are
+treated only by a short $Z$-basis memory experiment ($\val{mem.5.rounds}$
+noisy rounds at $d=5$, $\val{mem.7.rounds}$ at $d=7$; Sec.~\ref{sec:memory}),
+which is a consistency check: the minimum-weight decoder that realizes the
+distance uses exact tables and does not scale, a standard BP+OSD decoder
+does not realize it, and with idle errors the valid schedules do not have
+lower logical error rates at $p\approx10^{-3}$.  Thresholds and scalable
+decoders are not studied (Sec.~\ref{sec:discussion}).
 
 \paragraph*{Status of the claims.}
 Every claim in this paper has one of five kinds of support, and we use the
-same words throughout.  A statement is \kwproved{} if a complete written
-proof is given in the \SM{}, with the statement and the argument in the
-article; such statements are called Theorem, Proposition, Lemma, or
-Corollary.  Appendix~\ref{app:proofs} gives the arguments and, in
-Table~\ref{tab:labelmap}, the place of each complete proof in the proof
-document of the repository from which the \SM{} is prepared.  Where a proof contains a finite exhaustive computation, we say
-so.  A statement is \kwcert{} if it was decided schedule by schedule by the
-checker of Sec.~\ref{sec:cert} and recorded in the certificate; these are
-called Result, and the programs that must be trusted are named in the
-statement.  A statement is \kwassist{} if it is the outcome of an
-exhaustive computation by programs outside that checker; these are called
-Observation.  A statement is \kwcorr{} if independent computations on
-circuits agree with it on the cases run; nothing is deduced from such
-agreement.  Finally, a statement is \kwconj{} if the evidence is not
-exhaustive or not independent; it is then called Conjecture.
-Table~\ref{tab:glance} lists the main statements with their status.
+same labels throughout.  A statement is \kwproved{} if a complete written
+proof appears in the \SM{}, with the statement and argument in the article;
+these are called Theorem, Proposition, Lemma, or Corollary.
+Appendix~\ref{app:proofs} gives proof sketches and, in
+Table~\ref{tab:labelmap}, maps each statement to its complete proof in the
+repository proof document from which the \SM{} is prepared; where a proof
+uses a finite exhaustive computation, we say so explicitly.  A statement is
+\kwcert{} if it was decided schedule by schedule by the checker of
+Sec.~\ref{sec:cert} and recorded in the certificate; these are called
+Result, and the programs that must be trusted are named in each statement.
+A statement is \kwassist{} if it is the outcome of an exhaustive
+computation outside that checker (called Observation).  A statement is
+\kwcorr{} if independent computations on circuits agree with it on the
+cases run; nothing is deduced from such agreement.  Finally, a statement is
+\kwconj{} if the evidence is neither exhaustive nor independent (called
+Conjecture).  Table~\ref{tab:glance} summarizes all main claims and their
+status.
 
 \begin{table*}
 \caption{\label{tab:glance}Main statements and the kind of evidence for
 each.  ``Proved'' refers to a written proof (\SM{}; sketches in
-Appendix~\ref{app:proofs}); a finite computation used inside a proof is
-named.  ``Certified'' refers to the certificate of Sec.~\ref{sec:cert}.
+Appendix~\ref{app:proofs}); any finite computation inside a proof is named.
+``Certified'' refers to the certificate of Sec.~\ref{sec:cert}.
 Corroboration by circuit-level computations is listed where it exists; no
 statement depends on it.}
 \begin{ruledtabular}
@@ -216,15 +220,18 @@ One flag per octagon fails at $d=5,7,9$ (theorem of Ref.~\cite{Pato2024Concatena
 \end{table*}
 
 \paragraph*{Organization.}
-Section~\ref{sec:setting} defines the codes, the circuits, the fault model,
-and the schedule space.  Section~\ref{sec:results} states the main results.
-Section~\ref{sec:reduction} explains the reduction that makes the problem
-tractable, and Sec.~\ref{sec:cert} the certificate and what has to be
-trusted.  Section~\ref{sec:rounds} treats repeated rounds, the
-circuit-level corroboration, and logical error rates, Sec.~\ref{sec:structure} the structure of the
-valid schedules, and Sec.~\ref{sec:related} the relation to earlier work
-and to the programs of the parent paper.  Section~\ref{sec:discussion}
-lists limitations and open problems.  The appendices contain proof
-sketches, the complete argument for the faster of the two exact methods,
-the check supports, the reproduction recipe, and an explicit description of
-all valid schedules at $d=9$.
+Section~\ref{sec:setting} defines the 4.8.8 codes, gadget family, fault
+model, and column model.  Section~\ref{sec:results} presents the exact
+classification, nesting, failure gaps, and failing-weight distributions.
+Section~\ref{sec:reduction} develops the local toll-table reduction and
+analyzes the structural properties of valid schedules.
+Section~\ref{sec:rounds} proves the multi-round circuit-distance theorem
+and presents the Stim corroboration and short memory experiment.
+Section~\ref{sec:cert} details the independent certification architecture
+and trust base, Sec.~\ref{sec:related} situates our results in the
+literature and compares resources, and Sec.~\ref{sec:discussion} discusses
+limitations, open problems, and conclusions.
+Appendices~\ref{app:proofs}--\ref{app:baseline} provide proof sketches,
+full proofs of the checker algorithms, explicit code definitions,
+reproducibility instructions and cross-checks, an orbit-compressed list of
+$V_9$, and baseline program comparisons.

@@ -1,63 +1,63 @@
-\section{Reduction to local toll tables}\label{sec:reduction}
+\section{Toll-table reduction and structure of valid schedules}\label{sec:reduction}
 
-A direct search for bad sets is expensive.  At $d=9$ a valid schedule has
-up to $\val{cert.9.maxkeys}$ distinct nonzero single-fault effects (the
-largest number recorded by the checker over the valid schedules), and excluding
-all bad sets of at most eight of them by enumeration takes a fraction of a
-second per schedule, which is affordable for the valid schedules
-(Sec.~\ref{sec:cert}) but not for $\val{cert.space}$.  This section isolates
-what a schedule contributes to the problem.  The reduction is how the valid
-schedules were found and it explains their structure; the classification of
-Sec.~\ref{sec:results} does not depend on it.
+Direct search for minimum bad sets is too slow to sweep $\val{cert.space}$
+schedules: at $d=9$, a valid schedule has up to $\val{cert.9.maxkeys}$
+distinct nonzero single-fault effects, and ruling out all bad sets of
+weight at most $8$ by enumeration takes a fraction of a second per
+schedule---affordable for certifying the valid set (Sec.~\ref{sec:cert}),
+but prohibitive over the full space.  Here we isolate each gadget's local
+contribution into a 256-entry toll table, reducing the full sweep to
+seconds, and then use this formulation to explain the structure of the
+valid schedules.  The certified counts of Sec.~\ref{sec:results} do not
+depend on this reduction.
 
-\subsection{Toll tables}
+\subsection{Toll tables and decoupling}
 
-Fix a schedule $S=(\pi,P)$ and consider the gadget of one octagon in local
-coordinates.  Its twelve CNOTs have the vectors $(e_{\pi(g)},0)$ and
-$(0,e_1)$, $(0,e_2)$ in $\F^8\times\F^2$, and its twelve location columns
-are the suffix sums $\sigma_0,\dots,\sigma_{11}$ of these vectors.  For a
-set $Y\subseteq[12]$ of location columns write $\delta(Y)\in\F^8$ and
-$\varphi(Y)\in\F^2$ for the data part and the flag part of its sum.
+Fix a schedule $S=(\pi,P)$ and consider a single octagon gadget in local
+coordinates.  Its twelve CNOTs carry vectors $(e_{\pi(g)},0)$, $(0,e_1)$,
+and $(0,e_2)$ in $\F^8\times\F^2$, with suffix sums
+$\sigma_0,\dots,\sigma_{11}$ as location columns.  For any subset
+$Y\subseteq[12]$ of location columns, let $\delta(Y)\in\F^8$ and
+$\varphi(Y)\in\F^2$ denote the data and flag components of their sum.
 
 \begin{definition}[toll table]\label{def:kappa}
-The \emph{toll table} of $S$ is
+The \emph{toll table} of $S$ is the function $\kappa_S:\F^8\to\mathbb{Z}_{\ge0}$
+defined by
 \begin{equation}\label{eq:kappa}
-\kappa_S(E):=\min\bigl\{\wt Y+\wt{\varphi(Y)}:\ Y\subseteq[12],\ \delta(Y)=E\bigr\}
+\kappa_S(E):=\min\bigl\{\wt Y+\wt{\varphi(Y)}:\ Y\subseteq[12],\ \delta(Y)=E\bigr\}.
 \end{equation}
-for $E\in\F^8$.
 \end{definition}
 
-The same definition, with the location columns of the gadget in place of
-$\sigma_0,\dots,\sigma_{11}$, gives the toll table of any octagon gadget
-with one syndrome ancilla and private flags, whatever the number of flags
-and the number of its CNOTs; in particular of single-flag and flag-free
-gadgets and of gadgets whose placement is not admissible.
-The toll $\kappa_S(E)$ is the least number of faults inside the gadget that
-leave the data error $E$ on the octagon with both flags silent: $\wt Y$
-faults on the ancilla, plus one flipped flag measurement for each flag that
-they leave raised.  The table has $256$ entries, satisfies
-$\kappa_S(0)=0$, and is subadditive.  The same definition for the weight-4
-gadget gives a table $\kappa_4$ with $16$ entries.
+The same definition applies to any single-ancilla octagon gadget with
+private flags regardless of the number of flags or CNOTs (including
+single-flag, flag-free, and inadmissible gadgets).  Physically,
+$\kappa_S(E)$ is the minimum number of faults within the gadget---$\wt{Y}$
+ancilla faults plus one measurement flip per raised flag---needed to leave
+data error $E$ on the octagon with all flags silent.  The table has $256$
+entries, satisfies $\kappa_S(0)=0$, and is subadditive.  Applying the same
+definition to the fixed weight-4 gadget \plw{DFDDFD} yields a 16-entry
+table $\kappa_4$.
 
-\begin{lemma}[weight-4 gadgets are neutral]\label{lem:w4}
-$\kappa_4(E)\ge\min(\wt E,4-\wt E)$ for all $E\in\F^4$.  Consequently, in
-any bad set the location and flag columns of a weight-4 gadget can be
-replaced by at most as many data columns.
+\begin{lemma}[weight-4 gadgets are distance-neutral]\label{lem:w4}
+For all $E\in\F^4$, $\kappa_4(E)\ge\min(\wt E,4-\wt E)$.  Consequently, in
+any bad set, the location and flag columns of a weight-4 gadget can be
+replaced by at most as many data columns without changing the syndrome or
+logical class.
 \end{lemma}
 
-The inequality is read off the $16$ entries (\SM{}); the consequence
-follows because $E$ and its complement on a face differ by a stabilizer.
-For the flag-free weight-4 circuit the inequality fails, which is the
-content of the second half of Proposition~\ref{prop:d3}.
+The inequality is read off the 16 entries of $\kappa_4$
+(Appendix~\ref{app:proofs}; \SM{}), and the consequence follows because $E$
+and $E+\one_4$ differ by the weight-4 stabilizer.  By contrast, the
+flag-free weight-4 circuit violates this bound, as reflected in
+Proposition~\ref{prop:d3}.
 
-For an octagon $b$ and a pattern $E\in\F^8$ let $\key_b(E)\in\cK$ be the
-key of the data error that has $E$ on the support of $b$, in local
-coordinates, and vanishes elsewhere.
+For an octagon $b$ and local pattern $E\in\F^8$, let $\key_b(E)\in\cK$
+denote the key of the data error equal to $E$ on octagon $b$ and zero
+elsewhere.
 
-\begin{theorem}[reduction]\label{thm:reduction}
-Let $S$ be used on all octagons $b\in[B]$ of $D_d$, where $S$ is a schedule
-or, more generally, any octagon gadget with one syndrome ancilla and
-private flags, with toll table $\kappa_S$.  Then
+\begin{theorem}[toll-table reduction]\label{thm:reduction}
+Suppose every octagon $b\in[B]$ of $D_d$ uses a single-ancilla gadget with
+private flags and toll table $\kappa_S$.  Then
 \begin{equation}\label{eq:reduction}
 \wst(S)=\min_{(E_b)\in(\F^8)^B}\Bigl[\,\sum_{b}\kappa_S(E_b)
 +\mu_d\Bigl(\lgc+\sum_b\key_b(E_b)\Bigr)\Bigr].
@@ -65,88 +65,76 @@ private flags, with toll table $\kappa_S$.  Then
 \end{theorem}
 
 The theorem is \kwproved{} (Appendix~\ref{app:proofs}).  Two facts carry
-the proof.  Flags are private: a flag of a gadget is touched only by the
-location columns of that gadget and by its own flag column, so the
-condition ``no flag raised'' decouples into one condition per gadget, and
-the cheapest way to satisfy it for a given data part $E_b$ costs
-$\kappa_S(E_b)$.  And the weight-4 gadgets are neutral
-(Lemma~\ref{lem:w4}), so everything outside the octagon gadgets costs
-exactly the coset weight $\mu_d$.  In the formula, $E_b$ is the error that
-the faults in the gadget of octagon $b$ leave on its support, and the
-$\mu_d$ term is the least number of data errors that complete these to an
-undetected logical operator.  Both directions of the equality are
-constructive: a bad set splits into pieces whose sizes are bounded by the
-terms, and optimal pieces for any tuple use disjoint sets of columns and
-assemble to a bad set of exactly that size.
+the proof: because flags are private, flag cancellation decouples gadget by
+gadget at minimum cost $\kappa_S(E_b)$; and because weight-4 gadgets are
+distance-neutral (Lemma~\ref{lem:w4}), all faults outside the octagons
+reduce to the exact coset weight $\mu_d$.  Both directions of the equality
+are constructive: any bad set splits into pieces whose sizes are bounded by
+the terms of Eq.~\eqref{eq:reduction}, and optimal pieces for any tuple
+$(E_b)$ use disjoint sets of columns and assemble into a bad set of that
+exact weight.  The reduction is \kwcorr{} by exhaustive DEM distance
+searches on physical Stim circuits, which match Eq.~\eqref{eq:reduction} on
+$\val{chk.red.d5}$ schedules at $d=5$, $\val{chk.red.d7}$ at $d=7$, and
+$\val{chk.red.d9}$ at $d=9$ (including two schedules with $\wst=9$ and two
+with $\wst=8$).
 
-The reduction is \kwcorr{} by exhaustive searches over the detector error
-models of the physical circuits, which agree with
-Eq.~\eqref{eq:reduction} on $\val{chk.red.d5}$ schedules at $d=5$,
-$\val{chk.red.d7}$ at $d=7$, and $\val{chk.red.d9}$ at $d=9$ (among the
-latter, two schedules with $\wst=9$ and two with $\wst=8$).
-
-\begin{theorem}[relabeling]\label{thm:relabel}
+\begin{theorem}[data-order relabeling]\label{thm:relabel}
 For every schedule $(\pi,P)$ and every $E\in\F^8$,
 \begin{equation}
 \kappa_{\pi,P}(E)=\kappa_{\mathrm{id},P}\bigl(\Pi_\pi^{-1}E\bigr),\qquad
-(\Pi_\pi^{-1}E)_g=E_{\pi(g)} .
+(\Pi_\pi^{-1}E)_g=E_{\pi(g)}.
 \end{equation}
 \end{theorem}
 
-This is \kwproved{}; it holds because the data order only renames the
-data coordinates of the columns.  The vector $\Pi_\pi^{-1}E$ is the
-pattern $E$ read in time order.  All $\val{cert.space}$ tables are thus
-obtained from the $954$ tables $\kappa_{\mathrm{id},P}$ by permuting
-coordinates.  These base tables are not all different: there are
-$\val{chk.tables.base}$ distinct ones, in $\val{chk.tables.orbits}$ orbits
-under coordinate permutations, and $\val{chk.tables.all}$ distinct tables
-over all of $\cS$ (\kwassist{}).
+This is \kwproved{}: $\pi$ merely permutes the data coordinates of the
+columns, so $\Pi_\pi^{-1}E$ is $E$ read in CNOT time order.  All
+$\val{cert.space}$ toll tables therefore arise from the $954$ base tables
+$\kappa_{\mathrm{id},P}$ by coordinate permutations.  These base tables are
+not all distinct: there are $\val{chk.tables.base}$ distinct base tables in
+$\val{chk.tables.orbits}$ permutation orbits, yielding
+$\val{chk.tables.all}$ distinct toll tables over $\cS$ (\kwassist{}).
 
-\begin{proposition}[symmetries]\label{prop:sym}
-(a)~Exchanging the two flags leaves $\kappa_S$ unchanged.  (b)~Let
-$\omega(g)=7-g$ and let $P^{R}$ be the word $P$ read backwards.  The
-\emph{time reversal} $\mathcal{R}(\pi,P):=(\pi\circ\omega,\canon P^{R})$ is an
-involution of $\cS$ without fixed points, and $\wst(\mathcal{R}S)=\wst(S)$ for
-every code $D_d$.
+\begin{proposition}[flag-swap and time-reversal symmetries]\label{prop:sym}
+(a)~Exchanging the two flag labels leaves $\kappa_S$ invariant.
+(b)~With $\omega(g):=7-g$ and $P^R$ the reversed placement word, the
+\emph{time-reversal} map $\mathcal{R}(\pi,P):=(\pi\circ\omega,\canon P^R)$
+is a fixed-point-free involution on $\cS$ satisfying
+$\wst(\mathcal{R}S)=\wst(S)$ for every $D_d$.
 \end{proposition}
 
-This is \kwproved{}.  Reversal does not preserve the toll table: among
-the $954$ base tables it changes $\val{chk.rev.differ}$.  It preserves the
-symmetrized table $\min\bigl(\kappa_S(E),\kappa_S(E+\one_8)\bigr)$, and
-this is all that Eq.~\eqref{eq:reduction} depends on, because $E$ and
-$E+\one_8$ differ by the stabilizer of the octagon and have the same key.
-Every $V_d$ is therefore a union of reversal pairs
-(Table~\ref{tab:counts}).  Reversal also shows that the $Z$-type gadgets
-may run the reversed schedule (Proposition~\ref{prop:column}(c)).
+This is \kwproved{} (Appendix~\ref{app:proofs}).  Although time reversal
+alters $\val{chk.rev.differ}$ of the $954$ base tables, it preserves the
+stabilizer-symmetrized table $\min\bigl(\kappa_S(E),\kappa_S(E+\one_8)\bigr)$,
+which is all Eq.~\eqref{eq:reduction} depends on since
+$\key_b(E+\one_8)=\key_b(E)$.  Every valid set $V_d$ therefore partitions
+into reversal pairs (Table~\ref{tab:counts}), and $Z$-type gadgets may
+equivalently run in reversed CNOT order [Proposition~\ref{prop:column}(c)].
 
-\subsection{Evaluation and the sweep}
+\subsection{Min-plus evaluation and untrusted generation}
 
-Equation~\eqref{eq:reduction} is a minimum over $256^B$ tuples, but it
-depends on $E_b$ only through its toll and its key.  With the per-key
-minima $K_b(s):=\min\{\kappa_S(E):\key_b(E)=s\}$ it becomes a min-plus
-convolution over the octagons in the key space $\cK$,
+Because Eq.~\eqref{eq:reduction} depends on $E_b$ only through its toll
+and key, defining the per-key minimum
+$K_b(s):=\min\{\kappa_S(E):\key_b(E)=s\}$ converts the minimization into a
+min-plus convolution across the $B$ octagons in key space $\cK$:
 \begin{align}
 R_{b+1}(t)&=\min_{s\in\cK}\bigl[R_{b}(t+s)+K_{b}(s)\bigr],\nonumber\\
 \wst(S)&=\min_{t\in\cK}\bigl[R_B(t)+\mu_d(\lgc+t)\bigr],
 \end{align}
-with $R_0(0)=0$ and $R_0(t)=\infty$ for $t\ne0$.
-For the test $\wst(S)\ge d$ all costs can be capped at $d$, patterns with
-$\kappa_S(E)\ge d$ can be dropped, and so can \emph{dominated} patterns,
-those with $\kappa_S(E)\ge\mu_d(\key_b(E))$: producing such a pattern with
-data errors is never more expensive (\SM{}).  What remains are the
-patterns that are cheap to create inside the gadget and expensive to
-create with data errors.  These are the patterns that a valid schedule has
-to guard against (Sec.~\ref{sec:structure}).
+initialized with $R_0(0)=0$ and $R_0(t)=\infty$ for $t\ne0$.  To test
+$\wst(S)\ge d$, costs are capped at $d$, and any pattern with
+$\kappa_S(E)\ge d$ or dominated by data errors
+[$\kappa_S(E)\ge\mu_d(\key_b(E))$] is pruned without affecting the
+minimum (\SM{}).  The surviving patterns---cheap to create inside the
+gadget, yet expensive to create with single-qubit data errors---are those a
+valid schedule must guard against (Sec.~\ref{sec:structure}).
 
-
-A C++ program evaluates this recursion for the whole space.  It computes
-the $954$ base tables by enumerating the $2^{12}$ subsets of location
-columns, groups them into orbits, decides each distinct capped table once,
-and transports the verdicts to all $(\pi,P)$ by
-Theorem~\ref{thm:relabel}.  The recorded runs take $\val{sweep.5.t}$,
-$\val{sweep.7.t}$, and $\val{sweep.9.t}$~s for the full space at $d=5$,
-$7$, and $9$ on $\val{sweep.9.threads}$ threads.  In the certificate this
-program plays the role of an \emph{untrusted generator}: it proposes a
-verdict for every schedule, and a bug in it, or an error in
-Theorems~\ref{thm:reduction} and~\ref{thm:relabel}, could make the
-certification fail but could not make the checker accept a wrong count.
+A C++ program evaluates this recursion across $\cS$: it computes the $954$
+base tables from $2^{12}$ column subsets, groups them into orbits, evaluates
+each distinct capped table once, and transports verdicts to all $(\pi,P)$
+via Theorem~\ref{thm:relabel}.  The recorded runs take $\val{sweep.5.t}$,
+$\val{sweep.7.t}$, and $\val{sweep.9.t}$~s at $d=5$, $7$, and $9$ on
+$\val{sweep.9.threads}$ threads.  In the certification pipeline of
+Sec.~\ref{sec:cert}, this program serves purely as an \emph{untrusted
+generator}: a bug in its code, or an error in
+Theorems~\ref{thm:reduction}--\ref{thm:relabel}, could make certification
+fail but could not make the checker accept a wrong count.

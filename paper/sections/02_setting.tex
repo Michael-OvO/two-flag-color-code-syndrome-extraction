@@ -1,396 +1,348 @@
-\section{Setting}\label{sec:setting}
+\section{Setting and fault model}\label{sec:setting}
 
-This section defines everything that is needed to state the results.  The
-assumptions are collected in Table~\ref{tab:assumptions}; their complete
-form, and the proofs of the propositions, are in the \SM{}.
+This section defines the color-code patches, the two-flag gadget family,
+the one-round fault model, and the equivalent combinatorial column model.
+Table~\ref{tab:assumptions} collects all modeling assumptions; their
+complete form and the full proofs of the propositions appear in the \SM{},
+with proof sketches in Appendix~\ref{app:proofs}.
 
-\subsection{Codes}\label{sec:codes}
+\subsection{Triangular 4.8.8 color codes}\label{sec:codes}
 
-For $d\in\{3,5,7,9\}$ let $D_d$ be the triangular 4.8.8 color code of
-distance $d$ (Fig.~\ref{fig:patches}).  Its qubits are the vertices of a
-triangular patch of the square-octagon tiling.  Its faces are octagons,
-squares, and, along the boundary, faces with four vertices that are halves
-of octagons; every face $f$ contributes the two stabilizer generators
-$X(f)$ and $Z(f)$.  We write $H\in\F^{r\times n}$ for the matrix whose rows
+For $d\in\{3,5,7,9\}$, let $D_d$ denote the triangular 4.8.8 color code of
+distance $d$ (Fig.~\ref{fig:patches}).  Data qubits reside on the vertices
+of a triangular patch of the square-octagon lattice.  Its faces consist of
+octagons, squares, and boundary half-octagons (weight-4 faces); each face
+$f$ supports both an $X$-type and a $Z$-type stabilizer generator, $X(f)$
+and $Z(f)$.  Let $H\in\F^{r\times n}$ be the parity-check matrix whose rows
 $h_0,\dots,h_{r-1}$ are the indicator vectors of the faces, so that the
-generators are $X(h_j)$ and $Z(h_j)$ with
-$X(x)=\bigotimes_qX_q^{x_q}$.  The numbers of qubits and faces are
-$(n,r)=(\val{code.3.n},\val{code.3.r})$,
+generators are $X(h_j)$ and $Z(h_j)$ with $X(x)=\bigotimes_q X_q^{x_q}$.
+The qubit and face counts are $(n,r)=(\val{code.3.n},\val{code.3.r})$,
 $(\val{code.5.n},\val{code.5.r})$, $(\val{code.7.n},\val{code.7.r})$, and
-$(\val{code.9.n},\val{code.9.r})$ for $d=3,5,7,9$, and the numbers of
-octagons are $B=\val{code.3.B}$, $\val{code.5.B}$, $\val{code.7.B}$, and
-$\val{code.9.B}$; all other faces have weight four.  The supports are listed
-in Appendix~\ref{app:codes}; they are part of the problem statement.
+$(\val{code.9.n},\val{code.9.r})$ for $d=3,5,7,9$, with
+$B=\val{code.3.B}$, $\val{code.5.B}$, $\val{code.7.B}$, and
+$\val{code.9.B}$ weight-8 (octagon) faces; all remaining faces have weight
+four.  Explicit face supports are tabulated in Appendix~\ref{app:codes}
+and form part of the problem specification.
 
 \begin{figure*}
 \centering
 \paperfig[\textwidth]{\FigPatches}
-\caption{\label{fig:patches}The triangular 4.8.8 color codes of distance
-(a)~$5$, (b)~$7$, and (c)~$9$, with the qubit numbers of
-Appendix~\ref{app:codes}.  Every face carries an $X$-type and a $Z$-type
-check.  The faces are colored by a proper three-coloring: squares red,
-octagons green or blue; faces cut by the boundary are drawn as half
-octagons and are weight-4 checks.  The three thick lines are the three
-boundaries of the triangle, each drawn in the one color that none of the
-faces along it has.  The weight-8 checks (full octagons, of either color)
-are measured with two flag qubits and the weight-4 checks (squares and
-half octagons) with one; the legend shows one shape of each kind.  The
-octagons are numbered $b=0,1,\dots$ in the order of the face numbers of
-Table~\ref{tab:supports}: $b=0$ is face $\val{code.5.blockrows}$ at
-$d=5$, $b=0,1,2$ are faces $\val{code.7.blockrows}$ at $d=7$, and
-$b=0,\dots,5$ are faces $\val{code.9.blockrows}$ at $d=9$.  (d)~The local
-labels $0,\dots,7$ of an octagon, to which a schedule refers.  They are
-placed in the same way in every octagon.}
+\caption{\label{fig:patches}Triangular 4.8.8 color codes of distance
+(a)~$5$, (b)~$7$, and (c)~$9$, labeled with the qubit indices of
+Appendix~\ref{app:codes}.  Each face supports both an $X$-type and a
+$Z$-type stabilizer check.  Faces are three-colored (red squares, green and
+blue octagons; boundary half-octagons are weight-4 checks), and each thick
+boundary is drawn in the color absent along that edge.  Full octagons are
+measured with two flag qubits and weight-4 faces with one.  Octagons are
+indexed $b=0,1,\dots$ in the order of Table~\ref{tab:supports}: $b=0$ is
+face $\val{code.5.blockrows}$ at $d=5$, $b=0,1,2$ are faces
+$\val{code.7.blockrows}$ at $d=7$, and $b=0,\dots,5$ are faces
+$\val{code.9.blockrows}$ at $d=9$.  (d)~Uniform local labeling $0,\dots,7$
+shared by every octagon.}
 \end{figure*}
 
-\begin{lemma}[code properties; logical parity]\label{lem:parity}
-For each $d\in\{3,5,7,9\}$: (a) any two rows of $H$ overlap in an even
-number of qubits and every row has weight $4$ or $8$; (b) $n$ is odd and
-$\operatorname{rank}H=r=(n-1)/2$, so that $D_d$ encodes one qubit; (c) the
-minimum weight of an odd-weight vector of $\ker H$ is $d$.  Consequently,
-for $x\in\ker H$ the operator $X(x)$ is a stabilizer if $\wt{x}$ is even
-and is equivalent to the logical operator $\bar X=X(\one_n)$ if $\wt x$ is
-odd, and the same holds for $Z$.
+\begin{lemma}[code properties and logical parity]\label{lem:parity}
+For each $d\in\{3,5,7,9\}$: (a)~every row of $H$ has weight $4$ or $8$ and
+any two rows have even overlap; (b)~$n$ is odd and
+$\operatorname{rank}H=r=(n-1)/2$, so $D_d$ encodes one logical qubit; and
+(c)~the minimum weight of an odd-weight vector in $\ker H$ is $d$.
+Consequently, for $x\in\ker H$, the operator $X(x)$ is a stabilizer if
+$\wt{x}$ is even and is equivalent to the logical operator
+$\bar X=X(\one_n)$ if $\wt{x}$ is odd, and analogously for $Z$.
 \end{lemma}
 
-Parts (a)--(c) are finite computations on the explicit matrices
-(\kwassist{}; part (c) by enumeration of $\ker H$).  The consequence
-is the weight-parity argument of
-Refs.~\cite{TansuwannontLeung2021WeightParity,Pato2024ConcatenatedSteane}.
-By (a), $\rowsp(H)\subseteq\ker H$, and every element of $\rowsp(H)$ has
-even weight, since the weight parity is a linear functional that vanishes
-on the rows.  By (b), $\dim\ker H=n-r=r+1=\dim\rowsp(H)+1$.  The vector
-$\one_n$ lies in $\ker H$, because every row has even weight, but not in
-$\rowsp(H)$, because $n$ is odd.  Hence $\ker H=\rowsp(H)\oplus\langle\one_n\rangle$,
-and the even-weight elements of $\ker H$ are exactly $\rowsp(H)$.  We therefore describe a data error
-$x\in\F^n$ by its \emph{key}
+Parts (a)--(c) are finite computations on the explicit check matrices
+(\kwassist{}; part~(c) by enumerating $\ker H$).  The consequence follows
+from the weight-parity argument of
+Refs.~\cite{TansuwannontLeung2021WeightParity,Pato2024ConcatenatedSteane}:
+by (a), $\rowsp(H)\subseteq\ker H$ and every vector in $\rowsp(H)$ has even
+weight; by (b), $\dim\ker H=n-r=r+1=\dim\rowsp(H)+1$; since every row has
+even weight and $n$ is odd, $\one_n\in\ker H\setminus\rowsp(H)$.  Hence
+$\ker H=\rowsp(H)\oplus\langle\one_n\rangle$, and the even-weight elements
+of $\ker H$ are precisely $\rowsp(H)$.
+
+We therefore represent any data error $x\in\F^n$ by its \emph{key}
 \begin{equation}
 \key(x):=(Hx,\ \wt x\bmod2)\in\cK:=\F^r\times\F,
 \end{equation}
 its syndrome together with its weight parity.  A residual $X$ error $x$ is
-undetected and acts as a nontrivial logical operator exactly when
+an undetected nontrivial logical operator if and only if
 $\key(x)=\lgc:=(0,1)$.  (The figures and the checker write the parity bit
 first, followed by the syndrome and, for columns, the flag bits; there
-$\lgc$ appears as $(1,0,0)$.)  The \emph{coset-weight table} of the code is
+$\lgc$ appears as $(1,0,0)$.)  The \emph{coset-weight table} of $D_d$ is
 \begin{equation}\label{eq:mu}
 \mu_d(s):=\min\{\wt x:\ x\in\F^n,\ \key(x)=s\},\qquad s\in\cK,
 \end{equation}
-and $\mu_d(\lgc)=d$.
+which satisfies $\mu_d(\lgc)=d$.
 
-\paragraph*{Local labels.}
-The support of each octagon $b$ is listed in a fixed order
-$(q_{b,0},\dots,q_{b,7})$, and \emph{local index} $i$ of an octagon means
-its $i$th listed qubit.  The listing is uniform in the following sense
-(a finite check on the supports): in every octagon the local indices run
-around the face in the cyclic order $0,1,3,5,7,6,4,2$; the edges
-$\{0,1\}$, $\{2,4\}$, $\{3,5\}$, and $\{6,7\}$ are shared, if at all,
-with weight-4 faces; and two neighboring octagons share an edge that is
-$\{4,6\}$
-in one of them and $\{1,3\}$ in the other, or $\{5,7\}$ in one and
-$\{0,2\}$ in the other.  Local labels are thus carried from one octagon to
-the next by a translation of the lattice.
+\paragraph*{Local octagon labeling.}
+Each octagon $b$ has its support listed in a fixed order
+$(q_{b,0},\dots,q_{b,7})$, where \emph{local index} $i$ refers to $q_{b,i}$.
+As verified by a finite check on the supports of Appendix~\ref{app:codes},
+this labeling is translation-uniform across the lattice: around every
+octagon, local indices follow the cyclic order $0,1,3,5,7,6,4,2$; edges
+$\{0,1\}$, $\{2,4\}$, $\{3,5\}$, and $\{6,7\}$ are shared (when interior)
+with weight-4 faces; and adjacent octagons share an edge that is $\{4,6\}$
+in one and $\{1,3\}$ in the other, or $\{5,7\}$ in one and $\{0,2\}$ in the
+other.
 
-\subsection{Circuits and schedules}\label{sec:gadgets}
+\subsection{Syndrome-extraction gadgets and schedules}\label{sec:gadgets}
 
-The $X$-type check of a face is measured by a circuit that we call a
-\emph{gadget} (Fig.~\ref{fig:gadget}).  It prepares a fresh syndrome
-ancilla $a$ in $\lvert+\rangle$ and fresh flag qubits in $\lvert0\rangle$,
-applies CNOTs with control $a$ onto the data qubits of the face and onto
-the flags in a prescribed order, and measures $a$ in the $X$ basis and the
-flags in the $Z$ basis.  Every flag is the target of exactly two CNOTs.  An
-$X$ error on the ancilla is copied onto all later targets; if it occurs
-between the two CNOTs of a flag, it flips the outcome of that flag.  The
-$Z$-type gadget is the image of the $X$-type gadget under Hadamard gates on
-all qubits: ancilla in $\lvert0\rangle$, flags in $\lvert+\rangle$, CNOTs
-with target $a$, ancilla measured in the $Z$ basis and flags in the $X$
-basis.  No ancilla or flag is shared between gadgets, and all of them are
+Each $X$-type check is measured by a circuit called a \emph{gadget}
+(Fig.~\ref{fig:gadget}).  It prepares a fresh syndrome ancilla $a$ in
+$\lvert+\rangle$ and fresh flag qubits in $\lvert0\rangle$, executes CNOTs
+controlled on $a$ targeting the data qubits of the face and the flag qubits
+in a specified sequence, and measures $a$ in the $X$ basis and each flag in
+the $Z$ basis.  Each flag is targeted by exactly two CNOTs.  An $X$ fault
+on $a$ propagates to all subsequent targets; if it occurs between the two
+CNOTs of a flag, it flips that flag's measurement outcome.  The $Z$-type
+gadget is the Hadamard dual: $a$ initialized in $\lvert0\rangle$, flags in
+$\lvert+\rangle$, CNOTs targeting $a$, and measurements of $a$ in $Z$ and
+flags in $X$.  Ancillas and flags are private to their gadgets and reset
 fresh in every round.
 
-A weight-4 face is measured with one flag in the fixed order
-\plw{D\,F\,D\,D\,F\,D}: the four data CNOTs act on the qubits of the face in
-their listed order, and the flag encloses the middle two, which is the
-usual single-flag arrangement for a weight-4
-check~\cite{ChaoReichardt2018TwoExtra}.  We show below that this circuit
-never limits the distance (Lemma~\ref{lem:w4}).
+Every weight-4 face uses the standard single-flag circuit
+\plw{D\,F\,D\,D\,F\,D}~\cite{ChaoReichardt2018TwoExtra}, with data CNOTs in
+listed order and the flag enclosing the middle two data CNOTs.  We show
+below that this choice is distance-neutral (Lemma~\ref{lem:w4}).
 
 \begin{figure*}
 \centering
 \paperfig[\textwidth]{\FigGadget}
-\caption{\label{fig:gadget}The circuits.  (a)~Two-flag circuit for the
-$X$-type check of an octagon, drawn for the schedule
+\caption{\label{fig:gadget}Syndrome-extraction gadgets.  (a)~Two-flag
+$X$-type octagon gadget for the $d=5,7,9$-valid schedule
 $\pi=\val{lists.example.pi}$, $P=\val{lists.example.placement}$ of
-Eq.~\eqref{eq:example}, which preserves the distance at $d=5$, $7$, and
-$9$: one syndrome ancilla, two flag qubits, eight data CNOTs, and two CNOTs
-onto each flag.  The rows below the circuit give the position $p$ of each
-CNOT in time, the placement word, and the data order.  The shaded bands are
-the flag windows.  (b)~The fixed single-flag circuit \plw{DFDDFD} for a
-weight-4 check.  (c)~The order of the data CNOTs on the octagon and the
-flag windows as pairs of gaps: flag~1 from gap $0$ to gap $3$ and flag~2
-from gap $0$ to gap $7$.}
+Eq.~\eqref{eq:example}: one syndrome ancilla, two private flag qubits,
+eight data CNOTs, and two CNOTs onto each flag.  Rows below indicate the
+CNOT time index $p$, the placement word, and the data-qubit local index;
+shaded bands mark the flag windows.  (b)~Fixed single-flag weight-4 gadget
+\plw{DFDDFD}.  (c)~Data-CNOT ordering on the octagon and flag windows as
+gap pairs: flag~1 spans gaps $0\to3$ and flag~2 spans gaps $0\to7$.}
 \end{figure*}
 
-\begin{definition}[placement, schedule]\label{def:schedule}
-A \emph{placement} is a word $P$ of length $12$ over the letters
-\plw{D}, \plw{1}, \plw{2} with eight letters \plw{D} and two letters each of
-\plw{1} and \plw{2}.  A \emph{schedule} is a pair $S=(\pi,P)$ with $\pi$ a
-permutation of $\{0,\dots,7\}$.  The gadget of octagon $b$ under $S$
-performs its twelve CNOTs in the order of the letters of $P$: the $g$th
-letter \plw{D} ($g=0,\dots,7$) is the CNOT from the ancilla onto the data
-qubit $q_{b,\pi(g)}$, and a letter \plw{1} or \plw{2} is a CNOT from the
-ancilla onto flag $1$ or flag $2$.
+\begin{definition}[placement and schedule]\label{def:schedule}
+A \emph{placement} is a length-12 word $P$ over $\{\plw{D},\plw{1},\plw{2}\}$
+containing eight \plw{D}s, two \plw{1}s, and two \plw{2}s.  A
+\emph{schedule} is a pair $S=(\pi,P)$ where $\pi\in S_8$ is a permutation
+of $\{0,\dots,7\}$.  Under $S$, the gadget of octagon $b$ executes its 12
+CNOTs in the order of $P$: the $g$th \plw{D} ($g=0,\dots,7$) couples the
+ancilla to data qubit $q_{b,\pi(g)}$, while \plw{1} and \plw{2} couple the
+ancilla to flag~1 and flag~2, respectively.
 \end{definition}
 
-Throughout, the same schedule is used on every octagon, by local index.
-The \emph{window} of a flag is the set of positions strictly between its
-two letters, and the nine \emph{gaps} $0,\dots,8$ are the slots before,
-between, and after the eight data CNOTs.  A placement is \emph{admissible}
-if the window of each flag contains at least one data CNOT.  There are
-$\binom{12}{4}\binom{4}{2}=\val{lists.placements.labelled}$ placements, of
-which $\val{lists.placements.admissible}$ are admissible; exchanging the
-names of the two flags is an involution without fixed points on them, and
-we take as representative of each pair the \emph{canonical} placement
-$\canon P$, whose first flag letter is \plw{1}.  The set $\cP$ of canonical admissible
-placements has $\val{lists.placements.canonical}$ elements, and the
-\emph{schedule space} is
+We apply the same schedule $S$ uniformly to every octagon via its local
+indices.  The \emph{window} of a flag is the set of positions strictly
+between its two letters, and the nine \emph{gaps} $0,\dots,8$ are the
+slots before, between, and after the eight data CNOTs.  A placement is
+\emph{admissible} if each flag window contains at least one data CNOT.
+Among all $\binom{12}{4}\binom{4}{2}=\val{lists.placements.labelled}$
+placements, $\val{lists.placements.admissible}$ are admissible.  Swapping
+flag labels \plw{1} and \plw{2} is a fixed-point-free involution on
+admissible placements; choosing the \emph{canonical} representative
+$\canon P$ whose first flag letter is \plw{1} yields a set $\cP$ of
+$\val{lists.placements.canonical}$ canonical admissible placements and the
+\emph{schedule space}
 \begin{equation}
 \begin{gathered}
 \cS:=\{(\pi,P):\ \pi\in S_8,\ P\in\cP\},\\
 \wt{\cS}=954\cdot8!=\val{cert.space}.
 \end{gathered}
 \end{equation}
-Proposition~\ref{prop:complete} below shows that nothing is lost by this
-choice.  Two schedules are counted as different whenever the pairs
-$(\pi,P)$ differ, even when the two circuits respond identically to all
-faults; coarser counts are given in Sec.~\ref{sec:results}.
+Proposition~\ref{prop:complete} shows that nothing is lost by restricting
+to $\cS$.  Schedules are counted as distinct pairs $(\pi,P)$ even when
+fault-equivalent; coarser counts are reported in Sec.~\ref{sec:results}.
 
 \subsection{Faults and the one-round model}\label{sec:model}
 
-\paragraph*{Faults.}
-The fault locations of a round are its state preparations, its CNOTs, and
-its measurements.  A fault at a preparation or at a CNOT is a nontrivial
-Pauli operator on the qubits involved, applied immediately afterwards; a
-fault at a measurement flips its outcome.  The \emph{weight} of a set of
-faults at distinct locations is the number of its locations.  Faults are
-adversarial; there is no leakage and no fault that is correlated over
-several locations.  At each location the allowed faults form, together
-with the identity, a group that contains the $X$ part and the $Z$ part of
-each of its elements; this holds for depolarizing noise.  All gates are
-Clifford gates, so the \emph{effect} of a set of faults, that is, the
-residual Pauli error and the flipped outcomes relative to the fault-free
-run, is the sum modulo two of the effects of its faults.  Locations for
-idle qubits, for single-qubit gates, and for the data qubits at the start
-of the round can be added without changing any result of this paper
-(\SM{}).
+\paragraph*{Circuit faults.}
+Fault locations are state preparations, CNOT gates, and measurements.  A
+fault at a preparation or CNOT applies a nontrivial Pauli operator to its
+participating qubit(s) immediately afterward; a measurement fault flips the
+classical outcome.  The \emph{weight} of a fault set at distinct locations
+is the number of its locations.  Faults are adversarial; there is no
+leakage and no fault that is correlated over several locations.  At each
+location, the allowed Pauli faults together with the identity form a group
+closed under taking $X$ and $Z$ parts, as in standard depolarizing noise.
+Because all gates are Clifford gates, fault effects combine linearly modulo
+two.  Locations for idle qubits, single-qubit gates, and initial data
+qubits can be added without changing any distance result (\SM{}).
 
-\paragraph*{One round with aligned syndromes.}
-A \emph{round} executes every $X$-type gadget and every $Z$-type gadget
-once.  The gadgets may be interleaved in any way that keeps the internal
-order of each gadget.  In the \emph{one-round model} the input is an ideal
-code state, one round is executed with faults, and afterwards the
-syndromes $(Hx,Hz)$ of the residual data error $X(x)Z(z)$ are revealed
-without error, for instance by a noiseless round.  The $X$-sector
-observation is the pair $(Hx,\varphi)$, where $\varphi$ is the vector of
-flipped flag outcomes of the $X$-type gadgets, and the $X$-sector logical
-class is $\wt x\bmod2$; the $Z$ sector is defined in the same way from
-$z$ and the flags of the $Z$-type gadgets.  The ancilla outcomes of the
-noisy round are not used.  We say that the syndromes are \emph{aligned}:
-the flags of the $X$-type gadgets, in which $X$ hooks arise, are read
-together with the syndrome of the $X$ error that the round leaves behind,
-which is what the $Z$-type checks of later rounds see.
+\paragraph*{One-round fault model.}
+A \emph{round} executes every $X$-type and $Z$-type gadget once, in any
+interleaving that preserves the internal CNOT order of each gadget.  In the
+\emph{one-round model}, an ideal code state undergoes one noisy round,
+followed by a noiseless readout of the residual data syndromes $(Hx,Hz)$
+of the resulting data error $X(x)Z(z)$.  The $X$-sector observation is
+$(Hx,\varphi)$, where $\varphi$ is the vector of flipped $X$-gadget flag
+outcomes, and its logical class is $\wt{x}\bmod2$; the $Z$ sector is
+defined symmetrically from $z$ and the $Z$-gadget flags.  Noisy ancilla
+outcomes from the noisy round itself are not used.  The syndromes are
+\emph{aligned}: $X$-gadget flags (which detect $X$ hooks) are read together
+with the syndrome of the residual $X$ error observed by subsequent $Z$-type
+checks.
 
 \begin{definition}[distance preservation]\label{def:dp}
-The \emph{one-round fault distance} $D(S)$ of a schedule $S$ is the
-minimum weight of a set of faults of one round whose observation is zero
-in both sectors (zero syndromes, no flag flipped) and whose logical class
-is nonzero in at least one sector.  The schedule \emph{preserves distance
+The \emph{one-round fault distance} $D(S)$ of a schedule $S$ is the minimum
+weight of a fault set in one round whose observation vanishes in both
+sectors (trivial syndromes and no flags raised) and whose logical class is
+nontrivial in at least one sector.  We say $S$ \emph{preserves distance
 $d$} if $D(S)\ge d$.
 \end{definition}
 
-This is the notion of Ref.~\cite[Sec.~III]{Pato2024ConcatenatedSteane}: no
-combination of at most $d-1$ faults causes a nontrivial logical error with
-trivial syndrome and trivial flag information.  There are three reasons to
-work in this model.  It is the setting of the no-go theorem that we
-complement, so that the two results can be compared directly.  It is the
-setting in which distinguishability of fault sets is
-defined~\cite{TansuwannontLeung2022Capped,Pato2024OptimizationTools} and
-therefore connects to the error-correction protocols of those works
-(Proposition~\ref{prop:TL}).  For the 6.6.6 codes,
-Ref.~\cite[Appendix~C]{ChamberlandKubicaYoderZhu2020} reduces its decoding
-theorem to the condition that, within a single round, no set of at most
-$d-1$ faults causes a nontrivial logical error without a flag being raised;
-in our reading this is the same criterion.
-And it separates the question that flags are meant to answer, namely
-whether a few faults inside the extraction circuits can imitate a logical
-operator without leaving a trace, from the handling of noisy syndrome
-outcomes in time.  The model is not a memory experiment.
-Section~\ref{sec:rounds} proves that $D(S)$ is nevertheless a lower bound
-on the circuit distance of memory experiments with any number of rounds
-and gives the conditions under which the bound is attained.
+This criterion matches Ref.~\cite[Sec.~III]{Pato2024ConcatenatedSteane}
+directly, connects to fault-set distinguishability in adaptive flag-QEC
+protocols~\cite{TansuwannontLeung2022Capped,Pato2024OptimizationTools}
+(Proposition~\ref{prop:TL}), and corresponds to the single-round condition
+used for 6.6.6 color codes in
+Ref.~\cite[Appendix~C]{ChamberlandKubicaYoderZhu2020} (in our reading this
+is the same criterion).  It separates hook suppression inside the
+extraction circuits from the handling of noisy syndrome outcomes in time.
+The model is not a memory experiment; Sec.~\ref{sec:rounds} proves that
+$D(S)$ nonetheless lower-bounds the circuit distance of memory experiments
+with any number of rounds and characterizes when equality is attained.
 
 \subsection{The column model}\label{sec:columns}
 
-The criterion has a purely combinatorial form (Fig.~\ref{fig:columns}).
-Number the flags of the $X$-type gadgets by $f\in[N_f]$, where
-$N_f=r+B$ (one flag per weight-4 face and two per octagon) and
-$[m]:=\{0,\dots,m-1\}$.  To a CNOT of an $X$-type gadget we assign the
-vector $(e_q,0)\in\F^n\times\F^{N_f}$ if its target is the data qubit $q$
-and $(0,e_f)$ if its target is the flag $f$.  For a gadget $\gamma$ with
-CNOTs $\epsilon_0,\dots,\epsilon_{m-1}$ in time order ($m=6$ or $12$) let
-$\sigma_{\gamma,k}$ be the sum of the vectors of
-$\epsilon_k,\dots,\epsilon_{m-1}$.
+Definition~\ref{def:dp} admits an exact combinatorial formulation
+(Fig.~\ref{fig:columns}).  Index the flags of all $X$-type gadgets by
+$f\in[N_f]$, where $N_f=r+B$ and $[m]:=\{0,\dots,m-1\}$.  Assign to each
+CNOT of an $X$-type gadget the vector $(e_q,0)\in\F^n\times\F^{N_f}$ if it
+targets data qubit $q$, or $(0,e_f)$ if it targets flag $f$.  For a gadget
+$\gamma$ with CNOTs $\epsilon_0,\dots,\epsilon_{m-1}$ in time order
+($m=6$ or $12$), define the suffix sum
+$\sigma_{\gamma,k}:=\sum_{j=k}^{m-1}\epsilon_j$.
 
-\begin{definition}[columns, bad sets, validity]\label{def:columns}
-The \emph{columns} of a schedule $S$ are the following vectors of
-$\F^n\times\F^{N_f}$, each with its label: the \emph{data columns}
-$(e_q,0)$ for $q\in[n]$; the \emph{flag columns} $(0,e_f)$ for
-$f\in[N_f]$; and the \emph{location columns} $\sigma_{\gamma,k}$ for every
-$X$-type gadget $\gamma$ and every $k\in[m]$.  Columns with different labels
-are different columns even if their vectors coincide.  A set $Y$ of columns
-is \emph{bad} if its sum $(x,\varphi)$ satisfies $Hx=0$, $\varphi=0$, and
-$\wt x$ odd.  The \emph{minimum bad weight} is
+\begin{definition}[columns, bad sets, and validity]\label{def:columns}
+The \emph{columns} of a schedule $S$ are the labeled vectors of
+$\F^n\times\F^{N_f}$ consisting of: \emph{data columns} $(e_q,0)$ for
+$q\in[n]$; \emph{flag columns} $(0,e_f)$ for $f\in[N_f]$; and
+\emph{location columns} $\sigma_{\gamma,k}$ for every $X$-type gadget
+$\gamma$ and $k\in[m]$.  Columns with distinct labels remain distinct even
+if their vectors coincide.  A set $Y$ of columns is an undetected logical
+fault set---called a \emph{bad set} for brevity---if its sum $(x,\varphi)$
+satisfies $Hx=0$, $\varphi=0$, and $\wt{x}$ odd.  The \emph{minimum bad
+weight} is
 \begin{equation}
 \wst(S):=\min\{\wt Y:\ Y\ \text{bad}\},
 \end{equation}
-and $S$ is \emph{$d$-valid} if $\wst(S)\ge d$.  We write $V_d\subseteq\cS$
-for the set of $d$-valid schedules.
+and $S$ is \emph{$d$-valid} if $\wst(S)\ge d$.  We denote by
+$V_d\subseteq\cS$ the set of $d$-valid schedules.
 \end{definition}
 
-A data column is an $X$ error on a data qubit, a flag column is a flipped
-flag measurement, and the location column $\sigma_{\gamma,k}$ is an $X$
-error on the syndrome ancilla of $\gamma$ just before its $k$th CNOT, which
-is copied onto the targets of all later CNOTs.  A logical operator of
-weight $d$, taken as data columns, is a bad set, so $\wst(S)\le d$ for
-every schedule, and $d$-valid means $\wst(S)=d$.
+Physically, a data column represents a single-qubit $X$ error, a flag
+column a flipped flag measurement, and $\sigma_{\gamma,k}$ an ancilla $X$
+fault just before CNOT $k$ of gadget $\gamma$.  Since a weight-$d$ logical
+operator realized as data columns is always bad, $\wst(S)\le d$ for every
+$S$, so $d$-validity is equivalent to $\wst(S)=d$.
 
 \begin{figure}
 \centering
 \paperfig{\FigColumns}
-\caption{\label{fig:columns}The column model, for the schedule of
-Fig.~\ref{fig:gadget} on the octagon of $D_5$.  (a)~An $X$ fault on the
-syndrome ancilla just before the CNOT at position $7$ is copied onto every
-later target: onto four data qubits and onto flag~2, whose window contains
-the fault; flag~1 is not flipped.  The effect is a location column.
-In panel (a) the data qubits carry their local labels $0,\dots,7$; the
-octagon is face $7$ of Table~\ref{tab:supports}, so the local labels $1$,
-$3$, $4$, $5$ that receive the $X$ error are the qubits $3$, $6$, $9$,
-$10$.  (b)~A bad set of five columns: this ancilla fault (row
-\texttt{g7.7}: gadget of face $7$, before position $7$), the flipped
-measurement of flag~2 (row \texttt{f7.1}; flags are indexed from $0$ in
-the row labels), and $X$ errors on the data qubits $1$, $9$, and $14$
-(rows \texttt{q1}, \texttt{q9}, \texttt{q14}; qubit numbers of
-Appendix~\ref{app:codes}).  Each row shows the parity bit $\lgc$, the
-syndrome bits $s$ of the eight faces, and the flag bits $f$ of one column;
-in the sum only the parity bit is set.  Five is the smallest size of a
-bad set for this schedule at $d=5$.}
+\caption{\label{fig:columns}The column model, illustrated on the octagon of
+$D_5$ for the schedule of Fig.~\ref{fig:gadget}.  (a)~An $X$ fault on the
+syndrome ancilla before CNOT $p=7$ propagates to all later targets: four
+data qubits (local labels $1,3,4,5$, corresponding to qubits $3,6,9,10$ of
+face $7$ in Table~\ref{tab:supports}) and flag~2, leaving flag~1 silent.
+(b)~A minimum bad set of five columns: ancilla fault \texttt{g7.7} (gadget
+of face $7$, before position $7$), flipped measurement of flag~2
+(\texttt{f7.1}; flags are 0-indexed in row labels), and data errors
+\texttt{q1}, \texttt{q9}, \texttt{q14} (qubit numbers of
+Appendix~\ref{app:codes}).  Each row displays the parity bit $\lgc$, the
+eight syndrome bits $s$, and the flag bits $f$; their XOR leaves only the
+parity bit set.}
 \end{figure}
 
-\begin{proposition}[column model]\label{prop:column}
-Under the assumptions of Table~\ref{tab:assumptions}, for every schedule
-$S$ and every interleaving of the gadgets within the round,
-$D(S)=\wst(S)$.  More precisely, with $D_X$ and $D_Z$ the minimum weights
-of fault sets that are undetected and logical in the $X$ sector and in the
-$Z$ sector, (a)~$D=\min(D_X,D_Z)$; (b)~$D_X=\wst$; and (c)~$D_Z=D_X$, also
-when all $Z$-type gadgets run their CNOTs in the reverse order.  Hence $S$
-preserves distance $d$ if and only if it is $d$-valid.
+\begin{proposition}[column-model equivalence]\label{prop:column}
+Under assumptions A1--A6 of Table~\ref{tab:assumptions}, for every schedule
+$S$ and every interleaving of gadgets within a round, $D(S)=\wst(S)$.  More
+specifically, letting $D_X$ and $D_Z$ be the minimum weights of undetected
+logical fault sets in the $X$ and $Z$ sectors, (a)~$D=\min(D_X,D_Z)$;
+(b)~$D_X=\wst$; and (c)~$D_Z=D_X$, including when all $Z$-type gadgets run
+their CNOTs in reversed order.  Hence $S$ preserves distance $d$ if and
+only if $S\in V_d$.
 \end{proposition}
 
-The proposition is \kwproved{} (Appendix~\ref{app:proofs}).  For (b),
-every fault is replaced by its $X$ part, each remaining fault has an
-effect that is zero or the vector of a column, and conversely every column
-is the effect of a single $X$-type fault, with distinct locations for
-distinct columns.  Part (a) holds because the circuits are of CSS type,
-and (c) because the codes are self-dual and because the sum of all CNOT
-vectors of a gadget has zero key.  The step from columns to circuits is
-\kwcorr{} by exact distances of one-round Stim circuits that were built
-from the text of the assumptions, in both sectors, with depolarizing and
-idle noise and with random interleavings at the level of single CNOTs: the
-Steane code, $\val{chk.cols.d5}$ schedules at $d=5$
-($\val{chk.cols.d5c}$ circuits), and $\val{chk.cols.d7}$ schedules at
-$d=7$ ($\val{chk.cols.d7c}$ circuits) all give $D_X=D_Z=\wst$.
+The proposition is \kwproved{} (Appendix~\ref{app:proofs}): CSS decoupling
+yields (a), mapping single-fault $X$ parts onto columns yields (b), and
+self-duality plus stabilizer equivalence of reversed suffix sums yields
+(c).  The step from columns to circuits is \kwcorr{} by exact distances of
+one-round Stim circuits built from the text of the assumptions, with
+depolarizing and idle noise and randomized single-CNOT interleavings, on
+$D_3$, $\val{chk.cols.d5}$ schedules at $d=5$ ($\val{chk.cols.d5c}$
+circuits), and $\val{chk.cols.d7}$ schedules at $d=7$ ($\val{chk.cols.d7c}$
+circuits), all giving $D_X=D_Z=\wst$.
 
-\subsection{Distinguishability and decoding}\label{sec:TL}
+\subsection{Distinguishability and flag-aware decoding}\label{sec:TL}
 
-Let $d=2t+1$ and let $F_t$ be the family of all fault sets of one round of
-weight at most $t$.  Following Tansuwannont and
+Write $d=2t+1$ and let $F_t$ denote the family of all one-round fault sets
+of weight at most $t$.  Following Tansuwannont and
 Leung~\cite{TansuwannontLeung2022Capped}, $F_t$ is \emph{distinguishable}
-if any two of its members with the same observation (syndromes and all
-flag bits) have data errors that differ by a stabilizer.
+if any two fault sets in $F_t$ yielding identical observations (syndromes
+and all flag bits) leave data errors differing only by a stabilizer.
 
 \begin{proposition}[distinguishability]\label{prop:TL}
-Under the assumptions of Table~\ref{tab:assumptions}, $F_t$ is
-distinguishable if and only if $D(S)\ge2t+1$, that is, if and only if $S$
-is $(2t+1)$-valid.
+Under assumptions A1--A6 of Table~\ref{tab:assumptions}, $F_t$ is
+distinguishable if and only if $D(S)\ge2t+1$, i.e., $S\in V_{2t+1}$.
 \end{proposition}
 
-The proposition is \kwproved{}; it is the one-round form of Proposition~1
-of Ref.~\cite{TansuwannontLeung2022Capped} with its hypotheses made
-explicit.  If two members of $F_t$ had the same observation and logically
-different data errors, the product of their faults, location by location,
-would be an undetected logical fault set of weight at most $2t$; conversely
-such a set splits into two members of $F_t$.  The closure of the allowed
-faults under products is used here.  An immediate consequence is that the
-lookup decoder that maps each observation of a member of $F_t$ to the
+The proposition is \kwproved{} (Appendix~\ref{app:proofs}); it is the
+one-round form of Proposition~1 of Ref.~\cite{TansuwannontLeung2022Capped}
+with explicit closure hypotheses.  Consequently, for any $d$-valid
+schedule, a lookup decoder mapping each observation of $F_t$ to a
 corresponding correction is well defined up to stabilizers and corrects
-every fault set of weight at most $t=(d-1)/2$ in the one-round model.  The
-same equivalence holds for $R$ noisy rounds followed by a perfect syndrome
-readout when the flag information is the sum, flag by flag, of the flag
-flips of all rounds (\SM{}).  Operationally, a lookup decoder of this kind
-is used inside a repeated-round error-correction protocol of the type of
-Refs.~\cite{TansuwannontLeung2022Capped,Pato2024OptimizationTools}, in
-which syndrome extraction is repeated adaptively until the outcomes are
-consistent and the correction is then read off the accumulated flag
-information and the syndrome; distinguishability of $F_t$ is the condition
-that such protocols place on the extraction circuits.  We have not
-implemented such a protocol and do not rederive its guarantees.
+every fault set of weight up to $t=(d-1)/2$ in the one-round model.  The
+same equivalence holds for $R$ noisy rounds followed by a perfect readout
+when flag bits are summed modulo two across rounds (\SM{}).  In adaptive
+multi-round protocols~\cite{TansuwannontLeung2022Capped,Pato2024OptimizationTools},
+distinguishability of $F_t$ is the circuit-level condition required of the
+extraction gadgets; we have not implemented such a protocol and do not
+rederive its guarantees.
 
-The decoder must see each flag bit separately.  A decoder that is told
-only \emph{which gadgets} raised a flag can fail on fault sets of weight at
-most $t$: in a sample, such collisions exist for $\val{chk.coarse.d5}$ of
-$\val{chk.coarse.d5n}$ schedules of $V_5$ and for $\val{chk.coarse.d7}$ of
-$\val{chk.coarse.d7n}$ schedules of $V_7$ (\kwassist{}; the two fault sets
-flip different flags of the same octagon).
+The decoder must see each flag bit separately.  If a decoder records only
+\emph{which gadgets} raised a flag, collisions within $F_t$ occur on
+$\val{chk.coarse.d5}$ of $\val{chk.coarse.d5n}$ sampled schedules of $V_5$
+and on $\val{chk.coarse.d7}$ of $\val{chk.coarse.d7n}$ sampled schedules of
+$V_7$ (\kwassist{}; the colliding fault sets flip different flags on the
+same octagon).
 
 \subsection{Completeness of the schedule space}\label{sec:complete}
 
 \begin{proposition}[completeness]\label{prop:complete}
-Consider all weight-8 gadgets with one syndrome ancilla and two flags,
-each flag coupled by exactly two CNOTs, that is, all pairs $(\pi,P)$ with
-$P$ any of the $\val{lists.placements.labelled}$ placements.  For
-$d\in\{5,7,9\}$: (a)~if $P$ is not admissible, $(\pi,P)$ is not $d$-valid;
-(b)~exchanging the names of the two flags does not change $\wst$.  Hence
-the $d$-valid gadgets of this family are exactly the pairs $(\pi,P)$ with
-$P$ admissible whose canonical representative lies in $V_d$: two copies of
-$V_d$.
+Consider all weight-8 gadgets with one syndrome ancilla and two private
+flags, each coupled to the ancilla by two CNOTs, i.e., all pairs $(\pi,P)$
+over the $\val{lists.placements.labelled}$ placements.  For $d\in\{5,7,9\}$:
+(a)~if $P$ is not admissible, $(\pi,P)$ is not $d$-valid; and (b)~swapping
+the two flag labels leaves $\wst$ invariant.  Hence the $d$-valid gadgets
+in this family are precisely the two flag-label copies of $V_d$.
 \end{proposition}
 
 Part (b) is immediate.  Part (a) is \kwproved{} with one exhaustive
-computation: a flag whose window contains no data CNOT does not change the
-toll table of the gadget (Sec.~\ref{sec:reduction}; \SM{}), so such a
-gadget behaves as a gadget with one flag or none, and no gadget with at
-most one flag is $d$-valid for any order of the data CNOTs
-(Observation~\ref{obs:nogo}, a \kwassist{} reproduction of the theorem of
-Ref.~\cite{Pato2024ConcatenatedSteane} at these three distances).  Gadgets
-in which a flag is coupled more than twice, in which flags or ancillas are
-shared between checks, or which use more than one syndrome ancilla are
-outside the family.
+computation (Appendix~\ref{app:proofs}): any flag whose window encloses no
+data CNOT leaves the gadget's toll table (Sec.~\ref{sec:reduction}; \SM{})
+identical to that of a gadget with at most one flag, and no such gadget is
+$d$-valid for any data order (Observation~\ref{obs:nogo}, a \kwassist{}
+reproduction of the theorem of Ref.~\cite{Pato2024ConcatenatedSteane} at
+these three distances).  Circuits using more than two CNOTs per flag,
+flag-to-flag CNOTs, shared ancillas/flags, or multiple syndrome ancillas
+lie outside this family.
 
 \begin{table}
-\caption{\label{tab:assumptions}Assumptions.  The right column names what
-depends on each.}
+\caption{\label{tab:assumptions}Summary of modeling assumptions and where
+each is used.}
 \begin{ruledtabular}
 \begin{tabular}{lp{0.52\columnwidth}p{0.27\columnwidth}}
- & Assumption & Needed for\\
+ & Assumption & Used for\\
 \colrule
-A1 & The codes $D_3,\dots,D_9$ with the face supports of Appendix~\ref{app:codes} & everything\\
-A2 & The same schedule on every octagon, by local index & all counts\\
-A3 & Gadgets as in Sec.~\ref{sec:gadgets}: one syndrome ancilla per check; weight-4 order \plw{DFDDFD}; two flags per octagon, two CNOTs each; nothing shared; fresh qubits in each round & column model\\
-A4 & A round runs every gadget once, in any interleaving & one-round model\\
-A5 & Single-location Pauli faults and measurement flips; adversarial; closed under products and under $X$ and $Z$ parts & everything\\
-A6 & Ideal input, one noisy round, then the exact syndrome of the residual error & Definition~\ref{def:dp}\\
-A7 & The decoder sees every flag bit & decoder corollary of Prop.~\ref{prop:TL}\\
-A8 & Crossing condition on the interleaving [Eq.~\eqref{eq:crossing}] & Theorem~\ref{thm:rounds} only\\
-A9 & $X$- and $Z$-type gadgets in separate sub-rounds & equality in Theorem~\ref{thm:rounds}\\
-A10 & Counts refer to $\cS$; fault-equivalent schedules are counted separately & all counts\\
+A1 & Triangular 4.8.8 codes $D_3,\dots,D_9$ with supports of Appendix~\ref{app:codes} & All results\\
+A2 & Uniform schedule across all octagons by local index & All counts\\
+A3 & Single ancilla per check; weight-4 gadget \plw{DFDDFD}; two private flags per octagon, two CNOTs each; fresh qubits per round & Column model\\
+A4 & Each round executes every $X$ and $Z$ gadget once in any interleaving & One-round model\\
+A5 & Adversarial single-location Pauli faults and measurement flips, closed under products and $X$/$Z$ parts & All results\\
+A6 & Ideal input, one noisy round, noiseless residual syndrome readout & Definition~\ref{def:dp}\\
+A7 & Decoder sees every flag bit individually & Corollary of Prop.~\ref{prop:TL}\\
+A8 & Crossing-parity condition on $X$/$Z$ interleaving [Eq.~\eqref{eq:crossing}] & Theorem~\ref{thm:rounds}\\
+A9 & Separate $X$ and $Z$ sub-rounds & Equality in Theorem~\ref{thm:rounds}\\
+A10 & Counts refer to distinct pairs $(\pi,P)\in\cS$ & All counts\\
 \end{tabular}
 \end{ruledtabular}
 \end{table}

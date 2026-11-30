@@ -1,62 +1,56 @@
-\section{Conclusion}\label{sec:conclusion}
-
+\paragraph*{Conclusion.}\label{sec:conclusion}
 One flag qubit per weight-8 check cannot preserve the distance of the
-4.8.8 color codes~\cite{Pato2024ConcatenatedSteane}.  We have shown that
-two can, at $d=5$, $7$, and $9$, in the one-round model of that work, and
-we have determined all schedules that do so within a complete space of
-$\val{cert.space}$: there are $\val{cert.5.valid}$, $\val{cert.7.valid}$,
-and $\val{cert.9.valid}$ of them, nested, with an explicit example in
-Eq.~\eqref{eq:example} and a full list at $d=9$ in
+triangular 4.8.8 color codes for $d\ge5$~\cite{Pato2024ConcatenatedSteane}.
+We have shown that two private flag qubits per octagon suffice at $d=5$,
+$7$, and $9$ in the one-round model of that work, and we have classified
+the complete uniform space of $\val{cert.space}$ schedules: exactly
+$\val{cert.5.valid}$, $\val{cert.7.valid}$, and $\val{cert.9.valid}$
+schedules preserve $d=5$, $7$, and $9$, forming nested sets
+$V_9\subset V_7\subset V_5$, with an explicit example in
+Eq.~\eqref{eq:example} and all of $V_9$ listed via symmetries in
 Appendix~\ref{app:schedules}.  The classification is computer-certified
-with a stated trust base; the model is tied to physical circuits and to
-memory experiments by proofs and by independent exact computations.
-The gadgets are not fault tolerant on their own in the sense of
-Chamberland and Beverland; distance preservation needs a decoder that uses
-every flag bit.  A short $Z$-basis memory experiment ($\val{mem.5.rounds}$
-rounds at $d=5$, $\val{mem.7.rounds}$ at $d=7$) shows the logical error
-rate falling with the order that the distance implies under a
-minimum-weight lookup decoder, which does not scale, but not under a
-standard BP+OSD decoder.  With idle errors, at $p=10^{-3}$ and $d=5$ the
-representative valid schedule has a $\val{mem.idle.worse.lo}$ to
-$\val{mem.idle.worse.hi}$ times higher logical error rate than the
-representatives with $D=3$ or $4$, because it has more fault locations.  Whether these schedules keep working at
-larger distances, whether one flag suffices on some octagons, and whether
-a scalable decoder can exploit their distance at relevant error rates are
-the questions that this work leaves open.
+with an explicit trust base, and the model is connected to physical
+circuits and arbitrary-depth memory experiments by proofs and independent
+exact computations.  The gadgets are not fault tolerant on their own in the
+sense of Chamberland and Beverland; distance preservation requires a
+decoder that sees every flag bit.  A short $Z$-basis memory experiment
+($\val{mem.5.rounds}$ rounds at $d=5$, $\val{mem.7.rounds}$ at $d=7$) shows
+the expected leading order under a minimum-weight lookup decoder, which
+does not scale, but not under standard BP+OSD; with idle errors at
+$p=10^{-3}$ and $d=5$, the valid representative has a
+$\val{mem.idle.worse.lo}$ to $\val{mem.idle.worse.hi}$ times higher logical
+error rate than representatives with $D=3$ or $4$ because of its extra
+fault locations.  Whether these schedules remain valid at larger distances,
+whether one flag suffices on interior octagons, and whether a scalable
+decoder can exploit their distance at practical error rates remain open.
 
 \begin{acknowledgments}
-This work started from the code and data release of Balint Pato, Theerapat
-Tansuwannont, and Kenneth R.~Brown for
-Ref.~\cite{Pato2024ConcatenatedSteane}, written by Balint
-Pato~\cite{PatoZenodo2024}.  That release is the baseline of this work:
-the question answered here is the one left open by the no-go theorem in
-Appendix~B of their paper, the notion of distance preservation is theirs,
-and their programs were used for the comparison of
-Sec.~\ref{sec:baseline}.  AI tools were used substantially in this work;
-their use is described in the AI Use Disclosure below and in
-Sec.~\ref{sec:trust}.
+This work started from the code and data release~\cite{PatoZenodo2024} of
+Ref.~\cite{Pato2024ConcatenatedSteane} by Balint Pato, Theerapat
+Tansuwannont, and Kenneth R.~Brown (software by Balint Pato), which
+supplied the open question, the distance-preservation criterion, and the
+baseline programs compared in Sec.~\ref{sec:baseline}.  AI tools were used
+substantially in this work, as described in the AI Use Disclosure below and
+in Sec.~\ref{sec:trust}.
 % TODO-AUTHOR: add funding, computing resources, and personal
 % acknowledgments here, if any.
 \end{acknowledgments}
 
 \section*{Data availability}
 
-The data that support the findings of this article are openly
-available in a public GitHub repository, \repoURL{}.  An archived
-release of the repository will be deposited at Zenodo, and its DOI cited
-here, on acceptance.  The repository contains the source of the
-checker and of the generator, the lists of valid schedules at $d=5$, $7$,
-and $9$ with their SHA-256 values, the certification summary and the
-stage records from which Table~\ref{tab:cert} is printed, the
-circuit-level result tables behind Table~\ref{tab:stim}, the programs and
-result files of the memory experiment of Sec.~\ref{sec:memory}, the
-scripts that accompany the proofs, and the sources of the figures and of this article.
-The baseline release is available from its own
-archive~\cite{PatoZenodo2024}.  The streams
-of bad sets ($\val{cert.5.streamgb}$ to $\val{cert.9.streamgb}$~GB per
-distance) are not archived; they are regenerated in seconds and are
-identified by SHA-256 values in the certification summary.
-Appendix~\ref{app:repro} gives the commands and the hashes.
+The data that support the findings of this article are openly available at
+\repoURL{}, and an archived release will be deposited at Zenodo (with its
+DOI cited here) on acceptance.  The repository contains the sources of the
+checker and generator, the certified valid-schedule lists at $d=5$, $7$,
+and $9$ with SHA-256 digests, the certification summary and stage records
+(Table~\ref{tab:cert}), the circuit-level result tables
+(Table~\ref{tab:stim}), the memory-experiment scripts and outputs
+(Sec.~\ref{sec:memory}), the scripts accompanying the proofs, and the
+figure and manuscript sources.  The baseline release is archived
+separately~\cite{PatoZenodo2024}.  Full streams of bad sets
+($\val{cert.5.streamgb}$ to $\val{cert.9.streamgb}$~GB per distance) are
+not archived; they regenerate in seconds and are identified by SHA-256
+values in the certification summary (Appendix~\ref{app:repro}).
 
 % TODO-AUTHOR: APS places the AI Use Disclosure below the Conflicts of
 % Interest statement.  A conflict-of-interest statement is the author's to
@@ -73,41 +67,39 @@ Appendix~\ref{app:repro} gives the commands and the hashes.
 % (Anthropic), model ID claude-fable-5-2; this is recorded here for the
 % author's convenience and has not been verified against account logs.
 AI tools were used substantially in this work, in every category that the
-policy of the publisher asks authors to disclose.  The tools were large
-language model assistants, among them Claude Code (Anthropic).
+publisher's policy asks authors to disclose.  The tools were large language
+model assistants, among them Claude Code (Anthropic).
 % TODO-AUTHOR: complete the names and versions of the AI tools used in each
 % phase (2025-06 to 2026-11); they are not recorded in the repository.
 
-\emph{What the tools did.}  AI coding tools wrote or helped to write and
-debug all programs: the generator, the checker, the circuit-level
-pipeline, the analysis and figure scripts, and the tests.  AI tools
-drafted and revised the written proofs of the \SM{}, carried out the
-literature search and its synthesis, and drafted this manuscript,
-including its tables.  The figures are deterministic plots and drawings
-produced by scripts from the result files; the scripts were written with
-AI assistance.  During the project the code, the proofs, and the report
-were repeatedly examined by further AI agents acting as reviewers; these
-were not human reviewers.
+\emph{What the tools did.}  AI coding assistants wrote or helped write and
+debug the generator, standalone checker, Stim pipeline, memory simulation
+scripts, analysis and figure scripts, and tests.  AI tools also drafted and
+revised the written proofs in the \SM{}, carried out the literature search
+and synthesis, and drafted this manuscript and its tables.  All figures are
+deterministic plots and drawings produced by scripts from the recorded
+result files.  During development, the code, proofs, and report were
+examined by further AI agents acting as reviewers; these were not human
+reviewers.
 
-\emph{How the work was directed.}  The author posed the question, fixed
-the model, the scope, and the limits on computing resources, and decided
-which claims to keep, weaken, or drop.
+\emph{How the work was directed.}  The author posed the question, fixed the
+model, scope, and computing limits, and decided which claims to keep,
+weaken, or drop.
 
 \emph{How the output was verified.}  The certified statements
-(Results~\ref{res:counts}--\ref{res:diff}) do not depend on the
-correctness of AI-written reasoning outside a short trusted core.  Every
-schedule that is not valid carries an explicit fault set that is verified
-by adding up fault effects, every valid schedule is proved by two exact
-methods that must agree, and the program that proposes the verdicts is
-not trusted (Sec.~\ref{sec:cert}).  The trusted core consists of the
-problem statement and the verification of bad sets in the checker and of
-the arguments of Appendices~\ref{app:block} and~\ref{app:plain}.
+(Results~\ref{res:counts}--\ref{res:diff}) do not depend on the correctness
+of AI-written reasoning outside a short trusted core: every invalid
+schedule carries an explicit fault set verified by adding up fault effects,
+every valid schedule is proved by two exact methods that must agree, and
+the generator proposing verdicts is not trusted (Sec.~\ref{sec:cert}).  The
+trusted core consists of the problem statement and witness verification in
+\code{certcheck.cpp} together with the arguments of
+Appendices~\ref{app:block} and~\ref{app:plain}.
 % TODO-AUTHOR: if true, state here that the author has read and checked the
 % trusted core, the statements of the propositions and theorems, and their
 % proofs.
-Each proved statement of the \SM{} is accompanied by a script that tests
-it exhaustively on small cases or on samples, and the circuit-level
-results were obtained by a separate program that shares no code with the
-checker.  The entries of the bibliography were checked against the
-metadata of arXiv or, where there is no preprint, of the publisher.  The
-author takes full responsibility for the content of this article.
+Each proved statement in the \SM{} is accompanied by a script testing it
+exhaustively on small cases or on samples, circuit-level results were
+obtained by a separate Stim program sharing no code with the checker, and
+bibliographic entries were checked against arXiv or publisher metadata.
+The author takes full responsibility for the content of this article.

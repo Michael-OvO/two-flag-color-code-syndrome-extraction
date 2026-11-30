@@ -1,241 +1,220 @@
-\section{Structure of the valid schedules}\label{sec:structure}
+\subsection{Single-octagon locality of validity}\label{sec:structure}
 
-The counts say how many schedules work.  This section is about what they
-have in common.  It combines proved statements, exhaustive computations
-outside the certificate, and one conjecture; the status of each is given
-where it appears.
-
-\subsection{Validity is decided octagon by octagon}
-
-For an octagon $b$ and a pattern $E\in\F^8$ let
+For an octagon $b$ and local error pattern $E\in\F^8$, define the
+\emph{completion weight} (referred to as the \emph{danger} of $E$ on $b$
+in the \SM{})
 \begin{equation}
-m_d^{b}(E):=\mu_d\bigl(\key_b(E)+\lgc\bigr)
+m_d^{b}(E):=\mu_d\bigl(\key_b(E)+\lgc\bigr),
 \end{equation}
-be the \emph{danger} of $E$ on $b$: the least number of data errors that
-complete the error $E$ on the octagon $b$ to an undetected nontrivial
-logical operator.  Choosing $E$ on one octagon and zero on all others in
-Theorem~\ref{thm:reduction} gives the necessary \emph{single-octagon
-conditions}
+the minimum number of single-qubit data errors needed to complete $E$ on
+octagon $b$ to an undetected nontrivial logical operator.  Setting $E$ on
+a single octagon and zero on all others in Theorem~\ref{thm:reduction}
+gives the necessary \emph{single-octagon conditions}
 \begin{equation}\label{eq:single}
 \kappa_S(E)+m_d^{b}(E)\ \ge\ d\qquad\text{for all octagons $b$ and all }E .
 \end{equation}
-A pattern violates the condition if it is cheap to create inside the
-gadget and cheap to complete with data errors.  For $D_5$, which has one
-octagon, Eq.~\eqref{eq:single} is the whole criterion (\kwproved{}, by
-Theorem~\ref{thm:reduction}).  Figure~\ref{fig:toll} shows these
-conditions on the octagons of $D_9$ for a schedule of $V_9$ and for one
-of $V_7\setminus V_9$.
+A pattern violates Eq.~\eqref{eq:single} when it is cheap to create inside
+the gadget and cheap to complete to a logical operator with data errors.
+For $D_5$, which has a single octagon, Eq.~\eqref{eq:single} is the whole
+criterion (\kwproved{}, by Theorem~\ref{thm:reduction}).
+Figure~\ref{fig:toll} illustrates Eq.~\eqref{eq:single} on $D_9$ for a
+valid schedule in $V_9$ and a failing schedule in $V_7\setminus V_9$.
 
 \begin{figure}
 \centering
 \paperfig{\FigToll}
-\caption{\label{fig:toll}The single-octagon conditions on the octagons of
-$D_9$.  Each cell gives the number of patterns $E$ with danger $m_9^b(E)$
-(horizontal) and toll (vertical), counted modulo the stabilizer of the
-octagon ($127$ nonzero classes $\{E,E+\one\}$).  Since $\kappa_S(E)$ and
-$\kappa_S(E+\one)$ differ in general, the toll of a class is
-$\min\{\kappa_S(E),\kappa_S(E+\one)\}$; the danger is the same for both
-patterns of a class.  Counts are per octagon: octagons with identical
-dangers are shown together in one panel, and each of them has the counts
-shown.  A pattern in the hatched region,
-$\kappa_S+m_9^b<9$, would violate Eq.~\eqref{eq:single}.  (a)~The valid schedule of
-Eq.~\eqref{eq:example}: no pattern lies in the hatched region.  (b)~The
-schedule $\pi=\val{lists.gapexample.pi}$,
-$P=\val{lists.gapexample.placement}$ of $V_7\setminus V_9$: on each of
-the two octagons shown together in the violating panel, one pattern class
-has toll $3$ and danger $5$ (the cell with entry $1$), which gives a bad
-set of eight faults.}
+\caption{\label{fig:toll}Single-octagon conditions on $D_9$.  Each cell
+counts the number of nonzero pattern classes $\{E,E+\one_8\}$ ($127$
+classes modulo the octagon stabilizer) with completion weight $m_9^b(E)$
+(horizontal) and symmetrized toll $\min\{\kappa_S(E),\kappa_S(E+\one_8)\}$
+(vertical).  Octagons sharing the same completion-weight profile are
+grouped into one panel, showing per-octagon counts.  Any pattern in the
+hatched region ($\kappa_S+m_9^b<9$) violates Eq.~\eqref{eq:single}.
+(a)~The valid schedule of Eq.~\eqref{eq:example}: no pattern lies in the
+hatched region.  (b)~The schedule $\pi=\val{lists.gapexample.pi}$,
+$P=\val{lists.gapexample.placement}\in V_7\setminus V_9$: on each of the
+two interior octagons in the violating panel, one pattern class has toll
+$3$ and completion weight $5$, yielding a weight-8 bad set.}
 \end{figure}
 
-\begin{observation}[locality; computer-assisted]\label{obs:local}
-For $d=7$ and $d=9$, the schedules of $\cS$ that satisfy the
-single-octagon conditions~\eqref{eq:single} on every octagon are exactly
-the schedules of $V_7$ and of $V_9$.
+\begin{observation}[single-octagon locality; computer-assisted]\label{obs:local}
+At $d=7$ and $d=9$, the schedules of $\cS$ satisfying the single-octagon
+conditions~\eqref{eq:single} on every octagon are exactly $V_7$ and $V_9$,
+respectively.
 \end{observation}
 
-This is the result of an exhaustive computation over $\cS$ (one evaluation
+This is the outcome of an exhaustive evaluation over $\cS$ (one evaluation
 per distinct base table, extended to all data orders by
-Theorem~\ref{thm:relabel}), compared with the certified lists; two
+Theorem~\ref{thm:relabel}), compared against the certified lists; two
 implementations agree.  We have no structural proof.  The observation does
-not say that bad sets spread over several octagons are irrelevant: they
-lower $\wst$ for many schedules that are not valid.  At $d=7$, for
-example, no single-octagon bound is below $4$, while
-$\val{cert.7.minhist.3}$ schedules have a verified bad set of three
-faults.  But on $\cS$ such sets never decide validity.
+not mean that bad sets spread over several octagons are irrelevant: they
+lower $\wst$ for many invalid schedules (at $d=7$, for example, no
+single-octagon bound falls below $4$, yet $\val{cert.7.minhist.3}$ schedules
+have a verified bad set of three faults).  On $\cS$, however, such
+multi-octagon bad sets never decide validity.
 
-Observation~\ref{obs:local} gives a derivation of $V_9\subseteq V_7$.  The
-three octagons of $D_7$ are also octagons of $D_9$, with the same
-supports, and $m_9^{b}(E)\le m_7^{b}(E)+2$ for each of them and all
-$256$ patterns (an exhaustive check).  A schedule that satisfies
-Eq.~\eqref{eq:single} in $D_9$ therefore satisfies it in $D_7$.  The
-analogous inequality for patterns on two or three octagons at once fails
-for some tuples, which is why this route needs the observation.
+Observation~\ref{obs:local} yields a \kwassist{} derivation of
+$V_9\subseteq V_7$: the three octagons of $D_7$ appear with identical
+supports in $D_9$, and exhaustive evaluation over all $256$ patterns
+confirms $m_9^{b}(E)\le m_7^{b}(E)+2$ on each of them.  Hence any schedule
+satisfying Eq.~\eqref{eq:single} in $D_9$ also satisfies it in $D_7$
+(whereas the analogous inequality fails for certain two- and three-octagon
+tuples, which is why this derivation requires Observation~\ref{obs:local}).
 
-\subsection{Two kinds of octagon}
+\subsection{Two octagon types}
 
-The danger $m_d^{b}$ depends on where the octagon sits in the
-patch.  An exhaustive computation on the ten octagons of $D_5$, $D_7$, and
-$D_9$ finds only two profiles up to a relabeling of the local indices:
+Evaluating $m_d^b$ across all octagons of $D_5$, $D_7$, and $D_9$ reveals
+only two distinct profiles up to local-index relabeling:
 \begin{equation}\label{eq:types}
 m_d^{b}(E)=(d-5)+\mu_{t(b)}\bigl(\rho_b^{-1}E\bigr),
 \end{equation}
-with a type $t(b)\in\{\mathrm{bd},\mathrm{in}\}$, \emph{boundary} or
-\emph{interior}, and a permutation $\rho_b$ of the local indices
-(Fig.~\ref{fig:types}).  In these three patches the boundary type occurs
-exactly on the octagons along the diagonal side of the triangle.  The octagon of
-$D_5$ is of boundary type; the numbers of interior and boundary octagons
-are $\val{ana.types.7.interior}$ and $\val{ana.types.7.boundary}$ in
-$D_7$ and $\val{ana.types.9.interior}$ and $\val{ana.types.9.boundary}$
-in $D_9$.  The \emph{reduced danger} $\mu_t$
-takes the values $1,\dots,5$ on
+with type $t(b)\in\{\mathrm{bd},\mathrm{in}\}$ (\emph{boundary} or
+\emph{interior}) and a local-index permutation $\rho_b\in S_8$
+(Fig.~\ref{fig:types}).  In these three patches, the boundary type occurs
+along the diagonal side of the triangle: $D_5$ has
+$\val{ana.types.5.boundary}$ boundary octagon, $D_7$ has
+$\val{ana.types.7.interior}$ interior and $\val{ana.types.7.boundary}$
+boundary octagons, and $D_9$ has $\val{ana.types.9.interior}$ interior and
+$\val{ana.types.9.boundary}$ boundary octagons.  The \emph{reduced
+completion weight} $\mu_t$ takes values $1,\dots,5$ on
 $\val{ana.danger.boundary.1}$, $\val{ana.danger.boundary.2}$,
-$\val{ana.danger.boundary.3}$, $\val{ana.danger.boundary.4}$,
-$\val{ana.danger.boundary.5}$ patterns for the boundary type and on
+$\val{ana.danger.boundary.3}$, $\val{ana.danger.boundary.4}$, and
+$\val{ana.danger.boundary.5}$ patterns for the boundary type, and on
 $\val{ana.danger.interior.1}$, $\val{ana.danger.interior.2}$,
-$\val{ana.danger.interior.3}$, $\val{ana.danger.interior.4}$,
-$\val{ana.danger.interior.5}$ patterns for the interior type.  By
-Eq.~\eqref{eq:types} the toll that an octagon requires,
-$d-m_d^{b}(E)=5-\mu_{t(b)}(\rho_b^{-1}E)$, does not depend on $d$.  An
-interior octagon has more patterns of reduced danger $1$ and $2$ and is
-the more demanding one: a single boundary condition is satisfied by
-$\val{ana.pass.boundary}$ schedules, a single interior condition by
-$\val{ana.pass.interior}$.  In this description $V_5$ is the boundary
-condition, $V_7$ is the intersection of one interior condition with a
-relabeled boundary condition (the two boundary octagons of $D_7$ carry the
-same relabeling, so they impose the same condition), and $V_9$ is the
-intersection of two
-interior conditions that differ by a relabeling; according to the same
-computation, these two already imply the boundary conditions of $D_9$.
+$\val{ana.danger.interior.3}$, $\val{ana.danger.interior.4}$, and
+$\val{ana.danger.interior.5}$ patterns for the interior type.
+
+By Eq.~\eqref{eq:types}, the required toll
+$d-m_d^b(E)=5-\mu_{t(b)}(\rho_b^{-1}E)$ does not depend on $d$.  An
+interior octagon has more patterns with $\mu=1,2$ and is more demanding: a
+single boundary condition is satisfied by $\val{ana.pass.boundary}$
+schedules, a single interior condition by $\val{ana.pass.interior}$.  In
+this description, $V_5$ is the boundary condition, $V_7$ is the
+intersection of one interior condition with a relabeled boundary condition
+(both boundary octagons of $D_7$ carry the same relabeling), and $V_9$ is
+the intersection of two interior conditions that differ by a relabeling;
+according to the same computation, these two already imply the boundary
+conditions of $D_9$.
+
+These statements come from exhaustive computations by a single program and
+have not been recomputed independently; in particular, the last one---that
+the interior conditions imply the boundary conditions at $d=9$---has no
+other support.  Whether the two profiles persist at larger distances is
+open.
 
 \begin{figure*}
 \centering
 \paperfig[\textwidth]{\FigTypes}
-\caption{\label{fig:types}The two kinds of octagon.  (a)~Types of the
-octagons of $D_5$, $D_7$, and $D_9$; for the octagons marked $\rho$ the
-profile applies after a relabeling $\rho_b$ of the local indices.  (b)~Reduced
-danger $\mu_{\mathrm{bd}}(E)$ of the boundary type, which depends only on
-the numbers of elements of $E$ among the labels $\{0,1,2,4,6\}$ and
-$\{3,5,7\}$.  (c)~Reduced danger $\mu_{\mathrm{in}}(E)$ of the interior
-type, which depends on the numbers of elements among $\{0,1,2,4\}$,
-$\{3,5\}$, and $\{6,7\}$.  (d)~Number of patterns for each value of
-$\mu$.  The toll that an octagon requires for $E$ is $5-\mu(E)$ at every
-distance studied.  That the same two profiles occur at larger distances is
-conjectured, not established (Conjecture~\ref{conj:types}).}
+\caption{\label{fig:types}The two octagon profiles in $D_5$, $D_7$, and
+$D_9$.  (a)~Classification of octagons into boundary and interior types;
+$\rho$ marks octagons whose profile applies after a local-index
+relabeling $\rho_b$.  (b)~Reduced completion weight $\mu_{\mathrm{bd}}(E)$
+for boundary octagons, depending only on the weights of $E$ on
+$\{0,1,2,4,6\}$ and $\{3,5,7\}$.  (c)~Reduced completion weight
+$\mu_{\mathrm{in}}(E)$ for interior octagons, depending only on the
+weights on $\{0,1,2,4\}$, $\{3,5\}$, and $\{6,7\}$.  (d)~Pattern-count
+histograms by $\mu$.  At $d=5,7,9$, every octagon requires toll
+$\kappa_S(E)\ge5-\mu(E)$ independently of $d$.  That the same two profiles
+occur at larger distances is conjectured, not established
+(Conjecture~\ref{conj:types}).}
 \end{figure*}
 
-The statements of the preceding paragraph come from exhaustive
-computations by a single program and have not been recomputed
-independently; in particular the last one, that the interior conditions
-imply the boundary conditions at $d=9$, has no other support.  Whether
-the two profiles persist at larger distances is open.
-
 \begin{conjecture}[two octagon types]\label{conj:types}
-For every odd $d\ge5$, every octagon of the triangular 4.8.8 code of
-distance $d$ satisfies Eq.~\eqref{eq:types} with one of the two profiles
+For every odd $d\ge5$, every octagon of the triangular 4.8.8 color code
+$D_d$ satisfies Eq.~\eqref{eq:types} with one of the two profiles
 $\mu_{\mathrm{bd}}$ and $\mu_{\mathrm{in}}$ found for $d\le9$.
 \end{conjecture}
 
 If the conjecture holds and validity remains local at larger distances,
 then the valid set at every distance is an intersection of a few oriented
-type conditions, and whether the schedules of $V_9$ remain valid for
-$d\ge11$ depends only on which relabelings $\rho_b$ occur there.  Both
-premises are unproved: the boundary of a larger patch could create new
-profiles, new orientations, or bad sets on several octagons that matter.
-We make no claim about $d\ge11$ (see Sec.~\ref{sec:discussion}).
+type conditions, and whether schedules in $V_9$ remain valid for $d\ge11$
+depends only on which relabelings $\rho_b$ occur there.  Both premises are
+unproved: the boundary of a larger patch could create new profiles, new
+orientations, or bad sets on several octagons that matter.  We make no
+claim for $d\ge11$ (Sec.~\ref{sec:discussion}).
 
-\subsection{What the data order and the flags contribute}
+\subsection{Roles of data ordering and flag placement}
 
-The toll table has a closed form that separates the roles of the data
-order and of the flags.
+A closed-form decomposition separates the contributions of the data-CNOT
+ordering $\pi$ and the flag placement $P$:
 
-\begin{proposition}[boundary-kernel formula]\label{prop:kernel}
-Let $\hat E=\Pi_\pi^{-1}E$ be the pattern $E$ in time order and let
-$q_\pi(E)$ be the number of $g\in[8]$ with $\hat E_g\ne\hat E_{g-1}$, where
-$\hat E_{-1}:=0$.  Then $q_\pi$ is the toll table of the flag-free gadget with
-data order $\pi$, and for every schedule $S=(\pi,P)$,
+\begin{proposition}[boundary-kernel decomposition]\label{prop:kernel}
+Let $\hat E=\Pi_\pi^{-1}E$ be $E$ in CNOT time order, and let $q_\pi(E)$
+be the number of indices $g\in[8]$ with $\hat E_g\ne\hat E_{g-1}$ (where
+$\hat E_{-1}:=0$).  Then $q_\pi$ is the toll table of the flag-free gadget
+with data order $\pi$, and for every schedule $S=(\pi,P)$,
 \begin{equation}
-\kappa_S=q_\pi+\tau_S\qquad\text{with}\qquad 0\le\tau_S(E)\le2 .
+\kappa_S=q_\pi+\tau_S\qquad\text{with}\qquad 0\le\tau_S(E)\le2.
 \end{equation}
 \end{proposition}
 
 This is \kwproved{} (\SM{}), where $\tau_S$ is also given explicitly as a
-minimum over the sixteen ways of extending the time pattern to the four
-flag positions.  The data order decides the bare cost of a pattern, the
-number of times it switches on or off along the sequence of data CNOTs;
-each switch needs one ancilla fault.  The two flags can add at most two to
-this cost, and removing a flag never increases a toll.  Over the $954$
-placements the largest flag toll $\max_E\tau_S$ is $0$, $1$, and $2$ for
-$\val{chk.tau.0}$, $\val{chk.tau.1}$, and $\val{chk.tau.2}$ placements
-(\kwassist{}).  For the boundary type, the bare cost alone meets the
-requirement $5-\mu$ on $\val{chk.cover.1}\%$, $\val{chk.cover.2}\%$,
-$\val{chk.cover.3}\%$, and $\val{chk.cover.4}\%$ of the patterns with
-$\mu=1,2,3,4$, on average over all $8!$ orders; the flags must supply the
-rest.  Every schedule of $V_5$ meets the requirement with equality on
-between $\val{chk.tight.min}$ and $\val{chk.tight.max}$ patterns.  This
-explains in which sense the valid schedules are rare: the data order must
+minimum over the 16 binary extensions of $\hat E$ to the four flag
+positions.  The data order sets the bare cost $q_\pi(E)$, counting the
+transitions along the data-CNOT sequence (each requiring one ancilla
+fault); the two flags add at most two to this cost, and removing a flag
+never increases a toll.  Across the $954$ placements, $\max_E\tau_S$ equals
+$0$, $1$, and $2$ for $\val{chk.tau.0}$, $\val{chk.tau.1}$, and
+$\val{chk.tau.2}$ placements (\kwassist{}).  For the boundary profile, the
+bare cost alone meets $5-\mu$ on $\val{chk.cover.1}\%$,
+$\val{chk.cover.2}\%$, $\val{chk.cover.3}\%$, and $\val{chk.cover.4}\%$ of
+patterns with $\mu=1,2,3,4$ (averaged over all $8!$ orders); the flags must
+supply the rest.  Every schedule of $V_5$ meets Eq.~\eqref{eq:single} with
+equality on between $\val{chk.tight.min}$ and $\val{chk.tight.max}$
+patterns.  This explains why valid schedules are rare: the data order must
 make every pattern that is cheap to complete expensive to create, and the
 flags have a budget of two.
 
-\subsection{Flag windows}
+\subsection{Flag windows and label symmetries}
 
-\begin{observation}[flag windows; computer-assisted]\label{obs:windows}
-Every placement that carries a valid schedule at $d=5$, $7$, or $9$ has a
-flag whose first CNOT lies in gap $0$ or $1$ and a flag whose second CNOT
-lies in gap $7$ or $8$ (possibly the same flag).  Of the $954$ placements,
-$\val{lists.placements.window}$ have this property, and
-$\val{lists.5.placements}$, $\val{lists.7.placements}$, and
-$\val{lists.9.placements}$ of them carry a valid schedule at $d=5$, $7$,
-and $9$.
+\begin{observation}[flag-window boundary coverage; computer-assisted]\label{obs:windows}
+Every placement carrying a valid schedule at $d=5$, $7$, or $9$ has a flag
+whose first CNOT lies in gap $0$ or $1$ and a flag whose second CNOT lies
+in gap $7$ or $8$ (possibly the same flag).  Of the $954$ canonical
+admissible placements, $\val{lists.placements.window}$ have this property,
+and $\val{lists.5.placements}$, $\val{lists.7.placements}$, and
+$\val{lists.9.placements}$ of them carry valid schedules at $d=5$, $7$, and
+$9$.
 \end{observation}
 
-The observation was computed from the certified lists
-(Fig.~\ref{fig:windows}).  In words, one flag window must open before the
-second data CNOT and one must close after the second-to-last.  A
-heuristic reading, which is not a proof, is that hooks that cut the
-sequence of data CNOTs near either end leave errors that are the cheapest
-to complete to a logical operator, so both ends must be covered by a
-window.  The flags alone are not enough, as the single-flag no-go shows:
-the data order must in addition make every combination of hooks that
-raises no flag expensive to complete.
+This observation was computed from the certified lists
+(Fig.~\ref{fig:windows}).  Heuristically (not as a proof), hooks near
+either end of the data-CNOT sequence leave errors that are cheapest to
+complete to a logical operator, so both ends must be guarded by a window;
+the flags alone do not suffice, as the single-flag no-go shows, because the
+data order must also make every unflagged combination of hooks expensive to
+complete.  At $d=9$, the $\val{cert.9.valid}$ valid schedules span
+$\val{lists.9.placements}$ placements (the same $\val{lists.7.placements}$
+placements as at $d=7$) and $\val{lists.9.orders}$ data orders, falling
+into $\val{lists.9.classes}$ classes with identical valid order sets
+($\val{lists.9.classes.orders224}$ classes with $224$ orders,
+$\val{lists.9.classes.orders96}$ with $96$, and
+$\val{lists.9.classes.orders64}$ with $64$).
 
 \begin{figure}
 \centering
 \paperfig{\FigWindows}
-\caption{\label{fig:windows}Flag windows of the placements that carry at
-least one valid schedule, (a)~at $d=5$ and (b)~at $d=7$ and $9$.  Entry
-$(a,b)$ counts the flags whose two CNOTs lie in the gaps $a<b$ (two flags
-per placement), where gap $g$ follows $g$ data CNOTs.  Solid frame: windows that start in gap
-$0$ or $1$; dashed frame: windows that end in gap $7$ or $8$.  Every such
-placement has a window of each kind
-(Observation~\ref{obs:windows}).}
+\caption{\label{fig:windows}Flag-window distribution $(a,b)$ across
+placements carrying at least one valid schedule at (a)~$d=5$ and (b)~$d=7$
+and $9$, where gap $g$ follows $g$ data CNOTs ($a<b$).  Solid frame:
+windows opening in gap $0$ or $1$; dashed frame: windows closing in gap
+$7$ or $8$.  Every valid placement contains at least one window in each
+frame (Observation~\ref{obs:windows}).}
 \end{figure}
 
-The set $V_9$ is small enough to describe completely.  Its
-$\val{cert.9.valid}$ schedules use $\val{lists.9.placements}$ placements
-and $\val{lists.9.orders}$ data orders.  The placements fall into
-$\val{lists.9.classes}$ classes with identical sets of valid data orders:
-$\val{lists.9.classes.orders224}$ classes with $224$ valid orders each,
-$\val{lists.9.classes.orders96}$ with $96$, and
-$\val{lists.9.classes.orders64}$ with $64$.  The same
-$\val{lists.7.placements}$ placements carry the valid schedules at $d=7$.
-
-\subsection{Label symmetries}
-
-A permutation $\lambda$ of the local indices acts on schedules by
-$(\pi,P)\mapsto(\lambda\circ\pi,P)$.  Let $L_d$ be the group of all
-$\lambda$ that map $V_d$ onto itself.  Computed from the certified lists
-(\kwassist{}), $\wt{L_5}=\val{ana.sym.5.order}$, $\wt{L_7}=\val{ana.sym.7.order}$,
-and $\wt{L_9}=\val{ana.sym.9.order}$, and the local indices fall into the
-orbits $\val{ana.sym.5.labelorbits}$ at $d=5$,
-$\val{ana.sym.7.labelorbits}$ at $d=7$, and $\val{ana.sym.9.labelorbits}$
-at $d=9$.  Under $L_d$ together with time reversal, $V_5$ splits into
-$\val{ana.sym.5.orbits}$ orbits of size $1440$, $V_7$ into
-$\val{ana.sym.7.orbits}$ orbits of size $16$, and $V_9$ into
-$\val{orbit.9.size64}$ orbits of size $64$ and $\val{orbit.9.size32}$ of
-size $32$.  These groups are not the geometric symmetries of the octagon:
-$L_5$ is the full symmetry group $S_5\times S_3$ of the boundary profile.
-Appendix~\ref{app:schedules} uses $L_9$ to list $V_9$ explicitly.  The
-divisibility of all three counts by $256$ can be traced to these
-symmetries together with the multiplicities with which equivalent toll
-tables occur; this explanation comes from a single analysis program and we
-do not rely on it.
+Finally, let $L_d\le S_8$ be the group of local-index permutations
+$\lambda$ preserving $V_d$ under $(\pi,P)\mapsto(\lambda\circ\pi,P)$.
+Computed from the certified lists (\kwassist{}),
+$\wt{L_5}=\val{ana.sym.5.order}$, $\wt{L_7}=\val{ana.sym.7.order}$, and
+$\wt{L_9}=\val{ana.sym.9.order}$, with local-index orbits
+$\val{ana.sym.5.labelorbits}$ ($d=5$), $\val{ana.sym.7.labelorbits}$
+($d=7$), and $\val{ana.sym.9.labelorbits}$ ($d=9$).  These groups are not
+the geometric symmetries of the octagon ($L_5\cong S_5\times S_3$ is the
+full symmetry group of $\mu_{\mathrm{bd}}$).  Together with time reversal,
+$L_d$ splits $V_5$ into $\val{ana.sym.5.orbits}$ orbits of size $1440$,
+$V_7$ into $\val{ana.sym.7.orbits}$ orbits of size $16$, and $V_9$ into
+$\val{orbit.9.size64}$ orbits of size $64$ and $\val{orbit.9.size32}$
+orbits of size $32$ (listed in full in Appendix~\ref{app:schedules}).  The
+divisibility of all three valid counts by $256$ can be traced to these
+symmetries together with the multiplicities of equivalent toll tables; this
+explanation comes from a single analysis program and we do not rely on it.

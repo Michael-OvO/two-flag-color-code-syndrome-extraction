@@ -1,31 +1,30 @@
-\section{Comparison with the programs of the parent paper and an earlier checker}\label{app:baseline}
+\section{Comparison with baseline programs}\label{app:baseline}
 
-This project started from the code and data
-release~\cite{PatoZenodo2024} of Ref.~\cite{Pato2024ConcatenatedSteane},
-which is the baseline of the present work.  Two earlier programs decide the question
-of this paper in the same column model, and we compared both with the
-checker on samples.  The first is the minimum-distance search of that
-release, written for single-flag circuits; it was applied without
-modification to the effective parity-check matrices of two-flag
-schedules.  The second is an earlier two-flag checker of this project,
-built on that release, which has a matrix-based search and a bit-packed
-meet-in-the-middle search.  The earlier checker covers $714$ of the $954$
-placements; it misses those in which the two flag windows share a gap in
-certain ways (\SM{}).  Restricted to that subspace, the certified lists
-contain $\val{ana.legacy.5.valid}$, $\val{ana.legacy.7.valid}$, and
-$\val{ana.legacy.9.valid}$ schedules at $d=5$, $7$, and $9$, which at
-$d=5$ and $7$ are the counts that the earlier checker had produced.  The
-$240$ placements that it misses carry $\val{ana.legacy.5.extra}$,
-$\val{ana.legacy.7.extra}$, and $\val{ana.legacy.9.extra}$ further valid
-schedules but no data order that is not already valid with one of the
-$714$.
+This work builds on the open-source code and data
+release~\cite{PatoZenodo2024} of Pato, Tansuwannont, and
+Brown~\cite{Pato2024ConcatenatedSteane}.  Two earlier programs decide the
+same column-model problem, and we compared both against our standalone
+checker on sampled schedules.  The first is the minimum-distance search of
+Ref.~\cite{PatoZenodo2024}, written for single-flag circuits and applied
+without modification to the effective parity-check matrices of two-flag
+schedules.  The second is an earlier two-flag prototype of this project
+built on that release, providing a matrix-based search and a bit-packed
+meet-in-the-middle search.  That earlier prototype covers $714$ of the
+$954$ placements (omitting placements where the two flag windows share a
+gap in certain ways; \SM{}).  Restricted to that subspace, the certified
+lists contain $\val{ana.legacy.5.valid}$, $\val{ana.legacy.7.valid}$, and
+$\val{ana.legacy.9.valid}$ schedules at $d=5$, $7$, and $9$, matching the
+earlier prototype's counts at $d=5$ and $7$.  The $240$ omitted placements
+contribute $\val{ana.legacy.5.extra}$, $\val{ana.legacy.7.extra}$, and
+$\val{ana.legacy.9.extra}$ additional valid schedules but no new valid
+data orders.
 
-Table~\ref{tab:baseline} summarizes the comparison on schedules drawn with
-fixed seeds from the certified lists and uniformly at random inside the
-common subspace: $\val{base.n5}$ schedules at $d=5$ and $\val{base.n7}$ at
-$d=7$.  No verdict differs.  This agreement is numerical corroboration
-on samples; the scripts and sample lists of the comparison are not part
-of the archive, so the table is a record of one measurement.
+Table~\ref{tab:baseline} summarizes the comparison across $\val{base.n5}$
+sampled schedules at $d=5$ and $\val{base.n7}$ at $d=7$ (drawn with fixed
+seeds from the certified lists and uniformly within the common subspace).
+No verdict differs.  This agreement is numerical corroboration on samples;
+the scripts and sample lists of the comparison are not part of the archive,
+so Table~\ref{tab:baseline} is a record of one measurement.
 
 \begin{table*}
 \caption{\label{tab:baseline}Comparison with earlier programs on sampled

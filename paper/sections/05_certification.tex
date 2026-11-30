@@ -1,150 +1,127 @@
-\section{Certification}\label{sec:cert}
+\section{Independent certification}\label{sec:cert}
 
-The counts of Result~\ref{res:counts} are the outcome of a computation over
-$38.5$ million schedules, and the reduction that makes the computation fast
-has several places where a convention error would change the answer.  We
-therefore did not let the counts rest on the reduction.  The architecture
-(Fig.~\ref{fig:arch}) has one trusted program.  An \emph{untrusted
-generator}, the program of Sec.~\ref{sec:reduction}, claims a verdict for
-every schedule.  A \emph{checker}, which shares no code with the generator,
-verifies every claimed bad set by adding up the effects of its faults,
-proves every claim of validity itself by two exact methods that must agree,
-and checks that every schedule of the space occurs exactly once.
+Classifying $38.5$ million schedules via a fast algebraic reduction leaves
+room for subtle convention or indexing bugs.  Rather than resting the
+counts of Result~\ref{res:counts} on the generator of
+Sec.~\ref{sec:reduction}, we use a generator--checker architecture with one
+trusted program (Fig.~\ref{fig:arch}).  The untrusted generator emits a
+proposed verdict for every schedule; a standalone \emph{checker}---sharing
+no code with the generator---independently verifies every failing witness
+by direct XOR propagation, proves every valid schedule by two exact search
+algorithms that must agree, and checks exact one-to-one coverage of $\cS$.
 
 \begin{figure*}
 \centering
 \paperfig[\textwidth]{\FigArch}
 \caption{\label{fig:arch}Verification architecture.  The untrusted
-generator emits one line per schedule, either a claim of validity or an
-explicit bad set.  The checker, which rebuilds the problem statement in
-its own code, verifies every bad set by direct summation, proves every
-valid claim by the block method and by the plain search, and counts
-coverage; the certified statements rest on the checker alone.  The
-circuit-level computations on Stim circuits (Sec.~\ref{sec:stim}) are
-independent corroboration on which no claim rests.  Solid arrows: data
-flow; dashed arrow: comparison.}
+generator streams one line per schedule: either a validity claim (\plw{V})
+or an explicit failing fault set (\plw{W}).  The standalone checker
+rebuilds the problem specification in its own code, verifies every \plw{W}
+witness by direct XOR summation, proves every \plw{V} claim via both the
+block method and the plain search, and counts coverage; the certified
+statements rest on the checker alone.  Circuit-level computations on Stim
+circuits (Sec.~\ref{sec:stim}) are independent corroboration on which no
+claim rests.  Solid arrows: data flow; dashed arrow: comparison.}
 \end{figure*}
 
 \subsection{What the checker does}
 
-For every schedule of $\cS$ the generator emits one line: either the claim
-\plw{V} (valid) or the letter \plw{W} followed by a list of fewer than $d$
-named faults, each of which is an $X$ error on a data qubit, a flipped
-measurement of a flag, or an $X$ error on the syndrome ancilla of a check
-just before a given CNOT.  These are the data, flag, and location columns
-of Definition~\ref{def:columns}.
+For each schedule in $\cS$, the generator emits one line: either \plw{V}
+(valid) or \plw{W} followed by fewer than $d$ named faults (data $X$
+errors, flag measurement flips, or ancilla $X$ faults just before a given
+CNOT), matching Definition~\ref{def:columns}.
 
-The checker (\val{cert.version}) builds what it needs from the problem
-statement in its own code.  It verifies that the supports of
-Appendix~\ref{app:codes} define a self-dual CSS code with $n$ odd,
-even-weight checks, and one encoded qubit, so that the parity test of
-Lemma~\ref{lem:parity} applies.  It obtains the $954$ placements by
-filtering all $3^{12}$ words.  It computes the effect of each single fault
-by propagating it through the gadget CNOT by CNOT, and packs the effect
-into one machine word, the \emph{key} of the fault: one bit for the parity
-of the data error, one bit per check for its syndrome, and one bit per
-flag.  A set of faults is bad exactly when the bitwise sum of its keys is
-the word in which only the parity bit is set.  The checker then does three
-things.
+The checker (\val{cert.version}) rebuilds the problem specification from
+its own source: it verifies that the supports of Appendix~\ref{app:codes}
+define a self-dual CSS code with odd $n$, even-weight checks, and one
+encoded qubit [Lemma~\ref{lem:parity}(a)--(b)]; obtains the $954$ canonical
+admissible placements by filtering all $3^{12}$ ternary words; propagates
+each single fault CNOT by CNOT; and packs its effect into one 64-bit word
+(bit~0 for data-error parity, followed by syndrome bits and flag bits).  A
+fault set is bad if and only if the bitwise XOR of its keys equals $1$
+(only the parity bit set).  The checker performs three checks:
 
 \paragraph*{(i) Bad sets.}
-Every \plw{W} line is verified by adding the keys of the listed faults,
-which must be distinct, fewer than $d$, and present in that schedule.  The
-verdict ``not valid'' rests on this addition and on nothing else.
+Every \plw{W} line is accepted if and only if its listed faults exist for
+that schedule, are pairwise distinct, are fewer than $d$ in number, and XOR
+to $1$.  Every ``not valid'' verdict rests on this addition alone.
 
 \paragraph*{(ii) Valid claims, by two exact methods.}
-For every \plw{V} line the checker must establish that no set of at most
-$W=d-1$ faults is bad.  It has two methods, and the certificate requires
-both on every valid schedule.  When either method finds a bad set, the set
-is reported only after its keys have been added up as in (i) and its size
-has been checked against the bound $W$ in force (which is below $d-1$ in
-the gap and difference stages below), so only the answer ``no bad set''
-needs an argument.
+Every \plw{V} line must be proved free of bad sets of weight at most
+$W=d-1$ by \emph{both} of two exact methods.  Whenever either method finds
+a bad set, it is reported only after re-verification by direct XOR as in
+(i) against the bound $W$ in force, so only ``no bad set'' requires an
+argument.
 
-The \emph{plain search} rests on one lemma.
+The \emph{plain search} (meet-in-the-middle) rests on one three-line lemma
+(Appendix~\ref{app:plain}):
 
 \begin{lemma}[plain search]\label{lem:mitm}
-Let $W_1=\lceil W/2\rceil$ and $W_2=\lfloor W/2\rfloor$.  A list of keys has a
-bad set of at most $W$ faults if and only if there are sets $A$ and $B$ of
-distinct nonzero keys of the list with $\wt A\le W_1$, $\wt B\le W_2$, whose
-sums differ exactly in the parity bit.
+Let $W_1=\lceil W/2\rceil$ and $W_2=\lfloor W/2\rfloor$.  A list of fault
+keys has a bad set of at most $W$ faults if and only if there are sets $A$
+and $B$ of distinct nonzero keys with $\wt A\le W_1$ and $\wt B\le W_2$
+whose sums differ solely in the parity bit.
 \end{lemma}
 
-The proof is three lines (Appendix~\ref{app:plain}): a smallest bad set
-contains no zero key and no repeated key, so it splits into two such
-parts, and conversely the symmetric difference of $A$ and $B$ is a bad
-set.  The plain search enumerates every set of at most $W_1$ distinct
-nonzero keys, files it under its sum without the parity bit, and looks for
-two filed sets with the same value and opposite parities of which at least
-one has at most $W_2$ keys (Appendix~\ref{app:plain}); the last condition
-matters for odd $W$, where $W_1>W_2$.  At $d=9$ a valid schedule has up to
-$\val{cert.9.maxkeys}$ distinct nonzero keys (the largest number over the
-valid schedules), and then $\val{cert.9.mitmsets}$ sets of at most four of
-them.  Sums are compared as full words.  The plain search
-uses the keys only as bit strings; it knows nothing about gadgets, flags,
-or tables.
+The plain search enumerates every subset of at most $W_1$ distinct nonzero
+keys, buckets entries by their sum without the parity bit (comparing full
+machine words on lookup), and tests for two filed subsets with identical
+syndrome-and-flag bits, opposite parities, and at least one subset of size
+at most $W_2$.  At $d=9$, a valid schedule has up to $\val{cert.9.maxkeys}$
+distinct nonzero keys and up to $\val{cert.9.mitmsets}$ subsets of size
+$\le4$.  This search treats keys purely as bit strings, knowing nothing
+about gadgets, flags, or tables.
 
-The \emph{block method} uses one structural fact: the flag bits of a
-gadget are touched only by the faults of that gadget.  It cuts the list of
-faults into the data faults and one \emph{block} per gadget and tests, on
-the keys of every schedule, three hypotheses H0--H2 that express this fact
-in terms of bit positions (Appendix~\ref{app:block}).  If a hypothesis
-fails, the method gives no verdict and the program stops.  Once per run it
-tabulates, for every syndrome-and-parity value, the least number of data
-faults that produce it, up to five ($\val{block.9.datasets}$ sets at $d=9$).  For
-each schedule and each block it enumerates \emph{all} subsets of the
-block's faults ($2^{14}$ for an octagon gadget, $2^{7}$ for a weight-4
-gadget; $\val{block.9.subsets}$ subsets per schedule at $d=9$), keeps those whose sum
-has no flag bit, and among these one smallest subset per value, unless as
-few data faults produce the same value.  It then tries every choice of at
-most one kept subset per block with total size at most $W$ and asks
-whether data faults complete the choice to a bad set within the bound.
+The \emph{block method} uses one structural fact: a gadget's flag bits are
+touched only by faults of that gadget.  It partitions the fault list into
+data faults and one \emph{block} per gadget and tests three bit-mask
+hypotheses H0--H2 on the actual keys of every schedule before giving any
+verdict (Appendix~\ref{app:block}); if any hypothesis fails, the program
+stops.  Once per run, it tabulates the minimum number of data faults
+achieving each syndrome-and-parity key up to radius $5$
+($\val{block.9.datasets}$ subsets at $d=9$).  For each schedule and block,
+it enumerates all subsets of the block's faults ($2^{14}$ per octagon,
+$2^7$ per weight-4 check; $\val{block.9.subsets}$ per schedule at $d=9$),
+retains one smallest flag-neutral subset per nonzero global key unless as
+few data faults reach the same key, and tries every choice of at most one
+kept subset per block within budget $W$, testing completion by data faults.
 
 \begin{lemma}[block method]\label{lem:block}
-If the hypotheses \textup{H0--H2} hold for a list of keys, and the table of
-data faults was built from the data keys of that list, the block method
-reports ``no bad set'' if and only if the list has no bad set of at most
-$W$ faults.
+If hypotheses \textup{H0--H2} hold for a fault list and the data table was
+built from its data keys, the block method reports ``no bad set'' if and
+only if no bad set of weight at most $W$ exists.
 \end{lemma}
 
-The complete proof is in Appendix~\ref{app:block}; it is part of the
-article because a verdict of the block method rests on it.  The method uses
-nothing about the circuit beyond H0--H2 and the match of the data keys,
-which are tested on every schedule and not assumed.  The proof does not use
-a bound on $W$; the checker accepts only $W\le8$, an implementation
-limit.
+Appendix~\ref{app:block} gives the complete proof of Lemma~\ref{lem:block},
+which does not depend on a bound on $W$ (the checker restricts $W\le8$ as
+an implementation limit).
 
 \paragraph*{(iii) Coverage.}
-Every schedule, identified by the checker's own index of the placement
-and the rank of $\pi$, must occur exactly once: an array of $\wt\cS$
-counters must end with every entry equal to one, and every line must
-parse.
+Each schedule is mapped via the checker's placement index and the Lehmer
+rank of $\pi$ to an array of $\wt\cS$ counters.  Certification requires
+every line to parse, total lines equal to $\wt\cS$, and every counter equal
+to $1$ at termination.
 
 \medskip
-A count of valid schedules is certified only if it equals the number of
-\plw{V} lines proved by the block method, the number confirmed by the
-plain search, and $\wt\cS$ minus the number of verified bad sets, with
-complete coverage and with all stages run on the recorded sources.  A
-disagreement between the two methods on a single schedule would prevent
-certification.  Table~\ref{tab:cert} shows the outcome.
+A count of valid schedules is certified only if the block-method count, the
+plain-search count, and $\wt\cS$ minus the verified bad-set count all
+coincide with complete coverage on the recorded sources.
+Table~\ref{tab:cert} reports the certified outcome.  In the table, the
+witness counts of size $d-3$ and $d-2$ agree at $d=7$ and $d=9$, and the
+counts of size $d-1$ differ by $\val{cert.gap.n}=\wt{V_7\setminus V_9}$;
+every bad set emitted by the generator is a single-octagon violation whose
+size $\kappa_S(E)+m_d^b(E)$ grows by two from $d=7$ to $d=9$ on octagons of
+the same type [Eq.~\eqref{eq:types}], which is consistent with these
+coincidences (we have not traced them schedule by schedule).
 
 \begin{table*}
-\caption{\label{tab:cert}Outcome of the certification
-(\val{cert.version}; summary generated \val{cert.generated}).  All entries
-are printed from the certification summary.  The bad sets emitted by the
-generator need not be minimal, so their sizes differ from
-Table~\ref{tab:hist}.  Times are wall-clock seconds on a shared
-$\val{cert.cpus}$-core machine with $\val{cert.9.threads}$ threads (the
-difference stage of Result~\ref{res:diff} used $\val{cert.diff.threads}$)
-and indicate orders of magnitude only.  The rows ``of $d-3$'' and ``of
-$d-2$ faults'' agree at $d=7$ and $d=9$, and the last rows differ by
-$\val{cert.gap.n}=\wt{V_7\setminus V_9}$; the entries are printed from
-the summary, not copied.  Every bad set emitted by the generator at these
-distances is a single-octagon violation (Sec.~\ref{sec:structure}; the
-stage records count no other kind), whose size $\kappa_S(E)+m_d^b(E)$ grows by two
-from $d=7$ to $d=9$ on octagons of the same type [Eq.~\eqref{eq:types}],
-which is consistent with these coincidences; we have not traced them
-schedule by schedule.}
+\caption{\label{tab:cert}Outcome of the certification (\val{cert.version};
+summary generated \val{cert.generated}).  Bad sets emitted by the generator
+need not be minimal, so their sizes differ from Table~\ref{tab:hist}.
+Wall-clock times on a shared $\val{cert.cpus}$-core machine with
+$\val{cert.9.threads}$ threads ($\val{cert.diff.threads}$ for the
+difference stage of Result~\ref{res:diff}) indicate orders of magnitude
+only.}
 \begin{ruledtabular}
 \begin{tabular}{lrrr}
  & $d=5$ & $d=7$ & $d=9$\\
@@ -159,165 +136,84 @@ Valid: proved by the block method & \val{cert.5.block} & \val{cert.7.block} & \v
 Valid: proved by the plain search & \val{cert.5.plain} & \val{cert.7.plain} & \val{cert.9.plain}\\
 Methods agree on every valid schedule & \val{cert.5.agree} & \val{cert.7.agree} & \val{cert.9.agree}\\
 Largest number of distinct nonzero keys & \val{cert.5.maxkeys} & \val{cert.7.maxkeys} & \val{cert.9.maxkeys}\\
-SHA-256 of the valid list (first 12 digits) & \texttt{\val{cert.5.shashort}} & \texttt{\val{cert.7.shashort}} & \texttt{\val{cert.9.shashort}}\\
+SHA-256 of valid list (first 12 digits) & \texttt{\val{cert.5.shashort}} & \texttt{\val{cert.7.shashort}} & \texttt{\val{cert.9.shashort}}\\
 \colrule
-Time: generator, bad sets, coverage, block method & \val{cert.5.t.stream} & \val{cert.7.t.stream} & \val{cert.9.t.stream}\\
-\quad of which block-method proofs & \val{cert.5.t.block} & \val{cert.7.t.block} & \val{cert.9.t.block}\\
-Time: plain search on the valid list & \val{cert.5.t.plain} & \val{cert.7.t.plain} & \val{cert.9.t.plain}\\
+Time: generator, bad sets, coverage, block (s) & \val{cert.5.t.stream} & \val{cert.7.t.stream} & \val{cert.9.t.stream}\\
+\quad of which block-method proofs (s) & \val{cert.5.t.block} & \val{cert.7.t.block} & \val{cert.9.t.block}\\
+Time: plain search on valid list (s) & \val{cert.5.t.plain} & \val{cert.7.t.plain} & \val{cert.9.t.plain}\\
 \end{tabular}
 \end{ruledtabular}
 \end{table*}
 
-\paragraph*{The gap stage.}
-Both methods accept a bound other than $d-1$.  For
-Result~\ref{res:gap} the driver forms the difference of the certified
-lists at $d=7$ and $d=9$ ($\val{cert.gap.n}$ schedules) and asks the
-checker whether any of them has a bad set of at most seven faults in
-$D_9$.  The block method finds none for $\val{cert.gap.block}$ of them
-($\val{cert.gap.t.block}$~s) and the plain search finds none for
-$\val{cert.gap.plain}$ ($\val{cert.gap.t.plain}$~s).  The statement is
-certified only if both lists are.
-
-\paragraph*{The difference stage.}
-For Result~\ref{res:diff} the driver forms the difference of the certified
-lists at $d=5$ and $d=7$ ($\val{cert.diff.n}$ schedules, identified by the
-SHA-256 value beginning \texttt{\val{cert.diff.shashort}}) and runs both
-methods on it in $D_7$ at the bounds $W=4$ and $W=5$.  At $W=4$ both find
-no bad set for any of the schedules; at $W=5$ both find one for exactly
-$\val{cert.diff.five}$ of them and none for the other
-$\val{cert.diff.six}$.  The two methods agree on every schedule at both
-bounds (the driver compares hashes of the two lists of verdicts), and the
-bound $\wst\le6$ is the verified bad set of the stream stage.  The block
-method took $\val{cert.diff.t.block}$~s and the plain search
-$\val{cert.diff.t.plain}$~s, both with $\val{cert.diff.threads}$ threads.
-As for the gap stage, the statement is certified only if both lists are
-and both methods hold.
+\paragraph*{Gap and difference stages.}
+Both checker methods accept arbitrary bounds $W\le8$.  For
+Result~\ref{res:gap}, the driver forms $V_7\setminus V_9$
+($\val{cert.gap.n}$ schedules) from the certified lists and checks $W=7$ in
+$D_9$: both the block method ($\val{cert.gap.t.block}$~s) and the plain
+search ($\val{cert.gap.t.plain}$~s) find no bad set for all
+$\val{cert.gap.n}$ schedules.  For Result~\ref{res:diff}, the driver forms
+$V_5\setminus V_7$ ($\val{cert.diff.n}$ schedules, SHA-256 prefix
+\texttt{\val{cert.diff.shashort}}) and runs both methods in $D_7$ at $W=4$
+and $W=5$ ($\val{cert.diff.t.block}$~s block, $\val{cert.diff.t.plain}$~s
+plain search on $\val{cert.diff.threads}$ threads): both agree on every
+schedule (checked by hashes of verdict lists) that none has a bad set of
+weight $\le4$ and exactly $\val{cert.diff.five}$ have one of weight $5$.
 
 \subsection{What has to be trusted}\label{sec:trust}
 
-The certified statements are correct if the following are.
+The certified statements are correct if the following four elements are:
+(1)~\emph{the checker, its compiler, and the hardware}---a single C++ file
+of $\val{cert.checker.lines}$ lines (about $\val{cert.checker.comment}$
+lines of comments and $\val{cert.checker.selftest}$ lines of self-tests,
+plus a SHA-256 routine on which no verdict depends);
+(2)~\emph{the problem statement as transcribed in the checker}---the face
+supports, weight-4 order, and meaning of $(\pi,P)$.  Because the supports
+entered the checker and the generator from the same earlier source, a
+transcription error would be common to both; the checker validates
+Lemma~\ref{lem:parity}(a)--(b) at startup, while the distance
+[Lemma~\ref{lem:parity}(c)], label uniformity, and 4.8.8 lattice embedding
+are verified by separate \kwassist{} checks (Appendix~\ref{app:codes});
+(3)~\emph{the bookkeeping of the driver}, verifying slice hashes, verdict
+counts, and source consistency; and
+(4)~\emph{Proposition~\ref{prop:column}}, connecting columns to circuits
+(proved on paper and corroborated on Stim circuits in Sec.~\ref{sec:stim}).
 
-(1)~\emph{The checker, its compiler, and the hardware.}  The checker is a
-single C++ file of $\val{cert.checker.lines}$ lines, of which about
-$\val{cert.checker.comment}$ are comments and about
-$\val{cert.checker.selftest}$ are a self-test; it also contains a SHA-256
-routine on which no verdict depends.  Its header states what each kind of
-verdict rests on: a bad set on the addition of keys; ``valid'' by the
-plain search on Lemma~\ref{lem:mitm}; ``valid'' by the block method on
-H0--H2, tested on every schedule, and Lemma~\ref{lem:block}; coverage on
-one counter per schedule.
+The generator, Theorems~\ref{thm:reduction}--\ref{thm:relabel}, and all
+Stim computations are \emph{not} trusted.  Outside Results~\ref{res:gap}
+and~\ref{res:diff}, the certificate covers the exact minimum weights of
+invalid schedules as upper bounds only.
 
-(2)~\emph{The problem statement as transcribed in the checker}: the face
-supports, the weight-4 order, and the meaning of $(\pi,P)$.  The supports
-were copied into the checker and into the generator from the same earlier
-source, so a transcription error would be common to both.  The checker
-validates the properties (a) and (b) of Lemma~\ref{lem:parity} but not that
-the supports are the intended 4.8.8 patches.  This is covered by separate
-\kwassist{} checks: the distance [Lemma~\ref{lem:parity}(c)], the
-uniformity of the local labels, and an embedding of the supports into the
-square-octagon tiling, from which Fig.~\ref{fig:patches} is drawn.  That
-the code distance is at least $d$ also follows from any certified valid
-claim, because sets of data columns are among the sets that the checker
-excludes.
-
-(3)~\emph{The bookkeeping of the driver}, which checks that the plain
-search ran on exactly the valid list (by hashes of its slices), that the
-counts of both methods equal the number of \plw{V} lines, and that every
-stage ran on the recorded sources.
-
-(4)~\emph{Proposition~\ref{prop:column}}, which connects columns to
-circuits.  It is a proof, not a computation, and it is corroborated by the
-circuit-level computations of Sec.~\ref{sec:stim}.
-
-The generator, Theorems~\ref{thm:reduction} and~\ref{thm:relabel}, and
-every computation in Stim are \emph{not} trusted.  The certificate does
-not cover the exact minimum weights of schedules that are not valid, other
-than those of Results~\ref{res:gap} and~\ref{res:diff}; these are
-certified as upper bounds only.
-
-\paragraph*{How independent the two methods are.}
-Neither method shares code with the generator, and the plain search
-shares no idea with it.  The block method does share its central idea with
-the generator: per gadget, the cheapest sets of faults that raise no flag,
-combined through a table for the data qubits, is what
-Theorem~\ref{thm:reduction} expresses.  The block method derives this from
-the bit positions of its own keys, tests its hypotheses on every schedule,
-treats weight-4 gadgets like any other block, and uses no relabeling, no
-orbits, and no memoization; an error in the derivation of
-Theorem~\ref{thm:reduction} or in the generator cannot propagate to it.
-An error in the decoupling idea itself would be common to both, and a
-reader who doubts that idea is answered by the plain search.  This is why
-the certificate requires both methods on every valid schedule.  Both
-methods live in one program and share its construction of the keys; an
-error there would affect both, and the independent evidence for that part
-is the agreement with the circuits of Sec.~\ref{sec:stim}.
-
-\paragraph*{Cost.}
-At $d=9$ the block method proves the $\val{cert.9.valid}$ valid claims
-about $\val{cert.9.speedup}$ times faster than the plain search
-(Table~\ref{tab:cert}), and at $d=7$ about $\val{cert.7.speedup}$ times
-faster.  Both are wall-clock times with $\val{cert.9.threads}$ threads: the
-block method runs inside the stream stage, the plain search in
-$\val{cert.9.plain.nshards}$ parts whose wall times are added; at $d=5$, and for bounds $W\le4$ in general, the plain search is
-the faster method.  No bound on the running time of the block method is
-proved; its speed is an observation on the schedules that were run.
-Because the certificate requires both methods, the plain search at $d=9$
-(about $\val{cert.9.plainminutes}$ minutes in $\val{cert.9.plain.nshards}$
-parts) remains the long part of the certification.
-
-\paragraph*{Tests of the checker.}
-A built-in self-test compares both methods with brute-force enumeration on
-hand-made and random key lists for every bound from $1$ to $8$ and checks
-that each clause of H0--H2, violated alone, makes the block method refuse a
-verdict; the test suite checks that malformed, truncated, or false input is
-rejected.  In a mutation test, the self-test failed on $\val{mut.caught}$
-of $\val{mut.n}$ one-line alterations of the searches and of the
-verification of bad sets.  These tests are our own and not an external
-audit (details in Appendix~\ref{app:repro}).
+\paragraph*{Independence, cost, and tests.}
+Neither checker method shares code with the generator, and the plain search
+shares no algorithmic idea with it.  The block method shares the decoupling
+idea of Theorem~\ref{thm:reduction} while deriving it purely from
+runtime-tested bit masks (H0--H2) without Lemma~\ref{lem:w4}, relabeling,
+or orbits; requiring both methods answers any doubt about decoupling.  Both
+methods live in one program and share its key construction; the independent
+evidence for that part is the agreement with the Stim circuits of
+Sec.~\ref{sec:stim}.  At $d=9$, the block method is roughly
+$\val{cert.9.speedup}\times$ faster than the plain search
+($\val{cert.7.speedup}\times$ at $d=7$), with no proved bound on its
+running time; the plain search ($\approx\val{cert.9.plainminutes}$~min in
+$\val{cert.9.plain.nshards}$ parts) remains the long part of certification.
+A built-in self-test compares both methods against brute-force enumeration
+for every $W\in\{1,\dots,8\}$ on hand-made and random key lists, checks
+that violating any single clause of H0--H2 stops the block method, and
+caught $\val{mut.caught}$ of $\val{mut.n}$ one-line mutations of the search
+and witness routines; these tests are our own and not an external audit
+(Appendix~\ref{app:repro}).
 
 \paragraph*{Use of AI tools.}
-The checker, the generator, and the other programs of this work were
-written with substantial assistance from AI coding tools, and so were the
-written proofs (see the AI Use Disclosure).  The certificate is designed
-so that the certified statements do not depend on trusting generated code
-beyond the checker: a wrong generator can only cause a rejection, a bad
-set is accepted only after its keys have been added up, and the part of
-the checker that carries the verdicts consists of the problem statement,
-the verification of bad sets, and the two arguments of
-Appendices~\ref{app:block} and~\ref{app:plain}, all of which are given
-in the article.  The trust argument is complete only once this core has
-been read and checked by a person; the AI Use Disclosure states what the
-author has done.
+The checker, the generator, the other programs, and the written proofs were
+produced with substantial assistance from AI coding tools (see the AI Use
+Disclosure).  The certificate ensures that certified verdicts do not depend
+on trusting generated code beyond the checker: a wrong generator can only
+cause rejection, every bad set is verified by XOR, and the core carrying
+the verdicts consists of the problem statement, witness verification, and
+the short proofs in Appendices~\ref{app:block}--\ref{app:plain}.  The trust
+argument is complete only once this core has been read and checked by a
+person; the AI Use Disclosure states what the author has done.
 % TODO-AUTHOR: if the author has read and checked these parts in person,
 % say so here (e.g. "The author has read and checked these parts.").
-
-\subsection{Evidence map}
-
-Table~\ref{tab:evidence} lists, for each claim, what establishes it and
-which further computations confirm it.  Entries in the last column found
-no disagreement; no statement depends on them.
-
-\begin{table*}
-\caption{\label{tab:evidence}Evidence map.  ``Certificate'' means the
-checker of this section; ``machine check'' means one of the
-$\val{chk.scripts}$ scripts ($\val{chk.subchecks}$ individual checks, all
-passing in the recorded run) that accompany the written proofs; ``Stim
-pipeline'' means the circuit-level computation of Sec.~\ref{sec:stim}.}
-\begin{ruledtabular}
-\begin{tabular}{p{0.27\textwidth}p{0.25\textwidth}p{0.40\textwidth}}
-Claim & Established by & Further confirmation (not relied on)\\
-\colrule
-Column model equals the one-round circuit distance (Proposition~\ref{prop:column}) & written proof & Pauli-frame simulation; one-round Stim circuits built from the text of the assumptions; Stim pipeline in both sectors\\
-Distinguishability (Proposition~\ref{prop:TL}) & written proof & machine check on sampled schedules\\
-Completeness of $\cS$ (Proposition~\ref{prop:complete}) & written proof and exhaustive single-flag computation & four enumerations of the placements; exhaustive check of the empty-window lemma\\
-Counts (Result~\ref{res:counts}) & certificate, both methods & the generator (same lists); independent exhaustive recount at $d=5$; per-octagon computation at $d=7,9$; Stim pipeline on all of $V_7$\\
-Nesting $V_9\subseteq V_7$ (Result~\ref{res:nest97}) & certificate (comparison of the certified lists) & per-octagon lifting (computer-assisted)\\
-$\wst=8$ on $V_7\setminus V_9$ (Result~\ref{res:gap}) & certificate, both methods & evaluation of Eq.~\eqref{eq:reduction} on all $\val{cert.gap.n}$; Stim pipeline on all $\val{cert.gap.n}$\\
-$\wst\in\{5,6\}$ on $V_5\setminus V_7$, with the histogram (Result~\ref{res:diff}) & certificate, both methods & evaluation of Eq.~\eqref{eq:reduction} by the generator\\
-Reduction and relabeling (Theorems~\ref{thm:reduction},~\ref{thm:relabel}) & written proof & exhaustive search over columns and over the detector error model of the circuit at $d=3$ to $9$\\
-Repeated rounds (Theorem~\ref{thm:rounds}) & written proof & Stim memory experiments (determinism, exact distances); Stim pipeline with two and three rounds\\
-Locality, flag windows, label symmetries (Sec.~\ref{sec:structure}) & exhaustive computation on $\cS$ or on the certified lists & two implementations each\\
-Single-flag no-go at $d=5,7,9$ (Observation~\ref{obs:nogo}) & exhaustive computation & two implementations; the single-flag program of Ref.~\cite{PatoZenodo2024} on the cases it can express\\
-\end{tabular}
-\end{ruledtabular}
-\end{table*}
+Table~\ref{tab:evidence} in Appendix~\ref{app:repro} maps every main claim
+to its primary support and independent corroborations.
