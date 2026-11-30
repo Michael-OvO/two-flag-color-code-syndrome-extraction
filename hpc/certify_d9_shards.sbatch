@@ -1,5 +1,5 @@
 #!/bin/bash
-# Exhaustive re-proof of the D9-valid schedules, one shard per array task.
+# Plain-search cross-check of the D9-valid schedules, one shard per array task.
 #
 # Edit the #SBATCH placeholders below for your cluster (or override them on the
 # sbatch command line). Prerequisite, once per checkout (see hpc/README.md):
@@ -16,6 +16,8 @@
 #     PYTHON    interpreter (default: $REPO/.venv/bin/python)
 #     NSHARDS   number of shards (default: SLURM_ARRAY_TASK_COUNT)
 #     THREADS   certcheck threads (default: SLURM_CPUS_PER_TASK)
+#
+# Memory: the plain search needs about 0.4 GB per thread at d = 9.
 #
 #SBATCH --job-name=certify-d9
 #SBATCH --account=ACCOUNT

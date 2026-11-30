@@ -52,15 +52,17 @@
 // OTHER MODES
 //     certcheck --self-test        certcheck --version
 //
+// In both modes --method defaults to block and --threads to the number of cores.
+//
 // THE TWO METHODS FOR A VALID VERDICT
 //   mitm   Plain meet-in-the-middle search (section 7).  It enumerates every set of
 //          at most ceil(W/2) distinct fault keys.  It shares neither code nor idea
 //          with the witness generator.
 //   block  Block method (section 8, the default).  It removes the flag bits gadget
-//          by gadget and is about 1000 times faster at D9.  It shares no code with
-//          the witness generator, but its central idea (per gadget, a table of the
-//          cheapest flag-neutral fault sets; these are combined through a table of
-//          the data-qubit code) is also the idea behind the generator's verdicts.
+//          by gadget and is several hundred times faster at D9.  It shares no code
+//          with the witness generator, but its central idea (per gadget, a table of
+//          the cheapest flag-neutral fault sets; these are combined through a table
+//          of the data-qubit code) is also the idea behind the generator's verdicts.
 //          A certificate therefore runs BOTH methods on every valid schedule and
 //          requires them to agree.
 //
@@ -624,8 +626,9 @@ static bool is_bad_set(const std::vector<u64>& keys, const std::vector<int>& fau
 //             reached with both parities, at least once by a small set.  That is
 //             (2), with B the small one.
 //             W <= 8 because the enumeration is written out for sizes up to 4.
-// CHECKED BY  self-test "synthetic: ..." (same verdict as brute force and as the
-//             block method for every bound 1..8) and "real schedules: ...".
+// CHECKED BY  self-test "plain search: ..." (the subset enumeration and the merge
+//             table, directly), "synthetic: ..." (same verdict as brute force and as
+//             the block method for every bound 1..8) and "real schedules: ...".
 // =============================================================================
 static constexpr int MAX_HALF = 4;                // largest subset size the enumeration is written for
 static constexpr u64 TARGET_BUCKET_LOAD = 4096;   // subsets per bucket; keeps one bucket's table in cache
@@ -1020,7 +1023,7 @@ struct BlockProver {
 
 static BlockProver make_block_prover(const BlockLayout& layout, const std::vector<u64>& data_keys, int max_weight,
                                      int radius) {
-    if (max_weight < 0 || max_weight > MAX_BLOCK_FAULTS) die("block method: bad weight bound");
+    if (max_weight < 0 || max_weight > MAX_WEIGHT_BOUND) die("block method: the weight bound must be in [0, 8]");
     BlockProver prover{layout, build_data_table(data_keys, layout.global_mask, radius), max_weight, false};
     DataSetSearch alone{prover.table, 1, max_weight, {}, 0};
     prover.data_faults_alone_bad = find_data_set(alone);
@@ -1384,7 +1387,8 @@ static ProofTally prove_valid_claims(const Context& ctx, const Prover& prover, c
             if (no_bad_set(prover, schedule, scratch, &witness)) continue;
             ++mine.refuted;
             if (mine.errors.size() < MAX_REPORTED_ERRORS)
-                mine.errors.push_back(placement + " " + pi_text(schedule.pi) + " V  <-- refuted by bad set: " + witness);
+                mine.errors.push_back(placement + " " + pi_text(schedule.pi) + " V  <-- refuted by bad set: " +
+                                      witness);
         }
         std::lock_guard<std::mutex> lock(total_lock);
         total.refuted += mine.refuted;
@@ -1540,8 +1544,8 @@ static int run_check_list(int d, Method method, int threads, const std::string& 
 //             sets larger than the table radius, an option that two data faults
 //             almost replace, a value reached by a cheap and a dear block subset,
 //             a block of 14 faults, and random lists.  Real schedules add searches
-//             with many buckets.  The subset enumeration and is_bad_set are also
-//             tested directly.
+//             with many buckets.  The subset enumeration, the merge table and
+//             is_bad_set are also tested directly.
 // =============================================================================
 struct SelfTest {
     int failures = 0;
@@ -1678,7 +1682,8 @@ static int expect_methods_agree(SelfTest& test, const SyntheticFaults& faults, c
         for (int radius : SELF_TEST_RADII) {
             const BlockProver prover = make_block_prover(faults.layout(), faults.data, max_weight, radius);
             const std::string with = at + ", radius " + std::to_string(radius);
-            test.expect(block_no_bad_set(prover, keys, block_scratch, &bad_set) == none, with + ": block method verdict");
+            test.expect(block_no_bad_set(prover, keys, block_scratch, &bad_set) == none,
+                        with + ": block method verdict");
             test.expect(none || is_bad_set(keys, bad_set, max_weight), with + ": block method bad set");
         }
     }

@@ -29,14 +29,14 @@ Stages (each one is a separate command so that no command runs for long):
     python -m certify.run_certification exhaustive --distance 5    # also 7
     python -m certify.run_certification exhaustive --distance 9 --shard 0 --nshards 3   # also shards 1, 2
     python -m certify.run_certification minimum --distance 7       # optional extra
-    python -m certify.run_certification gap --distance 9           # exact w* = d-1 on V_{d-2} minus V_d
+    python -m certify.run_certification gap --distance 9           # minimum weight exactly 8 on V_7 minus V_9
     python -m certify.run_certification gap --distance 9 --method mitm   # optional second proof of the same
     python -m certify.run_certification summarize
 
-Every stage takes ``--results-dir DIR`` (default ``certify/results``); the stage
-files and ``certificate_summary.json`` are read from and written to that
-directory.  ``--threads`` defaults to the environment variable
-``TWOFLAG_THREADS`` or, without it, to all cores.
+Every stage except ``build`` takes ``--results-dir DIR`` (default
+``certify/results``); the stage files and ``certificate_summary.json`` are read
+from and written to that directory.  ``--threads`` defaults to the environment
+variable ``TWOFLAG_THREADS`` or, without it, to all cores.
 """
 from __future__ import annotations
 

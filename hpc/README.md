@@ -1,13 +1,12 @@
 # hpc/: SLURM scripts
 
-Batch scripts for the jobs that are too long for a laptop. They replace the
-old `scripts/slurm_*.sh` D5 shard scripts, which are in the git tag
-`archive/pre-cleanup`. Nothing in this directory is needed for the
-quickstart. The full `twoflag` sweeps take seconds and run locally.
+Batch scripts for the jobs that are too long for a laptop. Nothing in this
+directory is needed for the quickstart. The full `twoflag` sweeps take seconds
+and run locally.
 
 | script | runs |
 |---|---|
-| `certify_d9_shards.sbatch` | `python -m certify.run_certification exhaustive --distance 9 --shard $SLURM_ARRAY_TASK_ID --nshards N` (one array task per shard) |
+| `certify_d9_shards.sbatch` | `python -m certify.run_certification exhaustive --distance 9 --shard $SLURM_ARRAY_TASK_ID --nshards N` (the plain-search cross-check of the D9-valid list, one array task per shard) |
 | `stim_campaign.sbatch` | `python -m twoflag_stim.campaign SET --exps ...` (one campaign per job) |
 
 ## Before you submit
@@ -31,29 +30,31 @@ quickstart. The full `twoflag` sweeps take seconds and run locally.
 
 ## Certificate, d = 9
 
-For d = 9 the stream stage puts off re-proving the valid schedules. The
-`exhaustive` shards then re-prove them. Run the first two steps once, on a
-login or interactive node. They take under a minute (the recorded run took
-about 16 s with 18 threads):
+A certificate needs two proofs of every valid schedule (see
+`certify/README.md`). The stream stage gives the first, by certcheck's block
+method, in seconds. The second, by the plain search, is the long part at
+d = 9: about 0.2 core-seconds for each of the 14,592 schedules and 0.4 GB of
+memory per thread. The `exhaustive` shards run it. Run the first two steps
+once, on a login or interactive node; they take under a minute:
 
 ```bash
 .venv/bin/python -m certify.run_certification build
 .venv/bin/python -m certify.run_certification stream --distance 9
-sbatch --array=0-2 hpc/certify_d9_shards.sbatch         # 3 shards, ~150 s each on 18 threads
+sbatch --array=0-2 hpc/certify_d9_shards.sbatch         # 3 shards, about 15 core-minutes each
 # when every task has finished:
 .venv/bin/python -m certify.run_certification summarize
 ```
 
 `summarize` writes `certify/results/certificate_summary.json` for d = 5, 7
-and 9 together. For a fresh certificate, also run `stream --distance 5` and
-`stream --distance 7` first (about 15 s each, valid schedules re-proved
-inline). `NSHARDS` defaults to the array size (`SLURM_ARRAY_TASK_COUNT`), and the
-array must start at 0. Each task writes
+and 9 together. For a fresh certificate, also run `stream` and `exhaustive`
+for `--distance 5` and `--distance 7` first; they take seconds each and need
+no shards. `NSHARDS` defaults to the array size (`SLURM_ARRAY_TASK_COUNT`),
+and the array must start at 0. Each task writes
 `certify/results/shards/d9_shard<i>of<N>.json`. `summarize` checks that the
 shards cover the valid list exactly. Shard files left over from a run with a
 different `N` make it fail, so delete them first. Threads default to
-`--cpus-per-task`. You can chain the steps with
-`sbatch --dependency=afterok:<jobid>` if you prefer.
+`--cpus-per-task`; give the job at least 0.4 GB of memory per thread. You can
+chain the steps with `sbatch --dependency=afterok:<jobid>` if you prefer.
 
 ## Stim campaigns
 
