@@ -20,7 +20,7 @@ $h_j\in\F^n$ is the $j$-th row of the parity-check matrix $H=H_d\in\F^{r\times
 n}$, with $(n,r)=(7,3),(17,8),(31,15),(49,24)$ for $d=3,5,7,9$.  The rows,
 including the listed order of the qubits of each row, are those of
 \fpath{twoflag/codes.py} (copied verbatim as \texttt{SUPPORTS} in
-\fpath{proof/checks/common.py}).  The rows of weight~8 (the \emph{blocks})
+\fpath{proof/checks/lib/codes.py}).  The rows of weight~8 (the \emph{blocks})
 are: none for $D_3$; row $7$ for $D_5$; rows $2,4,6$ for $D_7$; rows
 $2,4,6,12,13,14$ for $D_9$.  All other rows have weight~4.  We write $B$ for
 the number of blocks ($0,1,3,6$) and $W:=r-B$ for the number of weight-4
@@ -168,8 +168,9 @@ Z-check CNOT of row~$1$ on qubit~$0$ before the X-check CNOT of row~$0$ on
 qubit~$0$, but the X-check CNOT on qubit~$2$ before the Z-check CNOT on
 qubit~$2$, gives crossing count $1$, and by Lemma~\ref{lem:noiseless} both
 ancilla outcomes are then uniformly random.  The machine check
-\mcfile{multiround_stim} confirms on Stim circuits that a noiseless round
-has deterministic detectors exactly when the crossing condition holds.
+\mcfile{multiround_stim} corroborates this on Stim circuits: in every
+circuit it builds, a noiseless round has deterministic detectors exactly
+when the crossing condition holds.
 
 \begin{lemma}[noiseless round]\label{lem:noiseless}
 Without faults, the X-check gadget of row $j$ in isolation measures
@@ -455,15 +456,17 @@ at distinct locations with total X-sector effect $\Sigma Y$, which is
 undetected and logical, and zero Z-sector effect.
 \end{proof}
 \noindent The checks \mcfile{fault_mapping} and \mcfile{sector_reduction}
-use the Pauli-frame simulator of \fpath{proof/checks/common.py} with
+use the Pauli-frame simulator of \fpath{proof/checks/lib/frames.py} with
 whole-gadget orders.  The check \mcfile{stim_columns} is independent of it:
 it builds the one-round circuits in Stim~\cite{Gidney2021Stim} directly from
-the assumptions (\fpath{proof/checks/stimlib.py} shares only the code
-supports with \fpath{common.py}), with full depolarizing noise, both sectors
+the assumptions (\fpath{proof/checks/stimlib.py} takes only the table of
+check supports from the helpers), with full depolarizing noise, both sectors
 (the Z sector also with reversed Z-check gadgets, the X sector also with
 flag-free Z-check gadgets), whole-gadget orders and random CNOT-level
 interleavings of all gadgets (most of which violate the crossing condition,
 which the one-round model does not need), idle noise and start-of-round
 data noise, and compares the exact $D_X$ and $D_Z$ of the detector error
-model with $\wst(S)$ on $D_3$, $D_5$ and $D_7$.
+model with $\wst(S)$ on $D_3$, $D_5$ and $D_7$.  All three checks
+corroborate the proposition on the cases they run; its proof is the one
+above.
 \mccc{sector_reduction}{fault_mapping}{stim_columns}

@@ -12,7 +12,6 @@ from __future__ import annotations
 import csv
 import gzip
 import random
-import sys
 from collections import defaultdict
 from dataclasses import dataclass
 from pathlib import Path
@@ -127,7 +126,6 @@ def random_subset(rows: list, n: int, seed: int) -> list:
 # ------------------------------------------------------------------ predicted distances
 def twoflag_reference(d: int, rows: list[Row]) -> list[int]:
     """Capped exact minimum bad-set weight from the canonical twoflag C++ verifier."""
-    sys.path.insert(0, str(REPO_ROOT))
     from twoflag.cppcore import min_weights  # imported only here: the thing being checked
     weights, _ = min_weights(d, [(placement, pi_from_string(pi)) for placement, _, pi in rows])
     return [int(w) for w in weights]

@@ -1,7 +1,9 @@
-"""Makes the repository root importable, so that the tests can import ``certify`` and ``twoflag``."""
-import sys
-from pathlib import Path
+"""Setup of the certify tests.
 
-ROOT = Path(__file__).resolve().parents[2]
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
+The import path (repository root) is set by ``pythonpath`` in pyproject.toml.
+The programs are run with ``TWOFLAG_THREADS`` threads, 4 unless the variable
+is set, as in tests/conftest.py.
+"""
+import os
+
+os.environ.setdefault("TWOFLAG_THREADS", "4")

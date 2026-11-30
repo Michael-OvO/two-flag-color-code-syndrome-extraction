@@ -13,6 +13,11 @@ always, by a weight-9 data logical), independently of the column model and
 of the reduction theorem, which is evaluated by the min-plus DP of
 common.min_bad_weight.
 
+What the two sides share: the table of check supports (common.SUPPORTS) and
+the schedule read from the result files; nothing else.  stimlib.min_weight
+is stimlib's own search; it does not call common.mitm_min_bad, the search of
+the column-side checks, and the DP uses neither.
+
 Cases: D9-valid schedules (expected w* = 9), D7-valid schedules that are not
 D9-valid (expected w* = 8, the 3,072 schedules of Fact nest97) and a random
 schedule (searched up to 6 faults, both sides capped at 7)."""

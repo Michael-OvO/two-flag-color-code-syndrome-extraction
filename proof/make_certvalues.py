@@ -17,10 +17,12 @@ machine check proof/checks/certificate_summary.py fails if certvalues.tex is
 not exactly what this script generates from the current summary.
 
 Usage:
-    .venv/bin/python proof/make_certvalues.py
+    .venv/bin/python proof/make_certvalues.py          # rewrites report/proof/certvalues.tex
+    .venv/bin/python proof/make_certvalues.py --help   # prints this text and writes nothing
 """
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 import re
@@ -55,7 +57,8 @@ def typeset(key: str, value) -> str:
         if HEX_DIGEST.match(value):
             return r"\texttt{\seqsplit{" + value + "}}"
         if key in TYPEWRITER_KEYS:
-            return r"\texttt{" + tex_escape(value) + "}"
+            # "--" is a ligature (an en-dash) in the typewriter font under T1 encoding; "-{}-" prints two hyphens
+            return r"\texttt{" + tex_escape(value).replace("--", "-{}-") + "}"
         return tex_escape(value)
     if isinstance(value, list):
         return ", ".join(typeset(key, item) for item in value)
@@ -98,7 +101,10 @@ def render(summary_path: Path = SUMMARY) -> str:
     return "\n".join(lines) + "\n"
 
 
-def main() -> int:
+def main(argv=None) -> int:
+    # No options: the parser is here so that --help (or a mistyped argument) does not rewrite the file.
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.parse_args(argv)
     if not SUMMARY.exists():
         print(f"missing {SUMMARY}")
         return 1

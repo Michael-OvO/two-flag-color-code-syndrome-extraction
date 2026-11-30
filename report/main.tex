@@ -36,7 +36,7 @@ of the 4.8.8 color code at $d=5,7,9$}
 \author{Michael Wang\\[2pt]
 \small building on the code and data release of Balint Pato, Theerapat
 Tansuwannont and Kenneth R.~Brown}
-\date{29 November 2026}
+\date{30 November 2026}
 
 \begin{document}
 \maketitle
@@ -68,6 +68,9 @@ Tansuwannont and Kenneth R.~Brown}
 \part{The full proof}\label{part:proof}
 \setcounter{section}{0}
 \renewcommand{\thesection}{P\arabic{section}}
+% distinct hyperref anchors, so that links into Part II do not land on the
+% Part I section with the same counter value
+\renewcommand{\theHsection}{P\arabic{section}}
 \input{proof/00_overview}
 \input{proof/01_model}
 \input{proof/02_criterion}
@@ -82,6 +85,9 @@ Tansuwannont and Kenneth R.~Brown}
 \input{sections/B_history}
 
 \bibliographystyle{unsrt}
+% ragged right: long arXiv titles otherwise leave underfull lines
+\begingroup\raggedright
 \bibliography{references}
+\endgroup
 
 \end{document}

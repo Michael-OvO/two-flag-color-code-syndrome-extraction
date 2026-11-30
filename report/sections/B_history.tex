@@ -18,7 +18,9 @@ the Duke cluster that produced the original $D_5$ and $D_7$ counts over the
 legacy space.  A distance-2 bug in an early verifier (the
 \texttt{spark\_logical} bug) was found and fixed in this phase; the later
 audit confirmed that it was not on the counting path, although it was still
-live in one legacy program (\texttt{verify\_d5\_configs.cpp}).  Monte Carlo
+live in one legacy program (\texttt{verify\_d5\_configs.cpp});
+Section~\ref{m:sec:baselines} measures its effect on the unmodified
+baseline search.  Monte Carlo
 simulations of $D_5$ and $D_7$ were also run, but no logical error rates are
 reported here.
 
@@ -66,6 +68,68 @@ an exact characterisation of the legacy space, the independent Stim builder
 of the proof checks, and the generation of all certificate values in the
 proof from the certification summary.
 
+\paragraph{Iteration 6: cleanup and first complete report.}  The legacy
+code was archived under the tag \texttt{archive/pre-cleanup} and removed
+from the tree, the release of Pato et al.\ was moved to \fpath{baseline/},
+and the research code, the certificate and the first complete version of
+this report were committed.  The certificate was re-run on the committed
+tree.  One point was left open: the minimum-witness run at $d=9$ exceeded
+its time limit, so the value $\wst_{D_9}=8$ on $V_7\setminus V_9$ rested on
+the computation of Theorem~T1 and on the Stim distances.
+
+\paragraph{Iteration 7: a second exact method, a refactoring, the
+baselines, and an audit of the Stim pipeline.}  Four things were done.
+
+\emph{The checker.}  certcheck~2.0 has two exact methods for a valid claim:
+a plain meet-in-the-middle search, as in certcheck~1.0, and a block method that
+eliminates the flag bits gadget by gadget and is several hundred times
+faster at $d=9$.  The certificate requires both on every valid schedule and
+requires them to agree.  The re-certification gave the same counts, the same
+valid lists and the same witness streams, hash for hash
+(Section~\ref{m:sec:cert}).  With a bound below $d-1$ the checker also
+certifies, by both methods, that every schedule of $V_7\setminus V_9$ has
+minimum weight exactly $8$ (claim C27), which closes the open point of
+Iteration~6 without the $d=9$ minimum-witness run, and that the schedules
+of $V_5\setminus V_7$ have minimum weight $5$ or $6$ in $D_7$ (claim C30).
+The block method's exactness is claim C26.  The referees of the new method recorded its caveats:
+it shares its central idea, though no code, with the untrusted generator; no
+worst-case bound on its search is proved; it is slower than the plain search
+at $d=5$; and the self-test catches $93$ of $95$ deliberately broken copies
+of the checker, the other two being of a kind that no test inside the
+program can catch (Sections~\ref{m:sec:trust} and~\ref{m:limitations};
+\fpath{docs/block_method.md}).
+
+\emph{The code.}  A readability refactoring split the larger modules
+(\fpath{twoflag/schedule.py} into placements, data orders and the legacy
+encoding; the helpers of the machine checks into \fpath{proof/checks/lib/};
+the schedule sets of the Stim campaigns into their own module), rewrote the
+generator for readability without changing its output (the witness streams
+have the same hashes), added the map
+\fpath{proof/INDEX.md} from statements to scripts, and added tests ($157$ to
+$479$).  The machine checks of Part~II ran in $13.2$\,s instead of
+$137.8$\,s at the time of the refactoring (\fpath{RESEARCH_LOG.md}, Iteration~7).
+
+\emph{The baselines.}  The legacy two-flag checker and the search of the
+baseline release were built from their unmodified sources and run against
+the checker inside the legacy space, the legacy checker on $4{,}500$
+schedules at $d=5$ and $2{,}200$ at $d=7$ and the baseline search on $500$
+and $200$ of them; no verdict differed on any schedule compared (claim C28,
+supported).  Two differences in the minimum weights they report were
+traced to their causes (Section~\ref{m:sec:baselines};
+\fpath{docs/baseline_comparison.md}).
+
+\emph{The Stim pipeline.}  An audit established what the circuit-level
+computation does and does not rest on: Stim builds the circuits and the
+detector error models, every reported distance comes from one of our own
+two exact searches (\fpath{twoflag_stim/dem_mindist.cpp}, which now carries
+its correctness proof in its source and a brute-force regression test, and
+\texttt{min\_weight} in the proof checks), and Stim's own search for undetectable logical
+errors, a heuristic by its author's statement, was never used for a reported
+distance.  The position taken since then, and throughout this version of the
+report, is that the C++ checker is the trusted side and that the Stim
+computations are corroboration, on which no certified claim rests
+(Section~\ref{m:sec:stim}; \fpath{docs/stim_search_audit.md}; claim C29).
+
 \subsection*{What was refuted}
 
 \paragraph{C8: the 714 legacy placements are the complete space.}  The
@@ -96,9 +160,21 @@ Chamberland--Beverland failures into exclusive classes depended on the
 order in which witnesses were found and was replaced by the presence counts
 of Proposition~\ref{prop:cb}.
 
+\paragraph{Corrections in Iteration 7.}  When the exact weight on
+$V_7\setminus V_9$ was certified, the analogous statement for
+$V_5\setminus V_7$ (minimum weight exactly $6$ in $D_7$) was tried as well
+and is false: $269{,}760$ of its $777{,}216$ schedules have a bad set of five
+faults.  The \texttt{gap} stage was therefore restricted to $d=9$, and a
+separate \texttt{difference} stage certifies the split into weights $5$
+and $6$ at $d=7$ (claim C30).
+Earlier versions of this report said that the weight $8$ on
+$V_7\setminus V_9$ ``rests on the Stim computation''; that dependence has
+been removed, not merely reworded, since the statement is now proved by the
+checker.
+
 \subsection*{Lessons}
 
-Three lessons shaped the final form of the work.  First, a count is only as
+Four lessons shaped the final form of the work.  First, a count is only as
 good as the space it is taken over: the legacy counts were correct and still
 answered the wrong question, because the enumeration of placements was
 incomplete, and the error was found only by enumerating the space from its
@@ -108,5 +184,13 @@ a plausible number, which only a check against an independently built model
 exposed.  Third, the step from ``the algorithm says so'' to ``it is true''
 should be a separate, small program: the certificate does not trust the
 reduction that made the computation possible, and every statement of the
-proof names a machine check, so that a reader can see exactly which parts
-rest on mathematics, which on computation, and which on both.
+proof that has a machine check names it (the lemmas on the checker's two
+methods are tested by its self-test instead), so that a reader can see
+exactly which parts
+rest on mathematics, which on computation, and which on both.  Fourth, the
+trusted side should be decided explicitly and kept narrow: a program whose
+own documentation calls its search a heuristic cannot carry a claim however
+well it agrees, and a fast method that shares an idea with the code it
+checks needs a slow, unrelated one beside it; this is why the certificate
+runs both methods of the checker and why the Stim results are reported as
+corroboration.

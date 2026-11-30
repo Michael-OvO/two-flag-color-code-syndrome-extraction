@@ -12,6 +12,11 @@ Modules, in dependency order
   bruteforce    independent meet-in-the-middle checker (cross-validation only)
   cppcore       builds and runs the C++ generator (twoflag/cpp/twoflag.cpp)
   reproduce     regenerates twoflag/results/
+  analysis      subpackage: why a schedule is valid, symmetries, literature checks, figures
+
+Command line: ``python -m twoflag {codes,count,check,sweep}``, ``python -m
+twoflag.reproduce``, ``python -m twoflag.analysis.make_figures``.  The thread
+count of the generator is ``--threads``, else ``$TWOFLAG_THREADS``, else every core.
 """
 from .codes import ColorCode, get_code, validate_code
 from .schedule import Schedule, all_placements

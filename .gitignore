@@ -8,13 +8,16 @@ __pycache__/
 .ipynb_checkpoints/
 
 # ---------------------------------------------------------------- build output
-# C++ build trees: baseline/build, twoflag/cpp/build, certify/build, ...
+# C++ build trees: baseline/build, twoflag/cpp/build, certify/build,
+# twoflag_stim/build. Every program is compiled on first use into a build/
+# directory next to its source.
 build/
 
 # ---------------------------------------------------------------- data files
 # Generated data is ignored by default. Directories whose results are meant to
 # be tracked re-include them with their own .gitignore (twoflag/results,
-# certify/results, twoflag_stim, figures).
+# certify/results, twoflag_stim, figures, figures/report). Trial runs should
+# write elsewhere: --results-dir, --out-dir or --out (see README.md).
 *.json
 *.csv
 *.csv.dist

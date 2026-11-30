@@ -248,7 +248,7 @@ def main(argv=None) -> int:
     parser.add_argument("--sample", type=int, default=100_000,
                         help="schedules sampled for the D7 and D9 histograms (default: 100000)")
     parser.add_argument("--threads", type=int, default=None,
-                        help="threads of the C++ verifier (default: the verifier's own default)")
+                        help=f"generator threads (default: ${cppcore.THREADS_ENV}, else every core)")
     parser.add_argument("--automorphisms", action="store_true", help="also run the code-automorphism searches")
     parser.add_argument("--cb3", action="store_true", help="also run the three-flag Chamberland-Beverland census")
     args = parser.parse_args(argv)
@@ -272,7 +272,9 @@ def main(argv=None) -> int:
         "data_errors": witness.data_errors, "weight": witness.weight}
     hists, notes = min_weight_histograms(args.sample, args.threads)
     summary["min_weight_histograms"] = {"hists": hists, "notes": notes}
-    summary["figures"] = draw_figures(out_dir, valid_example, invalid_example, witness, hists, notes)
+    # File names relative to --out: an absolute path would tie the summary to one machine.
+    summary["figures"] = [Path(path).name for path in
+                          draw_figures(out_dir, valid_example, invalid_example, witness, hists, notes)]
     summary["example_certificate_d9_block0"] = structure.certificate(valid_example, 9, 0, max_required=2)
 
     (out_dir / "analysis_summary.json").write_text(json.dumps(_jsonable(summary), indent=1))

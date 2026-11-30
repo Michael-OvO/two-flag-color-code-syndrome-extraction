@@ -4,12 +4,25 @@ The counts of Theorem~T5 are the output of a computation over $38.5$
 million schedules, and the reduction that makes the computation fast is a
 piece of mathematics with several places where an off-by-one or a
 convention error would change the answer.  We therefore did not want the
-counts to rest on the reduction.  Three pipelines produce or check them
-(Figure~\ref{m:fig:pipelines}).  The trusted checker of the certificate and
-the Stim pipeline each share only the list of check supports with the rest
-of the code.  The witness generator of the certificate is the C++ sweep of
-the verifier run in a witness mode; it is untrusted, so a bug in it can
-only make the certification fail, never make it accept a wrong count.
+counts to rest on the reduction.  The architecture has one trusted program
+(Figure~\ref{m:fig:pipelines}).  An \emph{untrusted generator} claims a
+verdict for every schedule.  The \emph{checker}
+\fpath{certify/certcheck.cpp} verifies every claimed bad set by adding up
+the effects of its faults, proves every claimed valid schedule itself by
+two exact methods that must agree, and checks that every schedule of the
+space occurs exactly once.  Every certified statement of this report (the
+counts of Theorem~T5, the valid lists and their nesting, the exact
+weight~$8$ on $V_7\setminus V_9$, and the exact weights $5$ and $6$ in $D_7$
+on $V_5\setminus V_7$) rests on the checker and on the short
+bookkeeping of its driver (Section~\ref{m:sec:trust}), and on no other
+program.
+
+The package \texttt{twoflag\_stim}, which builds the physical circuits in
+Stim and computes exact circuit-level distances, is \emph{corroboration
+only}.  It agrees with the certified lists wherever it was run, but no
+certified claim rests on it.  The one statement for which an earlier
+version of this report relied on it, the weight~$8$ on $V_7\setminus V_9$,
+is now certified by the checker (Section~\ref{m:sec:cert}).
 
 \begin{figure}[t]
 \centering
@@ -21,13 +34,13 @@ only make the certification fail, never make it accept a wrong count.
   indep/.style={box,fill=orange!8,draw=orange!60!black},
   arr/.style={-{Stealth[length=2.2mm]},thick}]
 \node[box,text width=2.8cm] (sup) at (0,0) {check supports\\{\footnotesize from the legacy source}};
-\node[untrusted] (tf)  at (4.4,2.2)  {\texttt{twoflag}\\{\footnotesize toll tables, T1, T2, orbits; C++ sweep}};
+\node[untrusted] (tf)  at (4.4,2.9)  {\texttt{twoflag}\\{\footnotesize toll tables, T1, T2, orbits; C++ sweep}};
 \node[untrusted] (gen) at (4.4,0)    {witness generator\\{\footnotesize \texttt{twoflag.cpp}, witness mode}};
-\node[indep]     (st)  at (4.4,-2.2) {\texttt{twoflag\_stim}\\{\footnotesize physical Stim circuits, exact DEM search}};
-\node[box]       (lists) at (9.2,2.2) {valid lists\\{\footnotesize \texttt{twoflag/results/}}};
-\node[trusted]   (cc)  at (9.2,0)    {\texttt{certcheck.cpp}\\{\footnotesize own supports, placements, fault propagation, MITM}};
-\node[indep]     (stout) at (9.2,-2.2) {exact circuit\\distances\\{\footnotesize both sectors, $R=1,2,3$}};
-\node[box,text width=2.8cm] (out) at (14.6,0) {certified lists\\{\footnotesize $794{,}880$ / $17{,}664$ / $14{,}592$}};
+\node[indep]     (st)  at (4.4,-2.9) {\texttt{twoflag\_stim}\\{\footnotesize physical Stim circuits,\\own exact DEM search}};
+\node[box]       (lists) at (11.0,2.9) {valid lists\\{\footnotesize \texttt{twoflag/results/}}};
+\node[trusted,text width=5.4cm] (cc)  at (11.0,0)    {\texttt{certcheck.cpp}\\{\footnotesize bad sets: verified by XOR\\valid claims: block method \emph{and}\\plain search, which must agree\\coverage: every schedule once}};
+\node[indep]     (stout) at (11.0,-2.9) {exact circuit\\distances\\{\footnotesize both sectors, $R=1,2,3$}};
+\node[trusted,text width=3.4cm] (out) at (17.2,0) {certified\\{\footnotesize lists $794{,}880$ / $17{,}664$ / $14{,}592$;\\$\wst=8$ on $V_7\setminus V_9$}};
 \draw[arr] (sup) -- (tf.west);
 \draw[arr] (sup) -- (gen.west);
 \draw[arr] (sup) -- (st.west);
@@ -36,18 +49,19 @@ only make the certification fail, never make it accept a wrong count.
 \draw[arr] (tf) -- (lists);
 \draw[arr] (st) -- (stout);
 \draw[arr,dashed] (lists.east) -| node[pos=0.75,right,font=\scriptsize,align=left]{equal\\(consistency)} (out.north);
-\draw[arr,dashed] (lists.south east) .. controls (12.0,1.0) and (12.0,-1.2) .. node[pos=0.22,right,font=\scriptsize,align=left]{predicted\\$\wst$} (stout.north east);
+\draw[arr,dashed] (stout.east) -| node[pos=0.75,right,font=\scriptsize,align=left]{agree\\(corroboration only)} (out.south);
 \end{tikzpicture}}
-\caption{The three pipelines.  Blue: trusted code of the certificate;
-grey: untrusted code whose output is checked; orange: independent
-circuit-level cross-check.  Solid arrows are data flow; dashed arrows are
-comparisons.  The witness generator is the \texttt{twoflag} C++ sweep in
+\caption{The verification architecture.  Blue: the trusted checker and what
+it certifies; grey: untrusted code whose output is checked; orange: the
+circuit-level computation in Stim, which corroborates the result and on
+which no certified claim rests.  Solid arrows are data flow; dashed arrows
+are comparisons.  The witness generator is the \texttt{twoflag} C++ sweep in
 witness mode; the checker and \texttt{twoflag\_stim} share only the check
 supports with the other code.}
 \label{m:fig:pipelines}
 \end{figure}
 
-\subsection{Pipeline 1: the verifier}
+\subsection{The verifier and the witness generator (untrusted)}
 
 The package \texttt{twoflag} contains the codes, the 954 placements with the
 map to the legacy 714, the column model, the toll and fixed-part tables, the
@@ -56,46 +70,103 @@ columns, and the C++ sweep of Section~\ref{m:method}.  It produces the valid
 lists in \fpath{twoflag/results/}, and it reproduces the legacy counts
 $679{,}680$ and $16{,}128$ with zero row differences against the legacy port
 (\fpath{twoflag/results/comparison.json}).  Its correctness rests on the
-proofs of Part~II; it is not part of the trusted base of the counts.
+proofs of Part~II; it is not part of the trusted base of the counts.  The
+same C++ program, run in a witness mode, is the generator of the
+certificate: a bug in it can make the certification fail, but cannot make
+the checker accept a wrong count.
 
-\subsection{Pipeline 2: the certificate}\label{m:sec:cert}
+\subsection{The certificate}\label{m:sec:cert}
 
 The certificate (\fpath{certify/}, Section~\ref{sec:certificate}) turns the
-sweep into a proof that can be audited without the reduction.  The sweep is
-run in a witness mode in which it emits, for every schedule of $\cS$, one
-line: either a claim \texttt{V} (valid) or an explicit bad set \texttt{W},
-a list of fewer than $d$ named single faults (X errors on data qubits,
-flipped flag measurements, X errors on a syndrome ancilla before a given
-event).  The checker \fpath{certify/certcheck.cpp} never imports or
-includes any of \texttt{twoflag}.  It rebuilds everything it needs from the
-problem statement: it validates that the hard-coded supports define a
-self-dual CSS code with $n$ odd, even-weight checks and $k=1$, so that a
-zero-syndrome X error is a nontrivial logical iff its weight is odd; it
-rebuilds the 954 placements by filtering all $3^{12}$ event strings; and it
-computes the effect of each single fault by propagating it CNOT by CNOT
-through the gadgets.  It then (i) verifies every \texttt{W} line by XOR-ing
-the effects of the listed faults, which must be distinct, fewer than $d$,
+sweep into a proof that can be audited without the reduction.  In witness
+mode the sweep emits, for every schedule of $\cS$, one line: either a claim
+\texttt{V} (valid) or an explicit bad set \texttt{W}, a list of fewer than
+$d$ named single faults (X errors on data qubits, flipped flag measurements,
+X errors on a syndrome ancilla before a given event).  The checker
+\fpath{certify/certcheck.cpp} (\certref{tools.certcheck.version}) never
+imports or includes any of \texttt{twoflag}.  It rebuilds everything it
+needs from the problem statement: it validates that the hard-coded supports
+define a self-dual CSS code with $n$ odd, even-weight checks and $k=1$, so
+that a zero-syndrome X error is a nontrivial logical iff its weight is odd;
+it rebuilds the 954 placements by filtering all $3^{12}$ event strings; and
+it computes the effect of each single fault by propagating it CNOT by CNOT
+through the gadgets.  Each fault then has a \emph{key}, one machine word
+holding its parity bit, its syndrome bits and its flag bits, and a set of
+faults is bad exactly when its keys sum to the word with only the parity bit
+set.  The checker does three things.
+
+\paragraph{(i) Bad sets.}  It verifies every \texttt{W} line by XOR-ing the
+effects of the listed faults, which must be distinct, fewer than $d$,
 present in that schedule, and sum to exactly zero syndrome, zero flags and
-odd parity; (ii) re-proves every \texttt{V} line by an exhaustive search:
-with $h=(d-1)/2$ it enumerates all sums of at most $h$ distinct nonzero
-fault signatures (syndrome, flags and parity of a single fault) and
-verifies that no two of them differ only in the parity bit;
-and (iii) checks that every schedule, identified by the checker's own
-placement index and the Lehmer rank of $\pi$, occurs exactly once.
+odd parity.  An ``invalid'' verdict therefore rests on nothing but this
+addition.
 
-Step (ii) is exact, because a bad set of at most $2h=d-1$ distinct
-signatures splits into two halves of at most $h$ whose sums differ exactly
-in the parity bit (Section~\ref{sec:certificate}); hash collisions in the
-pair search can cost time but never change a verdict
-(\fpath{certify/README.md}).
+\paragraph{(ii) Valid claims, by two exact methods.}  For every \texttt{V}
+line the checker must itself establish that no set of at most $W=d-1$
+faults is bad.  It has two methods for this, and a certificate requires
+both on every valid schedule.  When either method finds a bad set it also
+produces the set, which is reported only after its keys have been XOR-ed, so
+a ``bad'' answer rests on neither method.
 
+The \emph{plain search} (\verb|--method mitm|) is a meet-in-the-middle
+enumeration and rests on one lemma (Lemma~\ref{lem:mitm}).  A smallest bad set contains no fault
+with key zero and no two faults with equal keys, since removing them leaves
+the sum unchanged; so it is enough to consider sets of distinct nonzero
+keys.  Such a set of at most $W$ keys splits into two parts of at most
+$\lceil W/2\rceil$ and $\lfloor W/2\rfloor$ keys whose sums differ exactly
+in the parity bit, and conversely two such parts give a bad set of at most
+$W$ keys (their symmetric difference).  The checker enumerates every set of
+at most $\lceil W/2\rceil$ keys, files it under its sum without the parity
+bit, and looks for such a meeting.  At $d=9$ a schedule has
+\certref{distances.9.exhaustive.max_distinct_nonzero_columns} distinct
+nonzero keys and $50{,}422{,}494$ sets of at most four of them.  Sums are
+compared exactly, as 64-bit words; the hash that orders the comparison can
+cost time but cannot change a verdict (\fpath{certify/README.md}).  The
+plain search knows nothing about gadgets, tables or symmetry.
+
+The \emph{block method} (\verb|--method block|, the default) uses the
+structure of the keys: the flag bits of a check are touched only by the
+faults of that check's gadget.  It cuts the fault list into the data faults
+and one block per gadget and tests, on the keys of every schedule, three
+hypotheses H0--H2 that say exactly this (the parity and syndrome bits and
+the flag bits of the different gadgets are disjoint sets of bits; the data
+faults touch no flag bit; the faults of a gadget touch no flag bit of
+another gadget).  If a hypothesis fails the method gives no verdict and the
+program stops.  Once per run it tabulates, for every syndrome-and-parity
+value, the smallest number of data faults with that sum, up to five faults
+($2{,}138{,}410$ sets at $d=9$).  For each schedule and each block it
+enumerates \emph{all} subsets of the block's faults ($2^{14}$ for a weight-8
+gadget and $2^{7}$ for a weight-4 gadget, $100{,}608$ subsets per $D_9$
+schedule), keeps those whose sum has no flag bit, and among them, for each
+sum, a smallest one, unless as few data faults give the same sum.  It then
+tries every choice of at most one kept subset per block with total size at
+most $W$ and asks the table whether data faults complete the choice to a bad
+set within the bound.  Five short lemmas B1--B5 and
+Proposition~\ref{prop:block}, proved in Part~II
+(Section~\ref{sec:twomethods}) and stated again in the source next to the
+code they concern, show that this finds a bad set of at most $W$ faults
+whenever one exists (claim C26).  The method uses nothing about the
+circuit beyond H0--H2: were the cut into blocks wrong while the hypotheses
+held, it would still be exact.
+
+In the workflow the block method proves every \texttt{V} line inside the
+stream stage, and the plain search is then run on the valid list (in
+\certref{distances.9.exhaustive.nshards} shards at $d=9$, where it is slow).
+A count of valid schedules is certified only if it equals the number of
+\texttt{V} lines proved by the block method, the number confirmed by the
+plain search, and $\wt\cS$ minus the number of verified bad sets.
+
+\paragraph{(iii) Coverage.}  Every schedule, identified by the checker's own
+placement index and the Lehmer rank of $\pi$, must occur exactly once: an
+array of $\wt\cS$ counters must end with every entry equal to one, and every
+line must parse.
+
+\medskip
 Table~\ref{m:tab:cert} lists the outcome, printed from the certification
 summary through the generated macros of \fpath{report/proof/certvalues.tex}.
 At each distance the stream has exactly one line per schedule, every
-\texttt{W} line was verified, and every \texttt{V} line was re-proved
-individually; no reduction by table equivalence was used for the re-proofs.
-At $d=9$ the re-proofs are the expensive part and were run in
-\certref{distances.9.exhaustive.nshards} shards.
+\texttt{W} line was verified, and every \texttt{V} line was proved
+individually by both methods; no reduction by table equivalence was used.
 
 \begin{table}[t]
 \centering\small
@@ -106,31 +177,86 @@ At $d=9$ the re-proofs are the expensive part and were run in
 lines in the stream & \certref{distances.5.coverage.lines} & \certref{distances.7.coverage.lines} & \certref{distances.9.coverage.lines}\\
 missing / duplicated / malformed & \certref{distances.5.coverage.missing} / \certref{distances.5.coverage.duplicated} / \certref{distances.5.coverage.malformed_or_bad_lines} & \certref{distances.7.coverage.missing} / \certref{distances.7.coverage.duplicated} / \certref{distances.7.coverage.malformed_or_bad_lines} & \certref{distances.9.coverage.missing} / \certref{distances.9.coverage.duplicated} / \certref{distances.9.coverage.malformed_or_bad_lines}\\
 explicit bad sets verified & \certref{distances.5.witnesses_verified} & \certref{distances.7.witnesses_verified} & \certref{distances.9.witnesses_verified}\\
-valid claims re-proved exhaustively & \certref{distances.5.valid_exhaustively_verified} & \certref{distances.7.valid_exhaustively_verified} & \certref{distances.9.valid_exhaustively_verified}\\
+valid claims proved by the block method & \certref{distances.5.valid_proved_by_block_method} & \certref{distances.7.valid_proved_by_block_method} & \certref{distances.9.valid_proved_by_block_method}\\
+valid claims confirmed by the plain search & \certref{distances.5.valid_exhaustively_verified} & \certref{distances.7.valid_exhaustively_verified} & \certref{distances.9.valid_exhaustively_verified}\\
+the two methods agree on every valid schedule & \certref{distances.5.methods_agree_on_every_valid_schedule} & \certref{distances.7.methods_agree_on_every_valid_schedule} & \certref{distances.9.methods_agree_on_every_valid_schedule}\\
 valid list equal to the \texttt{twoflag} list & \certref{distances.5.matches_twoflag_results} & \certref{distances.7.matches_twoflag_results} & \certref{distances.9.matches_twoflag_results}\\
 status & \certref{distances.5.certified} & \certref{distances.7.certified} & \certref{distances.9.certified}\\
 \bottomrule
 \end{tabular}
 \caption{Outcome of the certification (\fpath{certify/results/certificate_summary.json},
-generated \certref{generated}).  Overall status: \certref{certified}.  The
-SHA-256 hashes of the valid lists and of the sources are in
-Section~\ref{m:repro}.  Sizes of the emitted bad sets, which need not be
-minimal (so these histograms differ from the $\wst$ histogram of
-Section~\ref{m:results}): $d=5$:
-\certref{distances.5.witness_size_histogram}; $d=7$:
+generated \certref{generated}, checker \certref{tools.certcheck.version}).
+Overall status: \certref{certified}.  The SHA-256 hashes of the valid lists
+and of the sources are in Section~\ref{m:repro}; the lists and the stream
+hashes are the same as in the earlier certification with the plain search
+alone.  Sizes of the emitted bad sets, which need not be minimal (so these
+histograms differ from the $\wst$ histogram of Section~\ref{m:results}):
+$d=5$: \certref{distances.5.witness_size_histogram}; $d=7$:
 \certref{distances.7.witness_size_histogram}; $d=9$:
 \certref{distances.9.witness_size_histogram}.}
 \label{m:tab:cert}
 \end{table}
 
+\paragraph{Exact weight $8$ on $V_7\setminus V_9$.}  Both methods take a
+bound other than $d-1$ (\verb|--max-weight|), which makes two further
+statements cheap to certify.  The \texttt{gap} stage of the workflow forms
+the difference of the certified $d=7$ and $d=9$ lists
+(\certref{distances.9.gap_exact_weight.n} schedules) and asks the checker
+whether any of them has a bad set of at most $7$ faults in $D_9$.  The block
+method finds none for
+\certref{distances.9.gap_exact_weight.lower_bound_confirmed} of them, and
+the plain search, run on the same list, finds none for
+\certref{distances.9.gap_exact_weight.plain_search_cross_check.lower_bound_confirmed}.
+The $d=9$ stream holds a verified bad set of fewer than $9$ faults for each
+of these schedules, so each has minimum bad-set weight exactly~$8$ (claim
+C27; \fpath{certify/results/d9_gap_lower_bound.json} and
+\fpath{d9_gap_lower_bound_mitm.json}; certified:
+\certref{distances.9.gap_exact_weight.certified}).  The driver certifies
+this statement only if both valid lists are certified and both stage files
+are present and hold: each must record its own method, distance $9$ and
+bound $7$, the present sources, the list recomputed from the two valid lists
+(by length and SHA-256), and a \texttt{VALID} verdict on every line.
+
+\paragraph{Exact weights $5$ and $6$ on $V_5\setminus V_7$.}  The analogous
+statement one step down is false, which is why the \texttt{gap} stage
+exists for $d=9$ only.  Its place at $d=7$ is taken by the
+\texttt{difference} stage, which runs the checker at $d=7$ on all
+\certref{distances.7.difference_min_weight.n} schedules that are valid at
+$d=5$ but not at $d=7$, with the bounds $4$ and $5$, by both methods.  With
+the bound $4$ both methods answer \texttt{VALID} on all of them
+(\certref{distances.7.difference_min_weight.block_method.valid_at_max_weight_4}
+and \certref{distances.7.difference_min_weight.plain_search.valid_at_max_weight_4}),
+so every one has minimum weight at least $5$.  With the bound $5$ both
+answer \texttt{VALID} on
+\certref{distances.7.difference_min_weight.block_method.valid_at_max_weight_5},
+whose minimum is therefore exactly $6$ (the $d=7$ stream holds a verified
+bad set of fewer than $7$ faults for each), and \texttt{BAD} on
+\certref{distances.7.difference_min_weight.block_method.bad_at_max_weight_5},
+each with a verified bad set of at most $5$ faults, hence exactly $5$ by the
+first run.  The two methods give
+the same verdict on every schedule at both bounds (equal SHA-256 hashes of
+their verdict columns), and the driver certifies the statement only if the
+$d=5$ and $d=7$ lists are certified and both stage files hold (claim C30;
+Fact~\ref{fact:nest75};
+\fpath{certify/results/d7_difference_min_weight_block.json} and
+\fpath{d7_difference_min_weight_mitm.json}; certified:
+\certref{distances.7.difference_min_weight.certified}).
+
 \subsection{Trust base and scope of the certificate}\label{m:sec:trust}
 
 The certificate is sound if the following are correct
-(Section~\ref{sec:certificate}).  (1) The checker
-\fpath{certify/certcheck.cpp} (about 850 lines including its own SHA-256,
-which is tested against standard vectors and against Python's
-\texttt{hashlib} on every valid list), the compiler and the hardware.  (2)
-The problem statement hard-coded in the checker: the check supports, the
+(Section~\ref{sec:trustedbase}).  (1) The checker
+\fpath{certify/certcheck.cpp}, the compiler and the hardware.  The file has
+about $2{,}180$ lines, of which about $520$ are comments, $475$ are the
+self-test and the rest includes its own SHA-256.  Its header lists what each
+kind of verdict rests on: a bad set on the XOR alone; a valid verdict of the
+plain search on the one lemma above; a valid verdict of the block method on
+H0--H2, tested on every schedule, and Lemmas B1--B5; coverage on one counter
+per schedule.  No verdict of the checker depends on a hash; its own SHA-256
+(used to fingerprint the valid list it writes) is tested against standard
+vectors and compared by the driver with Python's \texttt{hashlib} on every
+valid list.
+(2) The problem statement hard-coded in the checker: the check supports, the
 weight-4 order $\mathtt d_0\,\mathtt F\,\mathtt d_1\,\mathtt d_2\,\mathtt
 F\,\mathtt d_3$, the local labelling and the meaning of the event strings.
 The supports were copied, like those of \texttt{twoflag}, from the same
@@ -142,21 +268,50 @@ order and event semantics are those of the proof, whose codes have distance
 $d$ and a uniform labelling (\mcfile{code_properties}), and the patch
 geometry of Figure~\ref{m:fig:patches} is reconstructed from the supports by
 an embedding search into the 4.8.8 tiling
-(\fpath{twoflag/analysis/geometry.py}).  (3) A short piece of driver
-bookkeeping, the function \texttt{distance\_record} of
-\fpath{certify/run_certification.py}, which computes the \texttt{certified}
-flag from the stage outputs, and for $d=9$ checks that the shards of the
-exhaustive stage are exactly the slices of the valid list.  (4) The fault
-model, i.e.\ Proposition~\ref{prop:column}, on which the definition of
-$d$-valid rests.
+(\fpath{twoflag/analysis/geometry.py}).  (3) The bookkeeping of the driver
+\fpath{certify/run_certification.py} (whose own SHA-256 the summary records
+as \texttt{tools.driver}): it checks that the shards of the plain search
+are exactly the contiguous slices of the valid list, that every line came
+back valid, that the counts of both methods equal the number of \texttt{V}
+claims, and that every stage ran on the present sources; for the
+\texttt{gap} and \texttt{difference} stages it forms the difference of two
+valid lists and certifies the statement only if both lists are certified
+and the stage files of both methods hold.  Several of these checks are
+equalities of SHA-256 hashes computed with Python's \texttt{hashlib}: they
+tie each stage file to the sources, each shard to its slice of the valid
+list, the \texttt{gap} and \texttt{difference} stage files to the list
+formed from the valid lists, and the verdict columns of the two methods to
+each other.  The certificate therefore also assumes that \texttt{hashlib}
+computes SHA-256 correctly and that no two different files compared have
+the same hash.  (4) The fault model, i.e.\ Proposition~\ref{prop:column}, on
+which the definition of $d$-valid rests.
 
 The generator, the \texttt{twoflag} package, Theorems~T1 and T2 and the
 orbit bookkeeping are \emph{not} trusted: a bug in any of them could only
 make the checker reject the certificate.  What the certificate does not
 cover is the step from the column model to circuits (item 4), which is a
-proof in Part~II and is cross-checked by pipeline~3, and the supplementary
-statements that are not counts: the exact minimum weights of invalid
-schedules are certified only as upper bounds.
+proof in Part~II, corroborated by the Stim computations below, and the exact
+minimum weights of invalid schedules other than those of $V_7\setminus V_9$
+(at $d=9$) and of $V_5\setminus V_7$ (at $d=7$), which are certified only as
+upper bounds.
+
+\paragraph{How independent the two methods are.}  Neither method shares
+code with the generator.  The plain search also shares no idea with it.  The
+block method does share its central idea with the generator: per gadget,
+the cheapest fault sets that raise no flag, combined through a table of the
+data-qubit code, is also what the toll tables of Theorem~T1 express.  The
+block method derives this from the bit positions of its own keys and tests
+its hypotheses on every schedule, so it does not rely on Theorem~T1 or on
+any of the generator's tables; but a reader who doubts the idea itself is
+answered by the plain search and not by the block method.  This is the
+reason the certificate requires both methods on every valid schedule and
+requires them to agree, and why the slower method was kept
+(Section~\ref{m:sec:cost}).  Two further caveats from the review of the
+block method: no worst-case bound on the size of its search over choices of
+subsets is proved (this concerns its running time, not its correctness, and
+in the certification it finished in seconds), and it is not always the
+faster method: for small bounds, $W\le4$ and hence at $d=5$, the plain
+search is faster.
 
 \paragraph{Provenance.}  The certified sources are identified by their
 SHA-256 hashes, which every stage records and which the summary step checks
@@ -170,20 +325,45 @@ compare the hashes printed in Section~\ref{m:repro} with those of the files
 at the recorded commit, for instance
 \texttt{git show <head>:certify/certcheck.cpp | shasum -a 256}.
 
-\paragraph{Audit.}  The certificate was re-run from scratch by an
-independent auditor with identical valid-list hashes; the auditor fed the
-checker $19$ corrupted witnesses, a false \texttt{V} claim and a tampered
-stream, and all were rejected (RESEARCH\_LOG, Iteration~4).  The test suite
-\fpath{certify/tests/test_certcheck.py} makes these checks permanent: it
-checks that the checker rejects truncated witnesses, repeated faults,
-out-of-range qubits, positions and flags, non-canonical placements,
-non-permutations, false \texttt{V} claims (which it refutes with an explicit
-bad set), and duplicated and missing schedules, and it runs the complete
-$D_5$ certificate.  An audit also found and fixed a fail-closed bug in the
-checker's JSON escaping, after which the certification was re-run on the
-new source.
+\paragraph{Tests and audits of the checker.}  \texttt{certcheck -{}-self-test}
+compares both methods with a brute-force enumeration on hand-made and random
+fault lists (bad sets spread over six gadgets, a block subset of seven
+faults, a block of $14$ faults, data sets beyond the table), for every bound
+from $1$ to $8$.  It
+also tests directly that the plain search examines every bucket of its sort
+(one meeting is planted among $40{,}000$ keys that otherwise have none, in
+each of the $16$ buckets in turn) and that the block method refuses a
+verdict when a hypothesis fails (each clause of H0--H2 is violated alone and
+must be reported under its own name).  The test suite
+\fpath{certify/tests/test_certcheck.py} checks that the checker rejects
+truncated witnesses, repeated faults, out-of-range qubits, positions and
+flags, non-canonical placements, non-permutations, false \texttt{V} claims
+(which it refutes with an explicit bad set, by either method), and
+duplicated and missing schedules; it checks that the two methods give the
+same verdicts on random schedules for every bound, and it runs the complete
+$D_5$ stream.  \fpath{certify/tests/test_run_certification.py} checks the
+driver: a missing shard, a wrong slice hash, shards of two different
+splittings, a stage run with the wrong method or on other sources, and valid
+lists that are not nested each prevent the status ``certified''; for the
+\texttt{gap} and \texttt{difference} statements, so do a missing stage file
+of either method, a block-method file copied under the plain-search name, a
+wrong bound or distance, a different list, and (for \texttt{difference})
+two methods that disagree on which schedules are bad.  In the
+review of certcheck~2.0 the self-test was also run against deliberately
+broken copies of the checker: of $95$ one-line mutants of both searches, of
+the test of H0--H2 and of the bad-set check, $93$ fail the self-test.  The
+other two each delete one of the two lines that end the program (when a
+hypothesis of the block method fails, and when a search reports a set that
+is not bad); a test that runs inside the same process cannot exercise such
+a line (\fpath{docs/block_method.md}; the mutants themselves are not
+part of the repository).  The first version of the certificate (plain search only) had
+been re-run from scratch by an independent auditor with identical valid-list
+hashes; the auditor fed the checker $19$ corrupted witnesses, a false
+\texttt{V} claim and a tampered stream, and all were rejected
+(RESEARCH\_LOG, Iteration~4).  The valid-list hashes of the present
+certification are the same as then.
 
-\subsection{Pipeline 3: physical circuits in Stim}
+\subsection{Corroboration: physical circuits in Stim}\label{m:sec:stim}
 
 The package \texttt{twoflag\_stim} builds the actual syndrome-extraction
 circuits in Stim~\cite{Gidney2021Stim}, with flagged X- and Z-check gadgets,
@@ -192,18 +372,44 @@ preparation and measurement flips, and detectors comparing consecutive
 syndromes, every flag outcome and the final transversal readout.  It does
 not import \texttt{twoflag} for any circuit or distance computation; its
 supports are written by hand and its placement convention is re-derived.
-It computes the exact circuit-level distance from the full hyperedge
-detector error model with its own C++ search (\fpath{twoflag_stim/dem_mindist.cpp}):
-iterative deepening with only sound pruning, exact detector keys (an earlier
-version identified symptoms by a 64-bit hash only; the exact-key version
-reproduces its results on $2{,}280$ DEMs), and every reported witness is
-re-verified.  Stim's own heuristic search for undetectable logical errors
-gives only upper bounds and is not relied on.  The solver itself was
-re-validated against reference solvers on $400$ $D_5$ schedules in each of
-the experiments A, AX and B2, on $100$ combined $D_5$ circuits per
-observable (against a mixed-integer program) and on $30$ $D_7$ schedules in
-A and AX, with no mismatch (\fpath{twoflag_stim/results/solver_validation.json};
-the reference solvers are described in \fpath{twoflag_stim/README.md}).
+Stim is used to build the circuits and to derive their detector error
+models.  No distance is computed by Stim's own search: every circuit-level
+distance reported below comes from one of the project's two exact searches
+over the detector error model.  Those of \texttt{twoflag\_stim} come from
+\fpath{twoflag_stim/dem_mindist.cpp}; those of the proof's machine checks
+(the last paragraph of this subsection) come from the function
+\texttt{min\_weight} of \fpath{proof/checks/stimlib.py}, a separate
+meet-in-the-middle search whose exactness argument is in its docstring and
+which \fpath{proof/tests/test_meet_in_the_middle.py} compares with plain
+enumeration (claim C29).  The first searches
+the full hyperedge detector error model by iterative deepening with only
+sound pruning and exact detector keys, in which every reported witness is
+re-verified.  The header of that file states the algorithm and proves it
+correct, and a regression test compares it with brute force over all
+subsets on $340$ small random hypergraph models, in a production build and
+in a stress build that forces the branching, the refutation table and hash
+collisions (\fpath{tests/twoflag_stim/test_dem_mindist_brute_force.py}).
+
+Stim's own \texttt{search\_for\_undetectable\_logical\_errors} is, by its
+author's documentation, a heuristic: its arguments truncate the search, a
+truncated search can miss the shortest logical error, and no guarantee is
+given.  No reported distance has ever come from it.  It has one role
+only, as one of two reference solvers against which the exact search is
+compared (in \fpath{twoflag_stim/solver_check.py} and in the tests), and
+there it is called with every truncation disabled.  In
+that form it agreed with the exact search on $400$ $D_5$ schedules in each
+of the experiments A, AX and B2
+(\fpath{twoflag_stim/results/solver_validation.json}); in the audit of this
+iteration it also agreed with brute force on $2{,}768$ random small models
+(\fpath{docs/stim_search_audit.md}; the audit scripts are not part of the
+repository).  Such
+agreement is evidence from an independent implementation, not a proof.  The
+second reference solver is a mixed-integer program: $100$ combined $D_5$
+circuits per observable and $30$ $D_7$ schedules in A and AX, with no
+mismatch.  An earlier version of the exact search identified symptoms by a
+64-bit hash only; the exact-key version reproduced its results on $2{,}280$
+models, a comparison that cannot be repeated from the repository because
+the hash-only version was never committed (\fpath{twoflag_stim/README.md}).
 
 The experiments are: Exp~A (noiseless round, one noisy round, noiseless round
 and readout: the one-round model) in the X sector and its Z-sector
@@ -227,11 +433,10 @@ schedules at $d=9$ ($26$ with distance $(9,9)$ and $8$ with $(8,8)$, about
 $8$ CPU-minutes each).
 \end{itemize}
 There is no mismatch anywhere.  Because $V_9\subseteq V_7$, the $d=9$ runs
-over the $D_7$-valid set cover every $D_9$-valid schedule; they are an
-exhaustive physical confirmation of the $D_9$ list from above and below
-within that set, though not of the claim that no schedule outside the
-$D_7$-valid set is $D_9$-valid, which rests on the certificate (and on the
-nesting).
+over the $D_7$-valid set cover every $D_9$-valid schedule, and their values
+$9$ and $8$ agree, schedule by schedule, with what the checker certifies.
+They say nothing about schedules outside the $D_7$-valid set.  The stored
+results were produced with Stim~1.16.0, which the project now pins.
 
 In addition, the proof's own machine checks build circuits in Stim with a
 second, separate builder (\fpath{proof/checks/stimlib.py}, written from the
@@ -243,26 +448,256 @@ Z-check gadgets; \mcfile{reduction} and \mcfile{reduction_d9} compare
 Theorem~T1 with a brute force over the detector error model of the physical
 circuit, the latter at $D_9$ including schedules with $\wst=9$ and $\wst=8$.
 
-\subsection{Who checks what}
+What these computations add is a check of the step that the certificate
+takes as given, from the column model to physical circuits
+(item 4 of Section~\ref{m:sec:trust}): that step is proved in Part~II, and
+the Stim circuits are built independently of that proof.
 
-Table~\ref{m:tab:who} summarises which claim is checked by which
-independent computation; Section~\ref{sec:whochecks} has the detailed
-version.
+\subsection{Comparison with the baselines}\label{m:sec:baselines}
+
+Two earlier programs decide the same question in the same model, and we ran
+both against the checker at $d=5$ and $d=7$; the full record is
+\fpath{docs/baseline_comparison.md}, and the comparison is claim C28,
+\emph{supported} (samples; the scripts of the measurement are not in the
+repository).  The first is the \emph{legacy
+two-flag checker} of this project, the program that produced the original
+counts over the 714-placement space; its source is preserved at the git tag
+\texttt{archive/pre-cleanup}.  It has three verifiers: a packed-bit
+meet-in-the-middle search (its production path, ``bit path''), a ``classic''
+path that builds an effective parity-check matrix $H_{\mathrm{eff}}$ of the
+two-flag circuit and searches it with the function
+\texttt{compute\_code\_distance}, and an optional breadth-first
+``fingerprint'' search.  The second is the minimum-distance search
+\texttt{spark\_logical} of the baseline release of Pato, Tansuwannont and
+Brown (\fpath{baseline/src/lib/linalg.h}), written by Balint Pato for the
+single-flag Steane-type circuits of~\cite{Pato2024ConcatenatedSteane}.  His
+code builds effective matrices for single-flag gadgets only, so for two-flag
+schedules his unmodified \texttt{spark\_logical} was applied to the matrices
+$H_{\mathrm{eff}}$ that the legacy code builds.  All sources were compiled
+unmodified.  Read from the code, the legacy fault columns (one X error per
+data qubit, one flip per flag measurement, and for every gadget the suffix
+sums of its CNOT list) and the criterion (zero syndrome, zero flags, logical
+flip) are those of the checker; the two code bases differ in the space they
+cover (714 of the 954 placements), not in the model.
+
+The schedules were drawn with fixed seeds inside the legacy space, which is
+all the legacy tools can express: at $d=5$ a list of $500$ ($200$ from the
+$D_5$-valid list and $300$ uniformly random) and two lists of $2{,}000$
+(valid, random); at $d=7$ a list of $200$ ($80$ $D_7$-valid, $40$ valid at
+$d=5$ but not at $d=7$, $80$ random) and two lists of $1{,}000$.  Every
+program of Table~\ref{m:tab:baseline-agree} was run on the small lists
+($500$ and $200$ schedules); on the large lists only the legacy bit path
+was compared with the checker.  So the legacy checker was compared on
+$4{,}500$ schedules at $d=5$ and $2{,}200$ at $d=7$, and Pato's
+\texttt{spark\_logical} on $500$ and $200$.  No verdict differs on any
+schedule compared.  The checker side of the comparison run was the plain
+search (a certcheck~1 binary) and a prototype of the block method; the last
+row is a repetition with certcheck~2.0 as committed.
 
 \begin{table}[t]
 \centering\small
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{8.4cm}@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{8.6cm}rrrr@{}}
 \toprule
-Claim & Established by & Independent confirmation\\
+& \multicolumn{2}{c}{$d=5$} & \multicolumn{2}{c}{$d=7$}\\
+Program compared with the checker's verdict & $n$ & differ & $n$ & differ\\
+\midrule
+legacy checker, unmodified binary & $500$ & $0$ & $200$ & $0$\\
+legacy bit path, one schedule at a time & $500$ & $0$ & $200$ & $0$\\
+legacy classic path ($H_{\mathrm{eff}}$ and \texttt{compute\_code\_distance}) & $500$ & $0$ & $200$ & $0$\\
+legacy fingerprint search & $500$ & $0$ & \multicolumn{2}{c}{not run}\\
+Pato's \texttt{spark\_logical} on the legacy $H_{\mathrm{eff}}$ & $500$ & $0$ & $200$ & $0$\\
+legacy bit path, large lists & $4{,}000$ & $0$ & $2{,}000$ & $0$\\
+\midrule
+certcheck~2.0: block method, plain search, certified lists & $4{,}500$ & $0$ & $2{,}200$ & $0$\\
+\bottomrule
+\end{tabular}
+\caption{Verdicts (valid or not valid at $d$) of the baseline programs
+against the checker, inside the legacy 714-placement space: $n$ is the
+number of schedules each program was compared on ($4{,}500$ distinct
+schedules at $d=5$ and $2{,}200$ at $d=7$ in all), with no difference.
+The fingerprint search did not finish one $D_7$-valid schedule in $60$\,s
+and was not compared at $d=7$.  Last row: both methods of the committed
+checker give identical verdicts on all these lists, equal to membership in
+the certified valid lists.}
+\label{m:tab:baseline-agree}
+\end{table}
+
+The \emph{reported minimum weights} do differ in two ways.  On the
+schedules compared, neither changed a verdict and no baseline value was
+below the checker's minimum; this is an observation on these samples, and
+the conditions under which it holds in general are stated with each
+cause.
+\begin{itemize}[nosep]
+\item \emph{The legacy searches return the first bad set found, not a
+smallest one.}  Its bit path and \texttt{compute\_code\_distance} stop at
+the first meeting within the limit, and at a given level a meeting of two
+larger halves can be met before one of smaller total size.  The bit path
+reports a weight only for invalid schedules: at $d=5$ it equals the minimum
+on $251$ of $293$ and is one larger ($4$ instead of $3$) on $42$; at $d=7$
+it equals the minimum on $95$ of $120$ and is one larger ($6$ instead of
+$5$) on $25$.  For the bit path, which searches only below $d$, this
+cannot change a verdict: a set it returns is bad and has fewer than $d$
+faults, and when no such set exists it returns none.  With a search limit
+above $d-1$, as in the classic-path runs with limit $d+1$, a returned value
+could in principle reach $d$ although the minimum is below it; on the
+samples none did.  This early exit is the reason the legacy weights were
+never used as minimum weights in this report.
+\item \emph{\texttt{spark\_logical} removes a column that has the same
+signature as another column but the opposite logical bit.}  It keeps one
+column per syndrome-and-flag signature.  Two columns with equal signature
+and opposite logical bit are themselves a bad set of weight~$2$, so when
+the removal changes anything the true minimum is at most~$2$; on such
+inputs the search misses the pair and returns a larger value.  This
+happened on $10$ of the $500$ two-flag schedules at $d=5$, exactly those
+with minimum weight~$2$, where it returned $3$; on the other $490$ and on
+all $200$ schedules at $d=7$ its value equals the checker's minimum,
+because it scans each level completely and keeps the smallest set, which
+the legacy searches do not.  The issue was already known in this project
+and is fixed in the legacy function (the fix returns $2$ on all ten).  A
+verdict at distance $d$ is unaffected as long as the value returned is
+still below $d$, as it was in every case here ($3<5$).
+\end{itemize}
+
+For the single-flag case, Pato's unmodified $D_5$ program reproduces the
+output quoted in the baseline's README ($10$ weight-$5$ logical operators
+that meet the octagon in four qubits and $25$ that meet it in two).  His
+single-flag gadget code can express $7$ of the $36$ admissible flag windows.
+On these, for $3{,}000$ data orders each, all $21{,}000$ single-flag gadgets
+fail to preserve $d=5$, in agreement with the single-flag computation of
+this repository (\fpath{twoflag/analysis/literature.py}, the formula behind
+claim C15).  The minimum weights agree on $19{,}313$ and differ on $1{,}687$
+($3$ instead of $2$), again the removal described above; with the fixed
+function on the identical matrices the difference disappears.
+
+Table~\ref{m:tab:baseline-time} compares the cost.  The baseline search was
+written to analyse a handful of circuits, not to sweep a space of schedules,
+and its general level-by-level enumeration is adequate for that purpose;
+the table records what the same question costs with each program, not a
+defect of any of them.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{7.4cm}rrr@{}}
+\toprule
+Time per schedule, one thread (ms) & $d=5$, valid & $d=7$, valid & $d=7$, random\\
+\midrule
+Pato's \texttt{spark\_logical} on the legacy $H_{\mathrm{eff}}$ (search only) & $0.98$ & $1{,}140$ & $16$\\
+legacy classic path & $0.061$ & $23.0$ & $1.48$\\
+legacy bit path (unmodified binary) & $0.036$ & $13.3$ & $0.22$\\
+checker, plain search & $0.0135$ & $1.45$ & $4.5$\\
+checker, block method & $0.020$ & $0.070$ & $0.073$\\
+\bottomrule
+\end{tabular}
+\caption{Cost of deciding one schedule.  ``Valid'' schedules are the worst
+case for every program (no early exit); random schedules are almost all
+invalid.  Lists of $2{,}000$ ($d=5$) and $1{,}000$ ($d=7$) schedules, except
+\texttt{spark\_logical}, which was timed on the small lists ($200$ and $80$
+valid schedules; its last column is over the $120$ invalid schedules of the
+small $d=7$ list).
+The legacy rows are in-process times; the checker rows are whole-process
+times and at $d=5$ are dominated by start-up.  The machine was shared, so
+the figures carry noise of a few tens of per cent.  The checker rows were
+measured with a plain-search binary of certcheck~1 and with the prototype
+of the block method; certcheck~2.0 as committed takes $0.82$\,ms (plain
+search) and $0.06$\,ms (block method) per $D_7$-valid schedule on the same
+list, measured in-process (\fpath{docs/baseline_comparison.md}).}
+\label{m:tab:baseline-time}
+\end{table}
+
+Two limits of this comparison should be stated.  It is a comparison on
+samples, at $d=5$ and $d=7$ only; the exhaustive legacy counts are matched
+separately, by restricting the certified lists to the legacy space (claims
+C4, C5 and C25).  And the harness (the builds of the tagged legacy source
+and of the baseline headers, the scripts and the sample lists) is not part
+of the tree, so the tables are a record of that run and no test re-checks
+them; \fpath{docs/baseline_comparison.md} describes how to rebuild both
+baselines from the repository so that the measurement can be repeated.
+
+\subsection{Cost}\label{m:sec:cost}
+
+Table~\ref{m:tab:cost} compares the recorded cost of the certification
+before and after the block method was added.  The earlier figures are those
+of the certification summary at commit \texttt{53e15ea} (certcheck~1.0,
+plain search only); the present ones are printed from the current summary.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.2cm}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{5.3cm}@{}}
+\toprule
+& certcheck 1.0 (plain search) & certcheck 2.0 (both methods)\\
+\midrule
+all \certref{counts.9} $D_9$-valid claims & $407.4$\,s, $3$ shards on $18$ threads & block: \certref{distances.9.block_method.proof_time_s}\,s; plain: \certref{distances.9.timings_s.exhaustive_total_wall}\,s, \certref{distances.9.exhaustive.nshards} shards on \certref{distances.9.exhaustive.threads} threads\\
+all \certref{counts.7} $D_7$-valid claims & $1.5$\,s & block: \certref{distances.7.block_method.proof_time_s}\,s; plain: \certref{distances.7.timings_s.exhaustive_total_wall}\,s\\
+all \certref{counts.5} $D_5$-valid claims & $0.59$\,s & block: \certref{distances.5.block_method.proof_time_s}\,s; plain: \certref{distances.5.timings_s.exhaustive_total_wall}\,s\\
+no bad set of $\le7$ faults on the \certref{distances.9.gap_exact_weight.n} of $V_7\setminus V_9$ & not run & block: \certref{distances.9.gap_exact_weight.wall_time_s}\,s; plain: \certref{distances.9.gap_exact_weight.plain_search_cross_check.wall_time_s}\,s\\
+bounds $4$ and $5$ at $d=7$ on the \certref{distances.7.difference_min_weight.n} of $V_5\setminus V_7$ & not run & block: \certref{distances.7.difference_min_weight.block_method.wall_time_s}\,s; plain: \certref{distances.7.difference_min_weight.plain_search.wall_time_s}\,s, on \certref{distances.7.difference_min_weight.block_method.threads} threads\\
+stream stage at $d=5,7,9$ (generator, bad sets, coverage) & $9.3$, $12.4$, $15.7$\,s & \certref{distances.5.timings_s.pipeline_wall}, \certref{distances.7.timings_s.pipeline_wall}, \certref{distances.9.timings_s.pipeline_wall}\,s\\
+\midrule
+machine checks of Part~II ($36$ scripts; $314$, now $319$ sub-checks) & $137.8$\,s & $23.8$\,s\\
+pytest suites & $157$ tests & $479$ tests\\
+\bottomrule
+\end{tabular}
+\caption{Recorded wall times before and after this iteration
+(\fpath{certify/results/certificate_summary.json} and
+\fpath{proof/results/checks_summary.json}, at commit \texttt{53e15ea} and
+now), on the same $18$-core machine, shared with other jobs.  The
+certcheck~2.0 stages ran on $10$ threads, except the \texttt{difference}
+stage, which ran later on $6$ threads.  The earlier stream stages
+included the plain search at $d=5,7$; the present ones include the block
+method at all three distances.}
+\label{m:tab:cost}
+\end{table}
+
+On the same number of threads the block method proves the $D_9$-valid
+claims about $350$ times faster than the plain search (the first row), and
+the weight-$7$ exclusion on $V_7\setminus V_9$ about $900$ times faster.
+On one thread, for $64$ $D_9$-valid schedules, \fpath{certify/README.md}
+records $0.06$\,s against $11.0$\,s.  At $d=7$ the factor is about $15$, and
+at $d=5$ the plain search is the faster method.
+
+The gain is not a shorter certification.  The certificate still runs the
+plain search on every valid schedule, as the second method, so the three
+$d=9$ shards (about two to two and a half minutes each on $10$ threads)
+remain the long part and the total is what it was.  What the block method
+adds is a second exact proof of every valid claim by a different algorithm,
+and statements that the plain search makes expensive: the exact weight on
+$V_7\setminus V_9$ takes a tenth of a second, and exact minimum weights of
+long lists (\verb|--max-weight|) become a matter of seconds: the
+\texttt{difference} stage on the $777{,}216$ schedules of $V_5\setminus V_7$
+took \certref{distances.7.difference_min_weight.block_method.wall_time_s}\,s
+with the block method against
+\certref{distances.7.difference_min_weight.plain_search.wall_time_s}\,s with
+the plain search, which spent
+\certref{distances.7.difference_min_weight.plain_search.wall_times_s.max_weight_5}\,s
+of it at the bound $5$.  The machine
+checks of Part~II became faster in the same iteration because their
+helpers were rewritten (a sparse form of the block recursion, Stim circuits
+assembled as text); the scripts and the sub-checks are the same in number.
+
+\subsection{Who checks what}
+
+Table~\ref{m:tab:who} summarises which claim is established by what, and
+which further computations confirm it; Section~\ref{sec:whochecks} has the
+detailed version.  In the last column, computations on Stim circuits are
+corroboration in the sense above.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{8.1cm}@{}}
+\toprule
+Claim & Established by & Further confirmation\\
 \midrule
 column model $=$ circuits (C2) & proof (Cor.~\ref{cor:Dws}) & Pauli-frame checks; Stim builder of \texttt{proof/checks} (both sectors, interleavings); \texttt{twoflag\_stim} (both sectors)\\
 reduction T1, relabelling T2 (C14) & proof & brute force over columns and over the Stim DEM at $D_3$--$D_9$; literal tuple minimum\\
-counts T5 (C11) & certificate & \texttt{twoflag} sweep (same lists); independent recount (\texttt{counts\_crosscheck}); single-block computation (\texttt{single\_block}); \texttt{twoflag\_stim} on all $D_7$-valid at $d=7,9$\\
-legacy counts (C4, C5, C25) & legacy port; certified lists & independent Python reference; placement census\\
+counts T5 (C11) & certificate, both methods of the checker & \texttt{twoflag} sweep (same lists); independent recount (\texttt{counts\_crosscheck}); single-block computation (\texttt{single\_block}); \texttt{twoflag\_stim} on all $D_7$-valid at $d=7,9$\\
+legacy counts (C4, C5, C25) & legacy port; certified lists & independent Python reference; placement census; legacy checker and Pato's search on samples (Section~\ref{m:sec:baselines})\\
+exactness of the block method (C26) & proof (Lemmas B1--B5, Prop.~\ref{prop:block}) & agreement with the plain search on every certified valid schedule; \texttt{certcheck -{}-self-test} against brute force\\
 $V_9\subseteq V_7$ (C19) & certified lists & Cor.~\ref{cor:nest97} (single-block lifting + Fact~\ref{fact:singleblock})\\
-$\wst_{D_9}=8$ on the $3{,}072$ (C19) & T1 computation & physical brute force (samples); \texttt{twoflag\_stim} (all)\\
+$\wst_{D_9}=8$ on the $3{,}072$ (C27, C19) & certified, both methods of the checker (\texttt{gap} stage) & T1 computation (all); physical brute force (samples); \texttt{twoflag\_stim} (all)\\
+$\wst_{D_7}\in\{5,6\}$ on $V_5\setminus V_7$ (C30) & certified, both methods of the checker (\texttt{difference} stage) & none\\
+baseline programs (C28) & supported (samples) & none; record in \fpath{docs/baseline_comparison.md}\\
 repeated rounds T6 (C3) & proof & Pauli-frame check; Stim memory experiments (determinism, exact $d_{\mathrm{circ}}$); \texttt{twoflag\_stim} B2, B3\\
-no-go (C15), CB contrast (C17) & proof + finite check & two implementations each\\
+no-go (C15), CB contrast (C17) & proof + finite check & two implementations each; for the no-go, Pato's single-flag code on $7$ windows\\
 \bottomrule
 \end{tabular}
 \caption{Who checks what.}
@@ -271,13 +706,21 @@ no-go (C15), CB contrast (C17) & proof + finite check & two implementations each
 
 \subsection{Tests and machine checks}
 
-Every lemma, proposition and theorem of Part~II names a machine check in
-\fpath{proof/checks/}; \fpath{proof/run_all.py} runs them and writes
+Every lemma, proposition and theorem of Part~II that has a machine check
+names it, in \fpath{proof/checks/}; the statements of
+Section~\ref{sec:twomethods} about the checker's two methods
+(Lemma~\ref{lem:mitm}, Lemmas B1--B5 and the proposition that the block
+method is exact) have none and
+are tested by \texttt{certcheck -{}-self-test} and \fpath{certify/tests/}
+instead.  \fpath{proof/INDEX.md} maps statements to scripts,
+\fpath{proof/run_all.py} runs them and writes
 \fpath{proof/results/checks_summary.json}.  The recorded run has $36$ of $36$
-scripts passing with $310$ sub-checks in total.  Finite facts that a proof
+scripts passing with $319$ sub-checks in total.  Finite facts that a proof
 uses (a $16$-entry table, a statement about the $256$ patterns, the census of
 the $2970$ placements) are proved by the corresponding exhaustive check;
 sampled checks only corroborate statements proved in the text.  The pytest
-suite (\fpath{tests/} and \fpath{certify/tests/}) has $157$ tests, $3$ of them
-marked slow; the last recorded full run passed all $157$ (RESEARCH\_LOG,
-Iteration~4).
+suites (\fpath{tests/}, \fpath{certify/tests/} and \fpath{proof/tests/}) have
+$479$ tests, $22$ of them marked slow.  The $457$ others pass in about
+three minutes on four threads; the whole suite passed in $321$\,s on six
+threads in our last run, on a shared machine.  At the re-certification commit all $372$ tests then present
+passed, the slow ones included; the tests added since are not marked slow.

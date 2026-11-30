@@ -69,7 +69,8 @@ def test_equals_reference_for_other_bounds(d, bound, mu_cap):
     for pi, seq in schedules(d, 12, 0, seed=100 + bound):
         for prune in (True, False):
             table = kappa(pi, seq)
-            assert min_bad_weight(code, table, bound, prune, mu) == reference_min_bad_weight(code, table, bound, mu, prune)
+            reference = reference_min_bad_weight(code, table, bound, mu, prune)
+            assert min_bad_weight(code, table, bound, prune, mu) == reference
 
 
 def test_equals_reference_on_arbitrary_tables():

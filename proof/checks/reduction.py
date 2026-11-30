@@ -13,10 +13,12 @@ compared exactly (all capped at d):
         is built in Stim directly from the text of the assumptions (stimlib:
         the g-th letter D is a CNOT to local index pi[g], full depolarizing
         noise, X- and Z-check gadgets) and the exact minimum weight of an
-        undetectable logical fault set is computed from its hyperedge DEM.
-        This side shares no code with (i) and (ii) except the code supports
-        and the generic meet in the middle, so a slip in the pi convention
-        (pi versus pi^-1) or in the column construction would show up here.
+        undetectable logical fault set is computed from its hyperedge DEM
+        by stimlib.min_weight.  This side shares no code with (i) and (ii)
+        except the table of code supports: stimlib.min_weight is a search of
+        its own, not the common.mitm_min_bad of (ii).  A slip in the pi
+        convention (pi versus pi^-1), in the column construction or in one
+        of the two searches would show up here.
 Capping: evaluating (i) with tables capped at d gives the same capped value
 as with uncapped tables."""
 from common import (Code, Report, canonical_placements, column_keys, kappa, load_valid, min_bad_weight,

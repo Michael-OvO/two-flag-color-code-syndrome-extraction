@@ -11,10 +11,12 @@ and connects them with a pipe:
   witness by XOR of its own fault columns, proves every ``V`` claim itself, and
   checks that each schedule of the space occurs exactly once.
 
-certcheck has two exact methods for a ``V`` claim, and a certificate needs both
-on every valid schedule:
+certcheck has two exact methods for the question "is there a bad set of at most
+W faults?", and every certified statement needs both on every schedule it is
+about:
 
-* the **block method** (fast; proves the claims inline in the ``stream`` stage);
+* the **block method** (fast; proves the ``V`` claims inline in the ``stream``
+  stage);
 * the **plain search** (meet-in-the-middle; run by the ``exhaustive`` stage on
   the valid list, in shards where it is slow).
 
@@ -22,15 +24,27 @@ Only certcheck and the bookkeeping of this driver have to be trusted (see
 certify/README.md); the generator may be wrong in any way without producing a
 false certificate.
 
+``summarize`` writes three statements, each with its own ``certified`` flag:
+
+* the counts (``certified`` at the top of the summary): stream stage and
+  exhaustive stage of d = 5, 7, 9;
+* ``distances.9.gap_exact_weight``: the schedules valid at d = 7 but not at
+  d = 9 have minimum bad-set weight exactly 8 (``gap`` stage, both methods);
+* ``distances.7.difference_min_weight``: the schedules valid at d = 5 but not
+  at d = 7 have minimum bad-set weight 5 or 6, with the number of each
+  (``difference`` stage, both methods).
+
 Stages (each one is a separate command so that no command runs for long):
 
     python -m certify.run_certification build
     python -m certify.run_certification stream --distance 5        # also 7, 9
     python -m certify.run_certification exhaustive --distance 5    # also 7
     python -m certify.run_certification exhaustive --distance 9 --shard 0 --nshards 3   # also shards 1, 2
+    python -m certify.run_certification gap --distance 9                  # block method
+    python -m certify.run_certification gap --distance 9 --method mitm    # plain search; both are needed
+    python -m certify.run_certification difference --distance 7                 # block method
+    python -m certify.run_certification difference --distance 7 --method mitm   # plain search; both are needed
     python -m certify.run_certification minimum --distance 7       # optional extra
-    python -m certify.run_certification gap --distance 9           # minimum weight exactly 8 on V_7 minus V_9
-    python -m certify.run_certification gap --distance 9 --method mitm   # optional second proof of the same
     python -m certify.run_certification summarize
 
 Every stage except ``build`` takes ``--results-dir DIR`` (default
@@ -45,9 +59,11 @@ import contextlib
 import csv
 import gzip
 import hashlib
+import itertools
 import json
 import os
 import platform
+import shutil
 import signal
 import subprocess
 import sys
@@ -67,8 +83,12 @@ GENERATOR_BIN = BUILD / "twoflag_witness"
 TWOFLAG_RESULTS = ROOT / "twoflag" / "results"
 SPACE = 954 * 40320
 DISTANCES = (5, 7, 9)
+COMPILE_FLAGS = ("-std=c++20", "-O3")
 STAGE_TIMEOUT_S = 25 * 60
-MAX_LISTED_FAILURES = 20  # verdict lines quoted in a stage file when a check-list run is not all VALID
+MAX_LISTED_FAILURES = 20  # verdict lines other than VALID that a stage file quotes from a check-list run
+METHODS = ("block", "mitm")
+GAP_DISTANCES = (9,)         # the ``gap`` stage: every schedule of V_{d-2} minus V_d has minimum weight d - 1
+DIFFERENCE_DISTANCES = (7,)  # the ``difference`` stage: minimum weight d - 2 or d - 1, with the number of each
 
 
 @dataclass(frozen=True)
@@ -96,6 +116,9 @@ class ResultFiles:
         suffix = "" if method == "block" else f"_{method}"
         return self.root / f"d{d}_gap_lower_bound{suffix}.json"
 
+    def difference(self, d: int, method: str) -> Path:
+        return self.root / f"d{d}_difference_min_weight_{method}.json"
+
     def summary(self) -> Path:
         return self.root / "certificate_summary.json"
 
@@ -121,7 +144,17 @@ def sha256_bytes(data: bytes) -> str:
 
 
 def compiler() -> str:
-    return os.environ.get("CXX", "clang++")
+    """The C++ compiler: ``$CXX`` if it is set and found, else clang++, else g++.
+
+    The same rule as ``twoflag.cppcore.compiler`` and
+    ``twoflag_stim.distance.compiler``.  The three packages do not import one
+    another (that is their independence), so each has its own few lines for
+    compiling: same compiler rule, same flags, same atomic rename.
+    """
+    found = shutil.which(os.environ.get("CXX", "clang++")) or shutil.which("g++")
+    if found is None:
+        raise RuntimeError("no C++ compiler found (set CXX)")
+    return found
 
 
 def compiler_version() -> str:
@@ -132,10 +165,10 @@ def compiler_version() -> str:
 def compile_atomic(source: Path, binary: Path) -> None:
     """Compile ``source`` to ``binary`` via a temporary file and an atomic rename."""
     binary.parent.mkdir(parents=True, exist_ok=True)
-    fd, tmp = tempfile.mkstemp(prefix=binary.name + ".", dir=binary.parent)
+    fd, tmp = tempfile.mkstemp(prefix=binary.name + ".", suffix=".tmp", dir=binary.parent)
     os.close(fd)
     try:
-        subprocess.run([compiler(), "-std=c++20", "-O3", "-o", tmp, str(source)], check=True)
+        subprocess.run([compiler(), *COMPILE_FLAGS, "-o", tmp, str(source)], check=True)
         os.replace(tmp, binary)
     finally:
         if os.path.exists(tmp):
@@ -179,26 +212,16 @@ def placements() -> list[str]:
     Used only to translate the placement ids of ``twoflag/results`` for the
     consistency comparison; certcheck has its own enumeration.
     """
-    out = set()
-    for code in range(3 ** 12):
-        s = []
-        for _ in range(12):
-            code, r = divmod(code, 3)
-            s.append("12D"[r])
-        seq = "".join(s)
-        if seq.count("D") != 8 or seq.count("1") != 2 or seq.count("2") != 2:
-            continue
-        first = next(c for c in seq if c in "12")
-        if first != "1":
-            continue
-        ok = True
-        for f in "12":
-            a = seq.index(f)
-            b = seq.index(f, a + 1)
-            ok &= "D" in seq[a:b]
-        if ok:
-            out.add(seq)
-    return sorted(out)
+    def is_canonical_and_admissible(placement: str) -> bool:
+        if (placement.count("D"), placement.count("1"), placement.count("2")) != (8, 2, 2):
+            return False
+        if placement.index("1") > placement.index("2"):     # canonical: the first flag character is '1'
+            return False
+        # admissible: at least one data CNOT between the two CNOTs of each flag
+        return all("D" in placement[placement.index(flag):placement.rindex(flag)] for flag in "12")
+
+    all_strings = map("".join, itertools.product("12D", repeat=12))
+    return sorted(placement for placement in all_strings if is_canonical_and_admissible(placement))
 
 
 @dataclass(frozen=True)
@@ -273,8 +296,18 @@ def twoflag_valid_lines(d: int) -> bytes | None:
 def check_list(d: int, schedules: list[str], method: str, threads: int, max_weight: int | None = None) -> dict:
     """Ask certcheck for a verdict on each "<placement> <pi>" of ``schedules``.
 
-    Returns the part of a stage record that describes the run.  ``all_valid`` is
-    true only if certcheck answered every schedule, in order, with ``VALID``.
+    Returns the part of a stage record that describes the run.  A line of the
+    output counts only if it is the verdict of the schedule in the same
+    position: ``<schedule> VALID`` or ``<schedule> BAD <faults>``.
+
+    * ``answered_in_order``: every schedule got such a line;
+    * ``all_valid``: every schedule got ``VALID``;
+    * ``verdicts_sha256``: SHA-256 of the lines ``<schedule> VALID`` or
+      ``<schedule> BAD`` (without the fault set, which may differ between the
+      methods).  Two runs on the same list gave the same verdict on every
+      schedule exactly when these hashes are equal;
+    * ``bad_set_size_histogram``: number of faults of the sets printed after
+      ``BAD`` (certcheck prints a set only after XORing its keys).
     """
     with tempfile.TemporaryDirectory() as tmp:
         src = Path(tmp) / "schedules.txt"
@@ -286,12 +319,31 @@ def check_list(d: int, schedules: list[str], method: str, threads: int, max_weig
         t0 = time.time()
         (run,) = run_pipeline([command], STAGE_TIMEOUT_S)
         wall = time.time() - t0
-    verdicts = run.stdout.splitlines()
+    lines = run.stdout.splitlines()
+    n_valid = n_bad = 0
+    bad_set_sizes: dict[int, int] = {}
+    digest = hashlib.sha256()
+    answered_in_order = len(lines) == len(schedules)
+    for schedule, line in zip(schedules, lines):
+        if line == schedule + " VALID":
+            n_valid += 1
+            digest.update(f"{schedule} VALID\n".encode())
+        elif line.startswith(schedule + " BAD "):
+            n_bad += 1
+            size = len(line[len(schedule) + len(" BAD "):].split())
+            bad_set_sizes[size] = bad_set_sizes.get(size, 0) + 1
+            digest.update(f"{schedule} BAD\n".encode())
+        else:
+            answered_in_order = False
     return {
         "method": method,
-        "n_valid": sum(v.endswith(" VALID") for v in verdicts),
-        "all_valid": verdicts == [s + " VALID" for s in schedules],
-        "not_confirmed": [v for v in verdicts if not v.endswith(" VALID")][:MAX_LISTED_FAILURES],
+        "n_valid": n_valid,
+        "n_bad": n_bad,
+        "answered_in_order": answered_in_order,
+        "all_valid": answered_in_order and n_valid == len(schedules),
+        "not_confirmed": [line for line in lines if not line.endswith(" VALID")][:MAX_LISTED_FAILURES],
+        "bad_set_size_histogram": {str(size): bad_set_sizes[size] for size in sorted(bad_set_sizes)},
+        "verdicts_sha256": digest.hexdigest(),
         "certcheck_rc": run.returncode,
         "certcheck": last_json(run.stderr),
         "wall_time_s": round(wall, 3),
@@ -315,6 +367,11 @@ def gap_schedules(files: ResultFiles, d: int) -> list[str]:
 
 def lines_blob(lines: list[str]) -> bytes:
     return "".join(line + "\n" for line in lines).encode()
+
+
+def difference_bounds(d: int) -> tuple[int, int]:
+    """The two bounds W that the ``difference`` stage runs at distance d: d - 3 and d - 2."""
+    return d - 3, d - 2
 
 
 # --------------------------------------------------------------------- stages
@@ -417,14 +474,15 @@ def stage_minimum(args) -> int:
 
 
 def stage_gap(args) -> int:
-    """Certify w* = d - 1 exactly on the schedules valid at d - 2 but not at d.
+    """Lower bound for "w* = d - 1 exactly on the schedules valid at d - 2 but not at d".
 
     Upper bound: the stream stage already verified a bad set of < d faults for
     each of them.  Lower bound: certcheck --max-weight d-2 must answer VALID
     (no bad set of at most d - 2 faults) on every one.  Both lists come from
     certified valid lists, so nothing here rests on the generator or on Stim.
-    ``--method mitm`` repeats the lower bound with the plain search and writes
-    a second stage file.
+    The stage is run once per method (``--method block``, the default, and
+    ``--method mitm``); each run writes its own stage file, and ``summarize``
+    certifies the statement only if both are there and both hold.
     """
     files = ResultFiles(args.results_dir)
     d = args.distance
@@ -443,6 +501,57 @@ def stage_gap(args) -> int:
     return 0 if rec["all_lower_bounds_hold"] and rec["certcheck_rc"] == 0 else 1
 
 
+def stage_difference(args) -> int:
+    """Minimum bad-set weights of the schedules valid at d - 2 but not at d, where they are not all d - 1.
+
+    The list is V_{d-2} minus V_d, formed from the two valid lists.  The stream
+    stage of distance d verified a bad set of fewer than d faults for each of
+    its schedules, so each has minimum bad-set weight at most d - 1.  certcheck
+    is run on the whole list, at distance d, with two bounds:
+
+    * ``--max-weight d-3``: every schedule must come back VALID, so each has
+      minimum weight at least d - 2;
+    * ``--max-weight d-2``: a schedule that comes back VALID has minimum weight
+      exactly d - 1, one that comes back BAD has minimum weight exactly d - 2.
+
+    (That the schedules are valid at d - 2 says nothing here: it is a statement
+    about the smaller code.  The bound d - 2 comes from the first run alone.)
+
+    The stage is run once per method; each run writes its own stage file with
+    the histogram, and ``summarize`` certifies the statement only if both are
+    there, both hold, and both gave the same verdict on every schedule.  The
+    stage itself succeeds if certcheck answered every schedule at both bounds
+    and the first run is all VALID.
+    """
+    files = ResultFiles(args.results_dir)
+    d, method = args.distance, args.method
+    schedules = gap_schedules(files, d)
+    ensure_built()
+    runs = {}
+    for bound in difference_bounds(d):
+        run = check_list(d, schedules, method, args.threads, max_weight=bound)
+        runs[str(bound)] = {
+            "max_weight": bound, "n_valid": run["n_valid"], "n_bad": run["n_bad"],
+            "answered_in_order": run["answered_in_order"], "verdicts_sha256": run["verdicts_sha256"],
+            "bad_set_size_histogram": run["bad_set_size_histogram"], "examples_not_valid": run["not_confirmed"],
+            "certcheck_rc": run["certcheck_rc"], "certcheck": run["certcheck"], "wall_time_s": run["wall_time_s"]}
+    lower, upper = (runs[str(bound)] for bound in difference_bounds(d))
+    answered = all(run["answered_in_order"] and run["certcheck_rc"] == 0 for run in (lower, upper))
+    lower_bound_holds = answered and lower["n_valid"] == len(schedules)
+    rec = {"distance": d, "method": method, "n_difference": len(schedules),
+           "difference_sha256": sha256_bytes(lines_blob(schedules)),
+           "bounds": list(difference_bounds(d)), "runs": runs,
+           "every_schedule_answered": answered, "lower_bound_holds": lower_bound_holds,
+           "min_weight_histogram": ({str(d - 2): upper["n_bad"], str(d - 1): upper["n_valid"]}
+                                    if lower_bound_holds else None),
+           "wall_time_s": round(lower["wall_time_s"] + upper["wall_time_s"], 3), "threads": args.threads,
+           "sources": source_hashes()}
+    write_json(files.difference(d, method), rec)
+    print(json.dumps({k: rec[k] for k in ("distance", "method", "n_difference", "lower_bound_holds",
+                                          "min_weight_histogram", "wall_time_s")}))
+    return 0 if lower_bound_holds else 1
+
+
 # ------------------------------------------------------------------- summarize
 def coverage_complete(coverage: dict) -> bool:
     """Every schedule of the space occurred exactly once and every line was accepted."""
@@ -450,11 +559,12 @@ def coverage_complete(coverage: dict) -> bool:
             and coverage["malformed_or_bad_lines"] == 0)
 
 
-def block_method_record(stream: dict) -> tuple[dict, int]:
+def block_method_record(stream: dict, d: int) -> tuple[dict, int]:
     """The proofs of the V claims by the block method, inline in the stream stage.
 
     Returns (description, number of V claims proved).  The number is 0 unless
-    the stream stage ran certcheck with the block method and without deferring.
+    the stream stage ran certcheck at distance d with the block method and
+    without deferring.
 
     In certcheck's stream summary the keys ``exhaustive_deferred``,
     ``valid_exhaustively_verified`` and ``time_exhaustive_s`` describe the
@@ -463,7 +573,7 @@ def block_method_record(stream: dict) -> tuple[dict, int]:
     is a different number: the count confirmed by the plain search.
     """
     check = stream["certcheck"]
-    ran = check.get("method") == "block" and not check["exhaustive_deferred"]
+    ran = check.get("method") == "block" and check.get("distance") == d and not check["exhaustive_deferred"]
     description = {"method": "block", "mode": "inline", "ran": ran, "proof_time_s": check["time_exhaustive_s"],
                    "max_distinct_nonzero_columns": check["max_distinct_nonzero_columns"]}
     return description, check["valid_exhaustively_verified"] if ran else 0
@@ -475,7 +585,8 @@ def plain_search_record(files: ResultFiles, d: int, valid_list: bytes) -> tuple[
     Returns (description, number of schedules confirmed, sources of the shard
     stages).  The number is 0 unless the shards are exactly the contiguous
     slices of the valid list (recomputed slice hashes), every shard ran the
-    plain search, and every line came back VALID.
+    plain search at distance d with the bound d - 1 on as many lines as its
+    slice has, and every line came back VALID.
     """
     shards = [read_json(p) for p in files.shards(d)]
     counts = {s["nshards"] for s in shards}
@@ -487,7 +598,9 @@ def plain_search_record(files: ResultFiles, d: int, valid_list: bytes) -> tuple[
     complete = nshards > 0 and sorted(by_index) == list(range(nshards)) and all(
         by_index[i]["slice_sha256"] == sha256_bytes(b"".join(shard_slice(lines, i, nshards)))
         for i in range(nshards))
-    plain = all(s["certcheck"].get("method") == "mitm" for s in shards)
+    plain = all(s["certcheck"].get("method") == "mitm" and s["certcheck"].get("distance") == d
+                and s["certcheck"].get("max_weight") == d - 1 and s["certcheck"].get("n") == s["n_lines"]
+                for s in shards)
     confirmed = sum(s["n_valid_confirmed"] for s in shards if s["all_valid"] and s["certcheck_rc"] == 0)
     description = {"method": "mitm", "mode": "sharded", "nshards": nshards,
                    "shards_complete_and_match_list": complete,
@@ -499,38 +612,170 @@ def plain_search_record(files: ResultFiles, d: int, valid_list: bytes) -> tuple[
     return description, confirmed if complete and plain else 0, [s.get("sources") for s in shards]
 
 
-def gap_record(files: ResultFiles, d: int, current: dict, valid_lists_certified: bool) -> dict:
-    """Summary entry of the gap stage.
+def gap_method_record(files: ResultFiles, d: int, method: str, gap: list[str], current: dict) -> dict | None:
+    """What one run of the gap stage establishes; None if its stage file is missing.
 
-    ``certified`` needs the block run, the plain one if it is present, and
-    ``valid_lists_certified``: the gap list is V_{d-2} minus V_d, so the
-    statement means what it says only if both valid lists are certified.
+    ``holds`` is true only if the stage file says all of this: certcheck ran
+    with this method, at distance d, with the bound d - 2, on the present
+    sources, on exactly the list ``gap`` (same SHA-256, same length), and
+    answered VALID on every line.
     """
-    gap_sha256 = sha256_bytes(lines_blob(gap_schedules(files, d)))
+    path = files.gap(d, method)
+    if not path.exists():
+        return None
+    stage = read_json(path)
+    check = stage.get("certcheck", {})
+    rec = {
+        "lower_bound_confirmed": stage["n_lower_bound_confirmed"],
+        "ran_on_current_sources": stage.get("sources") == current,
+        "gap_list_matches_valid_lists": (stage["gap_sha256"] == sha256_bytes(lines_blob(gap))
+                                         and stage["n_gap"] == len(gap)),
+        "wall_time_s": stage["wall_time_s"],
+        "threads": stage["threads"],
+        "stage_file": files.display(path),
+    }
+    rec["holds"] = bool(
+        rec["ran_on_current_sources"] and rec["gap_list_matches_valid_lists"]
+        and stage.get("method") == method == check.get("method")
+        and stage.get("distance") == d == check.get("distance")
+        and stage.get("max_weight") == d - 2 == check.get("max_weight")
+        and stage["n_lower_bound_confirmed"] == len(gap) == check.get("n")
+        and stage["all_lower_bounds_hold"] and stage["certcheck_rc"] == 0)
+    return rec
 
-    def holds(stage: dict) -> bool:
-        return bool(stage["all_lower_bounds_hold"] and stage["certcheck_rc"] == 0
-                    and stage.get("sources") == current and stage["gap_sha256"] == gap_sha256)
 
-    block = read_json(files.gap(d, "block"))
+def gap_record(files: ResultFiles, d: int, current: dict, valid_lists_certified: bool) -> dict:
+    """Summary entry of the gap stage: minimum bad-set weight exactly d - 1 on V_{d-2} minus V_d.
+
+    ``certified`` needs all of:
+
+    * ``valid_lists_certified``: the list is V_{d-2} minus V_d and the upper
+      bound d - 1 is the witness of the stream stage of distance d, so the
+      statement means what it says only if both distances are certified;
+    * the stage file of the block method, and it holds;
+    * the stage file of the plain search, and it holds.
+
+    Both methods are required for the same reason as for the counts: the block
+    method shares its central idea with the untrusted generator.  The top-level
+    keys describe the block run; ``plain_search_cross_check`` (the name is kept
+    from the time when that run was optional) describes the plain-search run.
+    """
+    gap = gap_schedules(files, d)
+    block = gap_method_record(files, d, "block", gap, current)
+    plain = gap_method_record(files, d, "mitm", gap, current)
     rec = {
         "statement": f"every schedule valid at d={d - 2} but not at d={d} has minimum bad-set weight exactly {d - 1}",
-        "n": block["n_gap"], "lower_bound_confirmed": block["n_lower_bound_confirmed"],
-        "ran_on_current_sources": block.get("sources") == current,
-        "gap_list_matches_valid_lists": block["gap_sha256"] == gap_sha256,
-        "method": block.get("method"),
-        "wall_time_s": block["wall_time_s"],
-        "plain_search_cross_check": None,
+        "n": len(gap),
+        "gap_sha256": sha256_bytes(lines_blob(gap)),
+        "max_weight": d - 2,
+        "lower_bound_confirmed": block and block["lower_bound_confirmed"],
+        "holds": bool(block and block["holds"]),
+        "ran_on_current_sources": block and block["ran_on_current_sources"],
+        "gap_list_matches_valid_lists": block and block["gap_list_matches_valid_lists"],
+        "method": "block" if block else None,
+        "wall_time_s": block and block["wall_time_s"],
+        "threads": block and block["threads"],
+        "stage_file": block and block["stage_file"],
+        "plain_search_cross_check": plain and {key: plain[key] for key in (
+            "lower_bound_confirmed", "holds", "ran_on_current_sources", "gap_list_matches_valid_lists",
+            "wall_time_s", "threads", "stage_file")},
+        "valid_lists_certified": bool(valid_lists_certified),
+        "methods_required": "block method and plain search; both are required",
     }
-    certified = holds(block) and block.get("method") == "block" and valid_lists_certified
-    if files.gap(d, "mitm").exists():
-        plain = read_json(files.gap(d, "mitm"))
-        rec["plain_search_cross_check"] = {
-            "lower_bound_confirmed": plain["n_lower_bound_confirmed"], "holds": holds(plain),
-            "ran_on_current_sources": plain.get("sources") == current, "wall_time_s": plain["wall_time_s"]}
-        certified = certified and holds(plain)
-    rec["certified"] = certified
+    rec["certified"] = bool(valid_lists_certified and rec["holds"] and plain and plain["holds"])
     return rec
+
+
+def difference_method_record(files: ResultFiles, d: int, method: str, schedules: list[str],
+                             current: dict) -> dict | None:
+    """What one run of the difference stage establishes; None if its stage file is missing.
+
+    ``holds`` is true only if the stage file says all of this: certcheck ran
+    with this method, at distance d, on the present sources, on exactly the
+    list ``schedules``, with the bounds d - 3 and d - 2; it gave a verdict on
+    every line in both runs; and in the run with the bound d - 3 every verdict
+    is VALID.  The histogram is recomputed here from the verdict counts.
+    """
+    path = files.difference(d, method)
+    if not path.exists():
+        return None
+    stage = read_json(path)
+    n = len(schedules)
+    low, high = difference_bounds(d)
+    runs = stage.get("runs", {})
+
+    def answered(bound: int) -> bool:
+        run = runs.get(str(bound))
+        if run is None:
+            return False
+        check = run.get("certcheck", {})
+        return bool(run["max_weight"] == bound == check.get("max_weight")
+                    and check.get("method") == method and check.get("distance") == d and check.get("n") == n
+                    and run["answered_in_order"] and run["certcheck_rc"] == 0
+                    and run["n_valid"] + run["n_bad"] == n)
+
+    rec = {
+        "ran_on_current_sources": stage.get("sources") == current,
+        "list_matches_valid_lists": (stage["difference_sha256"] == sha256_bytes(lines_blob(schedules))
+                                     and stage["n_difference"] == n),
+    }
+    for bound in (low, high):
+        run = runs.get(str(bound), {})
+        rec[f"valid_at_max_weight_{bound}"] = run.get("n_valid")
+        rec[f"bad_at_max_weight_{bound}"] = run.get("n_bad")
+    rec["holds"] = bool(
+        rec["ran_on_current_sources"] and rec["list_matches_valid_lists"]
+        and stage.get("method") == method and stage.get("distance") == d
+        and answered(low) and answered(high) and runs[str(low)]["n_valid"] == n)
+    rec["min_weight_histogram"] = ({str(d - 2): runs[str(high)]["n_bad"], str(d - 1): runs[str(high)]["n_valid"]}
+                                   if rec["holds"] else None)
+    rec["verdicts_sha256"] = {f"max_weight_{bound}": runs.get(str(bound), {}).get("verdicts_sha256")
+                              for bound in (low, high)}
+    rec["wall_times_s"] = {f"max_weight_{bound}": runs.get(str(bound), {}).get("wall_time_s")
+                           for bound in (low, high)}
+    rec["wall_time_s"] = stage["wall_time_s"]
+    rec["threads"] = stage["threads"]
+    rec["stage_file"] = files.display(path)
+    return rec
+
+
+def difference_record(files: ResultFiles, d: int, current: dict, valid_lists_certified: bool) -> dict:
+    """Summary entry of the difference stage: minimum bad-set weights on V_{d-2} minus V_d.
+
+    ``certified`` needs all of:
+
+    * ``valid_lists_certified``: the list is V_{d-2} minus V_d and the upper
+      bound d - 1 is the witness of the stream stage of distance d;
+    * the stage file of the block method, and it holds;
+    * the stage file of the plain search, and it holds;
+    * the two methods gave the same verdict on every schedule at both bounds
+      (equal verdict hashes) and the same histogram.
+
+    ``min_weight_histogram`` is filled only when the statement is certified.
+    """
+    schedules = gap_schedules(files, d)
+    block = difference_method_record(files, d, "block", schedules, current)
+    plain = difference_method_record(files, d, "mitm", schedules, current)
+    both_hold = bool(block and plain and block["holds"] and plain["holds"])
+    agree = bool(both_hold and block["verdicts_sha256"] == plain["verdicts_sha256"]
+                 and None not in block["verdicts_sha256"].values()
+                 and block["min_weight_histogram"] == plain["min_weight_histogram"])
+    certified = bool(valid_lists_certified and agree)
+    low, high = difference_bounds(d)
+    return {
+        "statement": (f"every schedule valid at d={d - 2} but not at d={d} has minimum bad-set weight "
+                      f"{d - 2} or {d - 1}; min_weight_histogram gives the number of schedules of each"),
+        "n": len(schedules),
+        "list_sha256": sha256_bytes(lines_blob(schedules)),
+        "max_weights": [low, high],
+        "min_weight_histogram": block["min_weight_histogram"] if certified else None,
+        "block_method": block,
+        "plain_search": plain,
+        "methods_agree_on_every_schedule": agree,
+        "valid_lists_certified": bool(valid_lists_certified),
+        "methods_required": "block method and plain search; both are required",
+        "certified": certified,
+    }
 
 
 def distance_record(files: ResultFiles, d: int, current: dict) -> dict:
@@ -538,7 +783,7 @@ def distance_record(files: ResultFiles, d: int, current: dict) -> dict:
     stream = read_json(files.stream(d))
     check = stream["certcheck"]
     valid_list = read_valid_list(files, d)
-    block, block_proved = block_method_record(stream)
+    block, block_proved = block_method_record(stream, d)
     plain, plain_confirmed, shard_sources = plain_search_record(files, d, valid_list)
     rec = {
         "space": check["space"],
@@ -599,9 +844,65 @@ def open_points(d: int, rec: dict) -> list[str]:
     return points
 
 
+def gap_methods(rec: dict) -> dict[str, dict | None]:
+    """The per-method parts of a ``gap_record``: method -> record with ``holds``, or None without a stage file."""
+    return {"block": {"holds": rec["holds"]} if rec["method"] else None, "mitm": rec["plain_search_cross_check"]}
+
+
+def difference_methods(rec: dict) -> dict[str, dict | None]:
+    """The per-method parts of a ``difference_record``."""
+    return {"block": rec["block_method"], "mitm": rec["plain_search"]}
+
+
+# The statements beside the counts: (stage, key under distances.<d>, distances, summary entry, its per-method parts).
+FURTHER_STATEMENTS = (
+    ("gap", "gap_exact_weight", GAP_DISTANCES, gap_record, gap_methods),
+    ("difference", "difference_min_weight", DIFFERENCE_DISTANCES, difference_record, difference_methods),
+)
+METHOD_NAMES = {"block": "block method", "mitm": "plain search"}
+
+
+def further_statement_open_points(stage: str, d: int, rec: dict, methods_of) -> list[str]:
+    """What keeps the statement of the ``gap`` or ``difference`` stage from being certified, with the stage to run."""
+    if rec["certified"]:
+        return []
+    what = f"`{stage} --distance {d}`"
+    points = []
+    if not rec.get("valid_lists_nested", True):
+        return [f"{what}: the valid list of d={d} is not inside the valid list of d={d - 2}"]
+    if not rec["valid_lists_certified"]:
+        points.append(f"{what}: the counts of d={d - 2} and d={d} are not both certified")
+    for method, run in methods_of(rec).items():
+        command = f"`{stage} --distance {d} --method {method}`"
+        if run is None:
+            points.append(f"{what}: no stage file of the {METHOD_NAMES[method]}: run {command}")
+        elif not run["holds"]:
+            points.append(f"{what}: the stage file of the {METHOD_NAMES[method]} does not hold (other sources, "
+                          f"another list, bound or method, or a schedule without the required verdict): "
+                          f"run {command} again")
+    if not points:
+        points.append(f"{what}: the two methods did not give the same verdict on every schedule")
+    return points
+
+
+def missing_stream_stages(files: ResultFiles) -> list[str]:
+    """The stream stages whose stage file or valid list is not there; without them there is nothing to summarize."""
+    return [f"no stream stage of d={d} in {files.display(files.root)}: run `stream --distance {d}`"
+            for d in DISTANCES if not (files.stream(d).exists() and files.valid_list(d).exists())]
+
+
 def stage_summarize(args) -> int:
+    """Write the summary.  Exit status 0 iff the counts are certified (the top-level ``certified``).
+
+    The two further statements (gap, difference) have their own ``certified``
+    flags in the summary and in the printed report.
+    """
     ensure_built()
     files = ResultFiles(args.results_dir)
+    missing = missing_stream_stages(files)
+    if missing:
+        print(json.dumps({"certified": False, "summary_written": False, "not_certified_because": missing}))
+        return 1
     version = subprocess.run([str(CERTCHECK_BIN), "--version"], capture_output=True, text=True).stdout.strip()
     selftest = subprocess.run([str(CERTCHECK_BIN), "--self-test"], capture_output=True, text=True)
     # Source files only: the run itself rewrites certify/results and twoflag/results.
@@ -609,10 +910,20 @@ def stage_summarize(args) -> int:
                  ":(exclude)certify/results", ":(exclude)twoflag/results")
     current = source_hashes()
     records = {d: distance_record(files, d, current) for d in DISTANCES}
-    for d in DISTANCES:
-        if d - 2 in records and files.gap(d, "block").exists():
-            records[d]["gap_exact_weight"] = gap_record(
-                files, d, current, records[d]["certified"] and records[d - 2]["certified"])
+    further = {}       # summary path of each further statement -> certified
+    further_open = []
+    for stage, key, distances, make_record, methods_of in FURTHER_STATEMENTS:
+        for d in distances:
+            # Both counts must be certified, which includes a checker that passes its self-test.
+            lists_certified = records[d]["certified"] and records[d - 2]["certified"] and selftest.returncode == 0
+            try:
+                rec = make_record(files, d, current, lists_certified)
+            except RuntimeError as error:      # the valid lists are not nested
+                rec = {"statement": str(error), "valid_lists_nested": False,
+                       "valid_lists_certified": bool(lists_certified), "certified": False}
+            records[d][key] = rec
+            further[f"distances.{d}.{key}"] = rec["certified"]
+            further_open += further_statement_open_points(stage, d, rec, methods_of)
     dists = {str(d): rec for d, rec in records.items()}
     summary = {
         "statement": ("For each d in {5, 7, 9}, the schedules (placement, pi) of the 954 x 8! two-flag space "
@@ -628,7 +939,9 @@ def stage_summarize(args) -> int:
                                                     "(exhaustive stage); both are required"},
             "witness_generator": {"source": "twoflag/cpp/twoflag.cpp", "mode": "--witness-stream",
                                   "source_sha256": sha256_file(GENERATOR_SRC), "trusted": False},
-            "compiler": compiler_version(), "compile_flags": "-std=c++20 -O3",
+            # This file, as it is when it writes the summary.  The stage files do not record it.
+            "driver": {"source": "certify/run_certification.py", "source_sha256": sha256_file(Path(__file__))},
+            "compiler": compiler_version(), "compile_flags": " ".join(COMPILE_FLAGS),
             "python": platform.python_version(),
         },
         "git": {"head": git("rev-parse", "HEAD"), "branch": git("rev-parse", "--abbrev-ref", "HEAD"),
@@ -637,11 +950,13 @@ def stage_summarize(args) -> int:
         "generated": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
     }
     write_json(files.summary(), summary)
-    report = {"certified": summary["certified"], "counts": summary["counts"]}
+    report = {"certified": summary["certified"], "counts": summary["counts"], "further_statements": further}
     if not summary["certified"]:
         report["not_certified_because"] = [point for d, rec in records.items() for point in open_points(d, rec)]
         if selftest.returncode != 0:
             report["not_certified_because"].append("certcheck --self-test failed")
+    if further_open:
+        report["further_statements_not_certified_because"] = further_open
     print(json.dumps(report))
     return 0 if summary["certified"] else 1
 
@@ -667,12 +982,14 @@ def main(argv=None) -> int:
     p.add_argument("--shard", type=int, default=0)
     p.add_argument("--nshards", type=int, default=1)
     p.set_defaults(fn=stage_exhaustive)
-    p = sub.add_parser("gap", parents=[common, worker])
-    # d = 9 only: at d = 7 the claim is false (269,760 of the 777,216 schedules
-    # valid at d = 5 but not at d = 7 have a bad set of 5 faults).
-    p.add_argument("--distance", type=int, choices=(9,), required=True)
-    p.add_argument("--method", choices=("block", "mitm"), default="block")
-    p.set_defaults(fn=stage_gap)
+    # gap: d = 9 only.  At d = 7 the claim "exactly d - 1" is false: some of the schedules valid at
+    # d = 5 but not at d = 7 have a bad set of 5 faults.  The difference stage counts them.
+    for name, fn, distances in (("gap", stage_gap, GAP_DISTANCES),
+                                ("difference", stage_difference, DIFFERENCE_DISTANCES)):
+        p = sub.add_parser(name, parents=[common, worker])
+        p.add_argument("--distance", type=int, choices=distances, required=True)
+        p.add_argument("--method", choices=METHODS, default="block")
+        p.set_defaults(fn=fn)
     sub.add_parser("summarize", parents=[common]).set_defaults(fn=stage_summarize)
 
     args = ap.parse_args(argv)

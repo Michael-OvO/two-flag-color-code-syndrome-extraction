@@ -49,7 +49,8 @@ import numpy as np
 
 from ..codes import ColorCode, get_code
 from ..schedule import N_DATA, N_PERMS, Schedule, all_placements
-from ..tables import base_kappa, block_keys, fixed_cost_table, fixed_generators, schedule_kappa
+from ..tables import (KAPPA_UNCAPPED, base_kappa, block_keys, fixed_cost_table, fixed_generators,
+                      schedule_kappa)
 
 RESULTS = Path(__file__).resolve().parents[1] / "results"
 N_PLACEMENTS = len(all_placements())
@@ -66,11 +67,11 @@ IDENTITY: tuple[int, ...] = tuple(range(N_DATA))
 #: Cyclic order of the local labels around the octagon (listed-support convention).
 OCTAGON_CYCLE: tuple[int, ...] = (0, 1, 3, 5, 7, 6, 4, 2)
 
-#: Cap handed to the core when the true toll is wanted.  No toll reaches it: a
-#: time pattern is the XOR of one ancilla fault per membership change along the
-#: 8 slots (at most 8 faults), which leaves at most 2 flags to pay for, so
-#: kappa <= 10.  :func:`base_tables` asserts it.
-KAPPA_UNCAPPED = 13
+# KAPPA_UNCAPPED (from twoflag.tables) is the cap handed to the core when the true
+# toll is wanted.  No toll reaches it: a time pattern is the XOR of one ancilla
+# fault per membership change along the 8 slots (at most 8 faults), which leaves
+# at most 2 flags to pay for, so kappa <= 10.  twoflag.tables.kappa_table asserts
+# it for every table computed with this cap, and base_tables() once more.
 
 
 # ------------------------------------------------------------- permutations

@@ -22,6 +22,7 @@ and the tests).
 from __future__ import annotations
 
 import os
+import shutil
 import signal
 import subprocess
 import tempfile
@@ -134,10 +135,22 @@ def explain_mechanisms(circuit: stim.Circuit, chosen: Iterable[Mechanism]) -> li
 # --------------------------------------------------------------------------- C++ exact search
 SOURCE = Path(__file__).resolve().parent / "dem_mindist.cpp"
 BINARY = SOURCE.parent / "build" / "dem_mindist"
+COMPILE_FLAGS = ("-std=c++20", "-O3")
+
+
+def compiler() -> str:
+    """The C++ compiler: ``$CXX`` if it is set, else clang++; g++ if that one is not found.
+
+    The same rule as ``twoflag.cppcore.compiler`` and ``certify.run_certification.compiler``;
+    the packages do not import one another, so each has its own copy."""
+    found = shutil.which(os.environ.get("CXX", "clang++")) or shutil.which("g++")
+    if found is None:
+        raise RuntimeError("no C++ compiler found (set CXX)")
+    return found
 
 
 def compile_solver(binary: Path, extra_flags: Sequence[str] = ()) -> None:
-    """Compile ``dem_mindist.cpp`` with ``$CXX`` (default clang++).
+    """Compile ``dem_mindist.cpp`` with :func:`compiler`.
 
     The compiler writes a temporary file that is then renamed onto ``binary``, so a
     concurrent caller never runs a half-written binary.
@@ -146,8 +159,7 @@ def compile_solver(binary: Path, extra_flags: Sequence[str] = ()) -> None:
     fd, tmp = tempfile.mkstemp(prefix=binary.name + ".", suffix=".tmp", dir=binary.parent)
     os.close(fd)
     try:
-        subprocess.run([os.environ.get("CXX", "clang++"), "-std=c++20", "-O3", *extra_flags,
-                        "-o", tmp, str(SOURCE)], check=True)
+        subprocess.run([compiler(), *COMPILE_FLAGS, *extra_flags, "-o", tmp, str(SOURCE)], check=True)
         os.replace(tmp, binary)
     finally:
         if os.path.exists(tmp):

@@ -31,7 +31,7 @@ def test_legacy_placement_semantics():
         validate_schedule(parse_schedule("d f1s f1e d d d d d d d"), 8)
 
 
-def test_placement_codes_sorted_canonical():
+def test_placement_strings_sorted_canonical():
     strings = placement_strings()
     assert len(strings) == 954 and list(strings) == sorted(strings)
     for string in strings:

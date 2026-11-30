@@ -114,8 +114,9 @@ Theorem~T2(a)), compared with the certified lists.  It does not say that
 multi-block bad sets are irrelevant: they lower $\wst$ of many invalid
 schedules.  Over $\cS$ the minimum of the single-block bounds for $D_7$ has
 the histogram $\{4:4{,}008{,}960,\ 5:23{,}105{,}344,\ 6:11{,}333{,}312,\
-7:17{,}664\}$, whereas the verified minimum-weight witnesses (upper bounds on $\wst$)
-(Section~\ref{sec:whochecks}) give
+7:17{,}664\}$, whereas the minimum-weight witnesses verified by the checker,
+which are certified upper bounds on $\wst$ (Section~\ref{sec:whochecks}),
+give
 $\{3:924{,}216,\ 4:9{,}490{,}528,\ 5:22{,}297{,}824,\ 6:5{,}735{,}048\}$; for
 instance $924{,}216$ schedules have a verified bad set of size $3$, below
 every single-block bound.  Multi-block bad sets never decide validity on
@@ -166,18 +167,97 @@ Fact~\ref{fact:singleblock}.
 \end{proof}
 \mcc{lifting}{single_block}
 
-\begin{fact}[the difference $D_7\setminus D_9$]\label{fact:nest97}
-Exactly $3{,}072$ $D_7$-valid schedules are not $D_9$-valid, and all of them
-have $\wst_{D_9}=8$.  The inclusion of Corollary~\ref{cor:nest97} and the
-number $3{,}072$ also follow from the certified lists of Theorem~T5
-(\mcfile{certificate_summary}).  The value $8$ is not certified (the
-certificate gives only $\wst_{D_9}\le8$ for these schedules); it rests on
-the computation of Theorem~T1 (\mcfile{counts_d9} re-verifies all $3{,}072$),
-on a brute force over the physical circuit for samples
-(\mcfile{reduction_d9}) and on the exact Stim search of
-\texttt{twoflag\_stim} for all of them (Section~\ref{sec:whochecks}).
+\begin{fact}[the difference $D_7\setminus D_9$; certified]\label{fact:nest97}
+Exactly $3{,}072$ $D_7$-valid schedules are not $D_9$-valid, and every one
+of them has $\wst_{D_9}=8$.
 \end{fact}
-\mcc{counts_d9}{reduction_d9}
+\noindent Both parts are certified by the checker under the rules of
+Section~\ref{sec:certificate} (claims C19 and C27 of the claims register
+\fpath{RESEARCH_LOG.md}); neither uses the minimum weights of the
+generator, Theorem~T1 or Stim.  The number $3{,}072$ and the inclusion of
+Corollary~\ref{cor:nest97} follow from the certified lists of Theorem~T5.
+\emph{Upper bound.}  Each of these
+schedules is not $D_9$-valid, so the certified $D_9$ stream contains for it
+an explicit bad set of fewer than $9$ faults, verified by XOR.
+\emph{Lower bound.}  In the stage \texttt{gap} of the driver the checker is
+run at $d=9$ with the bound $W=7$ (\texttt{-{}-max-weight 7}) on the list of
+these schedules, formed as the difference of the two certified valid lists.
+It answers \texttt{VALID}, that is, it finds no bad set of at most $7$
+faults, on \certref{distances.9.gap_exact_weight.lower_bound_confirmed} of
+the \certref{distances.9.gap_exact_weight.n} schedules by the block method
+(Proposition~\ref{prop:block}) and on
+\certref{distances.9.gap_exact_weight.plain_search_cross_check.lower_bound_confirmed}
+of them by the plain search (Lemma~\ref{lem:mitm}); the stage files are
+\fpath{certify/results/d9_gap_lower_bound.json} and
+\fpath{certify/results/d9_gap_lower_bound_mitm.json}.  The driver certifies
+the statement (status \certref{distances.9.gap_exact_weight.certified}) only
+if both valid lists are certified and both stage files are present and hold
+(Section~\ref{sec:certificate}); one method alone does not certify it.
+\mcfile{certificate_summary} re-checks the summary entry and reads both
+stage files, comparing their list with the difference of the valid lists
+that it forms itself.  Before certcheck~2.0
+the value $8$ rested on the computation of Theorem~T1 and on Stim-based
+searches; these remain as corroboration, not as premises:
+\mcfile{counts_d9} obtains $\wst=8$ for all $3{,}072$ from the recursion of
+Lemma~\ref{lem:perkey}, \mcfile{reduction_d9} from an exhaustive search over
+the detector error model of the physical circuit for two of them, and
+\texttt{twoflag\_stim} finds circuit distance $8$ for all of them in every
+experiment (Section~\ref{sec:whochecks}).
+\mccc{certificate_summary}{counts_d9}{reduction_d9}
+
+\begin{fact}[the difference $D_5\setminus D_7$; certified]\label{fact:nest75}
+Of the $777{,}216$ $D_5$-valid schedules that are not $D_7$-valid,
+$507{,}456$ have $\wst_{D_7}=6$ and $269{,}760$ have $\wst_{D_7}=5$.  In
+particular the analogue of Fact~\ref{fact:nest97} one step down
+(``$\wst=d-1$ on the whole difference'') is false.
+\end{fact}
+\noindent This is certified by the checker under the rules of
+Section~\ref{sec:certificate} (summary entry
+\nolinkurl{distances.7.difference_min_weight}, status
+\certref{distances.7.difference_min_weight.certified}; claim C30 of
+\fpath{RESEARCH_LOG.md}); it uses neither the minimum weights of the
+generator nor Theorem~T1 nor Stim.  The number
+$777{,}216=794{,}880-17{,}664$ follows from the certified lists of
+Theorem~T5.  \emph{Upper bound.}  Each of these schedules is not
+$D_7$-valid, so the certified $D_7$ stream contains for it an explicit bad
+set of fewer than $7$ faults, verified by XOR; hence $\wst_{D_7}\le6$.
+\emph{The two runs.}  In the stage \texttt{difference} of the driver the
+checker is run at $d=7$ on the list of these schedules, formed as the
+difference of the two certified valid lists, with two bounds.  With $W=4$
+(\texttt{-{}-max-weight 4}) it answers \texttt{VALID} on all
+\certref{distances.7.difference_min_weight.block_method.valid_at_max_weight_4}
+schedules, so none has a bad set of at most $4$ faults and $\wst_{D_7}\ge5$
+for all.  (That the schedules are $D_5$-valid does not give this bound:
+$D_5$-validity is a statement about the code $D_5$, not about $D_7$.)  With
+$W=5$ it answers \texttt{VALID} on
+\certref{distances.7.difference_min_weight.block_method.valid_at_max_weight_5}
+schedules, which therefore have $\wst_{D_7}=6$, and \texttt{BAD} on
+\certref{distances.7.difference_min_weight.block_method.bad_at_max_weight_5},
+each with an explicit bad set of exactly $5$ faults that the checker
+verified by XOR before printing it; these have $\wst_{D_7}=5$.  Both runs
+were made on every schedule of the list by the block method
+(Proposition~\ref{prop:block}) and by the plain search
+(Lemma~\ref{lem:mitm}); the stage files are
+\fpath{certify/results/d7_difference_min_weight_block.json} and
+\fpath{certify/results/d7_difference_min_weight_mitm.json}.  The two methods
+gave the same counts and the same verdict on every schedule at both bounds
+(summary flag
+\certref{distances.7.difference_min_weight.methods_agree_on_every_schedule};
+the driver compares the SHA-256 of the two verdict columns).  The driver
+certifies the statement only if both valid lists are certified, both stage
+files are present and hold, and the two methods agree in this sense
+(Section~\ref{sec:certificate}).  The stage files record the counts, the
+sizes of the printed bad sets, the hashes of the verdict columns and $20$
+example lines per run; the list of the $269{,}760$ schedules itself is not
+stored and is recomputed by the stage.  The stage \texttt{gap} accepts
+$d=9$ only, because its statement fails at $d=7$, and the stage
+\texttt{difference} accepts $d=7$ only.  \mcfile{certificate_summary}
+re-checks the summary entry and reads both stage files, comparing their
+list with the difference of the valid lists that it forms itself.  As
+corroboration, the sample of \mcfile{counts_crosscheck} ($3{,}000$ of these
+schedules: $1{,}079$ with $\wst=5$ and $1{,}921$ with $\wst=6$ by the
+recursion of Lemma~\ref{lem:perkey}) is consistent with it.
+\mcc{certificate_summary}{counts_crosscheck}
 
 The proof of Corollary~\ref{cor:nest} lifts bad sets directly and does not
 need Fact~\ref{fact:singleblock}; a direct lifting from $D_7$ to $D_9$ is

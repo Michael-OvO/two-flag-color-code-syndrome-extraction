@@ -8,13 +8,13 @@ Nothing here imports `twoflag` for a circuit or a distance computation. The chec
 - `placements.py`: the 954 placements, their 12-character strings and ids, the legacy-714 (gaps, twist) encoding, Lehmer rank/unrank.
 - `circuits.py`: codes, gadgets, circuit builder (`build_circuit`, `experiment_a`, `experiment_b`, `experiment_both`).
 - `distance.py`: the DEM of a circuit and three solvers for its minimum-weight logical error on the hypergraph DEM (`decompose_errors=False`):
-  - `exact_distance` / `exact_distances`: the C++ search `dem_mindist.cpp`, compiled on first use into `build/` with `$CXX` (default `clang++`). Every distance reported below comes from it.
+  - `exact_distance` / `exact_distances`: the C++ search `dem_mindist.cpp`, compiled on first use into `build/` (compiler: `$CXX` if set, else `clang++`; `g++` if that one is not found; the same rule as in `twoflag/` and `certify/`). Every distance reported below comes from it.
   - `milp_distance`: reference solver, a parity integer program solved by HiGHS through scipy.
   - `stim_search`: reference solver, Stim's `search_for_undetectable_logical_errors` with every truncation disabled (see "Reference solvers").
 - `dem_mindist.cpp`: the exact search; its header states the algorithm and proves it correct.
 - `schedule_sets.py`: the named schedule sets of the campaigns (`SETS`) and the distance predicted for each schedule.
-- `campaign.py`: whole-set confirmation runs (`EXPERIMENTS`; writes `results/`).
-- `solver_check.py`: comparison of the C++ search with `stim_search` (D5) and the MILP (D7).
+- `campaign.py`: whole-set confirmation runs (`EXPERIMENTS`; writes `results/` unless given `--results-dir`).
+- `solver_check.py`: comparison of the C++ search with `stim_search` (D5) and the MILP (D7); writes `results/solver_validation.json` unless given `--results-dir`.
 - `results/`: summaries and per-schedule tables (tracked; see `.gitignore`).
 - Tests: `tests/twoflag_stim/` (placements, circuits, column model, sectors, solver, brute-force comparison and input format of `dem_mindist`, pinned circuit text, drivers).
 
@@ -63,7 +63,7 @@ A *logical* is a set of DEM mechanisms whose combined symptom is empty and which
 Stim documents `search_for_undetectable_logical_errors` as a heuristic: its `dont_explore_*` arguments truncate the search, a truncated search can miss the shortest logical, and Stim gives no guarantee about what it finds. `stim_search` therefore calls it with both size limits above the number of detectors and with the degree-increase cut off, so that nothing is truncated; its agreement with `exact_distance` is evidence from an independent implementation, not a proof.
 
 ## Stim version
-The stored results were produced with Stim 1.16.0 (`distance.STIM_VERSION_OF_RESULTS`). The DEM of a circuit is computed by Stim, so results from another version need the same checks again. New campaign and solver-check summaries record `stim_version`, and the test that pins the text of 40 circuits is skipped under another version. The version is recorded, not enforced: `pyproject.toml` requires `stim` without a version, so install `stim==1.16.0` to reproduce the stored results exactly.
+The stored results were produced with Stim 1.16.0 (`distance.STIM_VERSION_OF_RESULTS`). The DEM of a circuit is computed by Stim, so results from another version need the same checks again. `pyproject.toml` pins `stim==1.16.0`, so an install from it gets that version. Campaign and solver-check summaries written by the current drivers record `stim_version` (the stored files predate that field), and the test that pins the text of 40 circuits is skipped under another version.
 
 ## Results (2026-11-29)
 Every run compares each schedule's exact circuit distance with the value the κ-table verifier predicts (`expected`). Full per-schedule tables are in `results/*.csv.gz`, summaries (histograms, mismatches with witnesses, timings) in `results/*.json`. **No mismatch anywhere.**
@@ -115,7 +115,9 @@ The leaf table has depth T = 2 on these circuits: a triple table (6M entries at 
 ## Running
 ```
 .venv/bin/python -m pytest tests/twoflag_stim -q
-.venv/bin/python -m twoflag_stim.campaign d7valid@9 --exps A,AX,B2 --threads 4   # sets: schedule_sets.py, experiments: campaign.py
-.venv/bin/python -m twoflag_stim.solver_check --threads 4
+.venv/bin/python -m twoflag_stim.campaign d7valid@9 --exps A,AX,B2 --threads 4 --results-dir /tmp/stim   # sets: schedule_sets.py, experiments: campaign.py
+.venv/bin/python -m twoflag_stim.solver_check --threads 4 --results-dir /tmp/stim
 ```
-Both drivers write into `results/`; give a campaign a `--tag` to keep a stored result file of the same set and experiments. `--threads` is the number of worker processes (default: all cores but one; `--procs` is accepted as an alias).
+Both drivers write into `--results-dir`, by default `twoflag_stim/results`, the tracked results. Without `--results-dir` a run overwrites the stored file of the same name: a campaign of the same set and experiments (unless it is given a `--tag`, which is appended to the file name), or `solver_validation.json`. `--threads` is the number of worker processes (default: `$TWOFLAG_THREADS`, else all cores but one; `--procs` is accepted as an alias).
+
+The defaults of `solver_check` (`--n5 300 --n5valid 100 --n7 30 --nboth 100 --seed 7`) are the parameters of the stored `results/solver_validation.json`; `tests/twoflag_stim/test_stim_drivers.py` checks the defaults against the sample sizes in that file, and a rerun with them on 2026-11-30 gave the same counts, histograms and per-schedule distances (only the timings and the order of the D7 records differed). The campaign behind a stored file is named by the file: `d7valid_at9__A+AX+B2.json` is `d7valid@9 --exps A,AX,B2`, and a third part such as `__dep` is the `--tag`.

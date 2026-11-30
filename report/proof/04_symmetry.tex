@@ -17,8 +17,11 @@ $(a,b)$ of the gaps of its two events.
 
 \begin{definition}[legacy space]\label{def:legacy}
 The \emph{legacy space} is the set of $714$ placements produced by the
-earlier C++ search (function \texttt{propagator\_double\_flag} of the legacy
-\texttt{flags.h}, now under \fpath{baseline/}), described here directly.
+earlier C++ search (function \nolinkurl{propagator_double_flag} of the
+legacy two-flag file \fpath{src/lib/flags.h}, which is kept at the git tag
+\texttt{archive/pre-cleanup}; the file \fpath{baseline/src/lib/flags.h} of
+the present tree is the original single-flag version and does not contain
+it), described here directly.
 Order gap pairs $(a,b)$, $a<b$, lexicographically.  (i) For each of the
 $\binom{36}{2}=630$ pairs $A<B$ of distinct gap pairs, flag~$\mathtt1$ gets
 the gap pair $A$ and flag~$\mathtt2$ the gap pair $B$, and inside every gap

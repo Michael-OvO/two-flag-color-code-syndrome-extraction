@@ -1,7 +1,11 @@
 """Build and run the C++ generator (``twoflag/cpp/twoflag.cpp``).
 
 The binary is compiled on first use into ``twoflag/cpp/build/``.  Compiler:
-``$CXX`` if set, else ``clang++``, else ``g++``.
+``$CXX`` if it is set, else ``clang++``; ``g++`` if that one is not found.  The checker
+(``certify.run_certification``) and the DEM search (``twoflag_stim.distance``)
+compile their programs by the same rule, with the same flags and the same
+atomic rename, each in its own few lines: the three packages do not import
+one another.
 
 Thread count: the ``threads`` argument if given, else ``$TWOFLAG_THREADS``,
 else the binary's own default (every core).  The results do not depend on it.

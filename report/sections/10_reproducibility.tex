@@ -1,10 +1,21 @@
 \section{Reproducibility}\label{m:repro}
 
 Everything in this report can be regenerated from the repository
-(branch \texttt{two-flag-proof}).  The Python environment is a project
-virtual environment created with \texttt{uv} (Python~3.11, Stim, NumPy,
-SciPy, pytest); the C++ parts need a C++20 compiler and are compiled on first
-use.
+(branch \texttt{two-flag-proof}), with four exceptions whose inputs or
+harnesses were not kept in the tree: the comparison with the baseline
+programs (Section~\ref{m:sec:baselines}; recorded in
+\fpath{docs/baseline_comparison.md}), the brute-force test of Stim's search
+in the audit (Section~\ref{m:sec:stim}; recorded in
+\fpath{docs/stim_search_audit.md}), the mutation test of the checker
+(Section~\ref{m:sec:trust}; recorded in \fpath{docs/block_method.md}), and
+the comparison of the exact DEM search with its earlier hash-only version
+on $2{,}280$ models (Section~\ref{m:sec:stim}; recorded in
+\fpath{twoflag_stim/README.md}).
+The Python environment is a project virtual environment created with
+\texttt{uv} (Python~3.11, NumPy, SciPy, Matplotlib, pytest, and Stim pinned
+to version~1.16.0, with which the stored Stim results were produced); the
+C++ parts need a C++20 compiler (\texttt{\$CXX} if it is set, else
+\texttt{clang++}; \texttt{g++} if that one is not found) and are compiled on first use.
 
 \subsection{Repository layout}
 
@@ -13,17 +24,17 @@ use.
 \toprule
 Directory & Content\\
 \midrule
-\fpath{twoflag/} & the verifier: codes, the 954 placements and the legacy map, columns, toll and fixed-part tables, Python verifier, brute-force checker, C++ sweep (\fpath{twoflag/cpp/twoflag.cpp}), results in \fpath{twoflag/results/}\\
-\fpath{twoflag/analysis/} & structure, symmetry and literature analyses and the figures\\
-\fpath{certify/} & the independent checker \fpath{certify/certcheck.cpp}, the driver \fpath{certify/run_certification.py}, the certified lists and the summary in \fpath{certify/results/}\\
-\fpath{twoflag_stim/} & physical Stim circuits, exact DEM distance search, campaigns and results\\
-\fpath{proof/} & one machine check per lemma (\fpath{proof/checks/}), \fpath{proof/run_all.py}, \fpath{proof/make_certvalues.py}\\
+\fpath{twoflag/} & the verifier: codes (\fpath{codes.py}), the 954 placements (\fpath{placements.py}), data orders (\fpath{permutations.py}), the legacy 714 encoding (\fpath{legacy714.py}), schedules and gadget events (\fpath{schedule.py}, which also re-exports the three previous modules), columns, toll and fixed-part tables, the Python verifier (\fpath{verify.py}), a brute-force checker, the C++ sweep and witness generator (\fpath{twoflag/cpp/twoflag.cpp}), results in \fpath{twoflag/results/}\\
+\fpath{twoflag/analysis/} & structure, symmetry, geometry and literature analyses and the figures\\
+\fpath{certify/} & the checker \fpath{certify/certcheck.cpp} (both methods, self-test), the driver \fpath{certify/run_certification.py}, the certified lists, the stage files and the summary in \fpath{certify/results/}, tests in \fpath{certify/tests/}\\
+\fpath{twoflag_stim/} & physical Stim circuits (\fpath{circuits.py}), the exact DEM distance search (\fpath{dem_mindist.cpp}) and the reference solvers (\fpath{distance.py}), the schedule sets (\fpath{schedule_sets.py}), campaigns and solver check, results\\
+\fpath{proof/} & one machine check per lemma (\fpath{proof/checks/}, helpers in \fpath{proof/checks/lib/}), the map from statements to scripts (\fpath{proof/INDEX.md}), \fpath{proof/run_all.py}, \fpath{proof/make_certvalues.py}, tests in \fpath{proof/tests/}\\
 \fpath{report/} & this report (\fpath{report/main.tex}), the proof (\fpath{report/proof/}), the literature review and the bibliography\\
 \fpath{figures/} & analysis figures and \fpath{figures/analysis_summary.json}; \fpath{figures/report/} holds the figures made for this report\\
-\fpath{tests/}, \fpath{certify/tests/} & pytest suites for \texttt{twoflag}, \texttt{twoflag\_stim}, the analysis and the checker\\
-\fpath{hpc/} & SLURM scripts for the $d=9$ certificate shards and the Stim campaigns\\
+\fpath{tests/} & pytest suites, one directory each for \texttt{twoflag}, \texttt{twoflag\_stim} and the analysis\\
+\fpath{hpc/} & SLURM scripts for the $d=9$ plain-search shards and the Stim campaigns\\
 \fpath{baseline/} & the original release of Pato, Tansuwannont and Brown\\
-\fpath{docs/earlier/} & the earlier boundary-toll report (April 2026)\\
+\fpath{docs/} & the architecture, a glossary, notes on the block method, the comparison with the baselines and the audit of the Stim pipeline; \fpath{docs/earlier/} holds the earlier boundary-toll report (April 2026)\\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -31,9 +42,15 @@ Directory & Content\\
 \subsection{Commands}
 
 All commands are run from the repository root with the virtual
-environment's Python.  Each module run with \texttt{-m} accepts
-\verb|--help|; \fpath{proof/make_certvalues.py} takes no arguments and
-always rewrites \fpath{report/proof/certvalues.tex}.
+environment's Python.  Every Python module and script below accepts
+\verb|--help|, except \fpath{proof/make_certvalues.py}, which takes no
+arguments and always rewrites \fpath{report/proof/certvalues.tex}; the
+options of the checker binary are listed in the header of its source.  The
+Python commands that run in parallel take \verb|--threads N| and, without
+it, use the environment variable \texttt{TWOFLAG\_THREADS} where it is set.
+The compiled programs (\texttt{certcheck}, \texttt{twoflag}) do not read
+that variable: run by hand, they use all cores unless \verb|--threads N| is
+given.
 
 \paragraph{Verifier.}
 {\small
@@ -42,47 +59,88 @@ python -m twoflag codes --distance 9      # code checks: CSS, k = 1, exact dista
 python -m twoflag count                   # 954 placements (714 legacy)
 python -m twoflag check --distance 9 --placement-id 34 --pi 06723145
 python -m twoflag sweep --distance 9 --out d9_valid.csv
-python -m twoflag.reproduce               # regenerate twoflag/results/
+python -m twoflag.reproduce --out-dir DIR # regenerate the sweep results into DIR
 \end{verbatim}
 }
 The \texttt{check} command above returns \texttt{"preserves": true} for the
 schedule of Figure~\ref{m:fig:timeline} (placement $\mathtt{12DDD1DDDD2D}$).
+Without \verb|--out-dir|, \texttt{twoflag.reproduce} rewrites the tracked
+files in \fpath{twoflag/results/}.
 
-\paragraph{Certificate.}
+\paragraph{Certificate.}  The stages are those of \fpath{certify/README.md};
+each is a separate command.
 {\small
 \begin{verbatim}
-python -m certify.run_certification build
-python -m certify.run_certification stream --distance 5      # then 7 and 9
+python -m certify.run_certification build        # compile; certcheck --self-test
+python -m certify.run_certification stream --distance 5       # also 7 and 9:
+                                  # bad sets, coverage, valid claims by the block method
+python -m certify.run_certification exhaustive --distance 5   # also 7:
+                                  # valid claims by the plain search
 python -m certify.run_certification exhaustive --distance 9 --shard 0 --nshards 3
                                                               # shards 0, 1, 2
-python -m certify.run_certification minimum --distance 5     # and 7 (supplementary)
+python -m certify.run_certification gap --distance 9          # weight exactly 8
+                                                              # on V_7 minus V_9
+python -m certify.run_certification gap --distance 9 --method mitm   # the same by
+                                                  # the plain search (required)
+python -m certify.run_certification difference --distance 7   # weights 5 and 6
+                                                              # on V_5 minus V_7
+python -m certify.run_certification difference --distance 7 --method mitm
+                                                  # the same by the plain search
+python -m certify.run_certification minimum --distance 5      # and 7 (supplementary)
 python -m certify.run_certification summarize
 python proof/make_certvalues.py           # summary -> report/proof/certvalues.tex
 \end{verbatim}
 }
+Every stage except \texttt{build} takes \verb|--results-dir DIR| (default
+\fpath{certify/results}), so that a run can be tried without touching the
+recorded certificate.  \texttt{summarize} needs the stream stage files of
+all three distances.  It then certifies the counts only if all their stages
+ran on the present sources and with both methods, and otherwise names the
+missing stage; it reports the \texttt{gap} and \texttt{difference}
+statements separately, each certified only if the stage files of both
+methods are present and hold.
 
-\paragraph{Stim cross-check.}
+The checker can also be run by hand on any list of schedules (lines
+\texttt{<placement> <pi>}).  Run by hand it uses all cores unless
+\verb|--threads| is given:
+{\small
+\begin{verbatim}
+certify/build/certcheck --self-test
+certify/build/certcheck --distance 9 --check-list LIST --threads 4         # block
+certify/build/certcheck --distance 9 --check-list LIST --threads 4 --method mitm
+certify/build/certcheck --distance 7 --check-list LIST --threads 4 --max-weight 5
+                                        # is there a bad set of at most 5 faults?
+\end{verbatim}
+}
+
+\paragraph{Stim corroboration.}
 {\small
 \begin{verbatim}
 python -m twoflag_stim.campaign d7valid@9 --exps A,AX,B2 --limit 200 --tag sample
-python -m twoflag_stim.solver_check
+python -m twoflag_stim.solver_check --n7 30
 \end{verbatim}
 }
-Without \verb|--tag|, a campaign overwrites the stored full result of the
-same set and experiments; \texttt{solver\_check} runs for up to 25 minutes by
-default and rewrites the tracked solver-validation file.
+Both drivers write into \fpath{twoflag_stim/results/} unless
+\verb|--results-dir DIR| is given.  There, without \verb|--tag|, a campaign
+overwrites the stored full result of the same set and experiments, and
+\texttt{solver\_check} rewrites the tracked solver-validation file.  The
+stored \fpath{twoflag_stim/results/solver_validation.json} has $30$ $D_7$
+schedules, the default of \verb|--n7|, written out above.
 
-\paragraph{Proof checks, analysis, figures, report.}
+\paragraph{Proof checks, analysis, figures, tests, report.}
 {\small
 \begin{verbatim}
 python proof/run_all.py                   # -> proof/results/checks_summary.json
+python proof/run_all.py --out FILE name   # some scripts, summary written elsewhere
 python -m twoflag.analysis.make_figures   # -> figures/*.pdf, analysis_summary.json
 python report/figures_src/make_report_figures.py   # -> figures/report/
-pytest -q -m "not slow"                   # drop -m to include the 3 slow tests
+pytest -q -m "not slow"                   # 457 tests; drop -m to add the 22 slow ones
 (cd report && latexmk -pdf main.tex)       # this report
 (cd report/proof && latexmk -pdf proof.tex) # the proof alone
 \end{verbatim}
 }
+The two figure scripts take \verb|--out DIR|; without it they rewrite the
+tracked figures.
 
 \subsection{Hashes}
 
@@ -105,27 +163,48 @@ generator \fpath{twoflag/cpp/twoflag.cpp} & \certref{tools.witness_generator.sou
 summary \fpath{certificate_summary.json} & \certref{_meta.summary_sha256}\\
 \end{tabular}
 \end{center}
-The summary was generated \certref{generated} with \certref{tools.compiler},
-flags \certref{tools.compile_flags}, Python \certref{tools.python}, on
-\certref{machine.platform} with \certref{machine.cpus} CPUs.  All values in
-this subsection are printed from the summary through
-\fpath{report/proof/certvalues.tex}.
+The valid lists, and the witness streams, have the same hashes as in the
+certification with certcheck~1.0; the two source hashes changed with the
+rewrite of the checker and the refactoring of the generator.  The summary
+was generated \certref{generated} with \certref{tools.certcheck.version},
+\certref{tools.compiler}, flags \certref{tools.compile_flags}, Python
+\certref{tools.python}, on \certref{machine.platform} with
+\certref{machine.cpus} CPUs.  All values in this subsection are printed from
+the summary through \fpath{report/proof/certvalues.tex}.
 
 \subsection{Runtimes}
 
-On the machine above, the certification pipeline takes
-\certref{distances.5.timings_s.pipeline_wall}\,s,
+On the machine above, which was shared with other jobs, the witness streams
+at $d=5,7,9$ take \certref{distances.5.timings_s.pipeline_wall}\,s,
 \certref{distances.7.timings_s.pipeline_wall}\,s and
-\certref{distances.9.timings_s.pipeline_wall}\,s (wall) for the witness
-streams at $d=5,7,9$, including the inline exhaustive re-proofs at $d=5,7$;
-the $d=9$ re-proofs of the valid claims take
-\certref{distances.9.exhaustive.shard_wall_times_s}\,s in
+\certref{distances.9.timings_s.pipeline_wall}\,s (wall), including the
+proofs of the valid claims by the block method
+(\certref{distances.5.block_method.proof_time_s}\,s,
+\certref{distances.7.block_method.proof_time_s}\,s and
+\certref{distances.9.block_method.proof_time_s}\,s).  The plain search on
+the valid lists takes
+\certref{distances.5.timings_s.exhaustive_total_wall}\,s and
+\certref{distances.7.timings_s.exhaustive_total_wall}\,s at $d=5,7$, and at
+$d=9$ \certref{distances.9.exhaustive.shard_wall_times_s}\,s in
 \certref{distances.9.exhaustive.nshards} shards on
 \certref{distances.9.exhaustive.threads} threads
-(\certref{distances.9.timings_s.exhaustive_total_wall}\,s in total).  The
-\texttt{twoflag} sweep takes $4.0$, $3.9$ and $5.3$\,s at $d=5,7,9$
-(\fpath{twoflag/results/}).  The machine checks of Part~II took $139.7$\,s
-(\fpath{proof/results/checks_summary.json}).  The Stim confirmation of all
-$17{,}664$ $D_7$-valid schedules at $d=9$ took $513$\,s for Exp~A, AX and B2
-together and $849$\,s for Exp~B3 (wall clock;
-\fpath{twoflag_stim/results/}).
+(\certref{distances.9.timings_s.exhaustive_total_wall}\,s in total); it is
+the long part of the certification.  The \texttt{gap} stage takes
+\certref{distances.9.gap_exact_weight.wall_time_s}\,s with the block method
+and \certref{distances.9.gap_exact_weight.plain_search_cross_check.wall_time_s}\,s
+with the plain search; the \texttt{difference} stage, run later on
+\certref{distances.7.difference_min_weight.block_method.threads} threads,
+takes \certref{distances.7.difference_min_weight.block_method.wall_time_s}\,s
+and \certref{distances.7.difference_min_weight.plain_search.wall_time_s}\,s;
+and the supplementary minimum-witness runs
+\certref{distances.5.supplementary_minimum_witnesses.wall_time_s}\,s and
+\certref{distances.7.supplementary_minimum_witnesses.wall_time_s}\,s at
+$d=5,7$.  Section~\ref{m:sec:cost} compares these figures with the earlier
+ones.  The \texttt{twoflag} sweep takes $4.0$, $3.9$ and $5.3$\,s at
+$d=5,7,9$ (\fpath{twoflag/results/}).  The machine checks of Part~II took
+$23.8$\,s on $6$ threads, at a load average of about $20$
+(\fpath{proof/results/checks_summary.json}).  The Stim
+confirmation of all $17{,}664$ $D_7$-valid schedules at $d=9$ took $513$\,s
+for Exp~A, AX and B2 together and $849$\,s for Exp~B3 (wall clock;
+\fpath{twoflag_stim/results/}).  The pytest suites have $479$ tests; all of them, the $22$
+marked slow included, passed in $321$\,s on six threads in our last run.

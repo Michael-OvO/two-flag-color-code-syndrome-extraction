@@ -1,12 +1,12 @@
 {
- "generated_utc": "2026-11-30T07:44:22+00:00",
+ "generated_utc": "2026-11-30T09:45:08+00:00",
  "python": "3.11.15",
  "platform": "macOS-27.0.1-arm64-arm-64bit",
  "n_scripts": 36,
  "n_pass": 36,
- "n_subchecks": 314,
+ "n_subchecks": 319,
  "all_pass": true,
- "wall_s": 13.22,
+ "wall_s": 23.78,
  "checks": {
   "boundary_kernel": {
    "name": "boundary_kernel",
@@ -46,9 +46,9 @@
      "2": 489
     }
    },
-   "elapsed_s": 0.19,
+   "elapsed_s": 0.28,
    "returncode": 0,
-   "wall_s": 0.26
+   "wall_s": 0.39
   },
   "cb_contrast": {
    "name": "cb_contrast",
@@ -83,14 +83,14 @@
      "flag+hook": 2
     }
    },
-   "elapsed_s": 0.01,
+   "elapsed_s": 0.02,
    "returncode": 0,
-   "wall_s": 0.07
+   "wall_s": 0.13
   },
   "certificate_summary": {
    "name": "certificate_summary",
    "pass": true,
-   "n_checks": 25,
+   "n_checks": 30,
    "checks": [
     {
      "label": "D5: coverage, verified witnesses, valid claims proved by both methods, count 794,880",
@@ -188,6 +188,31 @@
      "detail": ""
     },
     {
+     "label": "gap statement in the summary: 3,072 schedules, no bad set of <= 7 faults on each by the block method and by the plain search, flagged certified",
+     "pass": true,
+     "detail": "n 3072, block method 3072, plain search 3072, certified True"
+    },
+    {
+     "label": "gap stage files: block method and plain search, d = 9, bound 7, sources on disk, list == D7-valid minus D9-valid recomputed here, 3,072 of 3,072 VALID",
+     "pass": true,
+     "detail": "holds: {'block': True, 'mitm': True}; files: certify/results/d9_gap_lower_bound.json, certify/results/d9_gap_lower_bound_mitm.json"
+    },
+    {
+     "label": "difference statement in the summary: 777,216 schedules, minimum weight 5 on 269,760 and 6 on 507,456, by the block method and by the plain search, flagged certified",
+     "pass": true,
+     "detail": "n 777216, histogram {'5': 269760, '6': 507456}, block method {'5': 269760, '6': 507456}, plain search {'5': 269760, '6': 507456}, certified True"
+    },
+    {
+     "label": "difference stage files: block method and plain search, d = 7, sources on disk, list == D5-valid minus D7-valid recomputed here; bound 4: 777,216 VALID; bound 5: 507,456 VALID, 269,760 BAD, each with a bad set of exactly 5 faults",
+     "pass": true,
+     "detail": "holds: {'block': True, 'mitm': True}; files: ['certify/results/d7_difference_min_weight_block.json', 'certify/results/d7_difference_min_weight_mitm.json']"
+    },
+    {
+     "label": "difference stage files: the two methods gave the same verdict on every schedule at both bounds (equal verdict hashes)",
+     "pass": true,
+     "detail": "{'block': ['be9556db40b6...', 'c426e17d9418...'], 'mitm': ['be9556db40b6...', 'c426e17d9418...']}"
+    },
+    {
      "label": "D5: minimum-witness histogram covers the invalid schedules, all of size < 5",
      "pass": true,
      "detail": "{2: 1670400, 3: 13962240, 4: 22037760}"
@@ -200,7 +225,7 @@
     {
      "label": "every \\certref path cited in report/proof/*.tex has a generated value",
      "pass": true,
-     "detail": "43 cited; undefined: []"
+     "detail": "105 cited; undefined: []"
     },
     {
      "label": "report/proof/certvalues.tex is up to date (== proof/make_certvalues.py output)",
@@ -219,12 +244,13 @@
     }
    ],
    "info": {
-    "summary generated": "2026-11-30T02:44:04-0500",
+    "summary generated": "2026-11-30T04:22:47-0500",
     "certcheck.cpp SHA-256 (disk)": "90119e8de0d735623459c4b726718888af41f4020d615bcfdb3f5b2fa480e220",
     "twoflag.cpp SHA-256 (disk)": "850bc13271897bc21864e6675918b29206212d0874da45629f2789986b01d877",
+    "summary written by the driver on disk (SHA-256 of certify/run_certification.py)": true,
     "recorded git head / uncommitted certify or twoflag source changes": [
-     "e7fa636daeedfe3e0a6f6fc93366f6c96ac3efcc",
-     false
+     "b1bce150325b6143cf1127d7d73aa651ccb0848e",
+     true
     ],
     "D9 witness histogram minus the D7 histogram shifted by 2": {
      "6": 0,
@@ -234,9 +260,9 @@
     "D5: supplementary minimum witnesses verified by the current checker source": true,
     "D7: supplementary minimum witnesses verified by the current checker source": true
    },
-   "elapsed_s": 1.46,
+   "elapsed_s": 4.48,
    "returncode": 0,
-   "wall_s": 1.74
+   "wall_s": 5.02
   },
   "certificates": {
    "name": "certificates",
@@ -270,9 +296,9 @@
     }
    ],
    "info": {},
-   "elapsed_s": 3.47,
+   "elapsed_s": 6.05,
    "returncode": 0,
-   "wall_s": 3.54
+   "wall_s": 6.21
   },
   "coarse_flags": {
    "name": "coarse_flags",
@@ -304,9 +330,9 @@
      "14520367"
     ]
    },
-   "elapsed_s": 1.29,
+   "elapsed_s": 2.24,
    "returncode": 0,
-   "wall_s": 1.36
+   "wall_s": 2.38
   },
   "code_properties": {
    "name": "code_properties",
@@ -508,9 +534,9 @@
      14
     ]
    },
-   "elapsed_s": 0.03,
+   "elapsed_s": 0.06,
    "returncode": 0,
-   "wall_s": 0.09
+   "wall_s": 0.19
   },
   "counts_crosscheck": {
    "name": "counts_crosscheck",
@@ -581,9 +607,9 @@
      "5": 794880
     }
    },
-   "elapsed_s": 3.48,
+   "elapsed_s": 6.25,
    "returncode": 0,
-   "wall_s": 3.55
+   "wall_s": 6.41
   },
   "counts_d9": {
    "name": "counts_d9",
@@ -602,9 +628,9 @@
     }
    ],
    "info": {},
-   "elapsed_s": 2.82,
+   "elapsed_s": 5.27,
    "returncode": 0,
-   "wall_s": 2.9
+   "wall_s": 5.4
   },
   "d3_base": {
    "name": "d3_base",
@@ -660,7 +686,7 @@
    "info": {},
    "elapsed_s": 0.01,
    "returncode": 0,
-   "wall_s": 0.08
+   "wall_s": 0.1
   },
   "d5_local": {
    "name": "d5_local",
@@ -708,9 +734,9 @@
      23
     ]
    },
-   "elapsed_s": 2.86,
+   "elapsed_s": 5.1,
    "returncode": 0,
-   "wall_s": 2.95
+   "wall_s": 5.22
   },
   "dominance": {
    "name": "dominance",
@@ -744,9 +770,9 @@
     }
    ],
    "info": {},
-   "elapsed_s": 2.21,
+   "elapsed_s": 3.78,
    "returncode": 0,
-   "wall_s": 2.3
+   "wall_s": 3.89
   },
   "duality": {
    "name": "duality",
@@ -785,9 +811,9 @@
     }
    ],
    "info": {},
-   "elapsed_s": 0.85,
+   "elapsed_s": 1.47,
    "returncode": 0,
-   "wall_s": 0.94
+   "wall_s": 1.57
   },
   "extended_columns": {
    "name": "extended_columns",
@@ -821,9 +847,9 @@
     }
    ],
    "info": {},
-   "elapsed_s": 0.51,
+   "elapsed_s": 0.9,
    "returncode": 0,
-   "wall_s": 0.58
+   "wall_s": 1.01
   },
   "fault_mapping": {
    "name": "fault_mapping",
@@ -982,9 +1008,9 @@
     }
    ],
    "info": {},
-   "elapsed_s": 0.22,
+   "elapsed_s": 0.34,
    "returncode": 0,
-   "wall_s": 0.29
+   "wall_s": 0.42
   },
   "flag_swap": {
    "name": "flag_swap",
@@ -1023,9 +1049,9 @@
     }
    ],
    "info": {},
-   "elapsed_s": 0.36,
+   "elapsed_s": 0.63,
    "returncode": 0,
-   "wall_s": 0.43
+   "wall_s": 0.72
   },
   "gadget_noiseless": {
    "name": "gadget_noiseless",
@@ -1054,9 +1080,9 @@
     }
    ],
    "info": {},
-   "elapsed_s": 0.12,
+   "elapsed_s": 0.17,
    "returncode": 0,
-   "wall_s": 0.21
+   "wall_s": 0.26
   },
   "lemma_a": {
    "name": "lemma_a",
@@ -1096,9 +1122,9 @@
      "2": 18
     }
    },
-   "elapsed_s": 0.17,
+   "elapsed_s": 0.26,
    "returncode": 0,
-   "wall_s": 0.23
+   "wall_s": 0.35
   },
   "lemma_b": {
    "name": "lemma_b",
@@ -1127,9 +1153,9 @@
     }
    ],
    "info": {},
-   "elapsed_s": 0.31,
+   "elapsed_s": 0.59,
    "returncode": 0,
-   "wall_s": 0.37
+   "wall_s": 0.68
   },
   "lifting": {
    "name": "lifting",
@@ -1190,9 +1216,9 @@
      "2+4+6": 75776
     }
    },
-   "elapsed_s": 2.12,
+   "elapsed_s": 3.93,
    "returncode": 0,
-   "wall_s": 2.21
+   "wall_s": 4.05
   },
   "logical_parity": {
    "name": "logical_parity",
@@ -1281,9 +1307,9 @@
     }
    ],
    "info": {},
-   "elapsed_s": 0.04,
+   "elapsed_s": 0.06,
    "returncode": 0,
-   "wall_s": 0.1
+   "wall_s": 0.15
   },
   "minplus_dp": {
    "name": "minplus_dp",
@@ -1307,9 +1333,9 @@
     }
    ],
    "info": {},
-   "elapsed_s": 2.99,
+   "elapsed_s": 5.99,
    "returncode": 0,
-   "wall_s": 3.09
+   "wall_s": 6.19
   },
   "multiround": {
    "name": "multiround",
@@ -1345,9 +1371,9 @@
      "5": 6
     }
    },
-   "elapsed_s": 2.22,
+   "elapsed_s": 3.91,
    "returncode": 0,
-   "wall_s": 2.29
+   "wall_s": 4.02
   },
   "multiround_stim": {
    "name": "multiround_stim",
@@ -1379,9 +1405,9 @@
     },
     "equality d_circ = w* for whole-gadget orders and valid CNOT-level interleavings": "80 of 80"
    },
-   "elapsed_s": 0.62,
+   "elapsed_s": 1.12,
    "returncode": 0,
-   "wall_s": 0.69
+   "wall_s": 1.22
   },
   "orbit_expansion": {
    "name": "orbit_expansion",
@@ -1435,9 +1461,9 @@
     }
    ],
    "info": {},
-   "elapsed_s": 7.58,
+   "elapsed_s": 13.48,
    "returncode": 0,
-   "wall_s": 7.66
+   "wall_s": 13.61
   },
   "placement_census": {
    "name": "placement_census",
@@ -1511,9 +1537,9 @@
     }
    ],
    "info": {},
-   "elapsed_s": 0.02,
+   "elapsed_s": 0.03,
    "returncode": 0,
-   "wall_s": 0.1
+   "wall_s": 0.11
   },
   "reduction": {
    "name": "reduction",
@@ -1557,9 +1583,9 @@
     }
    ],
    "info": {},
-   "elapsed_s": 1.74,
+   "elapsed_s": 2.93,
    "returncode": 0,
-   "wall_s": 1.82
+   "wall_s": 3.04
   },
   "reduction_d9": {
    "name": "reduction_d9",
@@ -1593,9 +1619,9 @@
     }
    ],
    "info": {},
-   "elapsed_s": 7.77,
+   "elapsed_s": 13.79,
    "returncode": 0,
-   "wall_s": 7.87
+   "wall_s": 13.93
   },
   "relabeling": {
    "name": "relabeling",
@@ -1624,9 +1650,9 @@
     }
    ],
    "info": {},
-   "elapsed_s": 0.18,
+   "elapsed_s": 0.28,
    "returncode": 0,
-   "wall_s": 0.24
+   "wall_s": 0.37
   },
   "reversal": {
    "name": "reversal",
@@ -1732,9 +1758,9 @@
    "info": {
     "placements with kappa_{omega,P^R} != kappa_{id,P} pointwise": 915
    },
-   "elapsed_s": 2.99,
+   "elapsed_s": 5.47,
    "returncode": 0,
-   "wall_s": 3.06
+   "wall_s": 5.59
   },
   "sector_reduction": {
    "name": "sector_reduction",
@@ -1870,9 +1896,9 @@
    "info": {
     "d5_cases": 24
    },
-   "elapsed_s": 0.8,
+   "elapsed_s": 1.5,
    "returncode": 0,
-   "wall_s": 0.88
+   "wall_s": 1.63
   },
   "single_block": {
    "name": "single_block",
@@ -1926,9 +1952,9 @@
      "6": 5735048
     }
    },
-   "elapsed_s": 7.19,
+   "elapsed_s": 12.98,
    "returncode": 0,
-   "wall_s": 7.26
+   "wall_s": 13.1
   },
   "single_flag_nogo": {
    "name": "single_flag_nogo",
@@ -1958,9 +1984,9 @@
      "4": 763200
     }
    },
-   "elapsed_s": 4.33,
+   "elapsed_s": 7.06,
    "returncode": 0,
-   "wall_s": 4.43
+   "wall_s": 7.2
   },
   "stim_columns": {
    "name": "stim_columns",
@@ -1996,9 +2022,9 @@
      "7": 3
     }
    },
-   "elapsed_s": 0.61,
+   "elapsed_s": 1.04,
    "returncode": 0,
-   "wall_s": 0.7
+   "wall_s": 1.15
   },
   "subadditivity": {
    "name": "subadditivity",
@@ -2042,9 +2068,9 @@
     }
    ],
    "info": {},
-   "elapsed_s": 1.15,
+   "elapsed_s": 1.78,
    "returncode": 0,
-   "wall_s": 1.24
+   "wall_s": 1.91
   },
   "tl_equivalence": {
    "name": "tl_equivalence",
@@ -2063,9 +2089,9 @@
     }
    ],
    "info": {},
-   "elapsed_s": 2.96,
+   "elapsed_s": 5.14,
    "returncode": 0,
-   "wall_s": 3.03
+   "wall_s": 5.23
   },
   "w4_neutral": {
    "name": "w4_neutral",
@@ -2148,9 +2174,9 @@
      "1111": 1
     }
    },
-   "elapsed_s": 1.39,
+   "elapsed_s": 2.44,
    "returncode": 0,
-   "wall_s": 1.47
+   "wall_s": 2.55
   }
  }
 }

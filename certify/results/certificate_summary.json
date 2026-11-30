@@ -138,6 +138,71 @@
      "6": 5735048
     },
     "wall_time_s": 29.412
+   },
+   "difference_min_weight": {
+    "statement": "every schedule valid at d=5 but not at d=7 has minimum bad-set weight 5 or 6; min_weight_histogram gives the number of schedules of each",
+    "n": 777216,
+    "list_sha256": "e7b09777f31a572002cc8910e516aa6cc93a7ccc6b27dd8568b138fb111c7a9a",
+    "max_weights": [
+     4,
+     5
+    ],
+    "min_weight_histogram": {
+     "5": 269760,
+     "6": 507456
+    },
+    "block_method": {
+     "ran_on_current_sources": true,
+     "list_matches_valid_lists": true,
+     "valid_at_max_weight_4": 777216,
+     "bad_at_max_weight_4": 0,
+     "valid_at_max_weight_5": 507456,
+     "bad_at_max_weight_5": 269760,
+     "holds": true,
+     "min_weight_histogram": {
+      "5": 269760,
+      "6": 507456
+     },
+     "verdicts_sha256": {
+      "max_weight_4": "be9556db40b6ab4590cc2580e6c34276e1e9821fb3faa32d051a7dfbe186b0af",
+      "max_weight_5": "c426e17d9418f8f6fac3e3d348a58c4340cd0477dc1c20f1388cf22bed43fe1f"
+     },
+     "wall_times_s": {
+      "max_weight_4": 7.921,
+      "max_weight_5": 8.715
+     },
+     "wall_time_s": 16.636,
+     "threads": 6,
+     "stage_file": "certify/results/d7_difference_min_weight_block.json"
+    },
+    "plain_search": {
+     "ran_on_current_sources": true,
+     "list_matches_valid_lists": true,
+     "valid_at_max_weight_4": 777216,
+     "bad_at_max_weight_4": 0,
+     "valid_at_max_weight_5": 507456,
+     "bad_at_max_weight_5": 269760,
+     "holds": true,
+     "min_weight_histogram": {
+      "5": 269760,
+      "6": 507456
+     },
+     "verdicts_sha256": {
+      "max_weight_4": "be9556db40b6ab4590cc2580e6c34276e1e9821fb3faa32d051a7dfbe186b0af",
+      "max_weight_5": "c426e17d9418f8f6fac3e3d348a58c4340cd0477dc1c20f1388cf22bed43fe1f"
+     },
+     "wall_times_s": {
+      "max_weight_4": 6.824,
+      "max_weight_5": 113.571
+     },
+     "wall_time_s": 120.395,
+     "threads": 6,
+     "stage_file": "certify/results/d7_difference_min_weight_mitm.json"
+    },
+    "methods_agree_on_every_schedule": true,
+    "valid_lists_certified": true,
+    "methods_required": "block method and plain search; both are required",
+    "certified": true
    }
   },
   "9": {
@@ -199,17 +264,27 @@
    "gap_exact_weight": {
     "statement": "every schedule valid at d=7 but not at d=9 has minimum bad-set weight exactly 8",
     "n": 3072,
+    "gap_sha256": "62dc239128c795c9349ceac1ae8eee6c4dba207cb3a2bcee00c35020f72acefb",
+    "max_weight": 7,
     "lower_bound_confirmed": 3072,
+    "holds": true,
     "ran_on_current_sources": true,
     "gap_list_matches_valid_lists": true,
     "method": "block",
     "wall_time_s": 0.106,
+    "threads": 10,
+    "stage_file": "certify/results/d9_gap_lower_bound.json",
     "plain_search_cross_check": {
      "lower_bound_confirmed": 3072,
      "holds": true,
      "ran_on_current_sources": true,
-     "wall_time_s": 92.263
+     "gap_list_matches_valid_lists": true,
+     "wall_time_s": 92.263,
+     "threads": 10,
+     "stage_file": "certify/results/d9_gap_lower_bound_mitm.json"
     },
+    "valid_lists_certified": true,
+    "methods_required": "block method and plain search; both are required",
     "certified": true
    }
   }
@@ -228,19 +303,23 @@
    "source_sha256": "850bc13271897bc21864e6675918b29206212d0874da45629f2789986b01d877",
    "trusted": false
   },
+  "driver": {
+   "source": "certify/run_certification.py",
+   "source_sha256": "ad10780fcb572e7809cca06d3411cc3aca5be8eb536a19a036bbd33ba805e6df"
+  },
   "compiler": "Apple clang version 21.0.0 (clang-2100.3.34.2)",
   "compile_flags": "-std=c++20 -O3",
   "python": "3.11.15"
  },
  "git": {
-  "head": "e7fa636daeedfe3e0a6f6fc93366f6c96ac3efcc",
+  "head": "b1bce150325b6143cf1127d7d73aa651ccb0848e",
   "branch": "two-flag-proof",
-  "uncommitted_source_changes": false
+  "uncommitted_source_changes": true
  },
  "machine": {
   "platform": "macOS-27.0.1-arm64-arm-64bit",
   "machine": "arm64",
   "cpus": 18
  },
- "generated": "2026-11-30T02:44:04-0500"
+ "generated": "2026-11-30T04:22:47-0500"
 }

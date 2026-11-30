@@ -25,7 +25,7 @@ For $D_5$, with one block, they are the whole criterion
 on $\cS$: the schedules satisfying them are exactly the $17{,}664$
 $D_7$-valid and the $14{,}592$ $D_9$-valid schedules
 (Fact~\ref{fact:singleblock}).  This is claim C21, \emph{verified
-(computer-assisted, two implementations)}: an exhaustive computation over
+(exhaustive computation, two implementations)}: an exhaustive computation over
 all $954\cdot8!$ schedules (one evaluation per distinct base table,
 vectorised over $S_8$ with Theorem~T2), compared with the certified lists.
 We do not have a structural proof.
@@ -169,7 +169,10 @@ $\{0,1\}\,|\,\{2,4\}\,|\,\{3,5\}\,|\,\{6\}\,|\,\{7\}$ for $d=7$ and
 $\{0,1\}\,|\,\{2,3,4,5\}\,|\,\{6,7\}$ for $d=9$; the orbits of the valid
 sets under $\langle L_d,\text{reversal}\rangle$ are $552$ orbits of size
 $1440$, $1{,}104$ of size $16$, and $224$ of size $64$ plus $8$ of size $32$
-(claim C23, \emph{verified}, recomputed by an auditor).  The following
+(claim C23, \emph{supported}: one implementation in the repository,
+\fpath{twoflag/analysis/symmetry.py}, run on the certified lists; an
+auditor's recomputation in Iteration~4 has no script in the tree).  The
+following
 observations are analysis outputs without a register entry of their own
 (\fpath{figures/analysis_summary.json}; analysis, unregistered).  $L_5$ is
 the symmetry group of the boundary profile, $S_5\times S_3$ on its two label

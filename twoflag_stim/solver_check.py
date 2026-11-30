@@ -8,8 +8,14 @@
 * D7: ``exact_distance`` against the HiGHS parity MILP (``milp_distance``) on D7-valid
   and random schedules, for experiments A and AX.
 
-Usage: python -m twoflag_stim.solver_check [--n5 300] [--n5valid 100] [--n7 6] [--threads N]
-Writes results/solver_validation.json.
+Usage: python -m twoflag_stim.solver_check [--n5 300] [--n5valid 100] [--n7 30] [--nboth 100]
+                                           [--seed 7] [--threads N] [--results-dir DIR]
+The defaults are the parameters of the stored ``results/solver_validation.json``: with them
+the command reproduces every count, histogram and per-schedule distance in it (the
+timings, the order of the D7 records and the added ``stim_version`` differ).
+Writes ``solver_validation.json`` into the results directory (default:
+``twoflag_stim/results``, where it replaces the stored validation).  ``--threads``
+defaults to ``$TWOFLAG_THREADS``, else to all cores but one.
 """
 from __future__ import annotations
 
@@ -18,11 +24,12 @@ import json
 import random
 import time
 from collections import Counter
+from pathlib import Path
 from typing import NamedTuple
 
 import stim
 
-from .campaign import EXPERIMENTS, RESULTS_DIR, default_threads, run_parallel
+from .campaign import EXPERIMENTS, RESULTS_DIR, THREADS_ENV, default_threads, run_parallel
 from .distance import exact_distance, milp_distance, stim_search
 from .placements import pi_from_string, placement_by_id
 from .schedule_sets import load_valid, random_schedules
@@ -151,12 +158,15 @@ def parse_args(argv=None) -> argparse.Namespace:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--n5", type=int, default=300, help="random D5 schedules")
     ap.add_argument("--n5valid", type=int, default=100, help="D5-valid schedules")
-    ap.add_argument("--n7", type=int, default=6, help="D7 schedules (half D7-valid, half random)")
+    ap.add_argument("--n7", type=int, default=30, help="D7 schedules (half D7-valid, half random)")
     ap.add_argument("--nboth", type=int, default=100, help="D5 cases also checked on 'Both'")
     ap.add_argument("--seed", type=int, default=7)
     ap.add_argument("--threads", "--procs", dest="threads", type=int, default=default_threads(),
-                    help="worker processes (--procs is an alias)")
+                    help=f"worker processes (default: ${THREADS_ENV}, else all cores but one; "
+                         "--procs is an alias)")
     ap.add_argument("--deadline", type=float, default=1500.0, help="wall-clock limit (s)")
+    ap.add_argument("--results-dir", type=Path, default=RESULTS_DIR,
+                    help="output directory (default: twoflag_stim/results)")
     return ap.parse_args(argv)
 
 
@@ -169,8 +179,8 @@ def main(argv=None) -> int:
                **summarize([record for d, record in results if d == 5],
                            [record for d, record in results if d == 7]),
                "stim_version": stim.__version__}
-    RESULTS_DIR.mkdir(exist_ok=True)
-    (RESULTS_DIR / "solver_validation.json").write_text(json.dumps(summary, indent=1) + "\n")
+    args.results_dir.mkdir(parents=True, exist_ok=True)
+    (args.results_dir / "solver_validation.json").write_text(json.dumps(summary, indent=1) + "\n")
     print(json.dumps(summary["d5"], default=str)[:CONSOLE_CHARS])
     print(json.dumps(summary["d7"], default=str)[:CONSOLE_CHARS])
     return 0

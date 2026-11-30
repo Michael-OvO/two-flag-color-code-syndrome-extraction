@@ -37,7 +37,8 @@ def test_statement_table_names_only_existing_scripts_and_all_of_them():
 
 def test_helper_modules_are_listed():
     modules = {path.name for path in (PROOF / "checks" / "lib").glob("*.py")} - {"__init__.py"}
-    assert modules == set(re.findall(r"`lib/([a-z_]+\.py)`", INDEX.split("## Helpers")[1].split("What is independent")[0]))
+    helpers_section = INDEX.split("## Helpers")[1].split("What is independent")[0]
+    assert modules == set(re.findall(r"`lib/([a-z_]+\.py)`", helpers_section))
 
 
 def test_test_files_are_listed():

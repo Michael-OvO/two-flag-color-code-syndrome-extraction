@@ -52,10 +52,55 @@ computer-assisted (Corollary~\ref{cor:nest97}, Fact~\ref{fact:singleblock}).
 A direct lifting argument from $D_7$ to $D_9$ fails for some multi-block
 pattern tuples, so a structural proof would have to use more than the
 lifting inequality.  The value $\wst_{D_9}=8$ for the $3{,}072$ schedules in
-$V_7\setminus V_9$ rests on the reduction and on the Stim computation, not
-on the certificate.  The certificate's trusted base also includes the check
-supports, copied from the legacy source, which the checker validates only
-as a code with $k=1$ and even overlaps.
+$V_7\setminus V_9$ is now certified by the checker
+(Section~\ref{m:sec:cert}), but it is likewise a computed fact without a
+structural explanation, and its analogue for $V_5\setminus V_7$ is false
+($269{,}760$ of those schedules have minimum weight $5$ in $D_7$, the other
+$507{,}456$ have $6$; certified, claim C30).  The exact minimum weights of
+the other invalid schedules at $d=7$ and $d=9$ are certified only as upper
+bounds.
+
+\paragraph{The certificate and its two methods.}  The certificate's trusted
+base is one C++ program of about $2{,}180$ lines, its compiler and the
+hardware, the driver's bookkeeping (including Python's SHA-256, on whose
+equalities part of that bookkeeping rests), and the check supports, which
+were copied from the legacy source and which the checker validates only as
+a code with $k=1$ and even overlaps (Section~\ref{m:sec:trust}).  The
+checker has not been formally verified, and neither of its methods has a
+machine-checked proof; their correctness arguments are short and are
+written out in Part~II (Section~\ref{sec:twomethods}) and in the source.
+The two methods are not equally independent of
+the generator.  The plain search shares neither code nor idea with it.  The
+block method shares no code with it but does share its central idea, the
+elimination of the flag bits gadget by gadget, which is also the content of
+Theorem~T1; it re-derives that idea from its own keys and tests its
+hypotheses on every schedule, but an error in the idea itself would be
+common to both.  This is why the certificate requires the plain search as
+well, on every valid schedule.  For the block method no worst-case bound on
+the size of its search is proved, so its speed is an observation on these
+codes and bounds, not a guarantee; it is slower than the plain search at
+$d=5$ and for bounds $W\le4$.  Tests with deliberately broken copies of the
+checker showed that its self-test fails on $93$ of the $95$ mutants tried;
+the other two remove a line that ends the program, which no test inside the
+program can catch.  A self-test cannot replace reading the source.  Because both methods must run, the block method does
+not shorten the certification (Section~\ref{m:sec:cost}).
+
+\paragraph{Circuit-level corroboration and baselines.}  No certified claim
+rests on the Stim computations, and they should not be read as part of the
+proof: Stim is used to build circuits and detector error models, the
+distances come from our own two exact searches (\fpath{dem_mindist.cpp} in
+\texttt{twoflag\_stim}, \texttt{min\_weight} in the proof checks), whose
+correctness arguments are in their sources and are not machine-checked,
+and Stim's own search for undetectable logical
+errors is a heuristic by its author's statement and is used only as a
+reference solver; its agreement with brute force on small models is
+itself only supported (claim C29).  The exhaustive Stim runs cover the
+$D_7$-valid schedules only.  The comparison with the baselines
+(Section~\ref{m:sec:baselines}; claim C28, supported) is on samples inside
+the legacy 714-placement space, at $d=5$ and $d=7$: $4{,}500$ and $2{,}200$
+schedules for the legacy checker, $500$ and $200$ for Pato's search; that
+no verdict changed is an observation on these samples.  Its harness is not
+in the repository, only its record (\fpath{docs/baseline_comparison.md}).
 
 \paragraph{Not studied.}  We have not studied thresholds or logical error
 rates, decoders beyond the look-up decoder implied by Theorem~T7, the depth

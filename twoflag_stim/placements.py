@@ -90,9 +90,6 @@ def placement_strings() -> tuple[str, ...]:
     return tuple(sorted(strings))
 
 
-placement_codes = placement_strings  # alias, so that importers of the former name keep working
-
-
 @lru_cache(maxsize=None)
 def _id_of_string() -> dict[str, int]:
     return {string: i for i, string in enumerate(placement_strings())}

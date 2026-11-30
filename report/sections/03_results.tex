@@ -18,7 +18,8 @@ $D_3$ has no weight-8 check, so there is no schedule to choose.  The proof
 weight-4 gadgets are distance-neutral (Lemma~\ref{lem:w4}), so
 $\wst=\mu_3(\lgc)=3$; for the bare gadget a hook of weight two on row
 $(0,1,2,3)$ together with one data error is an explicit bad set of size~2
-(claim C13, verified by the verifier, an independent checker and Stim).
+(claim C13: proved, Theorem~T0; the verifier and an independent
+brute-force checker give $3$, and Stim corroborates).
 
 \subsection{Existence and exact counts}
 
@@ -39,10 +40,12 @@ Every other schedule has an explicit bad set of fewer than $d$ faults.
 The proof is the certificate of Section~\ref{m:verification}
 (Section~\ref{sec:certificate}): every one of the
 $\certref{distances.5.space}$ schedules was decided individually at each
-$d$, either by a verified explicit bad set or by an exhaustive search that
-re-proves validity, and the checker that does this shares no code with the
-algorithm that found the answer.  This is claim C11, \emph{verified
-(computer-assisted certificate)}; its trusted base is spelled out in
+$d$, either by a verified explicit bad set or by a proof of validity that
+the checker carries out itself, by two exact methods that must agree on
+every valid schedule (a plain meet-in-the-middle search over fault sets and
+a block method whose exactness is claim C26); the checker shares no code with the algorithm that found
+the answer.  This is claim C11, \emph{certified}; its trusted base is
+spelled out in
 Section~\ref{m:sec:trust}.  The answer to the question of
 Section~\ref{m:intro} is therefore positive at all three distances: two
 flag qubits per octagon suffice at $d=5,7,9$ (claim C12 for $d=9$).  The
@@ -145,14 +148,16 @@ analysis, unregistered).
 
 \subsection{Nesting}
 
-\begin{proposition*}[nesting; Corollaries~\ref{cor:nest}, \ref{cor:nest97} and Fact~\ref{fact:nest97}]
+\begin{proposition*}[nesting; Corollaries~\ref{cor:nest}, \ref{cor:nest97}, Facts~\ref{fact:nest97} and~\ref{fact:nest75}]
 $V_9\subseteq V_7\subseteq V_5$, and $\wt{V_7\setminus V_9}=3{,}072$.
-(Not certified, and resting on the computation of Theorem~T1 and the exact
-Stim search: all $3{,}072$ schedules of $V_7\setminus V_9$ have
-$\wst_{D_9}=8$.)
+All $3{,}072$ schedules of $V_7\setminus V_9$ have $\wst_{D_9}=8$
+(certified).  Of the $777{,}216$ schedules of $V_5\setminus V_7$,
+$269{,}760$ have $\wst_{D_7}=5$ and $507{,}456$ have $\wst_{D_7}=6$
+(certified).
 \end{proposition*}
 
-The status of the parts differs and is recorded in claim C19.  The
+The status of the parts differs and is recorded in claims C19, C27 and
+C30.  The
 inclusions $V_7\subseteq V_5$ and $V_9\subseteq V_5$ are proved
 (Corollary~\ref{cor:nest}): a bad pattern on the single octagon of $D_5$
 lifts, with at most two (respectively four) additional data errors, to a
@@ -167,11 +172,29 @@ lists, which is the independent confirmation.  A direct multi-block lifting
 from $D_7$ to $D_9$ is not available: the corresponding inequality fails for
 some tuples of patterns on two or three octagons (end of
 Section~\ref{sec:structure}).  The number $3{,}072$ follows from the
-certified lists; the value $\wst_{D_9}=8$ for these schedules is not
-certified (the certificate exhibits bad sets of size~$8$, so it gives only
-$\wst_{D_9}\le8$) and rests on the computation of Theorem~T1 for all of them,
-on a brute force over the physical circuit for samples, and on the exact
-Stim computation for all of them (Fact~\ref{fact:nest97}).
+certified lists.  The value $\wst_{D_9}=8$ for these schedules is certified
+as well (claim C27): the $d=9$ stream holds a verified bad set of at most
+$8$ faults for each of them, and both methods of the checker prove, for
+each of them, that no set of at most $7$ faults is bad; the driver
+certifies the statement only if the stage files of both methods are present
+and hold (the \texttt{gap} stage of the certificate,
+Section~\ref{m:sec:cert}; \fpath{certify/results/d9_gap_lower_bound.json}
+and \fpath{d9_gap_lower_bound_mitm.json}).  In earlier versions of this
+report the lower bound rested on the computation of Theorem~T1 and on the
+exact circuit distances of the Stim circuits; these now only confirm it
+(Fact~\ref{fact:nest97}).  The analogous statement one step down is false:
+the $777{,}216$ schedules of $V_5\setminus V_7$ do not all have
+$\wst_{D_7}=6$.  At $d=7$ the checker finds no bad set of at most $4$
+faults for any of them; with the bound $5$ it finds a bad set of at most,
+hence exactly, $5$ faults for $269{,}760$ of them and none for the other
+$507{,}456$, whose
+minimum is therefore $6$, the $d=7$ stream holding a verified bad set of
+fewer than $7$ faults for each.  Both bounds were run on every schedule by
+both methods, with the same verdict on every schedule; this is the
+\texttt{difference} stage of the certificate (claim C30, certified:
+\certref{distances.7.difference_min_weight.certified};
+\fpath{certify/results/d7_difference_min_weight_block.json} and
+\fpath{d7_difference_min_weight_mitm.json}).
 
 \subsection{Minimum bad weights}
 
@@ -184,7 +207,9 @@ $d=7$ the certification workflow verified, for every invalid schedule, a bad
 set of the size the generator claims to be minimal, giving the certified
 upper bounds
 \certref{distances.7.supplementary_minimum_witnesses.min_weight_histogram_invalid};
-the matching lower bounds rest on the reduction, not on the certificate.
+the matching lower bounds rest on the reduction, not on the certificate,
+except on $V_5\setminus V_7$, where the \texttt{difference} stage certifies
+the exact values quoted in the previous subsection.
 This supplementary run is not part of Theorem~T5; whether it ran on the
 current checker sources is recorded in the summary as
 \certref{distances.7.supplementary_minimum_witnesses.ran_on_current_sources}
@@ -213,7 +238,8 @@ three data CNOTs, while the second flag stays open over almost the whole
 sequence.  Every valid placement, at every distance, has a flag window
 that starts in gap $0$ or $1$ and a flag window that ends in gap $7$ or
 $8$, possibly the same window; $335$ of the $954$ placements have this
-property (claim C24).
+property (claim C24, \emph{supported}: one implementation in the
+repository, \fpath{twoflag/analysis/structure.py}).
 Figure~\ref{m:fig:windows} shows the gap pairs of the flags of the valid
 placements.  A hook that occurs before the first data CNOT or after the last
 one is harmless: its data part is the whole row (a stabilizer) or zero, and

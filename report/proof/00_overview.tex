@@ -33,31 +33,122 @@ T8 & Boundary-kernel structure of $\kappa$; $D_7$- and $D_9$-valid $\subseteq$ $
 computer-assisted (Corollary~\ref{cor:nest97}): it combines an exhaustive
 lifting inequality with the computational fact that the single-block
 conditions are sufficient on $\cS$ (Fact~\ref{fact:singleblock}); it also
-follows from the certified lists.
+follows from the certified lists.  The $3{,}072$ schedules that are $D_7$-
+but not $D_9$-valid have minimum bad weight exactly $8$ at $d=9$
+(Fact~\ref{fact:nest97}).  One step down this fails: of the $777{,}216$
+schedules that are $D_5$- but not $D_7$-valid, $507{,}456$ have minimum bad
+weight $6$ and $269{,}760$ have minimum bad weight $5$ at $d=7$
+(Fact~\ref{fact:nest75}).  Both statements are certified, and the
+certificate requires for each a run of both methods of the checker on every
+schedule of the list.
 
-\paragraph{Machine checks.} Every lemma, proposition and theorem names a
-script \fpath{proof/checks/<name>.py}.  Each script imports the shared,
-self-contained helper \fpath{proof/checks/common.py} (numpy only) and, where
-noted, reads the \texttt{twoflag} and \fpath{certify/} results read-only;
-it tests the statement exhaustively on small cases or on large samples and
-prints PASS or FAIL.  Four scripts (\mcfile{stim_columns},
-\mcfile{multiround_stim}, \mcfile{reduction}, \mcfile{reduction_d9}) also
-build physical circuits in Stim~\cite{Gidney2021Stim}; their builder
-\fpath{proof/checks/stimlib.py} constructs them directly from the text of
-the assumptions and shares only the code supports and the generic
-meet-in-the-middle search \texttt{mitm\_min\_bad} with \fpath{common.py}.
-\mcfile{gadget_noiseless} uses Stim tableaus.  \fpath{proof/run_all.py} runs all
-scripts and writes \fpath{proof/results/checks_summary.json}; the numbers of
-scripts and sub-checks of the accompanying run are recorded there.  Finite
-facts that the proofs use (for instance a $16$-entry table, or a statement
-about $256$ patterns) are \emph{proved} by the corresponding exhaustive
-check; sampled checks are only corroboration of statements proved in the
-text.
+\paragraph{Kinds of statements.}  The table and the text distinguish the
+following.  \emph{Proof}: proved in the text.  \emph{Proof + finite check}:
+proved in the text, where a finite computation (for instance a $16$-entry
+table, or a statement about $256$ patterns) is delegated to an exhaustive
+machine check that the proof names.  \emph{Certified computation}: a verdict
+of the certification workflow, whose trusted side is the C++ checker
+\fpath{certify/certcheck.cpp} (Section~\ref{sec:certificate}); these are
+the first row of Theorem~T5 and Facts~\ref{fact:nest97}
+and~\ref{fact:nest75}, which are numbered as computational facts and marked
+``certified''.
+\emph{Computational fact}: the result of an exhaustive computation; unless
+it is marked ``certified'' it lies outside the recorded certificate, and it
+says which program produced it (Fact~\ref{fact:singleblock}).
+\emph{Corroboration}: sampled machine checks and every computation that
+involves Stim.  They test statements that are proved or certified by other
+means, and no proof and no certified number depends on them.
 
-\paragraph{Certification.} Numbers that the independent certification
-workflow (\fpath{certify/}) produces are printed from
+\paragraph{Machine checks.}  Every lemma, proposition, theorem, corollary
+and computational fact names what checks it by machine, in a line after the
+statement or its proof.  For all of them except the statements of
+Section~\ref{sec:twomethods} this is a line ``Machine check'' with one or
+more scripts \fpath{proof/checks/<name>.py}.  The statements of
+Section~\ref{sec:twomethods} are about the two methods of the checker and
+are not tested by a script of \fpath{proof/checks/}: they carry a line
+``Tests'' that names the self-test of the checker and the tests in
+\fpath{certify/tests/}.  Lemmas~B1--B5 of that section are steps of the
+proof of Proposition~\ref{prop:block}; they are covered by their proofs,
+and the tests named after the proposition address its conclusion.
+\fpath{proof/INDEX.md} maps statements to scripts and tests and back.  The
+scripts
+take their helpers from \fpath{proof/checks/common.py}, which only
+re-exports the modules of \fpath{proof/checks/lib/} (numpy only; one module
+each for the codes, the placements, the columns and toll tables, the tables
+$\mu_d$ and $M_d$, the recursion of Lemma~\ref{lem:perkey}, a brute-force
+search over columns, explicit bad sets, and a Pauli-frame simulator), and,
+where noted, read the \texttt{twoflag} and \fpath{certify/} results
+read-only.  Each script tests its statement exhaustively on small cases or
+on large samples and prints PASS or FAIL.  \fpath{proof/run_all.py} runs
+all scripts and writes \fpath{proof/results/checks_summary.json}; the
+numbers of scripts and sub-checks of the accompanying run are recorded
+there.
+
+The helpers do not import the \texttt{twoflag} package, but several follow
+the same algorithm as their \texttt{twoflag} counterpart; they are a second
+copy, not an independent derivation.  The independent sides inside the
+checks are three.  (1) The brute-force column search
+(\fpath{proof/checks/lib/bruteforce.py}) rebuilds every column by explicit
+propagation and finds the minimum bad weight by an exhaustive
+meet-in-the-middle search (\nolinkurl{mitm_min_bad}), without the reduction
+theorem.  (2) The Pauli-frame simulator
+(\fpath{proof/checks/lib/frames.py}) propagates every single fault of an
+explicit circuit.  (3) Four scripts (\mcfile{stim_columns},
+\mcfile{multiround_stim}, \mcfile{reduction}, \mcfile{reduction_d9}) build
+physical circuits in Stim~\cite{Gidney2021Stim}; their builder
+\fpath{proof/checks/stimlib.py} constructs the circuits directly from the
+text of the assumptions and takes from the helpers only the table of check
+supports.  The least number of mechanisms of Stim's detector error model
+with empty symptom and odd observable parity is found by a search written
+in \fpath{stimlib.py} (\nolinkurl{min_weight}).  This is a separate routine
+from \nolinkurl{mitm_min_bad} (it keeps sorted tables of the sums of all
+sets of at most $a$ symptoms, where \nolinkurl{mitm_min_bad} keeps the
+distinct sums of exactly $s$ keys), but it rests on the same principle: a
+minimum set splits into two halves whose sums differ exactly in the logical
+bit.  So where a script compares a search over the detector error model
+with a search over the columns or with the reduction theorem
+(\mcfile{reduction}, \mcfile{reduction_d9}), the two sides are independent
+in how the keys are obtained and in the code of the search, but not in the
+idea of the search.  Both routines are compared with plain enumeration and
+with each other in \fpath{proof/tests/test_meet_in_the_middle.py}.
+\mcfile{gadget_noiseless} uses Stim tableaus.
+
+\paragraph{Certification.}  The counts of Theorem~T5 are certified by an
+independent workflow (\fpath{certify/}, Section~\ref{sec:certificate}): an
+untrusted generator proposes a verdict for every schedule, and the trusted
+checker verifies an explicit bad set for every invalid schedule and proves
+every valid schedule itself, by two exact methods (a plain
+meet-in-the-middle search and a block method) that must agree on every
+valid schedule.  The same workflow certifies the two statements about
+minimum weights, Facts~\ref{fact:nest97} and~\ref{fact:nest75}, again only
+if both methods were run on every schedule concerned and agree.  Numbers
+that this workflow produces are printed from
 \fpath{certify/results/certificate_summary.json} through the generated file
 \fpath{report/proof/certvalues.tex} (\fpath{proof/make_certvalues.py}); the
-machine check \mcfile{certificate_summary} re-checks the summary and fails
-if a printed value is stale.  Numbers verified by the machine checks are
+machine check \mcfile{certificate_summary} re-checks the summary and the
+stage files of the two further statements, and fails if a printed value is
+stale.  Numbers verified by the machine checks are
 stated directly.
+
+\paragraph{The role of Stim.}  Stim is used in two places, and in neither
+is it a premise (claim C29 of the claims register \fpath{RESEARCH_LOG.md};
+the audit is \fpath{docs/stim_search_audit.md}).  First, the five machine checks named above build circuits
+or tableaus in Stim.  The statements they test (Lemma~\ref{lem:noiseless},
+Propositions~\ref{prop:column} and~\ref{prop:duality},
+Corollary~\ref{cor:Dws} and Theorems~T1, T6 and~T7) are proved in the text,
+and Fact~\ref{fact:nest97}, which \mcfile{reduction_d9} samples, is
+certified by the checker; the checks corroborate these statements on small
+codes and samples and guard against a mis-stated assumption.  Second, the
+package \texttt{twoflag\_stim} builds memory circuits with its own builder
+and computes their exact circuit distance for whole lists of schedules
+(Section~\ref{sec:whochecks}); these results corroborate the certified
+counts and the link between the column model and circuits, and no count
+and no value of $\wst$ stated in this document rests on them.  In both
+places Stim supplies the detector error model of a circuit (and, in
+\mcfile{gadget_noiseless}, Clifford tableaus); the minimum-weight search
+over that model is done by our own exhaustive routines, which are exact by
+a stated argument.  Stim's own search for undetectable logical errors is a
+heuristic by its documentation and is not relied on anywhere: it appears
+only in \texttt{twoflag\_stim}, with every truncation disabled, as one of
+two reference solvers against which that package's exact search is compared
+(Section~\ref{sec:whochecks}).

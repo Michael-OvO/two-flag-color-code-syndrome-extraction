@@ -181,7 +181,7 @@ Z-check gadgets of Assumption~\ref{as:zgadget} and for their reversed
 variant alike.
 \end{proof}
 \noindent The check \mcfile{multiround} uses the Pauli-frame simulator of
-\fpath{common.py} (X-parts, whole-gadget orders).  The check
+\fpath{proof/checks/lib/frames.py} (X-parts, whole-gadget orders).  The check
 \mcfile{multiround_stim} builds the memory experiment in Stim from the text
 (full depolarizing noise, data noise at the start of every round, noisy
 readout, optionally idle noise): it confirms that the noiseless circuit is
@@ -191,7 +191,8 @@ orders and for CNOT-level interleavings satisfying the condition, and that
 $\dcirc^X(R)=\wst(S)$ under sub-rounds, also with reversed or flag-free
 Z-check gadgets, on $D_3$ and $D_5$ for $R=1,2$ (160 circuits for the lower
 bound and 80 for sub-round equality; \mcfile{stim_columns} adds 6 $D_7$
-schedules with one CNOT-level interleaving).
+schedules with one CNOT-level interleaving).  Both checks corroborate the
+theorem on the circuits they run; its proof is the one above.
 \mcc{multiround}{multiround_stim}
 
 \begin{remark}[realisability is what exactness needs]\label{rem:realise}

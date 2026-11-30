@@ -21,7 +21,7 @@ test = ["pytest"]
 
 [tool.setuptools.packages.find]
 include = ["twoflag*", "twoflag_stim*", "certify*"]
-exclude = ["*.tests*", "*.results*", "*.build*", "*._build*"]
+exclude = ["*.tests*", "*.results*", "*.build*"]
 
 [tool.setuptools.package-data]
 twoflag = ["cpp/*.cpp", "results/*"]
@@ -30,6 +30,10 @@ certify = ["*.cpp", "README.md", "results/*", "results/shards/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests", "certify/tests", "proof/tests"]
+# The one import-path set-up of all three suites: the packages of this checkout
+# (repository root) and the shared reference data tests/known_schedules.py.
+# proof/tests adds proof/ and proof/checks in its own conftest.py.
+pythonpath = [".", "tests"]
 markers = [
     "slow: long-running checks (deselect with -m 'not slow')",
 ]

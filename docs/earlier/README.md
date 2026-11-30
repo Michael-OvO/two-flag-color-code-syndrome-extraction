@@ -6,8 +6,8 @@ clean rebuild (`twoflag/`, `twoflag_stim/`, `certify/`, `proof/`, `report/`) and
 is kept only for the record. Its D5 danger-shell / boundary-plus-kernel-toll
 picture and the min-plus lift to several weight-8 blocks agree with the
 rebuild: they correspond to the toll tables of `RESEARCH_LOG.md` C14
-(verified by proof) and the per-block criterion of C21 (verified with
-computer assistance, by two implementations).
+(proved) and the per-block criterion of C21 (verified by exhaustive
+computation, two implementations).
 `RESEARCH_LOG.md` supersedes these claims:
 
 - **Schedule space.** The report uses 714 x 8! = 28,788,480 schedules. That

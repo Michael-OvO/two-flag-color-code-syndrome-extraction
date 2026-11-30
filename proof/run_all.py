@@ -1,7 +1,10 @@
 """Run the machine checks of proof/checks and write a summary of their sub-checks.
 
-Every lemma, proposition and theorem of report/proof names one script in
-proof/checks (proof/INDEX.md lists them).  A script prints one PASS/FAIL line
+Every statement of report/proof that has a machine check names one script in
+proof/checks (proof/INDEX.md lists them).  The statements about the two exact
+methods of the checker (Section "The two exact methods for a valid claim" of 06_computation.tex)
+have no script here: ``certcheck --self-test`` and certify/tests test them.
+A script prints one PASS/FAIL line
 per sub-check, a line ``RESULT <name> PASS|FAIL`` and a line ``JSON {...}``.
 This driver runs the scripts as separate processes, several at a time and
 each with a timeout (so no process outlives the driver), collects the JSON

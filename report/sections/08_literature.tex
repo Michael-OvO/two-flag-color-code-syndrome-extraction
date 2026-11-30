@@ -28,8 +28,10 @@ detector-error-model mechanisms with the minimum number of fault locations
 under per-location linear closure is also used by Cheng, Guo and
 Pan~\cite{ChengGuoPan2026Certifying}, whose audit of published distance
 claims is a reminder that heuristic distance searches overstate distances.
-This is why pipeline~3 uses an exact search and why Stim's heuristic
-search~\cite{Gidney2021Stim} is used only as a solver cross-check.
+This is why the circuit-level corroboration of
+Section~\ref{m:sec:stim} uses our own exact search, and why Stim's heuristic
+search~\cite{Gidney2021Stim} is used only as one reference solver for that
+search, with every truncation disabled.
 
 \subsection{The single-flag no-go}
 

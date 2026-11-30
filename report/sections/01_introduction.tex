@@ -77,7 +77,7 @@ schedules work.  The contributions are as follows.
 \item \emph{Exact counts.}  Over the complete space of $954\cdot8!$ two-flag
 schedules, exactly $794{,}880$, $17{,}664$ and $14{,}592$ preserve
 $d=5,7,9$ (Theorem~T5).  These counts are certified by a computer-assisted
-proof with a small, explicit trusted base (Section~\ref{m:verification}).
+proof with an explicit trusted base (Section~\ref{m:verification}).
 \item \emph{A complete schedule space.}  We show that the 954 placements
 are all the placements of two flags with two CNOTs each (modulo swapping the
 flag labels), that placements with an empty flag window never help, and that
@@ -97,11 +97,16 @@ circuit-level fault distance in both sectors (Corollary~\ref{cor:Dws}),
 that it is equivalent to distinguishability (Theorem~T7), and that it is a
 lower bound on the circuit distance of a repeated-round memory experiment,
 exact when X- and Z-checks run in separate sub-rounds (Theorem~T6).
-\item \emph{Independent verification.}  Three pipelines agree: the
-verifier, the certificate, and an exact circuit-level computation on
-physical Stim circuits.  The trusted checker of the certificate and the
-Stim pipeline share only the check supports with the rest of the code
-(Section~\ref{m:verification}).
+\item \emph{Verification.}  The certified statements rest on one trusted
+program, the checker of the certificate.  It verifies an explicit bad set
+for every invalid schedule and proves every valid one by two exact methods
+that must agree; it shares only the check supports with the rest of the
+code.  An exact circuit-level computation on physical Stim circuits agrees
+with the certified lists; it is corroboration, and no certified claim rests
+on it.  On samples inside the legacy space, the legacy two-flag checker
+($4{,}500$ schedules at $d=5$, $2{,}200$ at $d=7$) and the search of the
+baseline release of Pato et al.\ ($500$ and $200$ of them) gave the same
+verdicts as the checker (Section~\ref{m:sec:baselines}).
 \item \emph{Structure.}  Validity is local to each octagon, the octagons
 come in two types whose required tolls do not depend on $d$, the valid sets
 are nested, and their sizes factor in an explained way
@@ -117,16 +122,35 @@ per-gadget one.
 \subsection{Status of the claims}
 
 The project keeps a claims register (\fpath{RESEARCH_LOG.md}) in which
-every stated result has a status: \emph{verified} (reproduced by independent
-methods, with provenance), \emph{supported} (evidence that is not exhaustive
-or not independent), \emph{open}, \emph{refuted} or \emph{superseded}.  In
-this report a result is stated as established only if it is verified there;
-the two supported claims we discuss, the novelty statement (C18) and the
-description of the octagons by two universal types (C22), are labelled as
-such where they occur.  The counts of Theorem~T5 and two further facts (the
-nesting $V_9\subseteq V_7$ via single-block sufficiency, and per-block
-locality) are computer-assisted, and we say each time what the computation
-is and what has to be trusted.  A few further numbers are descriptive
+every stated result has a status: \emph{proved} (a written proof in
+Part~II, unless the status names another place, which only claim C29 does;
+``+ finite check'' or ``computer-assisted'' is added when the proof hands a
+finite computation to a named program), \emph{certified} (decided by the
+checker \fpath{certify/certcheck.cpp} under the rules of
+\fpath{certify/README.md}, with both of its methods required), \emph{verified}
+(computed over the whole stated set and reproduced by independent programs
+in the repository, which the register names), \emph{supported} (evidence
+that is not exhaustive or not independent: samples, one implementation, or
+measurements whose scripts are not in the repository), \emph{open},
+\emph{refuted} or \emph{superseded}.  In this report a result is stated as
+established only if it is proved, certified or verified there.  The
+supported claims we discuss are labelled as such where they occur: the
+novelty statement (C18), the description of the octagons by two universal
+types (C22), the symmetry groups and orbits of the valid sets (C23) and the
+flag-window property of the valid placements (C24), which have one
+implementation in the repository, the comparison with the baseline programs
+(C28), and one part of the audit of the Stim pipeline, the agreement of
+Stim's own search with brute force (C29).  The register
+records a status independently of Stim: where Stim circuits agree with a
+result it says ``corroborated by Stim'', and the status never depends on
+it.  The counts of Theorem~T5 and four further facts (the nesting
+$V_9\subseteq V_7$ via single-block sufficiency, per-block locality, the
+exact weight $8$ of the schedules in $V_7\setminus V_9$, and the exact
+weights $5$ and $6$ in $D_7$ of the schedules in $V_5\setminus V_7$) are
+computer-assisted, and we say each time what the computation is and what
+has to be trusted.  The trusted side is the C++ checker of the
+certificate; computations in Stim corroborate results and no certified
+claim rests on them.  A few further numbers are descriptive
 outputs of the analysis modules in \fpath{twoflag/analysis/} (recorded in
 \fpath{figures/analysis_summary.json}) that have no entry of their own in
 the register; they explain the results but nothing depends on them, and
@@ -144,18 +168,25 @@ T1 & reduction of $\wst$ to local toll tables & proved (C14)\\
 T2 & a data order acts on the toll table by a coordinate permutation & proved (C14)\\
 T3 & time reversal (on key minima) and flag swap preserve $\wst$ & proved (C7)\\
 T4 & the 954 placements are complete; empty windows never help & proved + finite check (C20)\\
-T5 & exactly $794{,}880$ / $17{,}664$ / $14{,}592$ valid schedules at $d=5,7,9$ & computer-assisted, certified (C11)\\
+T5 & exactly $794{,}880$ / $17{,}664$ / $14{,}592$ valid schedules at $d=5,7,9$ & certified (C11)\\
 T6 & one-round criterion $\le$ circuit distance of $R$ rounds; equality under sub-rounds & proved (C3)\\
 T7 & criterion $\iff$ distinguishability of $F_t$ & proved (C16)\\
 T8 & boundary-kernel form of $\kappa_S$; $V_7,V_9\subseteq V_5$ & proved + finite check (nesting: C19)\\
 \midrule
-& $V_9\subseteq V_7$; single-block sufficiency (locality) & computer-assisted (C19, C21)\\
+& $V_9\subseteq V_7$ & certified; also proved, computer-assisted (C19)\\
+& single-block sufficiency (locality) on $\cS$ & verified (C21)\\
+& every schedule of $V_7\setminus V_9$ has $\wst_{D_9}=8$ & certified (C27, C19)\\
+& of the $777{,}216$ schedules of $V_5\setminus V_7$, $269{,}760$ have $\wst_{D_7}=5$ and $507{,}456$ have $\wst_{D_7}=6$ & certified (C30)\\
+& the block method of the checker is exact & proved (C26)\\
 & two universal octagon types with $d$-independent tolls & supported (C22)\\
 & no prior work shows that two flags suffice & supported (C18)\\
+& the legacy checker and Pato's search agree with the checker & supported, samples (C28)\\
 \bottomrule
 \end{tabular}
 \caption{Results at a glance.  Claim numbers refer to the register in
-\fpath{RESEARCH_LOG.md}; proofs are in Part~II.}
+\fpath{RESEARCH_LOG.md}; proofs are in Part~II.  ``Certified'' statements
+are verdicts of the checker under the rules of the certificate
+(Section~\ref{m:sec:cert}).}
 \label{m:tab:glance}
 \end{table}
 
@@ -165,7 +196,8 @@ Part~I is the report.  Section~\ref{m:setting} defines the codes, the
 gadgets, the schedule space and the fault model and states the assumptions;
 Section~\ref{m:results} states the main results; Section~\ref{m:method}
 explains the reduction and the algorithm; Section~\ref{m:verification}
-describes the three verification pipelines and their trust bases;
+describes the certificate and its trust base, the corroborating Stim
+computations, the comparison with the baseline programs and the cost;
 Section~\ref{m:structure} discusses the structure of the valid sets;
 Section~\ref{m:multiround} covers both sectors and repeated rounds;
 Section~\ref{m:literature} relates the results to the literature;
@@ -173,7 +205,9 @@ Section~\ref{m:limitations} lists limitations and open problems; and
 Section~\ref{m:repro} explains how to reproduce everything.  Part~II
 (Sections~\ref{sec:overview}--\ref{sec:structure}) is the
 complete proof, with the assumptions, all lemmas and their proofs, and a
-named machine check for each.  It is the text of \fpath{report/proof/},
+named machine check for each statement that has one (the lemmas on the
+checker's two methods are tested by \texttt{certcheck -{}-self-test} and
+\fpath{certify/tests/} instead).  It is the text of \fpath{report/proof/},
 included verbatim; that directory also compiles on its own as
 \fpath{report/proof/proof.tex}.  Part~III summarises the history of the project, including the
 earlier claims that turned out to be wrong.

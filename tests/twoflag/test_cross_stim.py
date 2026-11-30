@@ -32,51 +32,58 @@ RESULTS = Path(__file__).resolve().parents[2] / "twoflag" / "results"
 
 
 def stim_tokens(placement: str) -> str:
-    """'D'/'1'/'2' placement string -> twoflag_stim tokens ('d', 'f1s', 'f1e', ...)."""
-    seen: dict[str, int] = {}
-    out = []
+    """'D'/'1'/'2' placement string -> twoflag_stim tokens ('d', 'f1s', 'f1e', ...).
+
+    Written out here, not taken from ``twoflag_stim.placements.string_to_tokens``, so that the
+    cross-check does not rest on that package's own reading of the placement strings."""
+    started: set[str] = set()
+    tokens = []
     for ch in placement:
         if ch == "D":
-            out.append("d")
+            tokens.append("d")
         else:
-            out.append(f"f{ch}{'s' if seen.get(ch, 0) == 0 else 'e'}")
-            seen[ch] = seen.get(ch, 0) + 1
-    return " ".join(out)
+            tokens.append(f"f{ch}{'e' if ch in started else 's'}")
+            started.add(ch)
+    return " ".join(tokens)
 
 
 def test_stim_tokens():
     assert stim_tokens("1DDD2DD1DD2D") == "f1s d d d f2s d d f1e d d f2e d"
 
 
-def _results_rows(d: int) -> set[tuple[int, str]]:
+def _valid_rows(d: int) -> set[tuple[int, str]]:
+    """The ``(placement id, pi digits)`` of every schedule in the committed valid list at distance d."""
     with gzip.open(RESULTS / f"d{d}_valid.csv.gz", "rt") as f:
-        return {(int(r[0]), r[2]) for r in list(csv.reader(f))[1:]}
+        return {(int(placement_id), pi) for placement_id, _, pi in list(csv.reader(f))[1:]}
 
 
 @pytest.fixture(scope="module")
-def d9_cases() -> list[tuple[Schedule, int]]:
+def d9_cases() -> list[tuple[Schedule, int | None]]:
+    """``(schedule, minimum bad-set weight at d = 9 if it is asserted here, else None)``."""
     cases = [(Schedule.from_legacy714(known.legacy714_index), known.min_bad_weight[9])
              for known in (D9_INVALID_D7_VALID, D9_VALID)]
     if (RESULTS / "d9_valid.csv.gz").exists():
         rng = random.Random(909)
-        v9 = sorted(_results_rows(9))
-        only7 = sorted(_results_rows(7) - set(v9))
-        P = all_placements()
-        for rows, w in ((v9, 9), (only7, None)):
-            pid, pi = rng.choice(rows)
-            cases.append((Schedule(tuple(int(c) for c in pi), P[pid]), w))
+        valid_at_9 = sorted(_valid_rows(9))
+        valid_at_7_only = sorted(_valid_rows(7) - set(valid_at_9))
+        placements = all_placements()
+        for rows, expected_weight in ((valid_at_9, 9), (valid_at_7_only, None)):
+            placement_id, pi = rng.choice(rows)
+            cases.append((Schedule(tuple(int(c) for c in pi), placements[placement_id]), expected_weight))
     return cases
 
 
 def test_d9_python_and_cpp_agree_with_stim(d9_cases):
-    V = Verifier.for_distance(9)
-    py = [V.min_bad_weight(s) for s, _ in d9_cases]
-    for (s, expect), w in zip(d9_cases, py):
-        if expect is not None:
-            assert w == expect, (s, w)
+    verifier = Verifier.for_distance(9)
+    schedules = [schedule for schedule, _ in d9_cases]
+    from_python = [verifier.min_bad_weight(schedule) for schedule in schedules]
+    for (schedule, expected_weight), weight in zip(d9_cases, from_python):
+        if expected_weight is not None:
+            assert weight == expected_weight, (schedule, weight)
     if cppcore.compiler() is not None:
-        cpp, _ = cppcore.min_weights(9, [(s.placement_id, s.pi) for s, _ in d9_cases])
-        assert cpp == py
-    for (s, _), w in zip(d9_cases, py):
-        res = exact_distance(experiment_a(9, list(s.pi), stim_tokens(s.placement)), 8, want_witness=False)
-        assert res.distance == w, (s, res.distance, w)
+        from_cpp, _ = cppcore.min_weights(9, [(schedule.placement_id, schedule.pi) for schedule in schedules])
+        assert from_cpp == from_python
+    for schedule, weight in zip(schedules, from_python):
+        circuit = experiment_a(9, list(schedule.pi), stim_tokens(schedule.placement))
+        distance = exact_distance(circuit, 8, want_witness=False).distance
+        assert distance == weight, (schedule, distance, weight)

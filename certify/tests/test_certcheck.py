@@ -7,7 +7,7 @@ kind of corrupted input: wrong or incomplete witnesses, false valid claims,
 non-canonical placements, non-permutations, missing or duplicated schedules.
 Its two methods for a valid verdict (``block`` and ``mitm``) must agree.
 
-The tests use ``TWOFLAG_THREADS`` threads per program (default 4).
+The tests use ``TWOFLAG_THREADS`` threads per program (default 4, set in conftest.py).
 """
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ import pytest
 from certify import run_certification as rc
 
 SPACE = 954 * 40320
-THREADS = os.environ.get("TWOFLAG_THREADS", "4")
+THREADS = os.environ["TWOFLAG_THREADS"]
 METHODS = ("block", "mitm")
 # Schedules (placement, pi) with known verdicts.
 D9_VALID = ("1DDDD2DD1DD2", "51436720")             # valid at d = 5, 7 and 9

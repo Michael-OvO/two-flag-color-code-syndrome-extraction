@@ -5,8 +5,11 @@ columns are rebuilt here by explicit propagation of an ancilla fault, and
 the minimum is found by an exhaustive meet in the middle over column sets.
 
 The search itself (:func:`mitm_min_bad`) works on any list of 64-bit keys in
-which bit 0 marks "flips the logical"; stimlib.py applies it to the symptoms
-of a Stim detector error model.
+which bit 0 marks "flips the logical".  It serves the column model and the
+Pauli-frame circuits (lib/frames.py).  The Stim-based checks do not use it:
+stimlib.py has its own search over the symptoms of a detector error model
+(``stimlib.min_weight``), so that the two brute forces of reduction.py are
+separate routines.
 """
 from __future__ import annotations
 

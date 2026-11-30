@@ -51,9 +51,10 @@ codes, 2025-06 to 2026-11. That covers everything outside `baseline/`:
 |---|---|
 | `twoflag/` | exact verifier (Python and C++), sweeps, analysis |
 | `twoflag_stim/` | independent Stim circuits and exact DEM-distance search |
-| `certify/` | independent certificate checker (`certcheck.cpp`) |
+| `certify/` | independent certificate checker (`certcheck.cpp`) and its driver |
 | `proof/`, `report/` | machine-checked lemmas, proof write-up, literature review |
 | `figures/`, `tests/`, `hpc/` | figures, test suites, SLURM scripts |
+| `docs/` | glossary, architecture, the block method, the baseline comparison, the Stim audit |
 | `docs/earlier/` | the earlier boundary-toll report (April 2026) |
 | `RESEARCH_LOG.md` | claims register and research history |
 
@@ -64,5 +65,19 @@ the cleanup and remain in the tag `archive/pre-cleanup`.
 
 The exploratory code from 2025-06 to 2026-04 has been removed from the tree.
 It includes the `stim_analysis/` SAT and Stim searches, the D5 shard scripts
-and the legacy two-flag C++ programs. All of it is kept at the git tag
+and the earlier two-flag C++ programs. All of it is kept at the git tag
 `archive/pre-cleanup`.
+
+`docs/baseline_comparison.md` compares the checkers of this repository with
+Balint Pato's unmodified code in `baseline/` and with the earlier two-flag
+checker at that tag, on samples at d = 5 and d = 7. It also records one
+difference in reported values that comes from the baseline's `spark_logical`
+function; it changed no verdict on the schedules and gadgets compared.
+
+## Third-party software
+
+The two-flag work uses [Stim](https://github.com/quantumlib/Stim) (Craig
+Gidney; version 1.16.0, pinned in `pyproject.toml`) to build circuits and
+their detector error models, NumPy, SciPy (with the HiGHS solver, as one
+reference solver) and Matplotlib. None of them is part of the trusted
+checker, which is a single C++ file without dependencies.

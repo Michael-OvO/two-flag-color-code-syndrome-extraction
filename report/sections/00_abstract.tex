@@ -13,11 +13,16 @@ $d=5$, $7$ and $9$, so two flag qubits suffice at these distances.  This
 result is computer-assisted.  The method is a proved reduction of the
 minimum undetected logical fault weight to a min-plus problem over one
 local ``toll table'' per octagon, which decides the whole space in seconds.
-The counts do not rest on it: an independent checker of about 850 lines of
-C++ verifies an explicit bad fault set for each invalid schedule and
-re-proves each valid one by exhaustive search.  A separate Stim pipeline
-computes exact circuit distances and agrees on all $17{,}664$ $D_7$-valid
-schedules at $d=7$ and $d=9$.  We also prove that the one-round criterion
+The counts do not rest on it: an independent checker, a single C++
+program, verifies an explicit bad fault set for each invalid schedule and
+proves each valid one by two exact methods that must agree, a plain
+meet-in-the-middle search over fault sets and a faster method that
+eliminates the flag bits gadget by gadget.  The same checker certifies that
+each of the $3{,}072$ schedules valid at $d=7$ but not at $d=9$ has minimum
+undetected logical weight exactly $8$.  As corroboration only, on which no
+certified claim rests, exact circuit distances of the physical circuits,
+built in Stim and searched with our own exact program, agree on all
+$17{,}664$ $D_7$-valid schedules at $d=7$ and $d=9$.  We also prove that the one-round criterion
 is equivalent to Tansuwannont--Leung distinguishability and gives a lower
 bound on the circuit distance of repeated-round memory experiments.  When
 the X- and Z-check gadgets run in separate sub-rounds, the bound is

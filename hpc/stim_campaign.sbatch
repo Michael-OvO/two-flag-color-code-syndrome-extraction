@@ -19,10 +19,14 @@
 #     DEADLINE  wall-clock limit in seconds (default: job time limit - 5 min)
 #     TIMEOUT   per-search limit in seconds (default: campaign default)
 #     TAG       suffix for the output file names (default: none)
+#     RESULTS_DIR  output directory (default: twoflag_stim/results)
+#     TWOFLAG_THREADS  worker processes; the Python drivers read it as the
+#               default of --threads, the compiled programs do not
+#               (default: SLURM_CPUS_PER_TASK)
 #     REPO      repository root (default: the directory sbatch was run from)
 #     PYTHON    interpreter (default: $REPO/.venv/bin/python)
 #
-# Results go to twoflag_stim/results/<set>__<exps>[__tag].{json,csv.gz}.
+# Results go to <RESULTS_DIR>/<set>__<exps>[__tag].{json,csv.gz}.
 #
 #SBATCH --job-name=stim-campaign
 #SBATCH --account=ACCOUNT
@@ -39,7 +43,7 @@ PYTHON=${PYTHON:-$REPO/.venv/bin/python}
 SET=${SET:?set SET, e.g. --export=ALL,SET=d7valid@9}
 EXPS=${EXPS:-A}
 EXPS=${EXPS//:/,}
-THREADS=${SLURM_CPUS_PER_TASK:-1}
+export TWOFLAG_THREADS=${TWOFLAG_THREADS:-${SLURM_CPUS_PER_TASK:-1}}
 
 if [[ -z "${DEADLINE:-}" ]]; then
     # Leave 5 minutes of the job's time limit for writing the outputs.
@@ -50,11 +54,13 @@ if [[ -z "${DEADLINE:-}" ]]; then
     DEADLINE=$(( ${limit_min:-60} > 10 ? (${limit_min:-60} - 5) * 60 : 300 ))
 fi
 
-args=("$SET" --exps "$EXPS" --threads "$THREADS" --deadline "$DEADLINE")
+# --threads defaults to $TWOFLAG_THREADS.
+args=("$SET" --exps "$EXPS" --deadline "$DEADLINE")
 [[ -n "${LIMIT:-}" ]] && args+=(--limit "$LIMIT")
 [[ -n "${SEED:-}" ]] && args+=(--seed "$SEED")
 [[ -n "${TIMEOUT:-}" ]] && args+=(--timeout "$TIMEOUT")
 [[ -n "${TAG:-}" ]] && args+=(--tag "$TAG")
+[[ -n "${RESULTS_DIR:-}" ]] && args+=(--results-dir "$RESULTS_DIR")
 
 cd "$REPO"
 echo "host=$(hostname) ${args[*]}"

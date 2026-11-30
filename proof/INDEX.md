@@ -1,7 +1,10 @@
 # Machine checks of the proof
 
-Every lemma, proposition and theorem of `report/proof` that has a machine check names its script as
-`proof/checks/<name>.py`. This file is the map in both directions.
+Every lemma, proposition, theorem, corollary and computational fact of `report/proof` names what checks it by
+machine. For all of them except the statements about the two methods of the checker this is one or more scripts
+`proof/checks/<name>.py` (first table). The statements about the two methods of `certify/certcheck.cpp` have no
+script here: they are tested by the checker's self-test and by `certify/tests`, and Lemmas B1 to B5 are covered
+by their proofs only (second table). This file is the map in both directions.
 
 ```
 .venv/bin/python proof/run_all.py                      # all 36 scripts -> proof/results/checks_summary.json
@@ -55,24 +58,41 @@ Labels are the `\label`s of `report/proof/*.tex`.
 | Theorem T6 (repeated rounds); Remark (realisability is what exactness needs) | `thm:T6`, `rem:realise` | `multiround`, `multiround_stim` |
 | Theorem T5 (counts) | `thm:T5` | `counts_crosscheck`, `counts_d9`, `orbit_expansion`, `reversal`, `certificates`, `certificate_summary` |
 | Lemma (orbit expansion) | `lem:orbit` | `orbit_expansion` |
-| Certificate scheme; who checks what | `sec:whochecks` | `certificate_summary`, `certificates`, `code_properties` |
+| Certificate scheme; who checks what | `sec:certificate`, `sec:whochecks` | `certificate_summary`, `certificates`, `code_properties` |
 | Theorem T8 (boundary-kernel formula); Corollary (toll decomposition) | `thm:T8`, `cor:toll` | `boundary_kernel` |
 | Corollary (local criterion for D5) | `cor:d5local` | `d5_local` |
 | Computational fact (single-block sufficiency) | `fact:singleblock` | `single_block` |
 | Lemma (lifting); Corollary (nesting into D5) | `lem:lifting`, `cor:nest` | `lifting` |
 | Corollary (nesting D9 in D7, computer-assisted) | `cor:nest97` | `lifting`, `single_block` |
-| Computational fact (the difference D7 minus D9) | `fact:nest97` | `counts_d9`, `reduction_d9`, `certificate_summary` |
+| Computational fact, certified (the difference D7 minus D9: 3,072 schedules, minimum bad weight exactly 8 at d = 9) | `fact:nest97` | `certificate_summary` (the summary entry and the stage files of both methods); as corroboration `counts_d9`, `reduction_d9` |
+| Computational fact, certified (the difference D5 minus D7: 777,216 schedules, minimum bad weight 6 on 507,456 and 5 on 269,760 at d = 7) | `fact:nest75` | `certificate_summary` (the summary entry and the stage files of both methods); as corroboration `counts_crosscheck` (a sample of 3,000) |
+
+### Statements about the checker: tests, not scripts
+
+These statements are in the section "The two exact methods for a valid claim" of `report/proof/06_computation.tex`.
+They are about `certify/certcheck.cpp`, and no script of `proof/checks` tests them. The third column says what
+does. `certcheck --self-test` is run by `certify/tests/test_certcheck.py`, and the driver refuses to certify when
+it fails.
+
+| statement | label | covered by |
+|---|---|---|
+| Lemma (plain search) | `lem:mitm` | Proof, and tests of the implementation. `certcheck --self-test`: every set of at most L keys is visited once; the merge table keeps the entries of different values apart; a single planted pair is found in every bucket; the verdict equals brute-force enumeration for every bound 1 to 8 on hand-made and random fault lists; same verdict as the block method on random real schedules. `certify/tests/test_certcheck.py`: both methods give the same verdicts on random schedules (every bound 1 to 8 at d = 5 and 7; bounds 7 and 8 at d = 9). The criterion of the lemma is also what the Python searches evaluate (`stimlib.min_weight`, `bruteforce.mitm_min_bad`); `proof/tests/test_meet_in_the_middle.py` compares them with plain enumeration |
+| Definition (block layout, hypotheses H0 to H2) | `sec:twomethods` (`def:blocklayout`) | Not assumed: the checker tests H0 to H2 on the keys of every schedule before the block method gives a verdict, and stops with exit status 2 and no verdict if one fails. `certcheck --self-test`: each clause, violated alone, makes the block method refuse a verdict |
+| Lemmas B1 to B5 (data table, data sets, decoupling, options, reduction) | `lem:B1`, `lem:B2`, `lem:B3`, `lem:B4`, `lem:B5` | Proof only: no script and no test of their own. They are the steps of the proof of the proposition in the next row, and it is the conclusion of that proposition that is tested. The hand-made fault lists of `certcheck --self-test` are each built around one step: data sets larger than the radius, with and without a chosen option (B2); a block whose only flag-neutral subset is seven faults, a block of 14 faults, a value reached by a small and by a large subset of one block (B4); an option whose value is also the sum of two data faults and must be kept (B4); the radii 0, 2 and 5 (B1) |
+| Proposition (the block method is exact) | `prop:block` | Proof, and tests of the conclusion. `certcheck --self-test`: the verdict equals brute-force enumeration for every bound 1 to 8 and the radii 0, 2 and 5 on hand-made and random fault lists, and equals the plain search on random real schedules. `certify/tests/test_certcheck.py`: same verdicts as the plain search on random schedules (every bound 1 to 8 at d = 5 and 7; bounds 7 and 8 at d = 9). In the recorded certificate the block method and the plain search agree on every schedule they were both run on (all 794,880 / 17,664 / 14,592 valid schedules; the 3,072 of `fact:nest97` at bound 7; the 777,216 of `fact:nest75` at bounds 4 and 5), which `certificate_summary` re-checks |
+| Certificate scheme: the driver's rule for "certified" (the counts and the two further statements) | `sec:certificate` | `certify/tests/test_run_certification.py`. Counts: a missing shard, a wrong slice hash, a stage run with the wrong method, at another distance, with another bound or on other sources each prevent "certified". Further statements: one method alone, a stage file that does not hold, the block-method file copied under the name of the plain search, methods that disagree on a schedule and valid lists that are not both certified each prevent it. The recorded summary equals what the rules give for the stage files on disk. `certificate_summary` re-derives the rule from the recorded numbers and from the stage files |
 
 ## From script to what it compares
 
-"Exhaustive" and "sampled" say how the cases are chosen; within a case every comparison is exact. Time: seconds
-for the script alone on the laptop of the recorded run.
+"Exhaustive" and "sampled" say how the cases are chosen; within a case every comparison is exact. Time: rounded
+seconds for the script alone on a laptop, as a guide; the times of the recorded run are the `elapsed_s` entries
+of `results/checks_summary.json`.
 
 | script | compares | with | cases | s |
 |---|---|---|---|---:|
 | `boundary_kernel` | toll table kappa | boundary size of the time pattern; minimum over the 16 flag assignments | exhaustive: 954 placements, 256 patterns | 0.2 |
 | `cb_contrast` | Chamberland-Beverland 2-flag condition | explicit violating sets of one or two faults | exhaustive: 2970 strings | 0.1 |
-| `certificate_summary` | `certify/results/certificate_summary.json` | sweep results, source hashes, `certvalues.tex`, checker supports | the whole certificate | 1.9 |
+| `certificate_summary` | `certify/results/certificate_summary.json`; the four stage files of the gap and difference statements | sweep results, source hashes, `certvalues.tex`, checker supports; the differences of the valid lists, formed again | the whole certificate | 2.2 |
 | `certificates` | bad set extracted from the reduction theorem; "no bad set below d" | XOR of independently built columns; meet in the middle over all columns | sampled: D5, D7, D9 invalid; D5, D7 valid | 3.5 |
 | `coarse_flags` | pattern-aware criterion | existence of a collision for a decoder that sees only "flagged" | sampled valid schedules, D5 and D7 | 0.9 |
 | `code_properties` | check supports | self-duality, rank, exact distance, local labelling; `twoflag.codes.SUPPORTS` | exhaustive: D3, D5, D7, D9 | 0.1 |
@@ -119,13 +139,13 @@ The scripts import from `checks/common.py`, which only re-exports `checks/lib/` 
 | `lib/columns.py` | location columns of a gadget, the toll table kappa, relabelling by pi |
 | `lib/tables.py` | the code table mu_d and two constructions of M_d |
 | `lib/dp.py` | w*(S) by the min-plus DP of the reduction theorem (`BlockDP`) |
-| `lib/bruteforce.py` | all columns by explicit propagation; exhaustive meet in the middle (`mitm_min_bad`) |
+| `lib/bruteforce.py` | all columns by explicit propagation; exhaustive meet in the middle over column keys (`mitm_min_bad`) |
 | `lib/witness.py` | an explicit minimum bad set |
 | `lib/frames.py` | an explicit round circuit and Pauli-frame propagation of its faults |
 | `lib/results.py` | the valid lists of the sweep (read-only), random schedules |
 
-`checks/stimlib.py` builds the Stim circuits from the text of the assumptions; of the helpers it uses only the
-check supports and `mitm_min_bad`.
+`checks/stimlib.py` builds the Stim circuits from the text of the assumptions and has its own exhaustive search
+over the symptoms of a detector error model (`min_weight`); of the helpers it uses only the check supports.
 
 What is independent of what. Nothing in `proof/checks` imports `twoflag` for the logic it checks
 (`code_properties` and `placement_census` compare the supports and the placement list with `twoflag`, read-only,
@@ -135,10 +155,18 @@ second derivation. The independent sides inside the checks are:
 - `lib/bruteforce.py` against `lib/dp.py`: columns rebuilt by propagation and searched exhaustively, against the
   reduction theorem;
 - `lib/frames.py` against the column model: every single fault of an explicit circuit;
-- `stimlib.py` against the column model: Stim's detector error model of a circuit built from the assumptions.
+- `stimlib.py` against the column model: Stim's detector error model of a circuit built from the assumptions,
+  searched by `stimlib.min_weight`.
 
-`mitm_min_bad` is shared by the column search and the Stim search, so the statement "no bad set below d" rests on
-it in both; `proof/tests/test_meet_in_the_middle.py` compares it with direct enumeration.
+The two exhaustive searches are separate routines. `mitm_min_bad` (`lib/bruteforce.py`) serves the column model
+and the Pauli-frame circuits; `min_weight` (`stimlib.py`) serves the Stim detector error models and does not call
+`mitm_min_bad`. They share no code: `mitm_min_bad` keeps the distinct XORs of exactly s keys, `min_weight` the
+XORs of all sets of at most a symptoms. They do share the principle: a minimum set splits into two halves whose
+XORs differ exactly in the logical bit. So where a script compares a search over the detector error model with a
+search over the columns or with the reduction theorem (`reduction`, `reduction_d9`), the two sides are
+independent in how the keys are obtained and in the code of the search, but not in the idea of the search.
+`proof/tests/test_meet_in_the_middle.py` compares both routines with direct enumeration and with each other.
+Stim's own search for undetectable logical errors is not used in `proof/checks`.
 
 ## Tests (`proof/tests`)
 
@@ -146,7 +174,7 @@ it in both; `proof/tests/test_meet_in_the_middle.py` compares it with direct enu
 |---|---|
 | `test_stimlib_circuits.py` | SHA-256 of the text of 40 circuits of `stimlib.py` (every option, all four codes) |
 | `test_block_dp.py` | `BlockDP` equals a dict-based evaluation of the reduction theorem |
-| `test_meet_in_the_middle.py` | `mitm_min_bad` and `subset_xor_levels` equal direct enumeration |
+| `test_meet_in_the_middle.py` | `mitm_min_bad` and `stimlib.min_weight` equal direct enumeration and each other on Stim symptoms; their tables (`subset_xor_levels`, `SymptomXors.within`) equal enumeration |
 | `test_recorded_summary.py` | every script reproduces its record in `results/checks_summary.json` (most are marked `slow`) |
 | `test_proof_driver.py` | `run_all.py` options and summary layout; `make_certvalues.py` output equals `report/proof/certvalues.tex` |
 | `test_proof_index.py` | this file lists every script, and its labels exist in `report/proof` |

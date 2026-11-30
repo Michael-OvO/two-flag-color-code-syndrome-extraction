@@ -12,101 +12,110 @@ from twoflag.tables import (KAPPA_UNCAPPED, base_kappa, block_keys, fixed_cost_t
 
 def test_kappa_zero_and_cap(rng):
     for _ in range(50):
-        t = schedule_kappa(random_schedule(rng), 5)
-        assert t[0] == 0 and t.max() <= 5
+        kappa = schedule_kappa(random_schedule(rng), 5)
+        assert kappa[0] == 0 and kappa.max() <= 5
 
 
 @pytest.mark.parametrize("cap", (5, 7, 9, 20))
 def test_kappa_permutation_identity(cap, rng):
     # kappa_{pi,P}(E) = kappa_{id,P}(pi^{-1} E)
     for _ in range(300):
-        s = random_schedule(rng)
-        assert np.array_equal(schedule_kappa(s, cap), schedule_kappa_direct(s, cap))
+        schedule = random_schedule(rng)
+        assert np.array_equal(schedule_kappa(schedule, cap), schedule_kappa_direct(schedule, cap))
 
 
 def test_permute_table_is_group_action(rng):
-    T = base_kappa(all_placements()[123], 9)
+    base = base_kappa(all_placements()[123], 9)
     for _ in range(50):
         a = tuple(rng.sample(range(8), 8))
         b = tuple(rng.sample(range(8), 8))
-        assert np.array_equal(permute_table(permute_table(T, b), a), permute_table(T, compose(a, b)))
+        assert np.array_equal(permute_table(permute_table(base, b), a), permute_table(base, compose(a, b)))
 
 
 def test_distinct_base_tables():
     # regression values: 954 placements give 547 distinct uncapped base tables
     # (max kappa = 8); capping at d >= 4 does not merge any of them.
-    P = all_placements()
+    placements = all_placements()
     for cap in (4, 5, 7, 9):
-        assert len({base_kappa(p, cap).tobytes() for p in P}) == 547
-    assert max(int(base_kappa(p, 20).max()) for p in P) == 8 < KAPPA_UNCAPPED
+        assert len({base_kappa(placement, cap).tobytes() for placement in placements}) == 547
+    assert max(int(base_kappa(placement, 20).max()) for placement in placements) == 8 < KAPPA_UNCAPPED
 
 
 @pytest.mark.parametrize("d", (3, 5))
 def test_fixed_table_matches_explicit_flag_bfs(d):
     code = get_code(d)
-    M = fixed_cost_table(code, d)
-    ex = fixed_cost_table_explicit(code, d)
-    for key in range(len(M)):
-        assert int(M[key]) == ex.get(key, d)
+    fixed_cost = fixed_cost_table(code, d)  # M_d
+    explicit = fixed_cost_table_explicit(code, d)
+    for key in range(len(fixed_cost)):
+        assert int(fixed_cost[key]) == explicit.get(key, d)
 
 
 @pytest.mark.parametrize("d", (5, 7, 9))
 def test_weight4_gadget_never_beats_data(d):
     # every weight-4 pattern is dominated by data columns, so M is the data-only table
     code = get_code(d)
-    M = fixed_cost_table(code, d)
-    k4 = w4_kappa(d)
+    fixed_cost = fixed_cost_table(code, d)  # M_d
+    w4_toll = w4_kappa(d)
     for row in code.weight4:
         keys = block_keys(code, row)
-        for E in range(1, 16):
-            assert k4[E] >= M[keys[E]]
+        for pattern in range(1, 16):
+            assert w4_toll[pattern] >= fixed_cost[keys[pattern]]
     data_columns = {(code.syndrome(1 << q) << 1) | 1: 1 for q in range(code.n)}
-    assert np.array_equal(M, fixed_cost_table(code, d, generators=data_columns))
+    assert np.array_equal(fixed_cost, fixed_cost_table(code, d, generators=data_columns))
 
 
 # ---------------------------------------------------------------- explicit M check (D7, D9)
+# M_d is compared with its literal definition by a meet in the middle written out here.  A fixed column is
+# packed as ``(state key << n_w4) | weight-4 flag bits``, where the state key is ``(syndrome << 1) | parity``.
 def _explicit_fixed_columns(code, data_only: bool = False) -> np.ndarray:
-    """Distinct nonzero keys ``((syn << 1 | parity) << nf) | w4 flags`` of the fixed columns."""
-    nf = len(code.weight4)
-    keys = {((code.syndrome(1 << q) << 1) | 1) << nf for q in range(code.n)}
+    """The distinct nonzero fixed columns in packed form: data columns and, unless ``data_only``,
+    the weight-4 flag columns and the weight-4 location columns."""
+    n_w4 = len(code.weight4)
+    columns = {((code.syndrome(1 << q) << 1) | 1) << n_w4 for q in range(code.n)}
     if not data_only:
-        keys |= {1 << j for j in range(nf)}  # weight-4 flag measurements
+        columns |= {1 << j for j in range(n_w4)}  # weight-4 flag measurements
         for j, row in enumerate(code.weight4):
-            for dm, fm in gadget_location_columns(W4_EVENTS):
-                e = code.embed(row, dm)
-                keys.add((((code.syndrome(e) << 1) | (e.bit_count() & 1)) << nf) | (fm << j if fm else 0))
-    keys.discard(0)
-    return np.array(sorted(keys), dtype=np.uint64)
+            for local_data, local_flag in gadget_location_columns(W4_EVENTS):
+                error = code.embed(row, local_data)
+                state_key = (code.syndrome(error) << 1) | (error.bit_count() & 1)
+                columns.add((state_key << n_w4) | (local_flag << j))
+    columns.discard(0)
+    return np.array(sorted(columns), dtype=np.uint64)
 
 
-def _subset_table(cols: np.ndarray, h: int) -> tuple[np.ndarray, np.ndarray]:
-    """Sorted distinct XORs of subsets of at most h distinct columns, with minimum sizes."""
-    xs, sz = [np.zeros(1, dtype=np.uint64)], [np.zeros(1, dtype=np.int64)]
-    level = [(np.zeros(1, dtype=np.uint64), np.full(1, -1, dtype=np.int64))]  # (xor, last index)
-    for t in range(1, h + 1):
-        px, pl = level[-1]
-        nx, nl = [], []
-        for j in range(len(cols)):
-            sel = pl < j
-            nx.append(px[sel] ^ cols[j])
-            nl.append(np.full(int(sel.sum()), j, dtype=np.int64))
-        level.append((np.concatenate(nx), np.concatenate(nl)))
-        xs.append(level[-1][0])
-        sz.append(np.full(len(level[-1][0]), t, dtype=np.int64))
-    x, s = np.concatenate(xs), np.concatenate(sz)
-    order = np.lexsort((s, x))
-    x, s = x[order], s[order]
-    first = np.ones(len(x), dtype=bool)
-    first[1:] = x[1:] != x[:-1]
-    return x[first], s[first]
+def _subset_xors(columns: np.ndarray, max_size: int) -> tuple[np.ndarray, np.ndarray]:
+    """``(xors, sizes)``: the sorted distinct XORs of at most ``max_size`` distinct columns and, for
+    each, the size of a smallest subset that produces it."""
+    xors_by_size = [np.zeros(1, dtype=np.uint64)]
+    # Largest column index of each subset; extending only by larger indices builds every subset once.
+    last_index = np.full(1, -1, dtype=np.int64)
+    for _ in range(max_size):
+        smaller = xors_by_size[-1]
+        extended, extended_last = [], []
+        for j, column in enumerate(columns):
+            extendable = last_index < j
+            extended.append(smaller[extendable] ^ column)
+            extended_last.append(np.full(int(extendable.sum()), j, dtype=np.int64))
+        xors_by_size.append(np.concatenate(extended))
+        last_index = np.concatenate(extended_last)
+    xors = np.concatenate(xors_by_size)
+    sizes = np.concatenate([np.full(len(level), size, dtype=np.int64) for size, level in enumerate(xors_by_size)])
+    order = np.lexsort((sizes, xors))  # by XOR, the smallest subset of each XOR first
+    xors, sizes = xors[order], sizes[order]
+    is_first = np.ones(len(xors), dtype=bool)
+    is_first[1:] = xors[1:] != xors[:-1]
+    return xors[is_first], sizes[is_first]
 
 
-def _min_pair(x: np.ndarray, s: np.ndarray, target: int) -> int | None:
-    """min |A| + |B| over table entries with xor(A) ^ xor(B) = target (None if no pair)."""
-    q = x ^ np.uint64(target)
-    idx = np.clip(np.searchsorted(x, q), 0, len(x) - 1)
-    hit = x[idx] == q
-    return int((s[hit] + s[idx[hit]]).min()) if hit.any() else None
+def _min_pair_size(xors: np.ndarray, sizes: np.ndarray, target: int) -> int | None:
+    """min |A| + |B| over two listed subsets with xor(A) ^ xor(B) = target; None if there is no such pair."""
+    partners = xors ^ np.uint64(target)
+    position = np.clip(np.searchsorted(xors, partners), 0, len(xors) - 1)
+    found = xors[position] == partners
+    return int((sizes[found] + sizes[position[found]]).min()) if found.any() else None
+
+
+STATES_PER_VALUE = 40  # states sampled for each value of M_d
 
 
 @pytest.mark.parametrize("d", (7, 9))
@@ -120,26 +129,26 @@ def test_fixed_table_matches_explicit_mitm_sampled(d):
     re-proved independently by certify/certcheck for every D9-valid schedule).
     """
     code = get_code(d)
-    nf = len(code.weight4)
-    M = fixed_cost_table(code, d)
-    x3, s3 = _subset_table(_explicit_fixed_columns(code), 3)
-    x4 = s4 = None
-    if d == 9:
-        x4, s4 = _subset_table(_explicit_fixed_columns(code, data_only=True), 4)
+    n_w4 = len(code.weight4)
+    fixed_cost = fixed_cost_table(code, d)  # M_d
+    all_columns = _subset_xors(_explicit_fixed_columns(code), 3)
+    data_columns = _subset_xors(_explicit_fixed_columns(code, data_only=True), 4) if d == 9 else None
     rng = np.random.default_rng(d)
     checked = 0
-    for v in range(d + 1):
-        states = np.flatnonzero(M == v)
+    for value in range(d + 1):
+        states = np.flatnonzero(fixed_cost == value)
         if states.size == 0:
             continue
-        for t in rng.choice(states, size=min(40, states.size), replace=False):
-            e = _min_pair(x3, s3, int(t) << nf)
-            if v <= 6:
-                assert e == v, (t, v, e)
+        for state in rng.choice(states, size=min(STATES_PER_VALUE, states.size), replace=False):
+            target = int(state) << n_w4  # the state with all weight-4 flags clear
+            explicit = _min_pair_size(*all_columns, target)
+            if value <= 6:
+                assert explicit == value, (state, value, explicit)
             else:
-                assert e is None or e >= 7, (t, v, e)
-                if x4 is not None:
-                    e4 = _min_pair(x4, s4, int(t) << nf)
-                    assert (e4 if e4 is not None and e4 < d else d) == v, (t, v, e4)
+                assert explicit is None or explicit >= 7, (state, value, explicit)
+                if data_columns is not None:
+                    data_only = _min_pair_size(*data_columns, target)
+                    capped = data_only if data_only is not None and data_only < d else d
+                    assert capped == value, (state, value, data_only)
             checked += 1
-    assert checked >= 6 * 40
+    assert checked >= 6 * STATES_PER_VALUE

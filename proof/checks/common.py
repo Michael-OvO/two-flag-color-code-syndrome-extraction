@@ -1,7 +1,9 @@
 """Shared, self-contained helpers for the machine checks in ``proof/checks``.
 
-Every lemma, proposition and theorem of ``report/proof`` names one script in
-this folder (``proof/INDEX.md`` lists them).  The scripts import their
+Every statement of ``report/proof`` that has a machine check names one script
+in this folder (``proof/INDEX.md`` lists them); the statements about the two
+exact methods of the checker are tested by ``certcheck --self-test`` and
+certify/tests instead.  The scripts import their
 helpers from this module, which only re-exports the modules of
 ``proof/checks/lib`` (numpy only), one concept each:
 
@@ -22,8 +24,10 @@ proof and several follow the same algorithm as their ``twoflag`` counterpart
 the legacy 714 encoding), so they are a second copy, not an independent
 derivation; the independent sides of the checks are the brute-force column
 search (lib/bruteforce.py), the Pauli-frame simulator (lib/frames.py) and
-the Stim circuits (stimlib.py).  A few scripts additionally compare with
-``twoflag`` or read its result files, read-only.
+the Stim circuits (stimlib.py, which also has its own exact search over
+detector error models and takes only the code supports from here).  A few
+scripts additionally compare with ``twoflag`` or read its result files,
+read-only.
 """
 from lib.bruteforce import column_keys, column_list, mitm_min_bad, subset_xor_levels
 from lib.codes import (LOGICAL_KEY, SUPPORTS, Code, exact_code_distance, gf2_in_span, gf2_nullspace, gf2_rank,

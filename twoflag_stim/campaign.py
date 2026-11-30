@@ -12,9 +12,15 @@ always exists, so d is the exact distance.
 
 Usage
     python -m twoflag_stim.campaign SET --exps A,B2 [--limit N] [--threads N]
-                                    [--deadline SECONDS] [--tag NAME]
-Outputs ``results/<set>__<exps>[__tag].json`` (summary: histograms, mismatches with
-witnesses, timings) and ``.csv.gz`` (one row per schedule).
+                                    [--deadline SECONDS] [--tag NAME] [--results-dir DIR]
+Outputs ``<results dir>/<set>__<exps>[__tag].json`` (summary: histograms, mismatches
+with witnesses, timings) and ``.csv.gz`` (one row per schedule).  The results directory
+defaults to ``twoflag_stim/results``, which holds the stored campaigns: give a ``--tag``
+or another ``--results-dir`` to keep them.
+
+``--threads`` is the number of worker processes.  As everywhere in this repository it
+defaults to the environment variable ``TWOFLAG_THREADS``; without it, to all cores but
+one.
 """
 from __future__ import annotations
 
@@ -53,7 +59,13 @@ EXPERIMENTS: dict[str, Callable[..., stim.Circuit]] = {
 }
 
 
+THREADS_ENV = "TWOFLAG_THREADS"  # the thread-count variable of the whole repository
+
+
 def default_threads() -> int:
+    """Worker processes: ``$TWOFLAG_THREADS`` if set, else all cores but one."""
+    if os.environ.get(THREADS_ENV):
+        return max(1, int(os.environ[THREADS_ENV]))
     return max(1, (os.cpu_count() or 2) - 1)
 
 
@@ -184,11 +196,14 @@ def summarize(name: str, d: int, exps: list[str], records: list[dict], wall: flo
     }
 
 
-def write_outputs(stem: str, summary: dict, records: list[dict], exps: list[str]) -> None:
-    """Write results/<stem>.json (summary) and results/<stem>.csv.gz (one row per schedule;
-    the distances of a circuit with several observables are joined by "/")."""
-    RESULTS_DIR.mkdir(exist_ok=True)
-    (RESULTS_DIR / f"{stem}.json").write_text(json.dumps(summary, indent=1) + "\n")
+def write_outputs(stem: str, summary: dict, records: list[dict], exps: list[str],
+                  results_dir: Path | None = None) -> None:
+    """Write <stem>.json (summary) and <stem>.csv.gz (one row per schedule; the distances
+    of a circuit with several observables are joined by "/") into ``results_dir``
+    (default: ``RESULTS_DIR``)."""
+    results_dir = RESULTS_DIR if results_dir is None else results_dir
+    results_dir.mkdir(parents=True, exist_ok=True)
+    (results_dir / f"{stem}.json").write_text(json.dumps(summary, indent=1) + "\n")
     buffer = io.StringIO()
     writer = csv.writer(buffer)
     writer.writerow(["placement_id", "pi", "legacy_config_index", "expected", *exps, "seconds"])
@@ -197,7 +212,7 @@ def write_outputs(stem: str, summary: dict, records: list[dict], exps: list[str]
         distances = ["/".join(map(str, distances_of(record, exp))) for exp in exps]
         writer.writerow([record["pid"], record["pi"], legacy_config_index, record["expected"], *distances,
                          f"{record['seconds']:.3f}"])
-    with gzip.open(RESULTS_DIR / f"{stem}.csv.gz", "wt", compresslevel=9) as f:
+    with gzip.open(results_dir / f"{stem}.csv.gz", "wt", compresslevel=9) as f:
         f.write(buffer.getvalue())
 
 
@@ -208,10 +223,13 @@ def parse_args(argv=None) -> argparse.Namespace:
     ap.add_argument("--limit", type=int, default=None, help="number of schedules (see schedule_sets.build_set)")
     ap.add_argument("--seed", type=int, default=2026, help="sampling seed")
     ap.add_argument("--threads", "--procs", dest="threads", type=int, default=default_threads(),
-                    help="worker processes (--procs is an alias)")
+                    help=f"worker processes (default: ${THREADS_ENV}, else all cores but one; "
+                         "--procs is an alias)")
     ap.add_argument("--deadline", type=float, default=1700.0, help="wall-clock limit (s)")
     ap.add_argument("--timeout", type=float, default=600.0, help="per-search limit (s)")
     ap.add_argument("--tag", default="", help="suffix of the output file names")
+    ap.add_argument("--results-dir", type=Path, default=RESULTS_DIR,
+                    help="output directory (default: twoflag_stim/results)")
     args = ap.parse_args(argv)
     args.exps = args.exps.split(",")
     for exp in args.exps:
@@ -244,7 +262,7 @@ def main(argv=None) -> int:
     summary["n_requested"] = len(tasks)
     summary["stim_version"] = stim.__version__
     stem = f"{args.set.replace('@', '_at')}__{'+'.join(exps)}" + (f"__{args.tag}" if args.tag else "")
-    write_outputs(stem, summary, records, exps)
+    write_outputs(stem, summary, records, exps, args.results_dir)
     print(json.dumps({k: summary[k] for k in ("set", "n", "wall_seconds", "cpu_seconds", "expected_hist")}))
     for exp, result in summary["per_experiment"].items():
         print(exp, result["hist"], "mismatches:", result["n_mismatch"])

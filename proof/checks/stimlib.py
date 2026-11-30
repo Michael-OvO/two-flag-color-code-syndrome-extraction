@@ -3,9 +3,18 @@
 The circuits are built directly from the text of the assumptions
 (as:xgadget, as:flags, as:zgadget, as:rounds, as:aligned, as:memory) and of
 Definition (placements and schedules); nothing here uses the column model of
-``common.py`` (``events``, ``suffix_columns``, ``column_list``).  Only the
-code supports (Assumption as:code) and the generic meet-in-the-middle search
-``mitm_min_bad`` are shared with the rest of the checks.
+``common.py`` (``events``, ``suffix_columns``, ``column_list``).  The only
+thing this module takes from the rest of the checks is the table of code
+supports (Assumption as:code).
+
+In particular the exact search over the symptoms of a detector error model,
+:func:`min_weight`, is written here and does not call ``mitm_min_bad`` of
+``lib/bruteforce.py``, which the column-side checks use.  The two searches
+rest on the same principle (a minimum set splits into two halves that meet
+in the middle) and share no code: they enumerate subsets in a different way,
+keep different tables (here: all XORs of *at most* a symptoms; there: the
+distinct XORs of *exactly* s keys) and are tested against each other and
+against plain enumeration in ``proof/tests/test_meet_in_the_middle.py``.
 
 Conventions taken from the text:
   * X-check gadget of row j: ancilla RX, flags R, CNOT(ancilla -> target) for
@@ -33,10 +42,12 @@ from __future__ import annotations
 
 import random
 from dataclasses import dataclass
+from math import comb
 
+import numpy as np
 import stim
 
-from common import SUPPORTS, mitm_min_bad
+from common import SUPPORTS
 
 W4_STRING = "DFDDFD"
 P_NOISE = 1e-3
@@ -348,7 +359,76 @@ def dem_keys(circuit) -> list[int]:
     return sorted(keys)
 
 
+# ------------------------------------------------------------------ exact search over symptoms
+OBSERVABLE_BIT = np.uint64(1)       # bit 0 of a symptom key (see dem_keys)
+
+
+class SymptomXors:
+    """The XORs of at most a distinct symptoms, a = 0, 1, 2, ..., built on demand.
+
+    ``within(a)`` is the sorted array of the XOR of every set of at most a
+    distinct symptoms, one entry per set (equal XORs are not merged)."""
+
+    def __init__(self, symptoms):
+        self.symptoms = np.array(sorted({int(key) for key in symptoms if key}), dtype=np.uint64)
+        # The XOR of every set of exactly len(_within) - 1 symptoms, one entry per set, in
+        # colexicographic order: sets are ordered by their largest symptom index, then by the rest.
+        self._exactly = np.zeros(1, dtype=np.uint64)
+        self._within = [np.zeros(1, dtype=np.uint64)]
+
+    def within(self, size: int) -> np.ndarray:
+        while len(self._within) <= size:
+            self._exactly = self._one_more_symptom(self._exactly, len(self._within))
+            merged = np.concatenate([self._within[-1], self._exactly])
+            merged.sort()
+            self._within.append(merged)
+        return self._within[size]
+
+    def _one_more_symptom(self, smaller: np.ndarray, size: int) -> np.ndarray:
+        """The XORs of all ``size``-element sets from those of all (size - 1)-element sets.
+
+        A set whose largest index is j is {j} plus a (size - 1)-element set of
+        indices below j.  In colexicographic order those are the first
+        C(j, size - 1) entries of ``smaller``, so the new array is again in
+        colexicographic order."""
+        n = len(self.symptoms)
+        out = np.empty(comb(n, size), dtype=np.uint64)
+        filled = 0
+        for j in range(size - 1, n):
+            count = comb(j, size - 1)
+            np.bitwise_xor(smaller[:count], self.symptoms[j], out=out[filled:filled + count])
+            filled += count
+        assert filled == len(out)
+        return out
+
+
+def _meet(fewer: np.ndarray, more: np.ndarray) -> bool:
+    """Is there u in ``fewer`` with u ^ OBSERVABLE_BIT in ``more``?  Both arrays are sorted."""
+    if fewer is more:
+        # u and u ^ 1 differ only in the lowest bit, so no other value lies between them
+        return bool(np.any(more[1:] ^ more[:-1] == OBSERVABLE_BIT))
+    partners = fewer ^ OBSERVABLE_BIT
+    position = np.minimum(np.searchsorted(more, partners), len(more) - 1)
+    return bool(np.any(more[position] == partners))
+
+
 def min_weight(keys, bound) -> int:
     """Exact minimum number of mechanisms with empty symptom and odd observable
-    parity, if it is <= bound; otherwise bound + 1 (meet in the middle)."""
-    return mitm_min_bad(keys, bound)
+    parity, if it is <= bound; otherwise bound + 1.
+
+    ``keys`` are symptom keys as returned by :func:`dem_keys`.  A set of
+    mechanisms is an undetectable logical fault set iff the XOR of its keys
+    is 1 (only the observable bit).
+
+    Claim: such a set of at most w mechanisms exists iff some u is the XOR of
+    at most floor(w/2) keys while u ^ 1 is the XOR of at most ceil(w/2) keys.
+    "Only if": split the set into two parts of at most floor(w/2) and at most
+    ceil(w/2) keys; their XORs differ exactly in bit 0.  "If": the symmetric
+    difference of the two key sets has XOR 1 and at most w elements, and it
+    is not empty because its XOR is not 0.  The loop below therefore returns
+    the first w for which a set exists, i.e. the minimum."""
+    xors = SymptomXors(keys)
+    for weight in range(1, bound + 1):
+        if _meet(xors.within(weight // 2), xors.within(weight - weight // 2)):
+            return weight
+    return bound + 1
