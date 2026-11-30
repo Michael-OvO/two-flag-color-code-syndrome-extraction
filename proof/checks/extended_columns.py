@@ -13,82 +13,81 @@ V are exactly the flags left unbalanced by its location columns (the first
 step of the proof)."""
 import numpy as np
 
-from common import (UNREACHABLE, IDENTITY, W4_EVENTS, Report, events, kappa_from_columns, labelled_strings, rng,
-                    suffix_columns)
+from common import (IDENTITY, UNREACHABLE, W4_EVENTS, Report, events, kappa_from_columns, labelled_strings, rng,
+                    single_flag_strings, suffix_columns)
+
+SEED = 71
+N_RANDOM = 400
+BARE = "D" * 8
 
 
-def flag_bits(evs):
-    return sorted({x for kind, x in evs if kind == "f"})
-
-
-def extended_table(evs, nbits=8, structure=False):
-    """min |V| over subsets V of the extended family with zero flag sum.
-
-    With structure=True also verifies, for every subset V with zero flag sum,
-    that its unit columns equal the residual flags of its location columns."""
-    cols = suffix_columns(evs)
-    fb = flag_bits(evs)
-    fam = list(cols) + [(0, 1 << f) for f in fb]
-    m = len(cols)
+def extended_table(gadget_events, nbits: int = 8):
+    """(min |V| over the subsets V of the extended family with data sum E and
+    zero flag sum, for every E; whether in every such V the unit columns are
+    exactly the flags that its location columns leave raised)."""
+    location_columns = suffix_columns(gadget_events)
+    flags_of_gadget = sorted({target for kind, target in gadget_events if kind == "f"})
+    unit_columns = [(0, 1 << flag) for flag in flags_of_gadget]
+    # one entry per subset V of the family, built up column by column
     data = np.zeros(1, dtype=np.int64)
     flags = np.zeros(1, dtype=np.int64)
     size = np.zeros(1, dtype=np.int64)
-    loc_flags = np.zeros(1, dtype=np.int64)   # flag sum of the location columns only
-    units = np.zeros(1, dtype=np.int64)       # mask of unit columns used
-    for i, (dm, fm) in enumerate(fam):
-        data = np.concatenate([data, data ^ dm])
-        flags = np.concatenate([flags, flags ^ fm])
+    location_flags = np.zeros(1, dtype=np.int64)        # flag sum of the location columns of V
+    units = np.zeros(1, dtype=np.int64)                 # the unit columns of V, as a flag mask
+    for data_mask, flag_mask in location_columns:
+        data = np.concatenate([data, data ^ data_mask])
+        flags = np.concatenate([flags, flags ^ flag_mask])
         size = np.concatenate([size, size + 1])
-        if i < m:
-            loc_flags = np.concatenate([loc_flags, loc_flags ^ fm])
-            units = np.concatenate([units, units])
-        else:
-            loc_flags = np.concatenate([loc_flags, loc_flags])
-            units = np.concatenate([units, units | fm])
-    sel = flags == 0
-    t = np.full(1 << nbits, UNREACHABLE, dtype=np.int64)
-    np.minimum.at(t, data[sel], size[sel])
-    ok_struct = True
-    if structure:
-        ok_struct = bool(np.all(units[sel] == loc_flags[sel]))
-    return t, ok_struct
+        location_flags = np.concatenate([location_flags, location_flags ^ flag_mask])
+        units = np.concatenate([units, units])
+    for _, flag_mask in unit_columns:
+        data = np.concatenate([data, data])
+        flags = np.concatenate([flags, flags ^ flag_mask])
+        size = np.concatenate([size, size + 1])
+        location_flags = np.concatenate([location_flags, location_flags])
+        units = np.concatenate([units, units | flag_mask])
+    flags_clear = flags == 0
+    table = np.full(1 << nbits, UNREACHABLE, dtype=np.int64)
+    np.minimum.at(table, data[flags_clear], size[flags_clear])
+    return table, bool(np.all(units[flags_clear] == location_flags[flags_clear]))
+
+
+def equals_kappa(gadget_events) -> bool:
+    table, _ = extended_table(gadget_events)
+    return np.array_equal(table, kappa_from_columns(suffix_columns(gadget_events)))
 
 
 def main() -> int:
-    rep = Report("extended_columns")
-    g = rng(71)
-    L = labelled_strings()
-    bad = bad_struct = 0
-    for s in L:
-        evs = events(IDENTITY, s)
-        ext, ok = extended_table(evs, structure=True)
-        bad += not np.array_equal(ext, kappa_from_columns(suffix_columns(evs)))
-        bad_struct += not ok
-    rep.check("extended-family minimum = kappa, all 2970 labelled placements, pi = id", bad == 0,
-              f"{len(L)} placements, {bad} mismatches")
-    rep.check("zero flag sum: unit columns = residual flags of the location columns", bad_struct == 0,
-              f"{bad_struct} violations")
-    bad = 0
-    n = 400
-    for _ in range(n):
-        s = L[int(g.integers(len(L)))]
-        pi = tuple(int(x) for x in g.permutation(8))
-        evs = events(pi, s)
-        ext, _ = extended_table(evs)
-        bad += not np.array_equal(ext, kappa_from_columns(suffix_columns(evs)))
-    rep.check("extended-family minimum = kappa, random (P, pi)", bad == 0, f"{n} samples, {bad} mismatches")
-    singles = ["".join("F" if i in (a, b) else "D" for i in range(10)) for a in range(10) for b in range(a + 1, 10)]
-    bad = 0
-    for s in singles + ["D" * 8]:
-        evs = events(IDENTITY, s)
-        ext, _ = extended_table(evs)
-        bad += not np.array_equal(ext, kappa_from_columns(suffix_columns(evs)))
-    rep.check("extended-family minimum = kappa, 45 single-flag strings and the bare gadget",
-              bad == 0 and len(singles) == 45, f"{len(singles)} single-flag strings, {bad} mismatches")
-    ext, ok = extended_table(W4_EVENTS, nbits=4, structure=True)
-    rep.check("extended-family minimum = kappa_4 (weight-4 gadget)",
-              np.array_equal(ext, kappa_from_columns(suffix_columns(W4_EVENTS), 4)) and ok, f"table {ext.tolist()}")
-    return rep.finish()
+    report = Report("extended_columns")
+    gen = rng(SEED)
+    strings = labelled_strings()
+    mismatches = structure_violations = 0
+    for seq in strings:
+        gadget_events = events(IDENTITY, seq)
+        table, units_are_residual_flags = extended_table(gadget_events)
+        mismatches += not np.array_equal(table, kappa_from_columns(suffix_columns(gadget_events)))
+        structure_violations += not units_are_residual_flags
+    report.check("extended-family minimum = kappa, all 2970 labelled placements, pi = id", mismatches == 0,
+                 f"{len(strings)} placements, {mismatches} mismatches")
+    report.check("zero flag sum: unit columns = residual flags of the location columns", structure_violations == 0,
+                 f"{structure_violations} violations")
+    mismatches = 0
+    for _ in range(N_RANDOM):
+        seq = strings[int(gen.integers(len(strings)))]
+        pi = tuple(int(x) for x in gen.permutation(8))
+        mismatches += not equals_kappa(events(pi, seq))
+    report.check("extended-family minimum = kappa, random (P, pi)", mismatches == 0,
+                 f"{N_RANDOM} samples, {mismatches} mismatches")
+    single_flag = single_flag_strings()
+    mismatches = sum(not equals_kappa(events(IDENTITY, seq)) for seq in single_flag + [BARE])
+    report.check("extended-family minimum = kappa, 45 single-flag strings and the bare gadget",
+                 mismatches == 0 and len(single_flag) == 45,
+                 f"{len(single_flag)} single-flag strings, {mismatches} mismatches")
+    table, units_are_residual_flags = extended_table(W4_EVENTS, nbits=4)
+    report.check("extended-family minimum = kappa_4 (weight-4 gadget)",
+                 np.array_equal(table, kappa_from_columns(suffix_columns(W4_EVENTS), 4)) and units_are_residual_flags,
+                 f"table {table.tolist()}")
+    return report.finish()
 
 
 if __name__ == "__main__":
