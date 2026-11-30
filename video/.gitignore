@@ -1,0 +1,5 @@
+# manim render cache and per-scene media; the stitched video is kept
+media/
+frames/
+__pycache__/
+!two_flag_explainer.mp4
