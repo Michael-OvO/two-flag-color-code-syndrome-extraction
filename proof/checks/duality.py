@@ -98,7 +98,8 @@ def check_key_multiset(report: Report, gen, d: int, n_schedules: int) -> None:
         changed_w8 += sorted(column_keys(code, reversed_pi, reversed_seq)) != keys
         changed_all += sorted(column_keys(code, reversed_pi, reversed_seq, W4_EVENTS[::-1])) != keys
     report.check(f"D{d}: column-key multiset unchanged by reversing the weight-8 gadgets / all gadgets",
-                 changed_w8 == 0 and changed_all == 0, f"{n_schedules} schedules, {changed_w8} / {changed_all} mismatches")
+                 changed_w8 == 0 and changed_all == 0,
+                 f"{n_schedules} schedules, {changed_w8} / {changed_all} mismatches")
 
 
 def check_d7(report: Report, gen) -> None:

@@ -1,5 +1,6 @@
-"""Lemma (Tansuwannont-Leung equivalence): F_t is distinguishable iff there is
-no bad set of at most 2t faults, i.e. iff w*(S) >= 2t + 1.
+"""Theorem T7 (distinguishability; Tansuwannont-Leung equivalence): F_t is
+distinguishable iff there is no bad set of at most 2t faults, i.e. iff
+w*(S) >= 2t + 1.
 
 Distinguishability is tested literally on the column model: F_t is the
 family of column sets of size <= t; two members collide if they have equal
@@ -12,41 +13,43 @@ side (column model = one-round circuit distance) is Proposition column,
 checked on Stim circuits by stim_columns.py."""
 import numpy as np
 
-from common import (Code, Report, canonical_placements, column_keys, kappa, load_valid, min_bad_weight,
+from common import (LOGICAL_KEY, Code, Report, canonical_placements, column_keys, kappa, load_valid, min_bad_weight,
                     mu_table, random_schedules, rng, subset_xor_levels)
 
+SEED = 17
+SAMPLES = ((5, 120, 40, (1, 2)), (7, 30, 12, (1, 2, 3)))    # (d, random schedules, listed valid schedules, values of t)
 
-def distinguishable(keys, t):
-    levels = subset_xor_levels([k for k in keys if k], t)
-    U = np.unique(np.concatenate(levels))
-    return not np.isin(U ^ np.uint64(1), U).any()
+
+def distinguishable(keys, t: int) -> bool:
+    """No two sets of at most t columns have keys that differ exactly in the parity bit."""
+    levels = subset_xor_levels([key for key in keys if key], t)
+    reachable = np.unique(np.concatenate(levels))
+    return not np.isin(reachable ^ np.uint64(LOGICAL_KEY), reachable).any()
 
 
 def main() -> int:
-    rep = Report("tl_equivalence")
-    g = rng(17)
-    P = canonical_placements()
-    for d, n_rand, n_valid, ts in ((5, 120, 40, (1, 2)), (7, 30, 12, (1, 2, 3))):
+    report = Report("tl_equivalence")
+    gen = rng(SEED)
+    placements = canonical_placements()
+    for d, n_random, n_valid, t_values in SAMPLES:
         code = Code(d)
         mu = mu_table(d, d)
-        cases = random_schedules(n_rand, g)
+        cases = random_schedules(n_random, gen)
         valid = load_valid(d)
         if valid:
-            for i in g.choice(len(valid), n_valid, replace=False):
-                pid, pi = valid[int(i)]
-                cases.append((pi, P[pid]))
-        mism = 0
-        hist = {}
+            for i in gen.choice(len(valid), n_valid, replace=False):
+                placement_id, pi = valid[int(i)]
+                cases.append((pi, placements[placement_id]))
+        mismatches = 0
+        histogram = {}
         for pi, seq in cases:
             w = min_bad_weight(code, kappa(pi, seq), d, fixed_cost=mu)
-            hist[w] = hist.get(w, 0) + 1
+            histogram[w] = histogram.get(w, 0) + 1
             keys = column_keys(code, pi, seq)
-            for t in ts:
-                if distinguishable(keys, t) != (w >= 2 * t + 1):
-                    mism += 1
-        rep.check(f"D{d}: F_t distinguishable <=> w* >= 2t+1 (t in {ts})", mism == 0,
-                  f"{len(cases)} schedules, w* histogram {dict(sorted(hist.items()))}, {mism} mismatches")
-    return rep.finish()
+            mismatches += sum(distinguishable(keys, t) != (w >= 2 * t + 1) for t in t_values)
+        report.check(f"D{d}: F_t distinguishable <=> w* >= 2t+1 (t in {t_values})", mismatches == 0,
+                     f"{len(cases)} schedules, w* histogram {dict(sorted(histogram.items()))}, {mismatches} mismatches")
+    return report.finish()
 
 
 if __name__ == "__main__":

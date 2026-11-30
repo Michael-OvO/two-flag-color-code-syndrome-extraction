@@ -29,8 +29,8 @@ from lib.bruteforce import column_keys, column_list, mitm_min_bad, subset_xor_le
 from lib.codes import (LOGICAL_KEY, SUPPORTS, Code, exact_code_distance, gf2_in_span, gf2_nullspace, gf2_rank,
                        span_array)
 from lib.columns import (IDENTITY, REVERSAL, UNREACHABLE, W4_EVENTS, all_perms, base_kappa, events, kappa,
-                         kappa_direct, kappa_from_columns, per_key_min, perm_pattern_matrix, subset_sums,
-                         suffix_columns, time_index, time_index_matrix, w4_kappa)
+                         kappa_direct, kappa_from_columns, per_key_min, perm_pattern_matrix, suffix_columns,
+                         time_index, time_index_matrix, w4_kappa)
 from lib.dp import BlockDP, min_bad_weight
 from lib.frames import Circuit, build_round
 from lib.placements import (admissible, canonical, canonical_placements, delete_flag, flag_chars, labelled_strings,
@@ -47,6 +47,6 @@ __all__ = [
     "exact_code_distance", "flag_chars", "gf2_in_span", "gf2_nullspace", "gf2_rank", "kappa", "kappa_direct",
     "kappa_from_columns", "labelled_strings", "legacy_pairs", "legacy_sequence", "load_valid", "m_table_explicit",
     "m_table_w4", "min_bad_weight", "mitm_min_bad", "mu_table", "per_key_min", "perm_pattern_matrix",
-    "random_schedules", "reverse_string", "rng", "single_flag_strings", "span_array", "subset_sums",
-    "subset_xor_levels", "suffix_columns", "swap_flags", "time_index", "time_index_matrix", "w4_kappa", "window",
+    "random_schedules", "reverse_string", "rng", "single_flag_strings", "span_array", "subset_xor_levels",
+    "suffix_columns", "swap_flags", "time_index", "time_index_matrix", "w4_kappa", "window",
 ]

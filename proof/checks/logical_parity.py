@@ -7,39 +7,46 @@ basis-plus-random sample for D7 and D9; the dimension count
 dim ker H = rank H + 1 is checked for all four codes."""
 from common import Code, Report, gf2_in_span, gf2_nullspace, gf2_rank, rng, span_array
 
+SEED = 1
+MAX_EXHAUSTIVE_DIMENSION = 12       # ker H is enumerated completely up to this dimension
+N_RANDOM_VECTORS = 3000
+
+
+def kernel_vectors(kernel_basis, gen) -> list[int]:
+    """All of ker H if it is small; otherwise the basis and random combinations of it."""
+    if len(kernel_basis) <= MAX_EXHAUSTIVE_DIMENSION:
+        return [int(v) for v in span_array(kernel_basis)]
+    vectors = list(kernel_basis)
+    for _ in range(N_RANDOM_VECTORS):
+        vector = 0
+        for coefficient, basis_vector in zip(gen.integers(0, 2, len(kernel_basis)), kernel_basis):
+            if coefficient:
+                vector ^= basis_vector
+        vectors.append(vector)
+    return vectors
+
 
 def main() -> int:
-    rep = Report("logical_parity")
-    g = rng(1)
+    report = Report("logical_parity")
+    gen = rng(SEED)
     for d in (3, 5, 7, 9):
-        c = Code(d)
-        ker = gf2_nullspace(c.masks, c.n)
-        rank = gf2_rank(c.masks)
-        rep.check(f"D{d} dim ker H = rank H + 1", len(ker) == rank + 1, f"dim ker={len(ker)} rank={rank}")
-        ones = (1 << c.n) - 1
-        rep.check(f"D{d} all-ones in ker H, odd, not in row space",
-                  c.syndrome(ones) == 0 and c.n % 2 == 1 and not gf2_in_span(c.masks, ones))
-        rep.check(f"D{d} rows even weight", all(m.bit_count() % 2 == 0 for m in c.masks))
-        if len(ker) <= 12:
-            vecs = [int(v) for v in span_array(ker)]
-        else:
-            vecs = list(ker)
-            for _ in range(3000):
-                coeff = g.integers(0, 2, len(ker))
-                v = 0
-                for b, k in zip(coeff, ker):
-                    if b:
-                        v ^= k
-                vecs.append(v)
-        bad = 0
-        for v in vecs:
-            assert c.syndrome(v) == 0
-            in_rows = gf2_in_span(c.masks, v)
-            if in_rows != (v.bit_count() % 2 == 0):
-                bad += 1
-        rep.check(f"D{d} x in ker H: x in rowspace <=> |x| even", bad == 0,
-                  f"{len(vecs)} kernel vectors tested, {bad} counterexamples")
-    return rep.finish()
+        code = Code(d)
+        kernel_basis = gf2_nullspace(code.masks, code.n)
+        rank = gf2_rank(code.masks)
+        report.check(f"D{d} dim ker H = rank H + 1", len(kernel_basis) == rank + 1,
+                     f"dim ker={len(kernel_basis)} rank={rank}")
+        all_ones = (1 << code.n) - 1
+        report.check(f"D{d} all-ones in ker H, odd, not in row space",
+                     code.syndrome(all_ones) == 0 and code.n % 2 == 1 and not gf2_in_span(code.masks, all_ones))
+        report.check(f"D{d} rows even weight", all(mask.bit_count() % 2 == 0 for mask in code.masks))
+        vectors = kernel_vectors(kernel_basis, gen)
+        counterexamples = 0
+        for vector in vectors:
+            assert code.syndrome(vector) == 0
+            counterexamples += gf2_in_span(code.masks, vector) != (vector.bit_count() % 2 == 0)
+        report.check(f"D{d} x in ker H: x in rowspace <=> |x| even", counterexamples == 0,
+                     f"{len(vectors)} kernel vectors tested, {counterexamples} counterexamples")
+    return report.finish()
 
 
 if __name__ == "__main__":

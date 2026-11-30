@@ -16,7 +16,8 @@ common.min_bad_weight.
 Cases: D9-valid schedules (expected w* = 9), D7-valid schedules that are not
 D9-valid (expected w* = 8, the 3,072 schedules of Fact nest97) and a random
 schedule (searched up to 6 faults, both sides capped at 7)."""
-from common import Code, Report, canonical_placements, kappa, load_valid, min_bad_weight, mu_table, random_schedules, rng
+from common import (Code, Report, canonical_placements, kappa, load_valid, min_bad_weight, mu_table,
+                    random_schedules, rng)
 from stimlib import dem_keys, min_weight, one_round_circuit
 
 D = 9

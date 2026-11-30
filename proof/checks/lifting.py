@@ -16,56 +16,74 @@ of size <= 6 (resp. <= 8): D7-valid <= D5-valid and D9-valid <= D5-valid.
 (e) the inclusions on the results sets (if present)."""
 import numpy as np
 
-from common import Code, Report, load_valid, mu_table
+from common import LOGICAL_KEY, Code, Report, load_valid, mu_table
+
+D5_BLOCK = 7                # the weight-8 row of D5
+SHARED_BLOCKS = (2, 4, 6)   # the weight-8 rows of D7, which are also rows of D9
+# mu_d is needed exactly on the keys looked up; these caps exceed every value that occurs
+MU_CAP = {5: 8, 7: 10, 9: 12}
+EXPECTED_MULTIBLOCK_VIOLATIONS = {"2+4": 0, "2+6": 16, "4+6": 976, "2+4+6": 75776}
 
 
-def m_table(d, row, cap):
-    code = Code(d)
-    mu = mu_table(d, cap).astype(np.int64)
-    return mu[code.block_keys(row) ^ 1]
+def eta(d: int, row: int) -> np.ndarray:
+    """eta_d(E; row) for all 256 patterns E."""
+    mu = mu_table(d, MU_CAP[d]).astype(np.int64)
+    return mu[Code(d).block_keys(row) ^ LOGICAL_KEY]
+
+
+def check_single_block(report: Report) -> None:
+    """(a), (b), (c)"""
+    eta5, eta7, eta9 = eta(5, D5_BLOCK), eta(7, 2), eta(9, 2)
+    report.check("eta_7(E; D7 row 2) <= eta_5(E; D5 row 7) + 2, all 256 E", bool(np.all(eta7 <= eta5 + 2)),
+                 f"max slack {int((eta5 + 2 - eta7).max())}, equality on {int((eta7 == eta5 + 2).sum())} patterns")
+    report.check("eta_9(E; D9 row 2) <= eta_5(E; D5 row 7) + 4, all 256 E", bool(np.all(eta9 <= eta5 + 4)),
+                 f"equality on {int((eta9 == eta5 + 4).sum())} patterns")
+    report.check("equality in both inequalities on 220 patterns",
+                 int((eta7 == eta5 + 2).sum()) == 220 and int((eta9 == eta5 + 4).sum()) == 220)
+    report.check("D9 rows 0-11 have the supports of D7 rows 0-11", Code(9).checks[:12] == Code(7).checks[:12])
+    report.check("single-block D7 -> D9 lifting eta_9(E;b) <= eta_7(E;b) + 2 on rows 2, 4, 6",
+                 all(bool(np.all(eta(9, row) <= eta(7, row) + 2)) for row in SHARED_BLOCKS))
+    lifts_from_d5 = {row: bool(np.all(eta(7, row) <= eta5 + 2)) for row in (4, 6)}
+    report.check("D5 -> D7 lifting fails on D7 rows 4 and 6 (the row choice in (a) matters)",
+                 lifts_from_d5 == {4: False, 6: False}, str(lifts_from_d5))
+
+
+def check_multi_block(report: Report) -> None:
+    """(d)"""
+    code7, code9 = Code(7), Code(9)
+    mu7 = mu_table(7, MU_CAP[7]).astype(np.int64)
+    mu9 = mu_table(9, MU_CAP[9]).astype(np.int64)
+    violations = {}
+    for blocks in ((2, 4), (2, 6), (4, 6), (2, 4, 6)):
+        # the key of every pattern tuple on these blocks, in D7 and in D9
+        keys7 = np.zeros(1, dtype=np.int64)
+        keys9 = np.zeros(1, dtype=np.int64)
+        for row in blocks:
+            keys7 = (keys7[:, None] ^ code7.block_keys(row)[None, :]).ravel()
+            keys9 = (keys9[:, None] ^ code9.block_keys(row)[None, :]).ravel()
+        violations["+".join(map(str, blocks))] = int(np.sum(mu9[keys9 ^ LOGICAL_KEY] > mu7[keys7 ^ LOGICAL_KEY] + 2))
+    report.note("multi-block D7 -> D9 lifting: violating pattern tuples", violations)
+    report.check("multi-block lifting violations 0 / 16 / 976 / 75,776 on {2,4} / {2,6} / {4,6} / {2,4,6}",
+                 violations == EXPECTED_MULTIBLOCK_VIOLATIONS, str(violations))
+
+
+def check_result_files(report: Report) -> None:
+    """(e)"""
+    listed = {d: load_valid(d) for d in (5, 7, 9)}
+    if any(schedules is None for schedules in listed.values()):
+        return
+    valid = {d: set(schedules) for d, schedules in listed.items()}
+    report.check("results: D7-valid <= D5-valid and D9-valid <= D5-valid (theorem)",
+                 valid[7] <= valid[5] and valid[9] <= valid[5])
+    report.check("results: D9-valid <= D7-valid", valid[9] <= valid[7], f"{len(valid[7] - valid[9])} in D7 only")
 
 
 def main() -> int:
-    rep = Report("lifting")
-    m5 = m_table(5, 7, 8)
-    m7 = m_table(7, 2, 10)
-    m9 = m_table(9, 2, 12)
-    rep.check("eta_7(E; D7 row 2) <= eta_5(E; D5 row 7) + 2, all 256 E", bool(np.all(m7 <= m5 + 2)),
-              f"max slack {int((m5 + 2 - m7).max())}, equality on {int((m7 == m5 + 2).sum())} patterns")
-    rep.check("eta_9(E; D9 row 2) <= eta_5(E; D5 row 7) + 4, all 256 E", bool(np.all(m9 <= m5 + 4)),
-              f"equality on {int((m9 == m5 + 4).sum())} patterns")
-    rep.check("equality in both inequalities on 220 patterns",
-              int((m7 == m5 + 2).sum()) == 220 and int((m9 == m5 + 4).sum()) == 220)
-    c7, c9 = Code(7), Code(9)
-    rep.check("D9 rows 0-11 have the supports of D7 rows 0-11", c9.checks[:12] == c7.checks[:12])
-    ok = True
-    for row in (2, 4, 6):
-        a = m_table(7, row, 10)
-        b = m_table(9, row, 12)
-        ok &= bool(np.all(b <= a + 2))
-    rep.check("single-block D7 -> D9 lifting eta_9(E;b) <= eta_7(E;b) + 2 on rows 2, 4, 6", ok)
-    other = {row: bool(np.all(m_table(7, row, 10) <= m5 + 2)) for row in (4, 6)}
-    rep.check("D5 -> D7 lifting fails on D7 rows 4 and 6 (the row choice in (a) matters)",
-              other == {4: False, 6: False}, str(other))
-    mu7 = mu_table(7, 10).astype(np.int64)
-    mu9 = mu_table(9, 12).astype(np.int64)
-    viol = {}
-    for blocks in ((2, 4), (2, 6), (4, 6), (2, 4, 6)):
-        k7 = np.zeros(1, dtype=np.int64)
-        k9 = np.zeros(1, dtype=np.int64)
-        for row in blocks:
-            k7 = (k7[:, None] ^ c7.block_keys(row)[None, :]).ravel()
-            k9 = (k9[:, None] ^ c9.block_keys(row)[None, :]).ravel()
-        viol["+".join(map(str, blocks))] = int(np.sum(mu9[k9 ^ 1] > mu7[k7 ^ 1] + 2))
-    rep.note("multi-block D7 -> D9 lifting: violating pattern tuples", viol)
-    rep.check("multi-block lifting violations 0 / 16 / 976 / 75,776 on {2,4} / {2,6} / {4,6} / {2,4,6}",
-              viol == {"2+4": 0, "2+6": 16, "4+6": 976, "2+4+6": 75776}, str(viol))
-    V = {d: load_valid(d) for d in (5, 7, 9)}
-    if all(v is not None for v in V.values()):
-        S = {d: set(v) for d, v in V.items()}
-        rep.check("results: D7-valid <= D5-valid and D9-valid <= D5-valid (theorem)", S[7] <= S[5] and S[9] <= S[5])
-        rep.check("results: D9-valid <= D7-valid", S[9] <= S[7], f"{len(S[7] - S[9])} in D7 only")
-    return rep.finish()
+    report = Report("lifting")
+    check_single_block(report)
+    check_multi_block(report)
+    check_result_files(report)
+    return report.finish()
 
 
 if __name__ == "__main__":
