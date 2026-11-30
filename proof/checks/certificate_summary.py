@@ -5,18 +5,18 @@ certify/run_certification.py) and checks it without relying on its own
 status flags:
   (a) for d = 5, 7, 9: space = 954 * 8! = 38,465,280; stream lines = space,
       0 missing, 0 duplicated, 0 malformed; valid + invalid = space; explicit
-      bad sets verified = invalid; valid claims re-proved exhaustively =
-      valid; valid = 794,880 / 17,664 / 14,592; every witness has fewer than d
-      faults and the witness-size histogram sums to the number of invalid
-      schedules;
+      bad sets verified = invalid; valid claims proved by the checker's block
+      method = valid = valid claims confirmed by its plain search; valid =
+      794,880 / 17,664 / 14,592; every witness has fewer than d faults and the
+      witness-size histogram sums to the number of invalid schedules;
   (b) the valid-list file decompresses to `valid` sorted distinct lines with
       the recorded SHA-256, and it is the twoflag result list that the other
       checks load;
   (c) the SHA-256 of certify/certcheck.cpp and of twoflag/cpp/twoflag.cpp on
       disk equal the values recorded in the summary, i.e. the certificate was
-      produced by the sources on disk (the recorded git head does not pin
-      these sources: certify/ and twoflag/ are not tracked by git on this
-      branch, so the file hashes are the provenance);
+      produced by the sources on disk (the file hashes are the provenance; the
+      recorded git head is only a note, since a certificate can be produced
+      from an uncommitted tree);
   (d) the lists are nested, D9-valid <= D7-valid <= D5-valid, and the
       numbers of invalid schedules at d = 9 and d = 7 differ by 3,072 =
       |D7-valid minus D9-valid|;
@@ -83,13 +83,15 @@ def main() -> int:
         D = cert["distances"][str(d)]
         cov = D["coverage"]
         hist = {int(k): v for k, v in D["witness_size_histogram"].items()}
+        by_block = D.get("valid_proved_by_block_method")  # absent if the block method did not run: then not certified
         ok = (D["space"] == SPACE and cov["lines"] == SPACE and cov["missing"] == 0 and cov["duplicated"] == 0
               and cov["malformed_or_bad_lines"] == 0 and D["valid"] + D["invalid"] == SPACE
-              and D["witnesses_verified"] == D["invalid"] and D["valid_exhaustively_verified"] == D["valid"]
+              and D["witnesses_verified"] == D["invalid"]
+              and by_block == D["valid"] == D["valid_exhaustively_verified"]
               and D["valid"] == EXPECTED[d] == cert["counts"][str(d)])
-        rep.check(f"D{d}: coverage, verified witnesses, exhaustive valid claims, count {EXPECTED[d]:,}", ok,
-                  f"valid {D['valid']}, invalid {D['invalid']}, witnesses {D['witnesses_verified']}, "
-                  f"exhaustive {D['valid_exhaustively_verified']}")
+        rep.check(f"D{d}: coverage, verified witnesses, valid claims proved by both methods, count {EXPECTED[d]:,}",
+                  ok, f"valid {D['valid']}, invalid {D['invalid']}, witnesses {D['witnesses_verified']}, "
+                  f"block method {by_block}, plain search {D['valid_exhaustively_verified']}")
         rep.check(f"D{d}: witnesses have < {d} faults; histogram sums to the invalid count",
                   max(hist) < d and sum(hist.values()) == D["invalid"], str(dict(sorted(hist.items()))))
         path = REPO / D["valid_list_file"]
@@ -126,7 +128,7 @@ def main() -> int:
     except ValueError as e:
         rep.check("checker supports (certify/certcheck.cpp) == SUPPORTS of the text (D5, D7, D9)", False, str(e))
     sem = ("{false, s[0]}, {true, 0}, {false, s[1]}, {false, s[2]}, {true, 0}, {false, s[3]}" in src
-           and "m.rows[row][pi[g++]]" in src)
+           and "model.support[row][pi[g++]]" in src)
     rep.check("checker gadget semantics: weight-4 = d0 F d1 d2 F d3; g-th D -> local index pi[g]", sem)
     rep.check("all stages ran on the current sources (summary flags)",
               all(cert["distances"][str(d)].get("stages_ran_on_current_sources") for d in (5, 7, 9)))
