@@ -1,0 +1,2 @@
+{"tool": "kdp11", "distance": 11, "n": 71, "r": 35, "blocks": 10, "leader_entries": 8536474, "mu_lambda": 99, "time_model_s": 0.53}
+{"mode": "list", "distance": 11, "max_weight": 10, "n_schedules": 1000, "distinct_tables": 998, "n_valid": 0, "min_weight_histogram": {"6": 4, "7": 201, "8": 63, "9": 512, "10": 220}, "single_block_min_histogram": {"9": 200, "10": 800}, "witness_blocks_histogram": {"1": 301, "2": 514, "3": 86, "4": 99}, "dfs_nodes": 1313674390, "dfs_nodes_max": 78566330, "oracle_branch_calls": 78972, "exact_minimum": true, "threads": 5, "time_check_s": 13.14}

@@ -1,0 +1,3 @@
+{"tool": "kdp11", "distance": 7, "n": 31, "r": 15, "blocks": 3, "leader_entries": 40010, "mu_lambda": 7, "time_model_s": 0.00}
+{"mode": "witness-stream", "internal_errors": 0, "witness_size_histogram": {"4": 4008960, "5": 23105344, "6": 11333312}}
+{"mode": "sweep", "distance": 7, "n_schedules": 38465280, "single_block_min_histogram": {"4": 4008960, "5": 23105344, "6": 11333312, "7": 17664}, "single_block_survivors": 17664, "survivor_distinct_tables": 12336, "survivor_min_weight_histogram": {"7": 17664}, "n_valid": 17664, "dfs_nodes": 4827800, "dfs_nodes_max": 717, "threads": 3, "time_single_block_s": 1.29, "time_dfs_s": 0.02}

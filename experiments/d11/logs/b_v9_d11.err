@@ -1,0 +1,2 @@
+{"tool": "blk11", "distance": 11, "n": 71, "r": 35, "nflags": 45, "maxdeg": 3, "base_entries": 8536474, "base_alone_bad": false, "time_base_s": 2.70}
+{"mode": "check-list", "distance": 11, "max_weight": 10, "n": 14592, "n_valid": 14592, "n_bad": 0, "options_total": 1534080, "options_max": 130, "nodes_total": 45028867968, "nodes_max": 17436489, "base_ext_calls": 18600960, "threads": 5, "time_s": 1369.08}

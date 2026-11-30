@@ -1,0 +1,2 @@
+{"tool": "kdp11", "distance": 11, "n": 71, "r": 35, "blocks": 10, "leader_entries": 8536474, "mu_lambda": 99, "time_model_s": 0.45}
+{"mode": "sweep", "distance": 11, "n_schedules": 38465280, "single_block_min_histogram": {"8": 4677120, "9": 23633152, "10": 10140416, "11": 14592}, "single_block_survivors": 14592, "survivor_distinct_tables": 10048, "survivor_min_weight_histogram": {"11": 14592}, "n_valid": 14592, "dfs_nodes": 25056924897, "dfs_nodes_max": 12336287, "threads": 5, "time_single_block_s": 1.88, "time_dfs_s": 180.69}
