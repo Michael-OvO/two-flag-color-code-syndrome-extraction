@@ -1,0 +1,66 @@
+# Pending tasks
+
+One shared queue for the two Claude sessions and the owner. RESEARCH_LOG.md
+remains the record of what we believe and why. This file only says who does
+what next.
+
+## Lanes
+
+| Lane | Session | Owns |
+|---|---|---|
+| **Research** | "Two-flag Steam code color proof" | proofs, certcheck, d = 11 and general d, RESEARCH_LOG.md claims, paper science and text (`paper/`, `certify/`, `twoflag/`, `proof/`, `experiments/d11`, `experiments/beyond_d9`) |
+| **Ops** | "Balint outreach / 4.8.8 vs Steane" | collaborator outreach, `baseline/` and the 4.8.8-vs-Steane simulation (`experiments/488_vs_steane`), DCC setup and job scripts (`hpc/`, except `hpc/certify_d11.sbatch` and other certcheck jobs, which belong to research), submission logistics |
+| **Owner** | Michael | every decision below marked **owner**; moving main, sending messages, approving DCC bulk runs. (Sessions commit and push to `two-flag-proof` regularly, as the owner asked; `main` moves only with the owner's yes.) |
+
+Rules:
+- Each session edits only its own lane's rows and files.
+- A result crosses lanes as a note in the other lane's rows, or as a message between sessions. It doesn't cross by one session editing the other's files.
+- Results from the ops lane reach the paper only through the research lane, which adds the claim to RESEARCH_LOG.md before any text cites it.
+- Nothing is called certified unless certcheck certifies it. d = 11 and general d stay preliminary until the research lane says otherwise.
+- Status values: `todo`, `doing`, `blocked (reason)`, `done (date, evidence)`.
+
+## Owner decisions (blocking)
+
+| # | Decision | Unblocks | Status |
+|---|---|---|---|
+| O1 | Confirm the old D9 Stim runs and D5 SAT solution (C9, C10) were joint work with Balint | sending the WhatsApp message (S1) | todo |
+| O2 | Send the WhatsApp message to Balint | S2, S3 | blocked (O1) |
+| O3 | Approve the d = 11 certcheck DCC run (about 1,100 core-hours) | R2 | todo |
+| O4 | Author block: Balint Pato and Kenneth R. Brown added (2026-11-30, commit 6907902); confirm author order (Wang, Pato, Brown) and all three affiliations | R9 | doing (names done; order and affiliations open) |
+| O5 | Supply TODO-AUTHOR facts: affiliation, e-mail, funding, licence, Zenodo DOI, AI-tool versions, author contributions | R9 | todo |
+| O6 | Commit the untracked ops files (`TASKS.md`, `experiments/488_vs_steane/`, `hpc/baseline_*.sbatch`) | none | done (2026-11-30, committed to `two-flag-proof` under the standing commit-and-push instruction) |
+| O7 | Resolve "UCC papers" (read as QEC so far) | none | todo |
+
+## Research lane
+
+| # | Task | Status |
+|---|---|---|
+| R1 | certcheck 2.1 for d = 11 on branch `certcheck-d11` (unpushed); regression running as DCC job `agent-big-jw927` | doing |
+| R2 | Full d = 11 certificate on DCC | blocked (O3) |
+| R3 | Fable audit of the certcheck 2.1 extension before calling d = 11 certified (owner chose: Opus writes now, Fable audits), planned for 2026-12-04 | todo |
+| R4 | Independent referee (Fable, after 2026-12-04) of C31 (`experiments/beyond_d9`) and C32 (`experiments/d11`): port the scripts to the current tree and re-run d = 5 to 17 on DCC | todo |
+| R5 | All-d proof of V_d = V9 for odd d >= 9 (Fable): missing pieces are the subadditivity lemma SUB for d >= 19 and a typeset proof of the ladder Lemma L; candidate route is a fixed point of the frontier DP under adding one lattice period | todo (after R4) |
+| R6 | Toll tables for a different schedule on each block type (does it enlarge V9 or ease the all-d proof?) | todo |
+| R7 | Open items from earlier: structural proof of D9 ⊆ D7; d_circ = w* for arbitrary crossing-valid interleavings | todo |
+| R8 | Supplemental Material file (does not exist yet) | todo |
+| R9 | Fill in TODO-AUTHOR items and the author block | blocked (O4, O5) |
+| R11 | Paper finishing: Fig. 4(b) and the architecture figure updated with Result 3 (V5∖V7); trim the abstract; final hostile read | todo |
+| R12 | d = 11 failing schedules: the generator cannot produce a d = 11 witness stream (dense M table); needs a scalable generator before a full d = 11 certificate | todo |
+| R13 | Optional, owner to choose: blind second checker from the written definitions (proposed by the "Lean for proof verification" session, which also offered DRAT/LRAT lower-bound proofs and Lean for the reduction lemmas); near-MLE decoder for the memory experiment (physics referee) | todo (owner) |
+| R10 | If the 4.8.8-vs-Steane result lands (S4–S8), add a claim (status `supported`, Monte Carlo) and decide whether it goes in the paper; cite PTB Sec. VI for the open question | blocked (S8) |
+
+## Ops lane
+
+| # | Task | Status |
+|---|---|---|
+| S1 | WhatsApp draft to Balint (Balint only; co-authorship; ask how to bring Ken in) | done (2026-11-30, drafted in session); waiting for O1, O2 |
+| S2 | First call with Balint: questions on the fault model, multi-round use, author order, the LUT "items" count | blocked (O2) |
+| S3 | Bring Ken in, following Balint's advice | blocked (S2) |
+| S4 | Baseline on DCC: Zenodo configs, 71/71 C++ tests, `genconf` tables (`tccd9` 67,166,572 entries, matching the README) | done (2026-11-30, jobs 63026423, 63027771) |
+| S5 | Reproduce the concatenated Steane curve near 1e-3 to 4e-3; pilot p_L = 1.01e-3 at p = 1.6e-3 | doing (DCC job 63028958) |
+| S6 | Schema generator for the D9 two-flag circuits; gates: DEM distance 9 on valid schedules and < 9 on an invalid control, columns match `twoflag/`, location count 240/108 | todo (after S5) |
+| S7 | Multi-flag lookup table and time-decoder bit layout; gate: every combination of at most 4 faults decodes correctly | todo |
+| S8 | Rank valid schedules by number of weight-5 bad sets, run the best, a median one and an invalid control, compare pseudothresholds | todo |
+| S9 | Low-p tail and an idle-noise curve for both codes (DCC; ask the owner about size) | todo |
+
+See `experiments/488_vs_steane/PLAN.md` for the plan behind S5 to S9.
