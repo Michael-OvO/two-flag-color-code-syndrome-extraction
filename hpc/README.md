@@ -7,6 +7,7 @@ and run locally.
 | script | runs |
 |---|---|
 | `certify_d9_shards.sbatch` | `python -m certify.run_certification exhaustive --distance 9 --shard $SLURM_ARRAY_TASK_ID --nshards N` (the plain search on the D9-valid list, the second of the two proofs a certificate needs; one array task per shard) |
+| `certify_d11.sbatch` | `python -m certify.d11_shards run --method METHOD --shard $SLURM_ARRAY_TASK_ID --nshards N` (certcheck on the D9-valid list at d = 11, by one method per submission; both are needed) |
 | `stim_campaign.sbatch` | `python -m twoflag_stim.campaign SET --exps ...` (one campaign per job) |
 
 ## Before you submit
@@ -92,6 +93,73 @@ different `N` make it fail, so delete them first. Threads default to
 `--cpus-per-task` (override with `TWOFLAG_THREADS`); give the job at least
 0.4 GB of memory per thread. You can
 chain the steps with `sbatch --dependency=afterok:<jobid>` if you prefer.
+
+## Certificate, d = 11
+
+This step proves that the 14,592 D9-valid schedules are valid at d = 11. It
+runs both methods on every schedule (`certify/README.md`, "d = 11"). The
+other inclusion needs the d = 11 witness stream, and its generator is not in
+the repository yet (same section). `certify_d11.sbatch` runs
+`certify/d11_shards.py` with one method per submission, as an array over
+shards. The account is `brownlab` (group cap 200 CPUs and 750G), on partition
+`scavenger` with `--requeue`, or `common` as a fallback.
+
+Measured on a DCC compute node (Xeon Platinum 8562Y+, g++ 11.5, shared with
+other jobs; `certify/README.md` has the table):
+
+| method | per D9-valid schedule | total | shards | per shard (8 CPUs) |
+|---|---|---:|---|---|
+| plain search | 434–650 s on one thread, 436 MB | 1,760–2,640 core-hours | 912 × 16 schedules | 2 rounds, 15–22 min, about 2.7 core-hours |
+| block | 1.46 core-s | about 6 core-hours | 16 × 912 schedules | about 3 min |
+
+With `%25` (25 tasks × 8 CPUs = 200 CPUs, 25 × 6G = 150G), the plain search
+takes about 912 / 25 × 22 min ≈ 13 hours of wall time if the cap is
+available. A task asks for 1 hour.
+
+```bash
+# once, on a login node; the checkout lives in /work/$USER/twoflag
+cd /work/$USER/twoflag
+python3 -m certify.d11_shards prepare --work-dir /work/$USER/twoflag   # builds certcheck, self-test, list.txt, run_info.json
+sbatch --array=0-911%25 --export=ALL,METHOD=mitm  hpc/certify_d11.sbatch
+sbatch --array=0-15     --export=ALL,METHOD=block -t 00:30:00 hpc/certify_d11.sbatch
+# if scavenger is crowded, the same array on common (finished shards are skipped):
+sbatch -p common --array=0-911%25 --export=ALL,METHOD=mitm hpc/certify_d11.sbatch
+# when both arrays are done:
+python3 -m certify.d11_shards merge --work-dir /work/$USER/twoflag     # exit 0 = certified
+```
+
+`certify/d11_shards.py` and `certify/run_certification.py` use only the
+Python standard library, so the node's `python3` (3.9) is enough. Without
+clang++ the build uses g++.
+
+- **Directories.** `WORK` is the checkout (default `/work/$USER/twoflag`).
+  `OUT` is the `--work-dir` of the shard files (default `$WORK`). With the
+  code in `$HOME`, set `WORK=$HOME/twoflag OUT=/work/$USER/twoflag` and pass
+  the same directory to `prepare` and `merge`. The wrapper was tried this way
+  on a DCC node, by hand without SLURM: 3 schedules, 2 shards, block method,
+  one rerun skipped.
+- **Outputs.** `$OUT/d11/<method>/shard<I>of<N>.txt` holds the
+  verdict lines, and `.json` holds certcheck's summary plus exit status, wall
+  time, host and certcheck source hash.
+- **Restarts.** A shard is finished when its `.json` exists. Each file is
+  written under a temporary name and renamed, the `.txt` first. A task that
+  scavenger preempts is requeued and redoes its shard. A finished shard is
+  skipped, so resubmitting a whole array only runs what is missing. A shard
+  whose certcheck failed leaves `.failed.json` and exits non-zero. Look at
+  it before resubmitting.
+- **Same N throughout.** Every task of one method must use the same number
+  of shards. The array starts at 0 and `NSHARDS` defaults to its size.
+- **What `merge` checks.** For each method it checks every shard 0..N−1:
+  certcheck exit status 0; the prepared distance, bound and method; the
+  certcheck source hash recorded by `prepare`; the list's line count and
+  SHA-256; the slice bounds and their SHA-256, recomputed from `list.txt`;
+  and one verdict per schedule, in order. It then concatenates the verdicts,
+  computes the verdict hash (SHA-256 of `<schedule> VALID|BAD` lines, as in
+  `run_certification.py`), and requires equal hashes for the two methods and
+  VALID everywhere. It writes `d11/merged.json` and `d11/<method>_verdicts.txt`.
+- **No source changes during a run.** `prepare` refuses a work dir prepared
+  with another list or another certcheck source, and every `run` refuses if
+  `certify/certcheck.cpp` changed since `prepare`.
 
 ## Stim campaigns
 
