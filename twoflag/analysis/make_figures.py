@@ -41,6 +41,8 @@ DISTANCES = (5, 7, 9)
 HISTOGRAM_SEED = 2026
 #: The example ancilla fault of the timeline figure sits just before this event.
 TIMELINE_FAULT_EVENT = 5
+#: The summary records the order of the block-permuting automorphism group up to this distance (None beyond).
+MAX_DISTANCE_WITH_GROUP_ORDER = 7
 #: D9 blocks shown in the toll-vs-danger figure: the two interior orientations, which decide D9
 #: validity, and one boundary block.
 TOLL_VS_DANGER_BLOCKS = (0, 1, 3)
@@ -69,8 +71,9 @@ def literature_summary(three_flag_census: bool) -> dict:
                     "no_go_holds": result.no_go_holds, "min_weight_hist": result.min_weight_hist, "exact": exact}
         if exact:
             no_go[d]["pato_families"] = result.family_counts
-            no_go[d]["minimum_witness_types"] = {f"kappa={kappa},wt={weight},mu={mu}": n for (kappa, weight, mu), n
-                                                 in sorted(result.witness_types.items())}
+            # At d = 5 the danger m_5 of the octagon is the boundary type profile, hence the key "mu".
+            no_go[d]["minimum_witness_types"] = {f"kappa={kappa},wt={weight},mu={danger}": n
+                                                 for (kappa, weight, danger), n in sorted(result.witness_types.items())}
     censuses = [literature.cb_census(2)] + ([literature.cb_census(3)] if three_flag_census else [])
     return {"pato_single_flag_no_go": no_go, "cb_def6": censuses}
 
@@ -97,7 +100,7 @@ def code_automorphism_summary(d: int, stabilizer, profile_groups) -> dict:
     """What the code automorphisms that permute the octagons induce on the blocks."""
     search = symmetry.AutomorphismSearch.preserving_blocks(get_code(d))
     return {
-        "block_preserving_automorphism_order": search.order() if d <= 7 else None,  # not computed at d = 9
+        "block_preserving_automorphism_order": search.order() if d <= MAX_DISTANCE_WITH_GROUP_ORDER else None,
         "induced_block_group_orders": [len(search.induced_block_group(block, group))
                                        for block, group in enumerate(profile_groups)],
         "uniform_relabellings_realised_by_code_automorphisms": sum(search.realizes_uniform(sigma)

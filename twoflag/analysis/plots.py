@@ -222,6 +222,20 @@ def _orbit_axis_label(orbit) -> str:
     return "# in {" + ",".join(map(str, orbit)) + "}"
 
 
+def _draw_profile_table(ax, table, title, xlabel, ylabel):
+    """A count table of profile values, one coloured cell per entry (NaN cells stay empty)."""
+    _style(ax)
+    ax.imshow(table, origin="lower", cmap=ListedColormap(PROFILE_BLUES), vmin=0.5, vmax=5.5, aspect="equal")
+    for (i, j), value in np.ndenumerate(table):
+        if not np.isnan(value):
+            ax.text(j, i, int(value), ha="center", va="center", fontsize=9, color=SURFACE if value <= 2 else INK)
+    ax.set_xticks(range(table.shape[1]))
+    ax.set_yticks(range(table.shape[0]))
+    ax.set_xlabel(xlabel, color=INK2, fontsize=8)
+    ax.set_ylabel(ylabel, color=INK2, fontsize=8)
+    ax.set_title(title, color=INK, fontsize=9, loc="left")
+
+
 def plot_danger_profiles(axs=None):
     """The two type profiles, as functions of how many qubits E has in each label orbit.
 
@@ -233,30 +247,18 @@ def plot_danger_profiles(axs=None):
         _, axs = plt.subplots(1, 4, figsize=(12, 3.2), facecolor=SURFACE, gridspec_kw={"width_ratios": [6, 5, 5, 5]})
     fig = axs[0].figure
     rows, columns = BOUNDARY_LABEL_ORBITS
-    _heat(axs[0], _profile_by_orbit_counts(profiles["boundary"], BOUNDARY_LABEL_ORBITS), "boundary octagon",
-          _orbit_axis_label(columns), _orbit_axis_label(rows))
+    _draw_profile_table(axs[0], _profile_by_orbit_counts(profiles["boundary"], BOUNDARY_LABEL_ORBITS),
+                        "boundary octagon", _orbit_axis_label(columns), _orbit_axis_label(rows))
     columns, rows, panels = INTERIOR_LABEL_ORBITS
     interior = _profile_by_orbit_counts(profiles["interior"], INTERIOR_LABEL_ORBITS)
     for count in range(len(panels) + 1):
-        _heat(axs[count + 1], interior[:, :, count].T, f"interior octagon, {_orbit_axis_label(panels)} = {count}",
-              _orbit_axis_label(columns), _orbit_axis_label(rows))
+        _draw_profile_table(axs[count + 1], interior[:, :, count].T,
+                            f"interior octagon, {_orbit_axis_label(panels)} = {count}",
+                            _orbit_axis_label(columns), _orbit_axis_label(rows))
     fig.suptitle("danger mu(E): data faults needed to complete E to a logical (toll required = 5 - mu)",
                  color=INK, fontsize=10, x=0.01, ha="left")
     fig.tight_layout()
     return fig
-
-
-def _heat(ax, table, title, xlabel, ylabel):
-    _style(ax)
-    ax.imshow(table, origin="lower", cmap=ListedColormap(PROFILE_BLUES), vmin=0.5, vmax=5.5, aspect="equal")
-    for (i, j), value in np.ndenumerate(table):
-        if not np.isnan(value):
-            ax.text(j, i, int(value), ha="center", va="center", fontsize=9, color=SURFACE if value <= 2 else INK)
-    ax.set_xticks(range(table.shape[1]))
-    ax.set_yticks(range(table.shape[0]))
-    ax.set_xlabel(xlabel, color=INK2, fontsize=8)
-    ax.set_ylabel(ylabel, color=INK2, fontsize=8)
-    ax.set_title(title, color=INK, fontsize=9, loc="left")
 
 
 # ===================================================================== toll table

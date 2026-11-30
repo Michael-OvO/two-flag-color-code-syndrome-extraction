@@ -60,6 +60,9 @@ PATTERNS = np.arange(N_PATTERNS, dtype=np.int64)
 #: All permutations of 0..7 in lexicographic order, so the row index is the Lehmer rank.
 PERMS: np.ndarray = np.array(list(itertools.permutations(range(N_DATA))), dtype=np.int8)
 
+#: The identity permutation: as a CNOT order, local index g at slot g; as a relabelling, no change.
+IDENTITY: tuple[int, ...] = tuple(range(N_DATA))
+
 #: Cyclic order of the local labels around the octagon (listed-support convention).
 OCTAGON_CYCLE: tuple[int, ...] = (0, 1, 3, 5, 7, 6, 4, 2)
 

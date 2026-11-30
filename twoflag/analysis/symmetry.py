@@ -43,12 +43,11 @@ from scipy.sparse.csgraph import connected_components
 
 from ..codes import ColorCode
 from ..schedule import N_DATA, N_PERMS, all_placements, placement_id, reverse_placement
-from .common import (N_PATTERNS, N_PLACEMENTS, OCTAGON_CYCLE, PERMS, all_pattern_actions, base_tables,
+from .common import (IDENTITY, N_PATTERNS, N_PLACEMENTS, OCTAGON_CYCLE, PERMS, all_pattern_actions, base_tables,
                      closed_base_tables, danger_profiles, load_valid, local_tables, pattern_action, perm_rank,
                      valid_matrix)
 
 Permutation = tuple[int, ...]
-IDENTITY: Permutation = tuple(range(N_DATA))
 
 
 def _as_tuple(perm) -> Permutation:

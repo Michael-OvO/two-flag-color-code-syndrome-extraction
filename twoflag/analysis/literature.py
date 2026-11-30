@@ -41,16 +41,14 @@ import numpy as np
 from ..columns import gadget_location_columns
 from ..schedule import N_DATA
 from ..tables import kappa_table
-from .common import PATTERNS, danger_profiles, local_to_time_all, popcount8, reduced_weight
-
-IDENTITY_ORDER = tuple(range(N_DATA))
+from .common import IDENTITY, PATTERNS, danger_profiles, local_to_time_all, popcount8, reduced_weight
 
 #: The flag windows ``(start gap, end gap)`` of a single flag; gap g lies before data CNOT g.
 WINDOWS: tuple[tuple[int, int], ...] = tuple((s, e) for s in range(N_DATA + 1) for e in range(s + 1, N_DATA + 1))
 
 
 # ===================================================================== Pato App. B
-def single_flag_events(s: int, e: int, pi=IDENTITY_ORDER) -> tuple[tuple[str, int], ...]:
+def single_flag_events(s: int, e: int, pi=IDENTITY) -> tuple[tuple[str, int], ...]:
     """Events of an octagon gadget with one flag whose CNOTs sit in gaps ``s < e``."""
     if not 0 <= s < e <= N_DATA:
         raise ValueError(f"need 0 <= s < e <= {N_DATA}")
