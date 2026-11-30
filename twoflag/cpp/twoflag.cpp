@@ -635,6 +635,10 @@ struct SearchScratch {
         cost[state] = u8(new_cost);
         if (recording) node_of[state] = node;
     }
+    void take_snapshot() {
+        snapshot.clear();
+        for (u32 state : reached) snapshot.push_back({state, recording ? node_of[state] : NO_NODE, cost[state]});
+    }
     void forget_reached() {
         for (u32 state : reached) cost[state] = UNREACHED;
         reached.clear();
@@ -649,23 +653,33 @@ struct BestBadSet { int weight; u32 state, node; };
 // keys of the patterns chosen so far, its cost the sum of their kappa; completing
 // it with fixed faults gives a bad set of cost + M_d(state ^ LOGICAL_KEY) faults.
 // Each check extends a snapshot of the states reached before it, so no check is
-// used twice.  Only costs below d are kept.
+// used twice.
+//
+// A state is kept only if its cost is below a bound.  The bound is d, except in
+// the last check, whose states are not extended any more: there a state costing
+// at least the best weight so far is dropped.  It cannot give a lighter bad set,
+// and the states it would have kept out cost no less.  (In an earlier check the
+// same rule would change the order in which the next check visits the states,
+// and with it which of several equally light bad sets is found first.)
 static void block_dp(const FixedPart& fp, SearchScratch& scratch, bool stop_at_first, BestBadSet& best, u64& ops) {
+    const int d = fp.d, n_blocks = int(scratch.moves.size());
     scratch.reach(0, 0, NO_NODE);
-    for (size_t block = 0; block < scratch.moves.size(); ++block) {
-        scratch.snapshot.clear();
-        for (u32 state : scratch.reached) {
-            const u32 node = scratch.recording ? scratch.node_of[state] : NO_NODE;
-            scratch.snapshot.push_back({state, node, scratch.cost[state]});
-        }
+    for (int block = 0; block < n_blocks; ++block) {
+        const std::vector<BlockMove>& moves = scratch.moves[block];
+        const bool is_last = block == n_blocks - 1;
+        auto bound = [&] { return is_last ? best.weight : d; };
+        int cheapest_move = d;
+        for (const BlockMove& move : moves) cheapest_move = std::min<int>(cheapest_move, move.cost);
+        scratch.take_snapshot();
         for (const auto& from : scratch.snapshot) {
-            for (const BlockMove& move : scratch.moves[block]) {
+            if (from.cost + cheapest_move >= bound()) continue;  // no move of this check passes the bound
+            for (const BlockMove& move : moves) {
                 const int cost = from.cost + move.cost;
-                if (cost >= fp.d) continue;
+                if (cost >= bound()) continue;
                 const u32 state = from.state ^ move.key;
                 ++ops;
                 if (cost >= scratch.cost[state]) continue;
-                const u32 node = scratch.add_node(from.node, int(block), move.pattern);
+                const u32 node = scratch.add_node(from.node, block, move.pattern);
                 scratch.reach(state, cost, node);
                 const int weight = cost + fp.cost[state ^ LOGICAL_KEY];
                 if (weight >= best.weight) continue;
