@@ -32,8 +32,6 @@ from typing import Iterable, Sequence
 
 import numpy as np
 import stim
-from scipy.optimize import Bounds, LinearConstraint, milp
-from scipy.sparse import lil_matrix
 
 # The stored results (results/) were produced with this Stim version.  The DEM of a
 # circuit is computed by Stim, so results from another version need the same checks again.
@@ -252,6 +250,11 @@ def milp_distance(circuit_or_dem, time_limit: float = 600.0, want_witness: bool 
     Raises RuntimeError if HiGHS does not prove optimality (time limit, or no logical
     error exists).
     """
+    # Imported here: only this reference solver needs scipy, and the import would cost
+    # every campaign worker process about 0.4 s.
+    from scipy.optimize import Bounds, LinearConstraint, milp
+    from scipy.sparse import lil_matrix
+
     start = time.time()
     is_circuit = isinstance(circuit_or_dem, stim.Circuit)
     dem = dem_of(circuit_or_dem) if is_circuit else circuit_or_dem
