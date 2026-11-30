@@ -6,12 +6,17 @@
 % Do not add an entry that has not been checked against arXiv or the publisher.
 %
 % Open items (see paper/README.md):
-%  - Du2024ParallelFlagged has no arXiv version and could NOT be read (publisher page
-%    inaccessible); its metadata comes from the DOI listing.  It is cited once, inside
-%    a \todo, and must be read before submission.
+%  - Du et al., Adv. Quantum Technol. 7, 2300291 (2024), on parallel flagged error
+%    correction for distance-5 codes, could not be read; its entry was removed rather
+%    than cited unread.  Read it before submission and cite it in Sec. VIII if relevant.
 %  - The journal status of the entries that are preprints here (Shutty, Kishony-Fowler,
 %    Issa-Martonosi, Cheng-Guo-Pan, Beverland-Huang-Kliuchnikov, Landahl-Anderson-Rice)
 %    must be checked again on the submission date.
+%  - Revision 2026-11-30: the arXiv ids, titles, and authors of the 2026 preprints
+%    (Shutty 2609.21376, Kishony-Fowler 2603.28852, Issa-Martonosi 2610.33347,
+%    Cheng-Guo-Pan 2611.08247) were re-verified on the arXiv export API; none had a
+%    journal reference on that date.  Lao-Almudever (1909.07628) treat the Steane code,
+%    not the 17-qubit code.
 
 % ---------------------------------------------------------------- Supplemental Material
 @misc{SM,
@@ -152,14 +157,6 @@
 }
 
 % NOT READ (see the header).  Metadata from the DOI listing only.
-@article{Du2024ParallelFlagged,
-  author  = {Du, Chao and Ma, Zhi and Liu, Yiting and Duan, Qianheng and Fei, Yangyang},
-  title   = {Parallel flagged fault-tolerant error correction for stabilizer codes of distance 5},
-  journal = {Adv. Quantum Technol.},
-  volume  = {7},
-  pages   = {2300291},
-  year    = {2024},
-  doi     = {10.1002/qute.202300291}
 }
 
 % ---------------------------------------------------------------- color codes and 4.8.8 circuits
@@ -292,10 +289,11 @@
 @inproceedings{Shor1996FT,
   author    = {Shor, Peter W.},
   title     = {Fault-tolerant quantum computation},
-  booktitle = {37th Symposium on Foundations of Computing},
-  publisher = {IEEE Computer Society Press},
+  booktitle = {Proceedings of 37th Conference on Foundations of Computer Science},
+  publisher = {IEEE},
   pages     = {56--65},
   year      = {1996},
+  doi       = {10.1109/SFCS.1996.548464},
   eprint    = {quant-ph/9605011},
   archivePrefix = {arXiv}
 }
@@ -310,5 +308,87 @@
   year    = {1997},
   doi     = {10.1103/PhysRevLett.78.2252},
   eprint  = {quant-ph/9611027},
+  archivePrefix = {arXiv}
+}
+
+% ---------------------------------------------------------------- added in revision
+% (each verified on the arXiv export API on 2026-11-30: title, authors, journal reference)
+@article{PanteleevKalachev2021BPOSD,
+  author  = {Panteleev, Pavel and Kalachev, Gleb},
+  title   = {Degenerate quantum {LDPC} codes with good finite length performance},
+  journal = {Quantum},
+  volume  = {5},
+  pages   = {585},
+  year    = {2021},
+  doi     = {10.22331/q-2021-11-22-585},
+  eprint  = {1904.02703},
+  archivePrefix = {arXiv}
+}
+
+@article{Roffe2020Landscape,
+  author  = {Roffe, Joschka and White, David R. and Burton, Simon and Campbell, Earl T.},
+  title   = {Decoding across the quantum low-density parity-check code landscape},
+  journal = {Phys. Rev. Research},
+  volume  = {2},
+  pages   = {043423},
+  year    = {2020},
+  doi     = {10.1103/PhysRevResearch.2.043423},
+  eprint  = {2005.07016},
+  archivePrefix = {arXiv}
+}
+
+@misc{GidneyJones2023ColorCode,
+  author  = {Gidney, Craig and Jones, Cody},
+  title   = {New circuits and an open source decoder for the color code},
+  year    = {2023},
+  eprint  = {2312.08813},
+  archivePrefix = {arXiv}
+}
+
+@article{BeverlandKubicaSvore2021,
+  author  = {Beverland, Michael E. and Kubica, Aleksander and Svore, Krysta M.},
+  title   = {Cost of universality: A comparative study of the overhead of state distillation and code switching with color codes},
+  journal = {PRX Quantum},
+  volume  = {2},
+  pages   = {020341},
+  year    = {2021},
+  doi     = {10.1103/PRXQuantum.2.020341},
+  eprint  = {2101.02211},
+  archivePrefix = {arXiv}
+}
+
+@article{Chamberland2020LowDegree,
+  author  = {Chamberland, Christopher and Zhu, Guanyu and Yoder, Theodore J. and Hertzberg, Jared B. and Cross, Andrew W.},
+  title   = {Topological and subsystem codes on low-degree graphs with flag qubits},
+  journal = {Phys. Rev. X},
+  volume  = {10},
+  pages   = {011022},
+  year    = {2020},
+  doi     = {10.1103/PhysRevX.10.011022},
+  eprint  = {1907.09528},
+  archivePrefix = {arXiv}
+}
+
+@article{Reichardt2020Steane,
+  author  = {Reichardt, Ben W.},
+  title   = {Fault-tolerant quantum error correction for {Steane's} seven-qubit color code with few or no extra qubits},
+  journal = {Quantum Sci. Technol.},
+  volume  = {6},
+  pages   = {015007},
+  year    = {2020},
+  doi     = {10.1088/2058-9565/abc6f4},
+  eprint  = {1804.06995},
+  archivePrefix = {arXiv}
+}
+
+@article{LaoAlmudever2020,
+  author  = {Lao, Lingling and Almudever, Carmen G.},
+  title   = {Fault-tolerant quantum error correction on near-term quantum processors using flag and bridge qubits},
+  journal = {Phys. Rev. A},
+  volume  = {101},
+  pages   = {032333},
+  year    = {2020},
+  doi     = {10.1103/PhysRevA.101.032333},
+  eprint  = {1909.07628},
   archivePrefix = {arXiv}
 }

@@ -37,142 +37,128 @@ respect: our weight-4 circuit is fixed.
 
 
 \subsection{Flag circuits in the sense of Chamberland and Beverland}
+\label{sec:cbflag}
 
 Chamberland and Beverland~\cite{ChamberlandBeverland2018} call a circuit
 that measures a Pauli operator $Q$ a \emph{$t$-flag circuit} if every set
 of $v\le t$ faults whose data error $E$ satisfies
 $\min(\wt E,\wt{EQ})>v$ raises a flag (our reading of their Definition~6).
 This is a property of one circuit alone, the one that their
-error-correction protocol requires of every circuit.  Their 2-flag circuit for a weight-8 operator
-uses three flag qubits.  By enumeration (\kwassist{}, two
-implementations), none of the $\val{lists.placements.labelled}$ two-flag
-gadgets of our family is a 2-flag circuit in this sense:
+error-correction protocol requires of every circuit.  Their 2-flag circuit
+for a weight-8 operator~\cite[Fig.~7(b)]{ChamberlandBeverland2018} uses
+three flag qubits.  By enumeration (\kwassist{}, two
+implementations), for none of the $\val{lists.placements.labelled}$ placements of
+our family, and for every data order, is the two-flag gadget a 2-flag
+circuit in this sense:
 $\val{chk.cb.one}$ placements fail with a single fault and the other
 $\val{chk.cb.two}$ with a pair of faults.  The gadgets classified in this
 paper are therefore not fault tolerant on their own.  Distance
 preservation is a joint property of the code, the schedule, and a decoder
-that uses the flag pattern: a hook that escapes the flags is harmless if
-the data errors needed to complete it to a logical operator are numerous
-enough, which is what Eq.~\eqref{eq:single} expresses.  For this reason we
-speak of ``two flag qubits per octagon'' and never of ``2-flag circuits.''
+that uses each flag bit (assumption A7; with coarser flag information the
+criterion fails, Sec.~\ref{sec:TL}): a hook that escapes the flags is
+harmless if the data errors needed to complete it to a logical operator
+are numerous enough, which is what Eq.~\eqref{eq:single} expresses.  The
+third flag of Ref.~\cite{ChamberlandBeverland2018} buys a guarantee that
+holds for the circuit alone, for any code that contains the measured
+operator, and that their generic protocol can use; our result gives no such
+guarantee and must be re-established for each code and each distance.  For
+this reason we speak of ``two flag qubits per octagon'' and never of
+``2-flag circuits.''
 
 \subsection{Programs of the parent paper and the earlier checker}
 \label{sec:baseline}
 
 This project started from the code and data
-release~\cite{PatoZenodo2024} of Ref.~\cite{Pato2024ConcatenatedSteane},
-which is the baseline of the present work.  Two earlier programs decide the question
-of this paper in the same column model, and we compared both with the
-checker on samples.  The first is the minimum-distance search of that
-release, written for single-flag circuits; it was applied without
-modification to the effective parity-check matrices of two-flag
-schedules.  The second is an earlier two-flag checker of this project,
-built on that release, which has a matrix-based search and a bit-packed
-meet-in-the-middle search.  The earlier checker covers $714$ of the $954$
-placements; it misses those in which the two flag windows share a gap in
-certain ways (\SM{}).  Restricted to that subspace, the certified lists
-contain $\val{ana.legacy.5.valid}$, $\val{ana.legacy.7.valid}$, and
-$\val{ana.legacy.9.valid}$ schedules at $d=5$, $7$, and $9$, which at
-$d=5$ and $7$ are the counts that the earlier checker had produced.  The
-$240$ placements that it misses carry $\val{ana.legacy.5.extra}$,
-$\val{ana.legacy.7.extra}$, and $\val{ana.legacy.9.extra}$ further valid
-schedules but no data order that is not already valid with one of the
-$714$.
+release~\cite{PatoZenodo2024} of Ref.~\cite{Pato2024ConcatenatedSteane}.
+Two earlier programs decide the question of this paper in the same column
+model: the minimum-distance search of that release, applied without
+modification to two-flag schedules, and an earlier two-flag checker of this
+project built on it.  On $\val{base.n5}$ sampled schedules at $d=5$ and
+$\val{base.n7}$ at $d=7$ no verdict differs from that of the checker.
+Appendix~\ref{app:baseline} describes the comparison, the timings, and two
+ways in which the minimum weights reported by the earlier programs differ
+from the true minimum without changing a verdict.
 
-Table~\ref{tab:baseline} summarizes the comparison on schedules drawn with
-fixed seeds from the certified lists and uniformly at random inside the
-common subspace: $\val{base.n5}$ schedules at $d=5$ and $\val{base.n7}$ at
-$d=7$.  No verdict differs.  This agreement is numerical corroboration
-on samples; the scripts and sample lists of the comparison are not part
-of the archive, so the table is a record of one measurement.
+\subsection{Resources}\label{sec:resources}
+
+Table~\ref{tab:resources} compares the qubit and gate counts of the
+circuits of this paper with two counterparts in the same resource model:
+every check of one type is measured in parallel by its own syndrome ancilla
+and its own flags, nothing is shared between checks or reused within a
+sub-round, and each flag is coupled by two CNOTs.  Only in this model is
+``two flags instead of three'' a saving of one qubit per octagon and
+sector.  When the checks are measured one after another and the flags are
+reused from one check to the next, as the protocols of
+Refs.~\cite{ChamberlandBeverland2018,ChaoReichardt2018TwoExtra,
+ChaoReichardt2020AnyCode} allow, the number of ancillary qubits is set by
+the largest single gadget, and the third flag costs only one qubit in
+total.  The three-flag row counts three flags per
+octagon, as in Refs.~\cite{ChamberlandBeverland2018,LiouLai2025FlagSharing},
+with two CNOTs each; we have not transcribed their circuits, and no
+three-flag gadget was simulated.  The 6.6.6 row is the triangular 6.6.6
+code of the same distance with one ancilla and one flag per face, a
+counterpart in the same model rather than a published construction.  The
+octagon ancilla couples to $10$ qubits, and its $12$ CNOTs in sequence
+bound the CNOT depth of a sub-round from below; we have not optimized depth
+or connectivity.
 
 \begin{table*}
-\caption{\label{tab:baseline}Comparison with earlier programs on sampled
-schedules at $d=5$ and $d=7$.  Left: number of schedules on which the
-verdict (valid or not) was compared with that of the present checker, and
-number of differences.  Right: time per schedule on one thread, in
-milliseconds, for valid schedules (the worst case, since no program can
-stop early) and for random schedules (almost all not valid).  The timings
-were taken on a shared machine and carry an uncertainty of a few tens of
-percent; the last two rows were measured with an earlier build of the
-plain search and with a prototype of the block method.  The released
-checker takes $\val{base.t.cc2.plain.v7}$~ms (plain search) and
-$\val{base.t.cc2.block.v7}$~ms (block method) per valid schedule at $d=7$.}
+\caption{\label{tab:resources}Resources per round in the model stated in
+the text (parallel measurement, private ancillas and flags, no reuse within
+a sub-round, two CNOTs per flag).  ``Ancillas'' counts syndrome ancillas
+and flags for the checks of one type; the circuits of both types need twice
+the number of ancillas and CNOTs unless qubits are reused between the two
+sub-rounds.  ``Degree'' is the largest number of qubits coupled to one
+syndrome ancilla.  ``Layers'' is the lower bound on the number of CNOT
+layers of one sub-round given by the CNOTs of the busiest ancilla; with
+separate $X$ and $Z$ sub-rounds (needed for equality in
+Theorem~\ref{thm:rounds}) a round has at least twice as many.  Rows 2 and 3
+are counterparts in the same model, not published circuits.}
 \begin{ruledtabular}
-\begin{tabular}{lrrcrrr}
- & \multicolumn{3}{c}{Verdicts compared} & \multicolumn{3}{c}{Time per schedule (ms)}\\
-Program & $d=5$ & $d=7$ & differ & $d=5$, valid & $d=7$, valid & $d=7$, random\\
+\begin{tabular}{lccccccccccc}
+ & \multicolumn{3}{c}{Data qubits} & \multicolumn{3}{c}{Ancillas (one type)} & \multicolumn{3}{c}{CNOTs (one type)} & Degree & Layers\\
+ & $d=5$ & $7$ & $9$ & $d=5$ & $7$ & $9$ & $d=5$ & $7$ & $9$ & & \\
 \colrule
-Search of the release of Ref.~\cite{PatoZenodo2024}, on two-flag matrices & \val{base.small5} & \val{base.small7} & 0 & \val{base.t.spark.v5} & \val{base.t.spark.v7} & \val{base.t.spark.r7}\\
-Earlier checker, matrix-based search & \val{base.small5} & \val{base.small7} & 0 & \val{base.t.classic.v5} & \val{base.t.classic.v7} & \val{base.t.classic.r7}\\
-Earlier checker, bit-packed search & \val{base.n5} & \val{base.n7} & 0 & \val{base.t.bit.v5} & \val{base.t.bit.v7} & \val{base.t.bit.r7}\\
-Present checker, plain search & \multicolumn{3}{c}{(reference)} & \val{base.t.plain.v5} & \val{base.t.plain.v7} & \val{base.t.plain.r7}\\
-Present checker, block method & \multicolumn{3}{c}{(reference)} & \val{base.t.block.v5} & \val{base.t.block.v7} & \val{base.t.block.r7}\\
+4.8.8, two flags per octagon (this work) & \val{res.5.data} & \val{res.7.data} & \val{res.9.data} & \val{res.5.anc.sector} & \val{res.7.anc.sector} & \val{res.9.anc.sector} & \val{res.5.cnot.sector} & \val{res.7.cnot.sector} & \val{res.9.cnot.sector} & 10 & $\ge12$\\
+4.8.8, three flags per octagon & \val{res.5.data} & \val{res.7.data} & \val{res.9.data} & \val{res.5.anc3.sector} & \val{res.7.anc3.sector} & \val{res.9.anc3.sector} & \val{res.5.cnot3.sector} & \val{res.7.cnot3.sector} & \val{res.9.cnot3.sector} & 11 & $\ge14$\\
+6.6.6, one flag per face & \val{res.5.data666} & \val{res.7.data666} & \val{res.9.data666} & \val{res.5.anc666.sector} & \val{res.7.anc666.sector} & \val{res.9.anc666.sector} & \val{res.5.cnot666.sector} & \val{res.7.cnot666.sector} & \val{res.9.cnot666.sector} & 7 & $\ge8$\\
 \end{tabular}
 \end{ruledtabular}
 \end{table*}
 
-The \emph{minimum weights} that the earlier programs report differ from
-the true minimum in two ways.  Neither changed a verdict, and no reported
-value was below the true minimum.  First, the searches of the earlier
-checker return the first bad set they find, which can be one fault larger
-than the smallest.  Second, the search of the release keeps one column for
-each combination of syndrome and flags.  Two columns with the same
-combination and opposite logical action are themselves a bad set of
-weight two, which the search then cannot see; on the $\val{base.spark.miss}$
-of the $\val{base.small5}$ sampled schedules at $d=5$ whose minimum bad
-weight is $2$ it returned $3$.  A verdict is unaffected as long as the
-value returned stays below $d$, as it did in every case here.  We have
-examined this only on the two-flag inputs described, and we do not suggest
-that it affects any result of Ref.~\cite{Pato2024ConcatenatedSteane}.
-% TODO-AUTHOR: show this paragraph to the authors of the release before
-% submission (it concerns code written by others).
-
-For single-flag circuits, the unmodified $d=5$ program of the release
-reproduces the output quoted in its documentation, and its single-flag
-circuit generator can express $\val{base.sf.windows}$ of the $36$ flag
-windows.  On these, with $\val{base.sf.orders}$ data orders each, all
-$\val{base.sf.n}$ gadgets fail to preserve $d=5$, in agreement with
-Observation~\ref{obs:nogo}.
-
-The timing columns of Table~\ref{tab:baseline} record what the same
-question costs with each program; the search of the release was written to
-analyze a handful of circuits, not to sweep a space of schedules.  On
-valid schedules at $d=7$ the block method is faster than the bit-packed
-search of the earlier checker by a factor of order $10^2$ and than the
-search of the release by a factor of order $10^4$; at $d=5$ all programs
-are within a small factor of one another.  The gain of the generator of
-Sec.~\ref{sec:reduction} is of a different kind: it avoids deciding
-schedules one at a time.
-
-\subsection{Other constructions and resources}
-
-The circuits of this paper use, for the checks of one type, one syndrome
-ancilla and two flags per octagon and one ancilla and one flag per
-weight-4 face: $\val{res.5.anc.sector}$, $\val{res.7.anc.sector}$, and
-$\val{res.9.anc.sector}$ ancillary qubits at $d=5$, $7$, and $9$, or twice
-that if the $X$-type and $Z$-type gadgets do not reuse qubits, and
-$\val{res.5.cnot.both}$, $\val{res.7.cnot.both}$, and
-$\val{res.9.cnot.both}$ CNOTs per round.  We have not addressed depth,
-connectivity, or qubit reuse; the syndrome ancilla of an octagon couples
-to ten qubits.
+\subsection{Other constructions}
 
 The flag circuits for the octagon in
 Refs.~\cite{ChamberlandBeverland2018,LiouLai2025FlagSharing} use three
 flag qubits, at $d=5$, and guarantee a property of the circuit alone.
+Flag circuits for the Steane code with few or no extra qubits are given in
+Ref.~\cite{Reichardt2020Steane}, and flag and bridge qubits for hardware
+with limited connectivity are combined in Ref.~\cite{LaoAlmudever2020},
+for the Steane code.  Flag information is used by the decoder to retain the
+full distance of heavy-hexagon and heavy-square codes in
+Ref.~\cite{Chamberland2020LowDegree}.
 The scheme of Ref.~\cite{ChaoReichardt2020AnyCode} works for any
 stabilizer code with $d+1$ extra qubits when measurement and reset are
 fast.  Prabhu and Reichardt~\cite{PrabhuReichardt2023FewerQubits} measure
-a weight-$w$ operator with $\lceil\log_2w\rceil+1$ ancillas while
+a weight-$w$ operator with at most $\lceil\log_2w\rceil+1$ ancillas while
 tolerating one fault.  Takada and Fujii~\cite{TakadaFujii2024} study
 thresholds of the 4.8.8 code with a larger ancilla gadget on the octagons
 and decoder weights conditioned on flags; they do not address the
 distance in our sense.  For the 6.6.6 code with one ancilla per face and
-no flags, recent work finds that hook errors reduce the circuit
-distance~\cite{KishonyFowler2026OffTheHook,IssaMartonosi2026Junction},
-which is consistent with the need for flags here.  The superdense
+no flags, spatially uniform schedules halve the circuit distance, and a
+color-dependent schedule removes the hook errors that reduce the distance
+in the bulk~\cite{KishonyFowler2026OffTheHook}; hook errors at the
+junctions of the boundaries still reduce the distance to
+$d-\lfloor(d+3)/6\rfloor$~\cite{IssaMartonosi2026Junction}.  In that
+setting the order of the CNOTs, without flags, controls the hook errors.
+Gidney and Jones~\cite{GidneyJones2023ColorCode} give superdense and
+middle-out 6.6.6 circuits together with the Chromobius decoder, and
+Beverland, Kubica, and Svore~\cite{BeverlandKubicaSvore2021} compare the
+overheads of state distillation and code switching with color codes.  None of these treats two-flag
+circuits for the octagon.  The superdense
 circuits of Ref.~\cite{Shutty2026Denser} share ancillas between squares
-and octagons and have no dedicated flags; their circuit distance is
+and octagons and use no dedicated flag qubits, although their $d=7$
+circuit records flag outcomes; their circuit distance is
 reported for $d=3$, $7$, $11$, and $15$, in a setting with $d$ rounds of
 detectors.
 
@@ -192,7 +178,3 @@ literature.  At $d=7$ the circuits of Ref.~\cite{Shutty2026Denser} have
 full distance in a different setting.  At $d=5$ the schemes known to us
 use three flags on the octagon.  These statements rest on a literature
 search and are not established facts.
-\todo{before submission: examine the parallel flag scheme for the
-$[[17,1,5]]$ code of Ref.~\cite{Du2024ParallelFlagged}, which could not be
-accessed; confirm the number of flag qubits in the octagon gadget of
-Ref.~\cite{TakadaFujii2024}; repeat the preprint search}

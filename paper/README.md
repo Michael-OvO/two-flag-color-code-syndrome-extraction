@@ -11,7 +11,7 @@ references), 11 figures, 12 tables, 27 references.
 ## Build
 
 ```
-.venv/bin/python paper/scripts/make_values.py     # result files -> paper/values.tex (about 10 s)
+.venv/bin/python paper/scripts/make_values.py     # result files -> paper/values.tex (about 2 s)
 cd paper && latexmk                               # -> paper/two_flag_paper.pdf; aux files in paper/build/
 ```
 
@@ -44,15 +44,15 @@ No number is typed in the `.tex` files. `scripts/make_values.py` reads:
 
 | Keys | Source | Status in the article |
 |---|---|---|
-| `cert.*` | `certify/results/certificate_summary.json` | computer-certified |
+| `cert.*` | `certify/results/certificate_summary.json` (including the gap stage at d = 9 and the difference stage at d = 7, `cert.gap.*` and `cert.diff.*`) | computer-certified |
 | `lists.*`, `orbit.*` | recomputed by the script from `certify/results/d{5,7,9}_valid.txt.gz` (SHA-256 checked): nesting, time-reversal closure, placements, data orders, flag-window property, placement classes of V9, the label group of order 32 and the 232 orbits of V9 | computed from the certified lists |
 | `code.*`, `block.*` | the supports parsed from `certify/certcheck.cpp` (the certified source, SHA-256 checked) | problem statement |
 | `stim.*` | `twoflag_stim/results/*.json` | numerical corroboration |
 | `ana.*` | `figures/analysis_summary.json`, `figures/report/report_numbers.json` | computer-assisted |
-| `chk.*` | `proof/results/checks_summary.json` (36 scripts, 314 checks) | computer-assisted / corroboration |
+| `chk.*` | `proof/results/checks_summary.json` (36 scripts, 319 checks) | computer-assisted / corroboration |
 | `sweep.*` | `twoflag/results/d{5,7,9}_summary.json` | untrusted generator |
 | `base.*` | `docs/baseline_comparison.md` (transcribed in the script, each value checked to be present in the note) | record of one measurement |
-| `gap75.*` | `docs/block_method.md` Section 9 (269,760 and 507,456; not in any result file) | checker run outside the certificate |
+| `mem.*` | `experiments/memory/results/` (census CSV files, their meta files, `summary.json`) | numerical corroboration |
 | `mut.*` | message of commit `c4b7ef2` (mutation test, 93 of 95) | record |
 | `res.*` | arithmetic on the gadget definition | - |
 
@@ -86,7 +86,7 @@ Checks done while writing, beyond reading the files:
 `\FigOneFlag` = `fig11_oneflag.pdf`) and includes each with `\paperfig`, which prints a
 framed note when a file is missing, so the build never breaks. Labels are those of
 `figures/FIGURES.md`. The captions were written after looking at the eleven PDFs.
-`fig12_timing.pdf` (optional) is **not used**: its two fastest bars are labelled "block
+`fig12_timing.pdf` was **removed** (no longer built by `make_all.py`): its two fastest bars are labelled "block
 method (prototype)" 110 microseconds and "toll-table method (prototype)" 70 microseconds,
 whereas `docs/baseline_comparison.md` and Table VIII call the 70-microsecond program the
 prototype of the block method. Seen in passing in `fig03_columns.pdf`, panel (b): the

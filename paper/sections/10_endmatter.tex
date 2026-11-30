@@ -10,9 +10,19 @@ Eq.~\eqref{eq:example} and a full list at $d=9$ in
 Appendix~\ref{app:schedules}.  The classification is computer-certified
 with a stated trust base; the model is tied to physical circuits and to
 memory experiments by proofs and by independent exact computations.
-Whether these schedules keep working at larger distances, and how they
-perform under realistic noise, are the questions that this work leaves
-open.
+The gadgets are not fault tolerant on their own in the sense of
+Chamberland and Beverland; distance preservation needs a decoder that uses
+every flag bit.  A short $Z$-basis memory experiment ($\val{mem.5.rounds}$
+rounds at $d=5$, $\val{mem.7.rounds}$ at $d=7$) shows the logical error
+rate falling with the order that the distance implies under a
+minimum-weight lookup decoder, which does not scale, but not under a
+standard BP+OSD decoder.  With idle errors, at $p=10^{-3}$ and $d=5$ the
+representative valid schedule has a $\val{mem.idle.worse.lo}$ to
+$\val{mem.idle.worse.hi}$ times higher logical error rate than the
+representatives with $D=3$ or $4$, because it has more fault locations.  Whether these schedules keep working at
+larger distances, whether one flag suffices on some octagons, and whether
+a scalable decoder can exploit their distance at relevant error rates are
+the questions that this work leaves open.
 
 \begin{acknowledgments}
 This work started from the code and data release of Balint Pato, Theerapat
@@ -25,21 +35,22 @@ and their programs were used for the comparison of
 Sec.~\ref{sec:baseline}.  AI tools were used substantially in this work;
 their use is described in the AI Use Disclosure below and in
 Sec.~\ref{sec:trust}.
-\todo{funding, computing resources, and personal acknowledgments, to be
-supplied by the author}
+% TODO-AUTHOR: add funding, computing resources, and personal
+% acknowledgments here, if any.
 \end{acknowledgments}
 
 \section*{Data availability}
 
 The data that support the findings of this article are openly
-available at \repoURL{}
-\todo{replace by the DOI of an archived release; see the comment at the
-top of \texttt{main.tex}}.  The archive contains the source of the
+available in a public GitHub repository, \repoURL{}.  An archived
+release of the repository will be deposited at Zenodo, and its DOI cited
+here, on acceptance.  The repository contains the source of the
 checker and of the generator, the lists of valid schedules at $d=5$, $7$,
 and $9$ with their SHA-256 values, the certification summary and the
 stage records from which Table~\ref{tab:cert} is printed, the
-circuit-level result tables behind Table~\ref{tab:stim}, the scripts that
-accompany the proofs, and the sources of the figures and of this article.
+circuit-level result tables behind Table~\ref{tab:stim}, the programs and
+result files of the memory experiment of Sec.~\ref{sec:memory}, the
+scripts that accompany the proofs, and the sources of the figures and of this article.
 The baseline release is available from its own
 archive~\cite{PatoZenodo2024}.  The streams
 of bad sets ($\val{cert.5.streamgb}$ to $\val{cert.9.streamgb}$~GB per
@@ -62,9 +73,10 @@ Appendix~\ref{app:repro} gives the commands and the hashes.
 % (Anthropic), model ID claude-fable-5-2; this is recorded here for the
 % author's convenience and has not been verified against account logs.
 AI tools were used substantially in this work, in every category that the
-policy of the publisher asks authors to disclose.
-\todo{draft disclosure, to be confirmed and completed by the author,
-including the names and versions of the AI tools used in each phase}
+policy of the publisher asks authors to disclose.  The tools were large
+language model assistants, among them Claude Code (Anthropic).
+% TODO-AUTHOR: complete the names and versions of the AI tools used in each
+% phase (2025-06 to 2026-11); they are not recorded in the repository.
 
 \emph{What the tools did.}  AI coding tools wrote or helped to write and
 debug all programs: the generator, the checker, the circuit-level
@@ -82,7 +94,7 @@ the model, the scope, and the limits on computing resources, and decided
 which claims to keep, weaken, or drop.
 
 \emph{How the output was verified.}  The certified statements
-(Results~\ref{res:counts} and~\ref{res:gap}) do not depend on the
+(Results~\ref{res:counts}--\ref{res:diff}) do not depend on the
 correctness of AI-written reasoning outside a short trusted core.  Every
 schedule that is not valid carries an explicit fault set that is verified
 by adding up fault effects, every valid schedule is proved by two exact
@@ -90,8 +102,9 @@ methods that must agree, and the program that proposes the verdicts is
 not trusted (Sec.~\ref{sec:cert}).  The trusted core consists of the
 problem statement and the verification of bad sets in the checker and of
 the arguments of Appendices~\ref{app:block} and~\ref{app:plain}.
-\todo{author to confirm having read and checked the trusted core, the
-statements of the propositions and theorems, and their proofs}
+% TODO-AUTHOR: if true, state here that the author has read and checked the
+% trusted core, the statements of the propositions and theorems, and their
+% proofs.
 Each proved statement of the \SM{} is accompanied by a script that tests
 it exhaustively on small cases or on samples, and the circuit-level
 results were obtained by a separate program that shares no code with the

@@ -3,12 +3,12 @@
 
 Run from anywhere:
 
-    .venv/bin/python paper/scripts/make_values.py
+    .venv/bin/python paper/scripts/make_values.py [OUTPUT]
 
 The script only READS the repository (certificate summary, certified valid lists,
 Stim result tables, analysis summaries, machine-check summary, the checker source and
 two notes in docs/) and WRITES exactly one file, paper/values.tex.  It needs only the
-Python standard library.  It takes about ten seconds (the d = 5 list has 794,880 lines).
+Python standard library.  It takes a few seconds (the d = 5 list has 794,880 lines).
 
 In the paper a value is printed with \\val{key}.  A key without a value is printed as a
 red marker and reported in the LaTeX log (grep the log for "papervalues").
@@ -23,8 +23,7 @@ Provenance classes (the comment above each block of values.tex repeats them):
   sweep.*     twoflag/results/d{5,7,9}_summary.json               (untrusted generator)
   base.*      docs/baseline_comparison.md (a record of one measurement; transcribed
               here and checked to be present in that file)
-  gap75.*     docs/block_method.md section 9 (checker run outside the recorded workflow;
-              transcribed here and checked to be present in that file)
+  mem.*       experiments/memory/results/*.csv, *.json (memory experiment; corroboration)
   code.*      check supports parsed from certify/certcheck.cpp
   res.*       arithmetic on the gadget definition (qubit and CNOT counts)
 """
@@ -41,7 +40,9 @@ from pathlib import Path
 
 PAPER = Path(__file__).resolve().parents[1]
 ROOT = PAPER.parent
-OUT = PAPER / "values.tex"
+# An optional argument names another output file (used by tests/test_paper_values.py,
+# which regenerates the values into a temporary file and compares).
+OUT = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else PAPER / "values.tex"
 
 values: dict[str, str] = {}
 blocks: list[tuple[str, list[str]]] = []
@@ -115,7 +116,7 @@ for d in ("5", "7", "9"):
     put(f"cert.{d}.agree", r["methods_agree_on_every_valid_schedule"])
     put(f"cert.{d}.maxkeys", r["exhaustive"]["max_distinct_nonzero_columns"])
     put(f"cert.{d}.t.stream", fixed(r["timings_s"]["pipeline_wall"], 1))
-    put(f"cert.{d}.t.block", fixed(r["timings_s"]["block_method"], 2))
+    put(f"cert.{d}.t.block", fixed(r["timings_s"]["block_method"], 1))
     put(f"cert.{d}.t.plain", fixed(r["timings_s"]["exhaustive_total_wall"], 1))
     put(f"cert.{d}.plain.nshards", r["exhaustive"]["nshards"])
     put(f"cert.{d}.threads", r["exhaustive"]["threads"][0])
@@ -145,8 +146,32 @@ put("cert.gap.t.block", fixed(gap["wall_time_s"], 2))
 put("cert.gap.t.plain", fixed(gap["plain_search_cross_check"]["wall_time_s"], 1))
 need(gap["n"] == gap["lower_bound_confirmed"] == gap["plain_search_cross_check"]["lower_bound_confirmed"],
      "gap stage counts")
+put("cert.gap.threads", gap["threads"])
+need(gap["plain_search_cross_check"]["threads"] == gap["threads"], "gap stage thread counts differ")
+# exact minimum weight on V5 minus V7 at d = 7 (difference stage; both methods required)
+diff = cert["distances"]["7"]["difference_min_weight"]
+need(diff["certified"] is True and diff["valid_lists_certified"] is True, "difference stage not certified")
+need(diff["methods_agree_on_every_schedule"] is True, "difference stage: methods disagree")
+for meth in ("block_method", "plain_search"):
+    m = diff[meth]
+    need(m["holds"] and m["ran_on_current_sources"] and m["list_matches_valid_lists"],
+         f"difference stage ({meth}) stale or failed")
+    need(m["min_weight_histogram"] == diff["min_weight_histogram"], f"difference stage ({meth}) histogram")
+need(diff["block_method"]["verdicts_sha256"] == diff["plain_search"]["verdicts_sha256"],
+     "difference stage: verdict hashes differ between methods")
+need(sorted(diff["min_weight_histogram"]) == ["5", "6"], "difference stage: weights other than 5 and 6")
+need(sum(diff["min_weight_histogram"].values()) == diff["n"], "difference stage: histogram sum")
+need(diff["block_method"]["threads"] == diff["plain_search"]["threads"], "difference stage thread counts differ")
+put("cert.diff.n", diff["n"])
+put("cert.diff.five", diff["min_weight_histogram"]["5"])
+put("cert.diff.six", diff["min_weight_histogram"]["6"])
+put("cert.diff.t.block", fixed(diff["block_method"]["wall_time_s"], 1))
+put("cert.diff.t.plain", fixed(diff["plain_search"]["wall_time_s"], 1))
+put("cert.diff.threads", diff["block_method"]["threads"])
+put("cert.diff.sha", diff["list_sha256"])
+put("cert.diff.shashort", diff["list_sha256"][:12])
 t9 = cert["distances"]["9"]["timings_s"]
-put("cert.9.speedup", int(round(t9["exhaustive_total_wall"] / t9["block_method"], -1)))
+put("cert.9.speedup", int(round(t9["exhaustive_total_wall"] / t9["block_method"])))
 put("cert.gap.speedup", int(round(gap["plain_search_cross_check"]["wall_time_s"] / gap["wall_time_s"], -2)))
 t7 = cert["distances"]["7"]["timings_s"]
 put("cert.7.speedup", int(round(t7["exhaustive_total_wall"] / t7["block_method"])))
@@ -160,7 +185,7 @@ put("cert.sha.checker", tools["certcheck"]["source_sha256"])
 put("cert.sha.checkershort", tools["certcheck"]["source_sha256"][:16])
 put("cert.sha.generator", tools["witness_generator"]["source_sha256"])
 put("cert.sha.generatorshort", tools["witness_generator"]["source_sha256"][:16])
-put("cert.compiler", tools["compiler"].replace("(", "").replace(")", ""))
+put("cert.compiler", tools["compiler"])
 put("cert.flags", r"\texttt{" + tools["compile_flags"].replace("+", "{+}") + "}")
 put("cert.python", tools["python"])
 put("cert.git.head", cert["git"]["head"])
@@ -261,6 +286,27 @@ for d in (5, 7, 9):
     put(f"res.{d}.cnot.sector", 12 * B + 6 * W)
     put(f"res.{d}.cnot.both", 2 * (12 * B + 6 * W))
     put(f"res.{d}.total", NQ[d] + 2 * (3 * B + 2 * W))
+    # Resource comparison (Table tab:resources).  Model: all checks of one type measured in
+    # parallel, every ancilla and flag private to its check, no reuse within a round.
+    put(f"res.{d}.data", NQ[d])
+    put(f"res.{d}.oct", B)
+    # three flags per octagon (the flag count of Chamberland-Beverland Fig. 7b and of
+    # Liou-Lai), each coupled by two CNOTs; weight-4 checks unchanged
+    put(f"res.{d}.anc3.sector", 4 * B + 2 * W)
+    put(f"res.{d}.cnot3.sector", 14 * B + 6 * W)
+    # triangular 6.6.6 code of the same distance, one ancilla and one flag (two CNOTs) per
+    # face: n = (3d^2+1)/4, (n-1)/2 faces, 3(d-1)/2 of them of weight 4 on the boundary
+    n6 = (3 * d * d + 1) // 4
+    f6 = (n6 - 1) // 2
+    w4_6 = 3 * (d - 1) // 2
+    w6_6 = f6 - w4_6
+    # degree count: 3 corners of degree 1, 3(d-1)-3 other boundary qubits of degree 2,
+    # the rest of degree 3; the face weights must add up to the same number
+    need(4 * w4_6 + 6 * w6_6 == 3 + 2 * (3 * (d - 1) - 3) + 3 * (n6 - 3 * (d - 1)), "6.6.6 face count")
+    put(f"res.{d}.data666", n6)
+    put(f"res.{d}.anc666.sector", 2 * f6)
+    put(f"res.{d}.cnot666.sector", 4 * w4_6 + 6 * w6_6 + 2 * f6)
+need(values["res.9.data666"] == "61" and values["res.5.data666"] == "19", "6.6.6 qubit numbers")
 
 # --------------------------------------------------------------------------- certified lists
 section("lists.*  recomputed from certify/results/d{5,7,9}_valid.txt.gz")
@@ -424,12 +470,11 @@ need(COLS == 6, "the table of appendix F is typeset with six columns")
 need(reps[0] == " ".join(EXAMPLE), "the first orbit representative is not the example schedule")
 
 # --------------------------------------------------------------------------- exact weights on V5 minus V7
-section("gap75.*  docs/block_method.md section 9 (checker run outside the recorded workflow)")
-note = (ROOT / "docs/block_method.md").read_text()
-need("269,760" in note and "507,456" in note and "777,216" in note, "docs/block_method.md no longer has the d = 7 run")
-need(269760 + 507456 == len(Vset[5] - Vset[7]), "d = 7 exact weights do not add up to |V5 - V7|")
-put("gap75.five", 269760)
-put("gap75.six", 507456)
+need(cert["distances"]["7"]["difference_min_weight"]["n"] == len(Vset[5] - Vset[7]),
+     "difference stage size differs from |V5 - V7| recomputed from the lists")
+_diffblob = "".join(l + "\n" for l in sorted(Vset[5] - Vset[7])).encode()
+need(hashlib.sha256(_diffblob).hexdigest() == cert["distances"]["7"]["difference_min_weight"]["list_sha256"],
+     "difference stage list hash differs from V5 - V7 recomputed from the lists")
 
 # --------------------------------------------------------------------------- Stim
 section("stim.*  twoflag_stim/results/*.json (corroboration; no claim rests on it)")
@@ -685,6 +730,9 @@ for d in (5, 7, 9):
     put(f"sweep.{d}.t", fixed(s["time_total_s"], 1))
     put(f"sweep.{d}.ops", fixed(s["dp_ops"] / 1e6, 1) if s["dp_ops"] < 1e8 else int(round(s["dp_ops"] / 1e6)))
     put(f"sweep.{d}.threads", s["threads"])
+_sweep_t = [load(f"twoflag/results/d{d}_summary.json")["all954"]["time_total_s"] for d in (5, 7, 9)]
+put("sweep.tmin", fixed(min(_sweep_t), 1))
+put("sweep.tmax", fixed(max(_sweep_t), 1))
 
 # --------------------------------------------------------------------------- baseline comparison
 section("base.*  docs/baseline_comparison.md (record of one measurement; not regenerated by any test)")
@@ -750,6 +798,178 @@ if msg:
 put("mut.n", 95)
 put("mut.caught", 93)
 
+# --------------------------------------------------------------------------- memory experiment
+section("mem.*  experiments/memory/results (logical error rates; corroboration, no claim rests on it)")
+import csv
+from math import ceil
+TWO_FLAG = {"V9", "V7minusV9", "V5minusV7", "random"}
+
+
+def mem_rows(name: str) -> list[dict]:
+    with open(ROOT / "experiments/memory/results" / name, newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def first_order(row: dict) -> int | None:
+    for w in (1, 2, 3):
+        if float(row[f"mw_f{w}"]) > 0:
+            return w
+    if "mw_f4_failures" in row and int(row["mw_f4_failures"]) > 0:
+        return 4
+    return None
+
+
+for d, name in ((5, "census.csv"), (7, "census_d7.csv")):
+    meta = load(f"experiments/memory/results/{name.replace('.csv', '.meta.json')}")
+    rows = mem_rows(name)
+    need(meta["d"] == d and len(rows) == 2 * meta["n_schedules"], f"memory census d={d}: rows")
+    need({r["noise"] for r in rows} == {"standard", "noidle"}, f"memory census d={d}: noise models")
+    need(all(first_order(r) == ceil(int(r["circuit_distance"]) / 2) for r in rows),
+         f"memory census d={d}: leading order differs from ceil(D/2)")
+    full = [r for r in rows if r["family"] in TWO_FLAG and int(r["circuit_distance"]) == d]
+    need(len(full) % 2 == 0, f"memory census d={d}: full-distance rows not paired")
+    full_idle = [r for r in full if r["noise"] == "standard"]
+    need(all(r["bposd_f2"] != "" and float(r["bposd_f2"]) > 0 for r in full_idle),
+         f"memory census d={d}: BP+OSD has f2 = 0 (or was not run) on a full-distance schedule with idle errors")
+    # every valid-list schedule at its own distance has full circuit distance
+    own = {5: {"V9", "V7minusV9", "V5minusV7"}, 7: {"V9", "V7minusV9"}}[d]
+    need(all(int(r["circuit_distance"]) == d for r in rows if r["family"] in own), f"memory d={d}: valid list D")
+    put(f"mem.{d}.n", meta["n_schedules"])
+    put(f"mem.{d}.rounds", meta["rounds"])
+    put(f"mem.{d}.rows", len(rows))
+    put(f"mem.{d}.full", len(full) // 2)
+    put(f"mem.{d}.order", ceil(d / 2))
+    put(f"mem.{d}.orderbelow", ceil(d / 2) - 1)
+summ = load("experiments/memory/results/summary.json")
+units = {(u["label"], u["noise"]): u for u in summ["units"]}
+
+
+def direct_rate(label: str, noise: str, p: float) -> float:
+    (pt,) = [x for x in units[(label, noise)]["mw"]["direct"] if abs(x["p"] - p) < 1e-12]
+    return pt["failures"] / pt["shots"]
+
+
+ref = units[("2F-V9", "standard")]
+need(ref["circuit_distance"] == 5, "memory: 2F-V9 does not have D = 5")
+low = [u["label"] for (lab, noise), u in units.items() if noise == "standard" and 3 <= u["circuit_distance"] <= 4]
+need(len(low) >= 4, "memory: representatives with D = 3, 4")
+r3 = [direct_rate(l, "standard", 1e-3) / direct_rate("2F-V9", "standard", 1e-3) for l in low]
+need(max(r3) < 1, "memory: some D = 3, 4 representative is worse than 2F-V9 at p = 1e-3 with idle errors")
+put("mem.idle.ratio.lo", fixed(min(r3), 1))
+put("mem.idle.ratio.hi", fixed(max(r3), 1))
+r4 = [units[(l, "noidle")]["mw"]["subset_ler"]["0.0001"]["value"] / units[("2F-V9", "noidle")]["mw"]["subset_ler"]["0.0001"]["value"]
+      for l in low]
+put("mem.noidle.ratio.lo", int(round(min(r4))))
+put("mem.noidle.ratio.hi", int(round(max(r4))))
+need(summ["direct_vs_subset"]["n_abs_z_above_3"] == 0, "memory: direct sampling disagrees with the expansion")
+put("mem.5.zpoints", summ["direct_vs_subset"]["points_compared"])
+# the valid representative is worse by the inverse factors
+put("mem.idle.worse.lo", fixed(1.0 / max(r3), 1))
+put("mem.idle.worse.hi", fixed(1.0 / min(r3), 1))
+
+
+def sci(x: float) -> str:
+    """One significant digit, for math mode: 3.6e-5 -> 4\\times10^{-5}."""
+    from math import floor, log10
+    e = floor(log10(x))
+    m = round(x / 10 ** e)
+    if m == 10:
+        m, e = 1, e + 1
+    return f"{m}\\times10^{{{e}}}"
+
+
+def expansion(u: dict, p: float) -> tuple[float, float]:
+    """p_L from the fault-count expansion (truncated at w = 6) and the probability of > 6 faults."""
+    from math import comb
+    N = u["n_locations"]
+    val = sum(comb(N, int(w)) * p ** int(w) * (1 - p) ** (N - int(w)) * float(f) for w, f in u["mw"]["f"].items())
+    tail = 1.0 - sum(comb(N, w) * p ** w * (1 - p) ** (N - w) for w in range(7))
+    return val, tail
+
+
+def crossover(u: dict, ref: dict) -> float | None:
+    """Smallest p (log grid, 1e-6 .. 1e-3) at which u is no longer worse than ref."""
+    grid = [10 ** (-6 + 3 * i / 600) for i in range(601)]
+    for p in grid:
+        a, ta = expansion(u, p)
+        b, tb = expansion(ref, p)
+        if a <= b:
+            need(ta < 0.25 * a and tb < 0.25 * b, "memory: crossover where the expansion is not tight")
+            return p
+    return None
+
+
+for d, fname in ((5, "summary.json"), (7, "summary_d7.json")):
+    sm = load(f"experiments/memory/results/{fname}")
+    U = {(u["label"], u["noise"]): u for u in sm["units"]}
+    ref_u = U[("2F-V9", "standard")]
+    need(ref_u["circuit_distance"] == d, f"memory d={d}: 2F-V9 representative")
+    lowreps = [u for (lab, noise), u in U.items() if noise == "standard" and 3 <= u["circuit_distance"] < d]
+    cross = {u["label"]: crossover(u, ref_u) for u in lowreps}
+    crossing = [c for c in cross.values() if c is not None]
+    nocross = [lab for lab, c in cross.items() if c is None]
+    put(f"mem.{d}.cross.lo", sci(min(crossing)))
+    put(f"mem.{d}.cross.hi", sci(max(crossing)))
+    if d == 5:
+        need(not nocross, "memory d=5: a D = 3, 4 representative never crosses 2F-V9 below p = 1e-3")
+    else:
+        # at d = 7 the only representative that stays worse up to p = 1e-3 has D = 3
+        need([U[(lab, "standard")]["circuit_distance"] for lab in nocross] == [3], "memory d=7: non-crossing set")
+        U7 = U
+    # sampling uncertainty of the expansion (f_4 .. f_6) wherever the curve is drawn (tail < 10%)
+    rel = []
+    for (lab, noise), u in U.items():
+        for p, s in u["mw"]["subset_ler"].items():
+            if s["value"] > 0 and s["tail"] < 0.1 * s["value"]:
+                rel.append(s["sigma"] / s["value"])
+    put(f"mem.{d}.relsigma", fixed(100 * max(rel), 1))
+    # numbers of fault locations N by gadget class (census)
+    rows = mem_rows("census.csv" if d == 5 else "census_d7.csv")
+    for noise in ("standard", "noidle"):
+        for kind, fams in (("two", TWO_FLAG), ("one", {"single"}), ("none", {"bare"})):
+            Ns = [int(r["n_locations"]) for r in rows if r["noise"] == noise and r["family"] in fams]
+            need(len(Ns) > 0, f"memory d={d}: no rows for {kind}")
+            tag = "idle" if noise == "standard" else "noidle"
+            put(f"mem.{d}.N.{tag}.{kind}.lo", min(Ns))
+            put(f"mem.{d}.N.{tag}.{kind}.hi", max(Ns))
+    # BP+OSD: failure probability given two faults on the schedules with D = d (with idle errors)
+    f2 = [float(r["bposd_f2"]) for r in rows
+          if r["noise"] == "standard" and r["family"] in TWO_FLAG and int(r["circuit_distance"]) == d]
+    need(min(f2) > 0, f"memory d={d}: BP+OSD f2 = 0")
+    put(f"mem.{d}.bpf2.lo", sci(min(f2)))
+    put(f"mem.{d}.bpf2.hi", sci(max(f2)))
+# d = 7, with idle errors, direct sampling at p = 1e-3: representatives with 4 <= D <= 6
+# against 2F-V9, and the other D = 7 representative (fewer locations) against 2F-V9
+
+
+def direct7(label: str, p: float) -> float:
+    (pt,) = [x for x in U7[(label, "standard")]["mw"]["direct"] if abs(x["p"] - p) < 1e-12]
+    return pt["failures"] / pt["shots"]
+
+
+mid7 = [lab for (lab, noise), u in U7.items() if noise == "standard" and 4 <= u["circuit_distance"] <= 6]
+r7 = [direct7(l, 1e-3) / direct7("2F-V9", 1e-3) for l in mid7]
+need(max(r7) < 1, "memory d=7: some 4 <= D <= 6 representative worse than 2F-V9 at 1e-3")
+put("mem.7.idle.ratio.lo", fixed(min(r7), 1))
+put("mem.7.idle.ratio.hi", fixed(max(r7), 1))
+need(U7[("2F-V7", "standard")]["circuit_distance"] == 7, "memory d=7: 2F-V7 representative")
+put("mem.7.v7.ratio", fixed(direct7("2F-V7", 1e-3) / direct7("2F-V9", 1e-3), 1))
+put("mem.7.N.V9", U7[("2F-V9", "standard")]["n_locations"])
+put("mem.7.N.V7", U7[("2F-V7", "standard")]["n_locations"])
+# BP+OSD settings scan on one schedule (experiments/memory/results/bposd_settings.json)
+bps = load("experiments/memory/results/bposd_settings.json")
+need(all(r["f2"] > 0 for r in bps["bposd"]), "BP+OSD settings scan: some setting has f2 = 0")
+need(bps["minimum_weight_decoder"]["2"] == 0.0, "BP+OSD settings scan: MW decoder fails on a pair")
+put("mem.bp.settings", len(bps["bposd"]))
+mainset = [r for r in bps["bposd"] if r["parameters"]["osd_order"] == 10 and r["parameters"]["max_iter"] == 100
+           and r["parameters"]["bp_method"] == "minimum_sum" and r["parameters"]["p_prior"] == 1e-4]
+need(len(mainset) == 1 and mainset[0]["parameters"]["ms_scaling_factor"] == 0.625
+     and mainset[0]["parameters"]["osd_method"] == "OSD_CS", "BP+OSD settings: main setting")
+# the experiment draws its schedules from twoflag/results/*_valid.csv.gz; the certificate
+# records that these lists equal the certified ones
+need(all(cert["distances"][d]["matches_twoflag_results"] is True for d in ("5", "7", "9")),
+     "twoflag/results valid lists differ from the certified lists")
+
 # --------------------------------------------------------------------------- write
 lines = [
     "% values.tex -- GENERATED by paper/scripts/make_values.py; do not edit by hand.",
@@ -764,4 +984,4 @@ for title, keys in blocks:
         lines.append(f"\\valdef{{{k}}}{{{values[k]}}}")
     lines.append("")
 OUT.write_text("\n".join(lines))
-print(f"wrote {OUT.relative_to(ROOT)} with {len(values)} values")
+print(f"wrote {OUT.relative_to(ROOT) if OUT.is_relative_to(ROOT) else OUT} with {len(values)} values")

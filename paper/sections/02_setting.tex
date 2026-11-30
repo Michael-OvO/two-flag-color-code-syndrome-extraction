@@ -27,11 +27,20 @@ in Appendix~\ref{app:codes}; they are part of the problem statement.
 \paperfig[\textwidth]{\FigPatches}
 \caption{\label{fig:patches}The triangular 4.8.8 color codes of distance
 (a)~$5$, (b)~$7$, and (c)~$9$, with the qubit numbers of
-Appendix~\ref{app:codes} and the octagons numbered $b=0,1,\dots$.  Every
-face carries an $X$-type and a $Z$-type check; the weight-8 checks on the
-octagons are measured with two flag qubits and the weight-4 checks with
-one.  (d)~The local labels $0,\dots,7$ of an octagon, to which a schedule
-refers.  They are placed in the same way in every octagon.}
+Appendix~\ref{app:codes}.  Every face carries an $X$-type and a $Z$-type
+check.  The faces are colored by a proper three-coloring: squares red,
+octagons green or blue; faces cut by the boundary are drawn as half
+octagons and are weight-4 checks.  The three thick lines are the three
+boundaries of the triangle, each drawn in the one color that none of the
+faces along it has.  The weight-8 checks (full octagons, of either color)
+are measured with two flag qubits and the weight-4 checks (squares and
+half octagons) with one; the legend shows one shape of each kind.  The
+octagons are numbered $b=0,1,\dots$ in the order of the face numbers of
+Table~\ref{tab:supports}: $b=0$ is face $\val{code.5.blockrows}$ at
+$d=5$, $b=0,1,2$ are faces $\val{code.7.blockrows}$ at $d=7$, and
+$b=0,\dots,5$ are faces $\val{code.9.blockrows}$ at $d=9$.  (d)~The local
+labels $0,\dots,7$ of an octagon, to which a schedule refers.  They are
+placed in the same way in every octagon.}
 \end{figure*}
 
 \begin{lemma}[code properties; logical parity]\label{lem:parity}
@@ -46,17 +55,23 @@ odd, and the same holds for $Z$.
 
 Parts (a)--(c) are finite computations on the explicit matrices
 (\kwassist{}; part (c) by enumeration of $\ker H$).  The consequence
-follows because the weight parity is a linear functional that vanishes on
-the row space of $H$ and not on $\one_n\in\ker H$; this is the weight-parity
-argument of Refs.~\cite{TansuwannontLeung2021WeightParity,
-Pato2024ConcatenatedSteane}.  We therefore describe a data error
+is the weight-parity argument of
+Refs.~\cite{TansuwannontLeung2021WeightParity,Pato2024ConcatenatedSteane}.
+By (a), $\rowsp(H)\subseteq\ker H$, and every element of $\rowsp(H)$ has
+even weight, since the weight parity is a linear functional that vanishes
+on the rows.  By (b), $\dim\ker H=n-r=r+1=\dim\rowsp(H)+1$.  The vector
+$\one_n$ lies in $\ker H$, because every row has even weight, but not in
+$\rowsp(H)$, because $n$ is odd.  Hence $\ker H=\rowsp(H)\oplus\langle\one_n\rangle$,
+and the even-weight elements of $\ker H$ are exactly $\rowsp(H)$.  We therefore describe a data error
 $x\in\F^n$ by its \emph{key}
 \begin{equation}
 \key(x):=(Hx,\ \wt x\bmod2)\in\cK:=\F^r\times\F,
 \end{equation}
 its syndrome together with its weight parity.  A residual $X$ error $x$ is
 undetected and acts as a nontrivial logical operator exactly when
-$\key(x)=\lgc:=(0,1)$.  The \emph{coset-weight table} of the code is
+$\key(x)=\lgc:=(0,1)$.  (The figures and the checker write the parity bit
+first, followed by the syndrome and, for columns, the flag bits; there
+$\lgc$ appears as $(1,0,0)$.)  The \emph{coset-weight table} of the code is
 \begin{equation}\label{eq:mu}
 \mu_d(s):=\min\{\wt x:\ x\in\F^n,\ \key(x)=s\},\qquad s\in\cK,
 \end{equation}
@@ -133,8 +148,8 @@ if the window of each flag contains at least one data CNOT.  There are
 $\binom{12}{4}\binom{4}{2}=\val{lists.placements.labelled}$ placements, of
 which $\val{lists.placements.admissible}$ are admissible; exchanging the
 names of the two flags is an involution without fixed points on them, and
-we take as representative of each pair the \emph{canonical} placement,
-whose first flag letter is \plw{1}.  The set $\cP$ of canonical admissible
+we take as representative of each pair the \emph{canonical} placement
+$\canon P$, whose first flag letter is \plw{1}.  The set $\cP$ of canonical admissible
 placements has $\val{lists.placements.canonical}$ elements, and the
 \emph{schedule space} is
 \begin{equation}
@@ -199,8 +214,11 @@ complement, so that the two results can be compared directly.  It is the
 setting in which distinguishability of fault sets is
 defined~\cite{TansuwannontLeung2022Capped,Pato2024OptimizationTools} and
 therefore connects to the error-correction protocols of those works
-(Proposition~\ref{prop:TL}); the single-round criterion used for the 6.6.6
-codes in Ref.~\cite[Appendix~C]{ChamberlandKubicaYoderZhu2020} is the same.
+(Proposition~\ref{prop:TL}).  For the 6.6.6 codes,
+Ref.~\cite[Appendix~C]{ChamberlandKubicaYoderZhu2020} reduces its decoding
+theorem to the condition that, within a single round, no set of at most
+$d-1$ faults causes a nontrivial logical error without a flag being raised;
+in our reading this is the same criterion.
 And it separates the question that flags are meant to answer, namely
 whether a few faults inside the extraction circuits can imitate a logical
 operator without leaving a trace, from the handling of noisy syndrome
@@ -252,12 +270,18 @@ Fig.~\ref{fig:gadget} on the octagon of $D_5$.  (a)~An $X$ fault on the
 syndrome ancilla just before the CNOT at position $7$ is copied onto every
 later target: onto four data qubits and onto flag~2, whose window contains
 the fault; flag~1 is not flipped.  The effect is a location column.
-(b)~A bad set of five columns: this ancilla fault, the flipped measurement
-of flag~2, and $X$ errors on the data qubits $1$, $9$, and $14$ (labels as
-in the checker; the octagon is face $7$).  Each row shows the parity bit
-$\lgc$, the syndrome bits, and the flag bits of one column; in the sum
-only the parity bit is set.  Five is the smallest size of a bad set for
-this schedule at $d=5$.}
+In panel (a) the data qubits carry their local labels $0,\dots,7$; the
+octagon is face $7$ of Table~\ref{tab:supports}, so the local labels $1$,
+$3$, $4$, $5$ that receive the $X$ error are the qubits $3$, $6$, $9$,
+$10$.  (b)~A bad set of five columns: this ancilla fault (row
+\texttt{g7.7}: gadget of face $7$, before position $7$), the flipped
+measurement of flag~2 (row \texttt{f7.1}; flags are indexed from $0$ in
+the row labels), and $X$ errors on the data qubits $1$, $9$, and $14$
+(rows \texttt{q1}, \texttt{q9}, \texttt{q14}; qubit numbers of
+Appendix~\ref{app:codes}).  Each row shows the parity bit $\lgc$, the
+syndrome bits $s$ of the eight faces, and the flag bits $f$ of one column;
+in the sum only the parity bit is set.  Five is the smallest size of a
+bad set for this schedule at $d=5$.}
 \end{figure}
 
 \begin{proposition}[column model]\label{prop:column}
@@ -310,10 +334,14 @@ corresponding correction is well defined up to stabilizers and corrects
 every fault set of weight at most $t=(d-1)/2$ in the one-round model.  The
 same equivalence holds for $R$ noisy rounds followed by a perfect syndrome
 readout when the flag information is the sum, flag by flag, of the flag
-flips of all rounds (\SM{}); through it the criterion feeds into the
-flag error-correction protocols of
-Refs.~\cite{TansuwannontLeung2022Capped,Pato2024OptimizationTools}, which
-we do not rederive.
+flips of all rounds (\SM{}).  Operationally, a lookup decoder of this kind
+is used inside a repeated-round error-correction protocol of the type of
+Refs.~\cite{TansuwannontLeung2022Capped,Pato2024OptimizationTools}, in
+which syndrome extraction is repeated adaptively until the outcomes are
+consistent and the correction is then read off the accumulated flag
+information and the syndrome; distinguishability of $F_t$ is the condition
+that such protocols place on the extraction circuits.  We have not
+implemented such a protocol and do not rederive its guarantees.
 
 The decoder must see each flag bit separately.  A decoder that is told
 only \emph{which gadgets} raised a flag can fail on fault sets of weight at

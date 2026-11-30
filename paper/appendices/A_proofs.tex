@@ -2,8 +2,39 @@
 
 This appendix gives the arguments for the proved statements in enough
 detail to be checked; the complete proofs, with all lemmas, are in the
-\SM{}.  Notation is as in Secs.~\ref{sec:setting}
-and~\ref{sec:reduction}.  The conjugation rules of a CNOT with control $c$
+\SM{}.  The \SM{} is prepared from the proof document
+\code{report/proof/proof.tex} of the repository, which uses its own
+numbering; Table~\ref{tab:labelmap} gives, for each proved statement of the
+article, the place of its complete proof there.  Where the article states
+more than that document, the additional argument is given in full below.
+Notation is as in Secs.~\ref{sec:setting} and~\ref{sec:reduction}.
+
+\begin{table}
+\caption{\label{tab:labelmap}Where the complete proofs are: statements of
+the article and the corresponding statements of the proof document
+\code{report/proof} (section and label there).  ``Here'' means that the
+argument of this appendix is complete.}
+\begin{ruledtabular}
+\begin{tabular}{lp{0.55\columnwidth}}
+Article & Proof document\\
+\colrule
+Lemma~\ref{lem:parity} & Sec.~1, Lemmas ``code properties'', ``logical parity''\\
+Proposition~\ref{prop:column} & Sec.~1, Lemmas ``single-fault mapping'', ``one-round realisability'', Proposition ``column model''; Sec.~5, Propositions ``sector reduction'', ``duality''\\
+Proposition~\ref{prop:TL} & Sec.~2, Theorem T7\\
+Proposition~\ref{prop:complete} & Sec.~4, Lemma A, Theorem T4; the three cases are also given here\\
+Proposition~\ref{prop:d3} & Sec.~3, Theorem T0\\
+Proposition~\ref{prop:nesting} & Sec.~7, Lemma ``lifting'', Corollary ``nesting into $D_5$''\\
+Lemma~\ref{lem:w4} & Sec.~3, Lemma ``the weight-4 gadgets are distance-neutral''\\
+Theorem~\ref{thm:reduction} & Sec.~3, Lemma ``private-flag decomposition'', Theorem T1 (stated there for any number of private flags)\\
+Theorem~\ref{thm:relabel} & Sec.~3, Theorem T2\\
+Proposition~\ref{prop:sym} & Sec.~4, Lemma ``reversed columns'', Theorem T3\\
+Proposition~\ref{prop:kernel} & Sec.~7, Theorem T8, Corollary ``toll decomposition''\\
+Lemma~\ref{lem:noiseless} & Sec.~1, Lemma ``noiseless round''; general input: here\\
+Theorem~\ref{thm:rounds} & Sec.~5, Lemma ``propagation in the memory experiment'', Theorem T6; extra detectors and exact value on $V_d$: here and Sec.~\ref{sec:thmrounds}\\
+Lemmas~\ref{lem:mitm},~\ref{lem:block} & Sec.~6, Lemma ``plain search'', Proposition ``the block method is exact''; complete in Appendices~\ref{app:block} and~\ref{app:plain}\\
+\end{tabular}
+\end{ruledtabular}
+\end{table}  The conjugation rules of a CNOT with control $c$
 and target $t$ are $X_c\mapsto X_cX_t$, $Z_t\mapsto Z_cZ_t$, with $Z_c$ and
 $X_t$ unchanged.
 
@@ -48,6 +79,8 @@ CNOTs in the reverse order, its location columns become
 $\sigma_{\gamma,m-k}+(h,0)$, because the sum of all CNOT vectors of the
 gadget is $(h,0)$; this vector has zero key and no flag part, so the
 family of keys of the columns, on which $\wst$ depends, is unchanged.
+(Here $\sigma_{\gamma,m}:=0$; for $k=0$ the reversed gadget has the column
+$\sigma_{\gamma,0}=(h,0)$ itself, which also has zero key.)
 
 \subsection{Proposition~\ref{prop:TL} (distinguishability)}
 
@@ -93,7 +126,12 @@ for each octagon, a subset of location columns that attains
 $\kappa_S(E_b)$ together with the flag columns of the flags it leaves
 raised, and data columns that attain $\mu_d(\lgc+\sum_b\key_b(E_b))$.
 These pieces carry different labels, so their union is a set of columns of
-the stated size, and it is bad by the first paragraph.
+the stated size, and it is bad by the first paragraph.  Nothing in this
+argument depends on the number of flags of an octagon gadget, on its
+number of CNOTs, or on the octagon gadgets being equal, only on the flags
+being private; the theorem therefore holds for single-flag and flag-free
+gadgets and for gadgets that differ between octagons, with $\kappa_S(E_b)$
+replaced by the toll table of the gadget of octagon $b$.
 
 \subsection{Theorem~\ref{thm:relabel} and Proposition~\ref{prop:sym}}
 
@@ -107,10 +145,10 @@ columns of the reversed gadget are $\sigma'_0=\sigma_0=(\one_8,0)$ and
 $\sigma'_k=\sigma_{12-k}+(\one_8,0)$ for $1\le k\le11$.  The bijection
 $k\mapsto12-k$ of the location columns (with $0\mapsto0$) preserves sizes
 and flag parts and changes data parts by a multiple of $\one_8$, which
-gives $\min(\kappa_{\rho S}(E),\kappa_{\rho S}(E+\one_8))
+gives $\min(\kappa_{\mathcal{R}S}(E),\kappa_{\mathcal{R}S}(E+\one_8))
 =\min(\kappa_S(E),\kappa_S(E+\one_8))$.  Since $\key_b(E+\one_8)=\key_b(E)$,
 Eq.~\eqref{eq:reduction} depends on $\kappa_S$ only through this minimum.
-The map $\rho$ has no fixed point because $\pi\circ\omega\ne\pi$.
+The map $\mathcal{R}$ has no fixed point because $\pi\circ\omega\ne\pi$.
 
 \subsection{Proposition~\ref{prop:complete} (completeness)}
 
@@ -121,9 +159,33 @@ $a+1$ equals $\sigma$ plus the unit vector of $f$.  In a minimum set of
 columns with a prescribed data part and no raised flag, the column at
 $a+1$ and the flag column of $f$ occur together or not at all, and if they
 occur they can be replaced by the single column $\sigma$; so neither
-occurs, and the toll table equals that of the gadget without $f$.  If the
-window of $f$ contains CNOTs of the other flag but no data CNOT, a similar
-exchange argument with three cases applies (\SM{}).  \emph{Conclusion.}
+occurs.  If the location column at $a$ occurs, it can be replaced by the
+location column after position $a+1$, which has the same vector, unless
+that column is also present, in which case both can be removed.  So the
+toll table equals that of the gadget without $f$.
+
+If the window of $f$ contains no data CNOT but $h\in\{1,2\}$ CNOTs of the
+other flag $f'$, write $u_f,u_{f'}$ for the flag unit vectors, $\sigma$ for
+the location column after the window, and consider a minimum set $V$ of
+columns with prescribed data part and no raised flag.  Only the location
+columns inside the window and the flag column of $f$ have a nonzero
+$f$-coordinate.  \emph{Case $h=1$} (window $a<p<b=a+2$): the columns at
+$a$, $p$, $b$ are $u_{f'}+\sigma$, $u_{f'}+u_f+\sigma$, $u_f+\sigma$, and
+without $f$ only the first of them is present.  An even number of the
+three columns at $p$, $b$ and $u_f$ lies in $V$.  The pair at $b$ and $u_f$
+sums to $\sigma$, the pair at $p$ and $u_f$ to the column at $a$, and the
+pair at $p$ and $b$ to the flag column $u_{f'}$; in each case the pair can
+be replaced by one column (or removed together with it, if present), which
+contradicts minimality.  So $V$ uses only columns of the gadget without
+$f$.  \emph{Case $h=2$} (window $a<p_1<p_2<b=a+3$, so the window of $f'$
+is empty too): the four window columns are $\sigma$, $u_f+\sigma$,
+$u_{f'}+u_f+\sigma$, $u_f+\sigma$, and no other column touches $f$ or
+$f'$.  The part of $V$ inside the window and the two flag columns has zero
+flag part, so its sum is $c\,\sigma$ with $c$ the number of window columns
+in it; it can be removed if $c$ is even and replaced by the single column
+$\sigma$ if $c$ is odd, so the toll table is that of the flag-free gadget,
+which by the first case is also that of the gadget without $f$.
+\emph{Conclusion.}
 The single-octagon bound of Eq.~\eqref{eq:single} depends on the schedule
 only through its toll table, so a gadget with an empty window inherits the
 bound of a gadget with at most one flag, which is at most $d-1$ by the
@@ -160,8 +222,11 @@ a factor $X_{b_k}$ at every earlier $Z$-type CNOT from $q$ to the ancilla
 $b_k$ of a $Z$-type check $k$.  Hence $X_{a_j}$ pulls back to
 $X_{a_j}X(h_j)\prod_kX_{b_k}^{c(j,k)}$.  The ancilla $b_k$ starts in
 $\lvert0\rangle$, an eigenstate of $Z_{b_k}$ with which $X_{b_k}$
-anticommutes; so the outcome is the eigenvalue of $X(h_j)$ if all $c(j,k)$
-are even and uniformly random otherwise.  The dual computation gives the
+anticommutes; so the outcome is uniformly random if some $c(j,k)$ is odd.
+If all $c(j,k)$ are even, the pulled-back operator is $X_{a_j}X(h_j)$ with
+$a_j$ in $\lvert+\rangle$, so the outcome is distributed as a measurement of
+$X(h_j)$ on the input, whatever the input is; it is deterministic, and
+equal to the eigenvalue, when the input is an eigenstate of $X(h_j)$.  The dual computation gives the
 same condition for the $Z$-type ancillas, because the overlaps of faces
 are even.  Flag operators pull back to themselves, since the two CNOTs on
 a flag contribute the square of an ancilla operator, and the stabilizers

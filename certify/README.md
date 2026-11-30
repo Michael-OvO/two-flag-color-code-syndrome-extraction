@@ -222,7 +222,7 @@ Python's `hashlib`:
 |---|---|
 | the `sources` of every stage file = the hashes of `certcheck.cpp` and `twoflag.cpp` on disk | the stage was run with the present sources |
 | `slice_sha256` of every shard file = the hash of that slice of the valid list on disk | the plain search ran on exactly the valid list that the stream stage wrote |
-| `gap_sha256` / `difference_sha256` of a gap or difference stage file = the hash of the difference of the two valid lists on disk | the stage ran on exactly that list |
+| `gap_sha256` / `difference_sha256` of a gap or difference stage file (recorded as `gap_sha256` / `list_sha256` in the summary) = the hash of the difference of the two valid lists on disk | the stage ran on exactly that list |
 | `verdicts_sha256` of the block-method run = that of the plain-search run (difference stage, each bound) | the two methods gave the same verdict on every schedule |
 | the valid-list hash that certcheck computed in the stream stage = `hashlib`'s hash of the valid-list file | the file on disk is the list certcheck wrote (this also compares certcheck's own SHA-256 with `hashlib`) |
 

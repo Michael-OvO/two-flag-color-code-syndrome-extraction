@@ -31,7 +31,22 @@ schedule space is complete for this family.  Flags coupled more than
 twice, flags or ancillas shared between checks, and several syndrome
 ancillas per check are outside it.  ``Two flags suffice'' and, with
 Ref.~\cite{Pato2024ConcatenatedSteane}, ``two flags are necessary'' are
-statements about this family.
+statements about this family, and necessity is established only for
+uniform gadgets: Observation~\ref{obs:nogo} uses the same single-flag
+gadget on every octagon, and we have not checked whether the theorem of
+Ref.~\cite{Pato2024ConcatenatedSteane} covers gadgets that differ between
+octagons.  At $d=5$, with one octagon, this is no restriction.  At $d=7$
+and $9$ a mixed scheme with one flag on some octagons and two on the
+others is not excluded.  Part of the answer follows from what we have: the
+single-octagon conditions~\eqref{eq:single} are necessary for gadgets
+that differ between octagons as well (Theorem~\ref{thm:reduction} holds
+for any gadgets with private flags), and by Eq.~\eqref{eq:types} the
+condition of a boundary-type octagon is, after relabeling the data order,
+the condition at $d=5$, which no single-flag gadget meets
+(Observation~\ref{obs:nogo}).  So a mixed scheme needs two flags on every
+boundary-type octagon (\kwassist{}, resting on the computation behind
+Eq.~\eqref{eq:types}); whether one flag can suffice on the interior
+octagons has not been computed.
 
 \paragraph*{The fault model.}
 Faults are Pauli faults at single locations and measurement flips, chosen
@@ -44,16 +59,26 @@ crossing condition; for schedules that are not valid, the equality of the
 circuit distance with $\wst$ is proved for sub-rounds only.
 
 \paragraph*{Distance, not performance.}
-We have not studied logical error rates, thresholds, or decoders beyond
-the lookup decoder implied by Proposition~\ref{prop:TL}, nor the
-interaction with decoding in the time direction that a memory experiment
-needs.  The circuit distance counts the faults of a worst-case failure; it
-does not say how many low-weight failures there are or how a practical
-decoder performs.  A circuit-level simulation that compares valid
-schedules with schedules that fail by one fault would be the natural next
-step, and we regard its absence as the main gap of this work.  We have
-also not addressed circuit depth, connectivity, or the compilation of the
-gadgets to a hardware layout.
+The circuit distance counts the faults of a worst-case failure; it does
+not say how many low-weight failures there are or how a practical decoder
+performs.  The short memory experiment of Sec.~\ref{sec:memory}
+($\val{mem.5.rounds}$ rounds at $d=5$, $\val{mem.7.rounds}$ at $d=7$,
+$Z$ basis only) shows that with a minimum-weight decoder, which uses exact
+tables and does not scale, the logical error rate falls with the order
+$\lceil D/2\rceil$ set by the circuit distance $D$; this is a consistency
+check rather than new evidence.  It also shows two negative results.  A
+standard BP+OSD decoder does not reach the order $\lceil D/2\rceil$ on
+these circuits.  And with idle errors on every qubit the valid schedules
+are at a disadvantage at $p\approx10^{-3}$: there the representative from
+$V_9$ at $d=5$ has a $\val{mem.idle.worse.lo}$ to
+$\val{mem.idle.worse.hi}$ times higher logical error rate than the
+representatives with $D=3$ or $4$, because the extra flag CNOTs and the
+$12$-CNOT sequence of the octagon ancilla add fault locations; the higher
+distance pays off only below $p\approx\val{mem.5.cross.lo}$ to
+$\val{mem.5.cross.hi}$ ($\val{mem.7.cross.lo}$ to $\val{mem.7.cross.hi}$
+at $d=7$).  Thresholds, scalable decoders that use the flags, deeper
+memory experiments, and the cost in circuit depth remain open, as do
+connectivity and the compilation of the gadgets to a hardware layout.
 
 \paragraph*{Larger distances.}
 We decided $d=5$, $7$, and $9$ only.  The reduction of
@@ -63,23 +88,19 @@ checker is limited to bounds $W\le8$.  Conjecture~\ref{conj:types}
 suggests that the requirements on a schedule do not depend on the
 distance, but it does not imply that schedules of $V_9$ remain valid at
 larger distances (Sec.~\ref{sec:structure}).
-% ---------------------------------------------------------------------------
-% PLACEHOLDER D11 (begin).  Results for d = 11 go here, and in Result 1, only
-% if they are marked as proved or exactly computed in
-%   <scratchpad>/research_d11/REPORT.md  or  <scratchpad>/research_theory/REPORT.md
-% and they are then labelled "preliminary" unless they have been through the
-% certificate.  As of 2026-11-30 neither file exists; nothing was used.
-% PLACEHOLDER D11 (end).
-% ---------------------------------------------------------------------------
 
 \paragraph*{Statements without a structural proof.}
-The inclusion $V_9\subseteq V_7$, the locality of validity, and the value
-$\wst=8$ on $V_7\setminus V_9$ are facts established by computation.  We
-have no explanation of why bad sets on several octagons never decide
-validity, and the direct lifting argument that proves $V_7\subseteq V_5$
-fails from $D_7$ to $D_9$.  The exact minimum weights of the schedules
-that are not valid are certified as upper bounds only, except on
-$V_7\setminus V_9$.
+The inclusion $V_9\subseteq V_7$, the locality of validity, the value
+$\wst=8$ on $V_7\setminus V_9$, and the values $\wst\in\{5,6\}$ on
+$V_5\setminus V_7$ are facts established by computation: the first, third,
+and fourth are certified (Results~\ref{res:nest97}, \ref{res:gap},
+and~\ref{res:diff}), and locality is computer-assisted.  We have no explanation of why bad sets on several octagons
+never decide validity, or of why the gap is a single fault from $d=7$ to
+$d=9$ but up to two from $d=5$ to $d=7$, and the direct lifting argument
+that proves $V_7\subseteq V_5$ fails from $D_7$ to $D_9$.  The exact
+minimum weights of the schedules that are not valid are certified as
+upper bounds only, except on $V_7\setminus V_9$ and on
+$V_5\setminus V_7$.
 
 \paragraph*{The certificate.}
 The trusted base is one C++ program, its compiler and the hardware, the
@@ -99,16 +120,24 @@ No claim rests on the Stim computations.  Their exhaustive part covers
 the schedules of $V_7$; the $Z$ sector with more than one noisy round and
 the combined depolarizing circuit were run on samples only
 (Sec.~\ref{sec:stim}).  The comparison with earlier programs
-(Sec.~\ref{sec:baseline}) is on a few thousand sampled schedules at $d=5$
-and $d=7$, and its timings are rough.
+(Appendix~\ref{app:baseline}) is on a few thousand sampled schedules at
+$d=5$ and $d=7$, and its timings are rough.
 
 \paragraph*{Open problems.}
 (1)~Are the schedules of $V_9$, or some of them, valid for all odd
 $d\ge9$?  A proof would need the octagon types of
 Conjecture~\ref{conj:types} at all distances and a structural proof of
 locality.  (2)~Does allowing different schedules on boundary and interior
-octagons give more, or simpler, valid circuits?  (3)~Is $\dcirc=\wst$ for
-every interleaving that satisfies the crossing condition, also for
-schedules that are not valid?  (4)~How do valid schedules compare with one
-another, and with three-flag and flag-free circuits, in logical error
-rate?
+octagons give more, or simpler, valid circuits?  (3)~Can one flag suffice
+on the interior octagons of $D_7$ and $D_9$ when every boundary-type
+octagon has two, and is the uniform no-go of
+Ref.~\cite{Pato2024ConcatenatedSteane} valid for gadgets that differ
+between octagons?  (4)~Is $\dcirc=\wst$ for every interleaving that
+satisfies the crossing condition, also for schedules that are not valid?
+This matters in practice, since low-depth circuits interleave the two types
+at the level of single CNOTs.  (5)~Is there a scalable decoder that
+realizes the order $\lceil D/2\rceil$ on these circuits?  (6)~How do the
+two-flag circuits compare with the three-flag circuits of
+Refs.~\cite{ChamberlandBeverland2018,LiouLai2025FlagSharing} and with
+flag-free circuits in logical error rate, at equal $d$, under a common noise
+model with idle errors and an optimized layer packing?

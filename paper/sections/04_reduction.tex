@@ -1,7 +1,8 @@
 \section{Reduction to local toll tables}\label{sec:reduction}
 
-A direct search for bad sets is expensive.  At $d=9$ a schedule has
-$\val{cert.9.maxkeys}$ distinct nonzero single-fault effects, and excluding
+A direct search for bad sets is expensive.  At $d=9$ a valid schedule has
+up to $\val{cert.9.maxkeys}$ distinct nonzero single-fault effects (the
+largest number recorded by the checker over the valid schedules), and excluding
 all bad sets of at most eight of them by enumeration takes a fraction of a
 second per schedule, which is affordable for the valid schedules
 (Sec.~\ref{sec:cert}) but not for $\val{cert.space}$.  This section isolates
@@ -26,6 +27,11 @@ The \emph{toll table} of $S$ is
 for $E\in\F^8$.
 \end{definition}
 
+The same definition, with the location columns of the gadget in place of
+$\sigma_0,\dots,\sigma_{11}$, gives the toll table of any octagon gadget
+with one syndrome ancilla and private flags, whatever the number of flags
+and the number of its CNOTs; in particular of single-flag and flag-free
+gadgets and of gadgets whose placement is not admissible.
 The toll $\kappa_S(E)$ is the least number of faults inside the gadget that
 leave the data error $E$ on the octagon with both flags silent: $\wt Y$
 faults on the ancilla, plus one flipped flag measurement for each flag that
@@ -49,7 +55,9 @@ key of the data error that has $E$ on the support of $b$, in local
 coordinates, and vanishes elsewhere.
 
 \begin{theorem}[reduction]\label{thm:reduction}
-Let $S$ be used on all octagons $b\in[B]$ of $D_d$.  Then
+Let $S$ be used on all octagons $b\in[B]$ of $D_d$, where $S$ is a schedule
+or, more generally, any octagon gadget with one syndrome ancilla and
+private flags, with toll table $\kappa_S$.  Then
 \begin{equation}\label{eq:reduction}
 \wst(S)=\min_{(E_b)\in(\F^8)^B}\Bigl[\,\sum_{b}\kappa_S(E_b)
 +\mu_d\Bigl(\lgc+\sum_b\key_b(E_b)\Bigr)\Bigr].
@@ -97,8 +105,8 @@ over all of $\cS$ (\kwassist{}).
 \begin{proposition}[symmetries]\label{prop:sym}
 (a)~Exchanging the two flags leaves $\kappa_S$ unchanged.  (b)~Let
 $\omega(g)=7-g$ and let $P^{R}$ be the word $P$ read backwards.  The
-\emph{time reversal} $\rho(\pi,P):=(\pi\circ\omega,\canon P^{R})$ is an
-involution of $\cS$ without fixed points, and $\wst(\rho S)=\wst(S)$ for
+\emph{time reversal} $\mathcal{R}(\pi,P):=(\pi\circ\omega,\canon P^{R})$ is an
+involution of $\cS$ without fixed points, and $\wst(\mathcal{R}S)=\wst(S)$ for
 every code $D_d$.
 \end{proposition}
 
@@ -128,7 +136,7 @@ those with $\kappa_S(E)\ge\mu_d(\key_b(E))$: producing such a pattern with
 data errors is never more expensive (\SM{}).  What remains are the
 patterns that are cheap to create inside the gadget and expensive to
 create with data errors.  These are the patterns that a valid schedule has
-to guard against (Fig.~\ref{fig:toll} in Sec.~\ref{sec:structure}).
+to guard against (Sec.~\ref{sec:structure}).
 
 
 A C++ program evaluates this recursion for the whole space.  It computes

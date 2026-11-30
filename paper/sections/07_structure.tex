@@ -22,22 +22,29 @@ conditions}
 A pattern violates the condition if it is cheap to create inside the
 gadget and cheap to complete with data errors.  For $D_5$, which has one
 octagon, Eq.~\eqref{eq:single} is the whole criterion (\kwproved{}, by
-Theorem~\ref{thm:reduction}).
+Theorem~\ref{thm:reduction}).  Figure~\ref{fig:toll} shows these
+conditions on the octagons of $D_9$ for a schedule of $V_9$ and for one
+of $V_7\setminus V_9$.
 
 \begin{figure}
 \centering
 \paperfig{\FigToll}
 \caption{\label{fig:toll}The single-octagon conditions on the octagons of
 $D_9$.  Each cell gives the number of patterns $E$ with danger $m_9^b(E)$
-(horizontal) and toll $\kappa_S(E)$ (vertical), counted modulo the
-stabilizer of the octagon ($127$ nonzero classes); octagons with identical
-dangers are shown together.  A pattern in the hatched region,
+(horizontal) and toll (vertical), counted modulo the stabilizer of the
+octagon ($127$ nonzero classes $\{E,E+\one\}$).  Since $\kappa_S(E)$ and
+$\kappa_S(E+\one)$ differ in general, the toll of a class is
+$\min\{\kappa_S(E),\kappa_S(E+\one)\}$; the danger is the same for both
+patterns of a class.  Counts are per octagon: octagons with identical
+dangers are shown together in one panel, and each of them has the counts
+shown.  A pattern in the hatched region,
 $\kappa_S+m_9^b<9$, would violate Eq.~\eqref{eq:single}.  (a)~The valid schedule of
 Eq.~\eqref{eq:example}: no pattern lies in the hatched region.  (b)~The
 schedule $\pi=\val{lists.gapexample.pi}$,
-$P=\val{lists.gapexample.placement}$ of $V_7\setminus V_9$: on two
-octagons one pattern has toll $3$ and danger $5$, which gives a bad set of
-eight faults.}
+$P=\val{lists.gapexample.placement}$ of $V_7\setminus V_9$: on each of
+the two octagons shown together in the violating panel, one pattern class
+has toll $3$ and danger $5$ (the cell with entry $1$), which gives a bad
+set of eight faults.}
 \end{figure}
 
 \begin{observation}[locality; computer-assisted]\label{obs:local}
@@ -94,7 +101,9 @@ the more demanding one: a single boundary condition is satisfied by
 $\val{ana.pass.boundary}$ schedules, a single interior condition by
 $\val{ana.pass.interior}$.  In this description $V_5$ is the boundary
 condition, $V_7$ is the intersection of one interior condition with a
-relabeled boundary condition, and $V_9$ is the intersection of two
+relabeled boundary condition (the two boundary octagons of $D_7$ carry the
+same relabeling, so they impose the same condition), and $V_9$ is the
+intersection of two
 interior conditions that differ by a relabeling; according to the same
 computation, these two already imply the boundary conditions of $D_9$.
 
@@ -132,8 +141,7 @@ type conditions, and whether the schedules of $V_9$ remain valid for
 $d\ge11$ depends only on which relabelings $\rho_b$ occur there.  Both
 premises are unproved: the boundary of a larger patch could create new
 profiles, new orientations, or bad sets on several octagons that matter.
-We make no claim about $d\ge11$ (see Sec.~\ref{sec:discussion} and
-Appendix~\ref{app:placeholder}).
+We make no claim about $d\ge11$ (see Sec.~\ref{sec:discussion}).
 
 \subsection{What the data order and the flags contribute}
 
@@ -141,9 +149,9 @@ The toll table has a closed form that separates the roles of the data
 order and of the flags.
 
 \begin{proposition}[boundary-kernel formula]\label{prop:kernel}
-Let $T=\Pi_\pi^{-1}E$ be the pattern $E$ in time order and let
-$q_\pi(E)$ be the number of $g\in[8]$ with $T_g\ne T_{g-1}$, where
-$T_{-1}:=0$.  Then $q_\pi$ is the toll table of the flag-free gadget with
+Let $\hat E=\Pi_\pi^{-1}E$ be the pattern $E$ in time order and let
+$q_\pi(E)$ be the number of $g\in[8]$ with $\hat E_g\ne\hat E_{g-1}$, where
+$\hat E_{-1}:=0$.  Then $q_\pi$ is the toll table of the flag-free gadget with
 data order $\pi$, and for every schedule $S=(\pi,P)$,
 \begin{equation}
 \kappa_S=q_\pi+\tau_S\qquad\text{with}\qquad 0\le\tau_S(E)\le2 .

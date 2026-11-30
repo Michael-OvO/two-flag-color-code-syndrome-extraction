@@ -37,7 +37,11 @@ its $p$th CNOT.  The checker accepts a list of faults as a bad set for the
 schedule if and only if (i)~every named fault exists for that schedule,
 (ii)~the faults are distinct, (iii)~there are fewer than $d$ of them, and
 (iv)~the bitwise sum of their keys is the word in which only the parity
-bit is set, that is, zero syndrome, no flag, and odd data parity.  The key
+bit is set, that is, zero syndrome, no flag, and odd data parity.  A bad
+set found by either exact method is accepted by the same routine with
+(iii) replaced by ``at most $W$ of them'' for the bound $W$ in force, so
+that a set found at $W=5$ in the difference stage, for instance, has at
+most five faults.  The key
 of a fault is computed from the definition of the gadget: an $X$ on the
 ancilla before its $p$th CNOT is propagated through the CNOTs
 $p,p+1,\dots$ of that gadget, and the data qubits and flags that it

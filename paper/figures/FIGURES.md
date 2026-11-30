@@ -48,7 +48,7 @@ F7). Single thread; no compiled extension is called.
 | F9 | `fig09_types.pdf` | 7.0 in | `src/fig09_types.py` | `fig:types` |
 | F10 | `fig10_windows.pdf` | 3.375 in | `src/fig10_windows.py` | `fig:windows` |
 | F11 | `fig11_oneflag.pdf` | 3.375 in | `src/fig11_oneflag.py` | `fig:oneflag` |
-| F12 | `fig12_timing.pdf` (optional) | 3.375 in | `src/fig12_timing.py`, `src/collect_scratch_data.py` | not yet used |
+| F12 | `fig12_timing.pdf` (removed) | 3.375 in | `src/fig12_timing.py`, `src/collect_scratch_data.py` | not used; PDF deleted and no longer built by `make_all.py` (the timings are in Table `tab:baseline`, Appendix G) |
 
 Other files: `data/*.numbers.json` (numbers shown, per figure), `data/baseline_comparison.json`
 (durable copy of scratch numbers, F12), `.gitignore` (re-includes `data/*.json`, which the
@@ -324,6 +324,10 @@ RESEARCH_LOG C15 (45 placements plus the flag-free gadget) is not shown.
 
 ## F12 `fig12_timing.pdf` (optional): time per schedule
 
+**Status (revision 2026-11-30).** Not used by the article and no longer built by `make_all.py`;
+the PDF was deleted. Its bar labels also disagree with `docs/baseline_comparison.md` about which
+prototype is which (paper/README.md). The script is kept for reference.
+
 **Data.** `data/baseline_comparison.json`, copied by `src/collect_scratch_data.py` from the
 scratch report of the baseline comparison (`compare_baseline/REPORT.md` and `out/*`, dated
 2026-11-29); the JSON file records the source file and SHA-256 of every source and the caveats.
@@ -373,3 +377,10 @@ d = 11 result is later marked there as proved or exactly computed:
 - The plan (`paper/PLAN.md` Section 3) names `paper/scripts/` for the figure generators; they
   are in `paper/figures/src/` instead, the directory assigned to the figures.
 - Qubit indices in F1 and bar counts in F5, F9, F11 are 6 pt, the smallest size used.
+
+## Memory experiment (Sec. VI D)
+
+`fig13_memory.pdf` and `fig14_memory_d7.pdf` are byte copies of
+`experiments/memory/logical_error_rates.pdf` and `logical_error_rates_d7.pdf`, produced by
+`experiments/memory/analyze.py` (and `analyze.py --d 7`); they are not made by `make_all.py`.
+After a rerun of the memory experiment, copy them again.

@@ -1,0 +1,165 @@
+{
+ "placement": "f1s f2s d d d f1e d d d d f2e d",
+ "pi": "06723145",
+ "n_locations": 2010,
+ "minimum_weight_decoder": {
+  "1": 0.0,
+  "2": 0.0
+ },
+ "bposd": [
+  {
+   "parameters": {
+    "p_prior": 0.001,
+    "max_iter": 100,
+    "osd_order": 10,
+    "bp_method": "minimum_sum",
+    "osd_method": "OSD_CS",
+    "ms_scaling_factor": 0.625,
+    "schedule": "parallel"
+   },
+   "f1": 0.0,
+   "f2": 0.000867728169615943,
+   "seconds": 7.7
+  },
+  {
+   "parameters": {
+    "p_prior": 0.0001,
+    "max_iter": 100,
+    "osd_order": 10,
+    "bp_method": "minimum_sum",
+    "osd_method": "OSD_CS",
+    "ms_scaling_factor": 0.625,
+    "schedule": "parallel"
+   },
+   "f1": 0.0,
+   "f2": 0.0006598278999339894,
+   "seconds": 5.1
+  },
+  {
+   "parameters": {
+    "p_prior": 1e-05,
+    "max_iter": 100,
+    "osd_order": 10,
+    "bp_method": "minimum_sum",
+    "osd_method": "OSD_CS",
+    "ms_scaling_factor": 0.625,
+    "schedule": "parallel"
+   },
+   "f1": 0.0,
+   "f2": 0.0006831568610132235,
+   "seconds": 4.5
+  },
+  {
+   "parameters": {
+    "p_prior": 0.001,
+    "max_iter": 100,
+    "osd_order": 0,
+    "bp_method": "minimum_sum",
+    "osd_method": "OSD_0",
+    "ms_scaling_factor": 0.625,
+    "schedule": "parallel"
+   },
+   "f1": 0.0010613598673300166,
+   "f2": 0.007489140217831268,
+   "seconds": 5.0
+  },
+  {
+   "parameters": {
+    "p_prior": 1e-05,
+    "max_iter": 100,
+    "osd_order": 0,
+    "bp_method": "minimum_sum",
+    "osd_method": "OSD_0",
+    "ms_scaling_factor": 0.625,
+    "schedule": "parallel"
+   },
+   "f1": 0.0,
+   "f2": 0.004114988356706594,
+   "seconds": 3.2
+  },
+  {
+   "parameters": {
+    "p_prior": 0.001,
+    "max_iter": 100,
+    "osd_order": 10,
+    "bp_method": "product_sum",
+    "osd_method": "OSD_CS",
+    "ms_scaling_factor": 0.625,
+    "schedule": "parallel"
+   },
+   "f1": 0.0,
+   "f2": 0.0023593354503958276,
+   "seconds": 8.6
+  },
+  {
+   "parameters": {
+    "p_prior": 0.001,
+    "max_iter": 30,
+    "osd_order": 10,
+    "bp_method": "minimum_sum",
+    "osd_method": "OSD_CS",
+    "ms_scaling_factor": 0.625,
+    "schedule": "parallel"
+   },
+   "f1": 0.0,
+   "f2": 0.0008943590217707434,
+   "seconds": 4.6
+  },
+  {
+   "parameters": {
+    "p_prior": 1e-05,
+    "max_iter": 1000,
+    "osd_order": 10,
+    "bp_method": "minimum_sum",
+    "osd_method": "OSD_CS",
+    "ms_scaling_factor": 0.625,
+    "schedule": "parallel"
+   },
+   "f1": 0.0,
+   "f2": 0.0006905134743295851,
+   "seconds": 27.9
+  },
+  {
+   "parameters": {
+    "p_prior": 0.001,
+    "max_iter": 100,
+    "osd_order": 8,
+    "bp_method": "minimum_sum",
+    "osd_method": "OSD_E",
+    "ms_scaling_factor": 0.625,
+    "schedule": "parallel"
+   },
+   "f1": 0.0,
+   "f2": 0.0013603042802689167,
+   "seconds": 8.3
+  },
+  {
+   "parameters": {
+    "p_prior": 0.001,
+    "max_iter": 100,
+    "osd_order": 40,
+    "bp_method": "minimum_sum",
+    "osd_method": "OSD_CS",
+    "ms_scaling_factor": 0.625,
+    "schedule": "parallel"
+   },
+   "f1": 0.0,
+   "f2": 0.0008134318727693315,
+   "seconds": 16.1
+  },
+  {
+   "parameters": {
+    "p_prior": 1e-05,
+    "max_iter": 100,
+    "osd_order": 40,
+    "bp_method": "minimum_sum",
+    "osd_method": "OSD_CS",
+    "ms_scaling_factor": 0.625,
+    "schedule": "parallel"
+   },
+   "f1": 0.0,
+   "f2": 0.0005703378467432758,
+   "seconds": 9.6
+  }
+ ]
+}

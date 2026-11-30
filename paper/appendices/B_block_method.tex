@@ -47,11 +47,11 @@ built; (H1) is tested when that table is built.  If a test fails, the
 method gives no verdict and the program stops.
 
 \paragraph*{Tables.}
-Fix a layout, a bound $W$, and a radius $\rho\ge0$ (the checker uses
-$\rho=5$).  For $v$ lying in $G$ define
+Fix a layout, a bound $W$, and a radius $r_0\ge0$ (the checker uses
+$r_0=5$).  For $v$ lying in $G$ define
 \begin{align*}
-\tau(v)&:=\min\{\wt Q:\ Q\subseteq F_{\mathrm{dat}},\ \xi(Q)=v\},\\
-T(v)&:=\tau(v)\ \text{if}\ \tau(v)\le\rho,\qquad T(v):=\infty\ \text{otherwise},\\
+\eta(v)&:=\min\{\wt Q:\ Q\subseteq F_{\mathrm{dat}},\ \xi(Q)=v\},\\
+T(v)&:=\eta(v)\ \text{if}\ \eta(v)\le r_0,\qquad T(v):=\infty\ \text{otherwise},\\
 \cost_b(v)&:=\min\{\wt Y:\ Y\subseteq F_b,\ \xi(Y)=v\},
 \end{align*}
 with $\min\emptyset=\infty$.  An \emph{option} of block $b$ is a triple
@@ -60,7 +60,7 @@ $\wt Y=c'=\cost_b(v)\le W$, and $T(v)>c'$: a smallest subset of the block
 that raises no flag and whose value is not reached by as few data faults.
 
 \paragraph*{The method.}
-(1)~Once per run, compute $T$ by enumerating every set of at most $\rho$
+(1)~Once per run, compute $T$ by enumerating every set of at most $r_0$
 data faults.  (2)~For each schedule and each block, enumerate all subsets
 of the block and keep one option for every value that has one.  (3)~For
 each schedule, run $\mathrm{Search}(0,0,0)$, where
@@ -71,7 +71,7 @@ succeeding as soon as one of these calls succeeds.  The procedure
 $\mathrm{Data}(t,\beta)$ fails if $\beta<0$ and otherwise runs
 $\mathrm{Ext}(\emptyset)$, where $\mathrm{Ext}(Q_1)$ for a set $Q_1$ of
 data faults succeeds if $\wt{Q_1}+T(t+\xi(Q_1))\le\beta$; otherwise fails
-if $\wt{Q_1}\ge\beta-\rho$; and otherwise runs $\mathrm{Ext}(Q_1\cup\{i\})$
+if $\wt{Q_1}\ge\beta-r_0$; and otherwise runs $\mathrm{Ext}(Q_1\cup\{i\})$
 for every data fault $i$ larger than all elements of $Q_1$, succeeding as
 soon as one of these succeeds.  The method answers ``no bad set'' if
 $\mathrm{Search}(0,0,0)$ fails.
@@ -83,10 +83,10 @@ Hypotheses (H0)--(H2) are assumed throughout.
 \emph{B1 (data table).}  The table computed in step (1) is $T$.
 
 \emph{Proof.}  The table is initialized with $\infty$.  A recursive
-procedure is called exactly once for every set $Q$ of at most $\rho$ data
-faults, namely for the increasing lists of at most $\rho$ positions, and
+procedure is called exactly once for every set $Q$ of at most $r_0$ data
+faults, namely for the increasing lists of at most $r_0$ positions, and
 lowers the entry of $\xi(Q)$ to $\wt Q$ if it is larger.  At the end the
-entry of $v$ is the least size of a set of at most $\rho$ data faults with
+entry of $v$ is the least size of a set of at most $r_0$ data faults with
 $\xi=v$, or $\infty$ if there is none.  By (H1) every $\xi(Q)$ lies in
 $G$, the index set of the table.
 
@@ -94,19 +94,19 @@ $G$, the index set of the table.
 some set $Q$ of data faults has $\xi(Q)=t$ and $\wt Q\le\beta$.
 
 \emph{Proof.}  If it succeeds at some $Q_1$, then
-$\tau_1:=T(t+\xi(Q_1))<\infty$ and $\wt{Q_1}+\tau_1\le\beta$; by B1 there
-is a set $Q_2$ of $\tau_1$ data faults with $\xi(Q_2)=t+\xi(Q_1)$, and the
+$\eta_1:=T(t+\xi(Q_1))<\infty$ and $\wt{Q_1}+\eta_1\le\beta$; by B1 there
+is a set $Q_2$ of $\eta_1$ data faults with $\xi(Q_2)=t+\xi(Q_1)$, and the
 symmetric difference $Q=Q_1\triangle Q_2$ has $\xi(Q)=t$ and
 $\wt Q\le\beta$.  Conversely let $\xi(Q)=t$ and $\wt Q\le\beta$.  If
-$\wt Q\le\rho$, then $T(t)\le\wt Q\le\beta$ and $\mathrm{Ext}(\emptyset)$
-succeeds at once.  Otherwise let $Q_2$ consist of the $\rho$ largest
+$\wt Q\le r_0$, then $T(t)\le\wt Q\le\beta$ and $\mathrm{Ext}(\emptyset)$
+succeeds at once.  Otherwise let $Q_2$ consist of the $r_0$ largest
 elements of $Q$ and $Q_1:=Q\setminus Q_2$, so that
-$\wt{Q_1}=\wt Q-\rho\le\beta-\rho$.  Every proper initial segment $Q'$ of
-$Q_1$ in increasing order has $\wt{Q'}<\beta-\rho$, so $\mathrm{Ext}(Q')$,
+$\wt{Q_1}=\wt Q-r_0\le\beta-r_0$.  Every proper initial segment $Q'$ of
+$Q_1$ in increasing order has $\wt{Q'}<\beta-r_0$, so $\mathrm{Ext}(Q')$,
 if it does not succeed itself, proceeds to the next initial segment
 unless an earlier branch has succeeded.  Thus the procedure succeeds
 before reaching $Q_1$ or runs $\mathrm{Ext}(Q_1)$, which succeeds because
-$T(t+\xi(Q_1))=T(\xi(Q_2))\le\rho$ and $\wt{Q_1}+\rho=\wt Q\le\beta$.
+$T(t+\xi(Q_1))=T(\xi(Q_2))\le r_0$ and $\wt{Q_1}+r_0=\wt Q\le\beta$.
 
 \emph{B3 (decoupling).}  Split a set $X$ of faults as
 $X=X_{\mathrm{dat}}\sqcup X_0\sqcup\dots\sqcup X_{c-1}$ with
@@ -186,7 +186,7 @@ being sums of option values, of $\mathbf p$, and of data keys.
 \subsection{Remarks}
 
 The proof uses nothing about the circuit beyond (H0)--(H2).  The table
-$T$ need not be complete: it is exact up to $\rho$ data faults, larger
+$T$ need not be complete: it is exact up to $r_0$ data faults, larger
 data sets are found by the procedure of B2, and an option is discarded in
 favor of data faults only when the table shows that these are not more
 numerous.  When the search finds a bad set, the set is assembled and
@@ -199,7 +199,7 @@ $\val{block.9.subsets}$ subsets per schedule.
 The relation to Sec.~\ref{sec:reduction} is as follows.  B3 is the
 statement that flags are private, at the level of keys; for an octagon
 gadget, $\cost_b(v)$ is the per-key minimum $K_b$ of the toll table;
-$\tau$ is the coset-weight table $\mu_d$; discarding a value with
+$\eta$ is the coset-weight table $\mu_d$; discarding a value with
 $T(v)\le\cost_b(v)$ is the dominance pruning; and B5 corresponds to
 Theorem~\ref{thm:reduction}.  The block method nevertheless shares no
 code with the generator, does not use Lemma~\ref{lem:w4} (weight-4 gadgets

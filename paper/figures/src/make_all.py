@@ -41,7 +41,8 @@ FIGURES = [
     ("fig09_types", ps.DBL, "two octagon types"),
     ("fig10_windows", ps.COL, "flag windows of valid placements"),
     ("fig11_oneflag", ps.COL, "one flag against two at d = 5"),
-    ("fig12_timing", ps.COL, "time per schedule of six checkers (optional figure)"),
+    # fig12_timing (time per schedule of six checkers) is no longer built: the article does
+    # not use it (see FIGURES.md, F12); run `python fig12_timing.py` to draw it anyway.
 ]
 
 

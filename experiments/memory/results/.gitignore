@@ -1,0 +1,4 @@
+# The memory experiment's result files are tracked: paper/scripts/make_values.py reads
+# census*.csv, census*.meta.json and summary.json (values mem.* of the paper).
+!*.json
+!*.csv

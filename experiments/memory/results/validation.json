@@ -1,0 +1,134 @@
+{
+ "valid": {
+  "placement": "f1s f2s d d d f1e d d d d f2e d",
+  "pi": "06723145",
+  "circuit_distance": 5,
+  "stim_dem": {
+   "same_mechanism_set": true,
+   "n_mechanisms": 266,
+   "max_relative_probability_difference": 1.4678308705162735e-05,
+   "p": 1e-06
+  },
+  "brute_force": {
+   "syndromes_checked": 60,
+   "by_minimum_weight": {
+    "1": 10,
+    "2": 10,
+    "3": 11,
+    "4": 9,
+    "5": 10,
+    "6": 10
+   },
+   "ties": 0,
+   "classes": 40,
+   "mismatches": 0
+  },
+  "milp": {
+   "syndromes_checked": 120,
+   "by_minimum_weight": {
+    "0": 11,
+    "1": 31,
+    "2": 37,
+    "3": 27,
+    "4": 10,
+    "5": 4
+   },
+   "mismatches": 0
+  },
+  "f": {
+   "exact": {
+    "1": 0.0,
+    "2": 0.0,
+    "3": 0.007167699770173582
+   },
+   "monte_carlo": {
+    "2": {
+     "failures": 0,
+     "samples": 400000,
+     "estimate": 0.0,
+     "wilson95": [
+      0.0,
+      9.603554974086132e-06
+     ],
+     "exact_inside": true
+    },
+    "3": {
+     "failures": 2840,
+     "samples": 400000,
+     "estimate": 0.0071,
+     "wilson95": [
+      0.00684449613912876,
+      0.0073649710453646934
+     ],
+     "exact_inside": true
+    }
+   }
+  }
+ },
+ "invalid": {
+  "placement": "f1s d d f2s d d d f1e d d d f2e",
+  "pi": "01234567",
+  "circuit_distance": 4,
+  "stim_dem": {
+   "same_mechanism_set": true,
+   "n_mechanisms": 266,
+   "max_relative_probability_difference": 1.3346067428310349e-05,
+   "p": 1e-06
+  },
+  "brute_force": {
+   "syndromes_checked": 60,
+   "by_minimum_weight": {
+    "1": 10,
+    "2": 10,
+    "3": 10,
+    "4": 10,
+    "5": 10,
+    "6": 10
+   },
+   "ties": 0,
+   "classes": 40,
+   "mismatches": 0
+  },
+  "milp": {
+   "syndromes_checked": 120,
+   "by_minimum_weight": {
+    "0": 9,
+    "1": 36,
+    "2": 32,
+    "3": 27,
+    "4": 14,
+    "5": 2
+   },
+   "mismatches": 0
+  },
+  "f": {
+   "exact": {
+    "1": 0.0,
+    "2": 3.267791401528437e-05,
+    "3": 0.007751030532437818
+   },
+   "monte_carlo": {
+    "2": {
+     "failures": 12,
+     "samples": 400000,
+     "estimate": 3e-05,
+     "wilson95": [
+      1.716197957163946e-05,
+      5.2440999189148236e-05
+     ],
+     "exact_inside": true
+    },
+    "3": {
+     "failures": 3099,
+     "samples": 400000,
+     "estimate": 0.0077475,
+     "wilson95": [
+      0.007480474823297699,
+      0.008023979924592063
+     ],
+     "exact_inside": true
+    }
+   }
+  }
+ }
+}

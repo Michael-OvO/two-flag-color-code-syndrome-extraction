@@ -2,7 +2,7 @@
 
 All certified and computer-assisted numbers of this article can be
 regenerated from the archive.  The exception is the comparison of
-Sec.~\ref{sec:baseline}, whose harness is not archived.  The numbers in
+Appendix~\ref{app:baseline}, whose harness is not archived.  The numbers in
 the text and tables are not typed by hand: a script reads them from the
 result files and writes the macros from which they are printed, and it
 stops if the files disagree with one another or with the certified
@@ -14,7 +14,11 @@ NumPy for the driver and the scripts that accompany the proofs; Stim
 \val{stim.version} for the circuit-level computations.  The recorded
 certification used \val{cert.compiler} with the options \val{cert.flags}
 and Python~\val{cert.python} on a \val{cert.cpus}-core machine
-(\val{cert.platform}), with $\val{cert.9.threads}$ threads.
+(\val{cert.platform}), with $\val{cert.9.threads}$ threads
+($\val{cert.diff.threads}$ for the difference stage).  The memory
+experiment of Sec.~\ref{sec:memory} also needs the package
+\code{ldpc}; its commands and run times are listed in
+\code{experiments/memory/README.md}.
 
 \paragraph*{Commands.}
 Table~\ref{tab:commands} lists the commands.  Each stage of the
@@ -35,6 +39,8 @@ python -m certify.run_certification exhaustive --distance 5    # also 7: plain s
 python -m certify.run_certification exhaustive --distance 9 --shard 0 --nshards 3     # and shards 1, 2
 python -m certify.run_certification gap --distance 9           # no bad set of 7 faults on V7 minus V9 (block method)
 python -m certify.run_certification gap --distance 9 --method mitm                    # the same by the plain search
+python -m certify.run_certification difference --distance 7    # exact minimum weights on V5 minus V7 (block method)
+python -m certify.run_certification difference --distance 7 --method mitm             # the same by the plain search
 python -m certify.run_certification minimum --distance 5       # also 7: supplementary minimum bad sets
 python -m certify.run_certification summarize                  # writes certify/results/certificate_summary.json
 
@@ -71,6 +77,7 @@ Valid schedules, $d=7$ (\val{cert.7.valid} lines) & \texttt{\val{cert.7.sha}}\\
 Valid schedules, $d=9$ (\val{cert.9.valid} lines) & \texttt{\val{cert.9.sha}}\\
 Checker source (\val{cert.version}) & \texttt{\val{cert.sha.checker}}\\
 Generator source & \texttt{\val{cert.sha.generator}}\\
+$V_5\setminus V_7$ (\val{cert.diff.n} lines; Result~\ref{res:diff}) & \texttt{\val{cert.diff.sha}}\\
 Certification summary & \texttt{\val{cert.sha.summary}}\\
 \end{tabular}
 \end{ruledtabular}
@@ -85,10 +92,31 @@ valid lists took $\val{cert.5.t.plain}$ and $\val{cert.7.t.plain}$~s at
 $d=5$ and $7$ and $\val{cert.9.t.plain}$~s in
 $\val{cert.9.plain.nshards}$ parts at $d=9$; the gap stage took
 $\val{cert.gap.t.block}$~s with the block method and
-$\val{cert.gap.t.plain}$~s with the plain search.  The generator alone
-decides the whole space in $\val{sweep.5.t}$ to $\val{sweep.9.t}$~s.  The
+$\val{cert.gap.t.plain}$~s with the plain search; and the difference
+stage took $\val{cert.diff.t.block}$~s with the block method and
+$\val{cert.diff.t.plain}$~s with the plain search, with
+$\val{cert.diff.threads}$ threads.  The generator alone
+decides the whole space in $\val{sweep.tmin}$ to $\val{sweep.tmax}$~s
+on $\val{sweep.9.threads}$ threads.  The
 $\val{chk.scripts}$ scripts that accompany the proofs run in about
 $\val{chk.wall}$~s.  The circuit-level runs over $V_7$ took
 $\val{stim.v7at7.wall}$~s at $d=7$ and
 $\val{stim.v7at9.wall}$~s plus $\val{stim.v7at9.wallB}$~s at $d=9$ on
 $\val{stim.workers}$ worker processes.
+
+\paragraph*{Tests of the checker.}
+These tests were run with our own tooling; they are not an external audit,
+and they do not replace reading the source.  The built-in self-test
+compares both methods with a brute-force enumeration on hand-made and
+random lists of keys for every bound from $1$ to $8$, tests that each
+clause of H0--H2, violated alone, makes the block method refuse a verdict,
+and tests that the plain search finds a single planted pair wherever it
+lies.  The test suite checks that the checker rejects truncated bad sets,
+repeated faults, faults that do not exist, placements that are not
+canonical, false claims of validity (which it refutes with an explicit bad
+set by either method), and streams with missing or duplicated schedules.
+In the mutation test, which is recorded in the history of the repository,
+the self-test failed on $\val{mut.caught}$ of $\val{mut.n}$ one-line
+alterations of the two searches and of the verification of bad sets; the
+other two remove a line that stops the program, which a test inside the
+same process cannot exercise.

@@ -56,8 +56,10 @@ verdict ``not valid'' rests on this addition and on nothing else.
 For every \plw{V} line the checker must establish that no set of at most
 $W=d-1$ faults is bad.  It has two methods, and the certificate requires
 both on every valid schedule.  When either method finds a bad set, the set
-is reported only after its keys have been added up as in (i), so only the
-answer ``no bad set'' needs an argument.
+is reported only after its keys have been added up as in (i) and its size
+has been checked against the bound $W$ in force (which is below $d-1$ in
+the gap and difference stages below), so only the answer ``no bad set''
+needs an argument.
 
 The \emph{plain search} rests on one lemma.
 
@@ -73,9 +75,12 @@ contains no zero key and no repeated key, so it splits into two such
 parts, and conversely the symmetric difference of $A$ and $B$ is a bad
 set.  The plain search enumerates every set of at most $W_1$ distinct
 nonzero keys, files it under its sum without the parity bit, and looks for
-a value that is reached with both parities.  At $d=9$ a schedule has
-$\val{cert.9.maxkeys}$ distinct nonzero keys and $\val{cert.9.mitmsets}$ sets
-of at most four of them.  Sums are compared as full words.  The plain search
+two filed sets with the same value and opposite parities of which at least
+one has at most $W_2$ keys (Appendix~\ref{app:plain}); the last condition
+matters for odd $W$, where $W_1>W_2$.  At $d=9$ a valid schedule has up to
+$\val{cert.9.maxkeys}$ distinct nonzero keys (the largest number over the
+valid schedules), and then $\val{cert.9.mitmsets}$ sets of at most four of
+them.  Sums are compared as full words.  The plain search
 uses the keys only as bit strings; it knows nothing about gadgets, flags,
 or tables.
 
@@ -96,14 +101,18 @@ most one kept subset per block with total size at most $W$ and asks
 whether data faults complete the choice to a bad set within the bound.
 
 \begin{lemma}[block method]\label{lem:block}
-If the hypotheses \textup{H0--H2} hold for a list of keys, the block method
+If the hypotheses \textup{H0--H2} hold for a list of keys, and the table of
+data faults was built from the data keys of that list, the block method
 reports ``no bad set'' if and only if the list has no bad set of at most
-$W$ faults ($W\le8$).
+$W$ faults.
 \end{lemma}
 
 The complete proof is in Appendix~\ref{app:block}; it is part of the
 article because a verdict of the block method rests on it.  The method uses
-nothing about the circuit beyond H0--H2, which are tested and not assumed.
+nothing about the circuit beyond H0--H2 and the match of the data keys,
+which are tested on every schedule and not assumed.  The proof does not use
+a bound on $W$; the checker accepts only $W\le8$, an implementation
+limit.
 
 \paragraph*{(iii) Coverage.}
 Every schedule, identified by the checker's own index of the placement
@@ -125,8 +134,17 @@ certification.  Table~\ref{tab:cert} shows the outcome.
 are printed from the certification summary.  The bad sets emitted by the
 generator need not be minimal, so their sizes differ from
 Table~\ref{tab:hist}.  Times are wall-clock seconds on a shared
-$\val{cert.cpus}$-core machine with $\val{cert.9.threads}$ threads and
-indicate orders of magnitude only.}
+$\val{cert.cpus}$-core machine with $\val{cert.9.threads}$ threads (the
+difference stage of Result~\ref{res:diff} used $\val{cert.diff.threads}$)
+and indicate orders of magnitude only.  The rows ``of $d-3$'' and ``of
+$d-2$ faults'' agree at $d=7$ and $d=9$, and the last rows differ by
+$\val{cert.gap.n}=\wt{V_7\setminus V_9}$; the entries are printed from
+the summary, not copied.  Every bad set emitted by the generator at these
+distances is a single-octagon violation (Sec.~\ref{sec:structure}; the
+stage records count no other kind), whose size $\kappa_S(E)+m_d^b(E)$ grows by two
+from $d=7$ to $d=9$ on octagons of the same type [Eq.~\eqref{eq:types}],
+which is consistent with these coincidences; we have not traced them
+schedule by schedule.}
 \begin{ruledtabular}
 \begin{tabular}{lrrr}
  & $d=5$ & $d=7$ & $d=9$\\
@@ -159,6 +177,21 @@ $D_9$.  The block method finds none for $\val{cert.gap.block}$ of them
 ($\val{cert.gap.t.block}$~s) and the plain search finds none for
 $\val{cert.gap.plain}$ ($\val{cert.gap.t.plain}$~s).  The statement is
 certified only if both lists are.
+
+\paragraph*{The difference stage.}
+For Result~\ref{res:diff} the driver forms the difference of the certified
+lists at $d=5$ and $d=7$ ($\val{cert.diff.n}$ schedules, identified by the
+SHA-256 value beginning \texttt{\val{cert.diff.shashort}}) and runs both
+methods on it in $D_7$ at the bounds $W=4$ and $W=5$.  At $W=4$ both find
+no bad set for any of the schedules; at $W=5$ both find one for exactly
+$\val{cert.diff.five}$ of them and none for the other
+$\val{cert.diff.six}$.  The two methods agree on every schedule at both
+bounds (the driver compares hashes of the two lists of verdicts), and the
+bound $\wst\le6$ is the verified bad set of the stream stage.  The block
+method took $\val{cert.diff.t.block}$~s and the plain search
+$\val{cert.diff.t.plain}$~s, both with $\val{cert.diff.threads}$ threads.
+As for the gap stage, the statement is certified only if both lists are
+and both methods hold.
 
 \subsection{What has to be trusted}\label{sec:trust}
 
@@ -199,8 +232,8 @@ circuit-level computations of Sec.~\ref{sec:stim}.
 The generator, Theorems~\ref{thm:reduction} and~\ref{thm:relabel}, and
 every computation in Stim are \emph{not} trusted.  The certificate does
 not cover the exact minimum weights of schedules that are not valid, other
-than those of Result~\ref{res:gap}; these are certified as upper bounds
-only.
+than those of Results~\ref{res:gap} and~\ref{res:diff}; these are
+certified as upper bounds only.
 
 \paragraph*{How independent the two methods are.}
 Neither method shares code with the generator, and the plain search
@@ -223,7 +256,9 @@ is the agreement with the circuits of Sec.~\ref{sec:stim}.
 At $d=9$ the block method proves the $\val{cert.9.valid}$ valid claims
 about $\val{cert.9.speedup}$ times faster than the plain search
 (Table~\ref{tab:cert}), and at $d=7$ about $\val{cert.7.speedup}$ times
-faster; at $d=5$, and for bounds $W\le4$ in general, the plain search is
+faster.  Both are wall-clock times with $\val{cert.9.threads}$ threads: the
+block method runs inside the stream stage, the plain search in
+$\val{cert.9.plain.nshards}$ parts whose wall times are added; at $d=5$, and for bounds $W\le4$ in general, the plain search is
 the faster method.  No bound on the running time of the block method is
 proved; its speed is an observation on the schedules that were run.
 Because the certificate requires both methods, the plain search at $d=9$
@@ -231,21 +266,14 @@ Because the certificate requires both methods, the plain search at $d=9$
 parts) remains the long part of the certification.
 
 \paragraph*{Tests of the checker.}
-The following tests were run with our own tooling; they are not an
-external audit, and they do not replace reading the source.  The built-in
-self-test compares both methods with a brute-force enumeration on
-hand-made and random lists of keys for every bound from $1$ to $8$, tests
-that each clause of H0--H2, violated alone, makes the block method refuse
-a verdict, and tests that the plain search finds a single planted pair
-wherever it lies.  The test suite checks that the checker rejects
-truncated bad sets, repeated faults, faults that do not exist, placements
-that are not canonical, false claims of validity (which it refutes with an
-explicit bad set by either method), and streams with missing or duplicated
-schedules.  In a mutation test recorded in the history of the repository,
-the self-test failed on $\val{mut.caught}$ of $\val{mut.n}$ one-line
-alterations of the two searches and of the verification of bad sets; the
-other two remove a line that stops the program, which a test inside the
-same process cannot exercise.
+A built-in self-test compares both methods with brute-force enumeration on
+hand-made and random key lists for every bound from $1$ to $8$ and checks
+that each clause of H0--H2, violated alone, makes the block method refuse a
+verdict; the test suite checks that malformed, truncated, or false input is
+rejected.  In a mutation test, the self-test failed on $\val{mut.caught}$
+of $\val{mut.n}$ one-line alterations of the searches and of the
+verification of bad sets.  These tests are our own and not an external
+audit (details in Appendix~\ref{app:repro}).
 
 \paragraph*{Use of AI tools.}
 The checker, the generator, and the other programs of this work were
@@ -254,10 +282,14 @@ written proofs (see the AI Use Disclosure).  The certificate is designed
 so that the certified statements do not depend on trusting generated code
 beyond the checker: a wrong generator can only cause a rejection, a bad
 set is accepted only after its keys have been added up, and the part of
-the checker that carries the verdicts is short enough to be read, namely
-the problem statement, the verification of bad sets, and the two
-arguments of Appendices~\ref{app:block} and~\ref{app:plain}.
-\todo{author to confirm having read and checked these parts in person}
+the checker that carries the verdicts consists of the problem statement,
+the verification of bad sets, and the two arguments of
+Appendices~\ref{app:block} and~\ref{app:plain}, all of which are given
+in the article.  The trust argument is complete only once this core has
+been read and checked by a person; the AI Use Disclosure states what the
+author has done.
+% TODO-AUTHOR: if the author has read and checked these parts in person,
+% say so here (e.g. "The author has read and checked these parts.").
 
 \subsection{Evidence map}
 
@@ -279,8 +311,9 @@ Column model equals the one-round circuit distance (Proposition~\ref{prop:column
 Distinguishability (Proposition~\ref{prop:TL}) & written proof & machine check on sampled schedules\\
 Completeness of $\cS$ (Proposition~\ref{prop:complete}) & written proof and exhaustive single-flag computation & four enumerations of the placements; exhaustive check of the empty-window lemma\\
 Counts (Result~\ref{res:counts}) & certificate, both methods & the generator (same lists); independent exhaustive recount at $d=5$; per-octagon computation at $d=7,9$; Stim pipeline on all of $V_7$\\
-Nesting $V_9\subseteq V_7$ & comparison of the certified lists & per-octagon lifting (computer-assisted)\\
+Nesting $V_9\subseteq V_7$ (Result~\ref{res:nest97}) & certificate (comparison of the certified lists) & per-octagon lifting (computer-assisted)\\
 $\wst=8$ on $V_7\setminus V_9$ (Result~\ref{res:gap}) & certificate, both methods & evaluation of Eq.~\eqref{eq:reduction} on all $\val{cert.gap.n}$; Stim pipeline on all $\val{cert.gap.n}$\\
+$\wst\in\{5,6\}$ on $V_5\setminus V_7$, with the histogram (Result~\ref{res:diff}) & certificate, both methods & evaluation of Eq.~\eqref{eq:reduction} by the generator\\
 Reduction and relabeling (Theorems~\ref{thm:reduction},~\ref{thm:relabel}) & written proof & exhaustive search over columns and over the detector error model of the circuit at $d=3$ to $9$\\
 Repeated rounds (Theorem~\ref{thm:rounds}) & written proof & Stim memory experiments (determinism, exact distances); Stim pipeline with two and three rounds\\
 Locality, flag windows, label symmetries (Sec.~\ref{sec:structure}) & exhaustive computation on $\cS$ or on the certified lists & two implementations each\\

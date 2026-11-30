@@ -1,0 +1,19 @@
+{
+ "seed": 20261130,
+ "d": 5,
+ "rounds": 3,
+ "bposd_prior": 0.0001,
+ "n_schedules": 328,
+ "wall_seconds": 1235.0,
+ "procs": 5,
+ "stim": "1.16.0",
+ "numpy": "2.4.6",
+ "args": {
+  "procs": 5,
+  "random": 200,
+  "valid": 16,
+  "single_per_window": 2,
+  "bare": 8,
+  "out": "census.csv"
+ }
+}

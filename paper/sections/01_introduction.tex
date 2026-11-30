@@ -26,11 +26,12 @@ $n=(d^2+2d-1)/2=\val{code.5.n}$, $\val{code.7.n}$, and $\val{code.9.n}$ qubits
 at $d=5$, $7$, and $9$, against $19$, $37$, and $61$ for the triangular
 6.6.6 codes.  The price is the weight-8 checks on the octagons.
 
-For the 6.6.6 family, one flag qubit per generator preserves the full
-distance for every $d$ and every order of the
-CNOTs~\cite{ChamberlandKubicaYoderZhu2020,TansuwannontLeung2022Capped}.  The
-proofs use that the faces have weight six, and they do not extend to faces
-of weight eight.  Pato, Tansuwannont, and Brown showed that the obstacle is
+For the 6.6.6 family, stabilizer measurements with one-flag circuits
+preserve the full distance for every $d$~\cite{ChamberlandKubicaYoderZhu2020},
+and Tansuwannont and Leung show that one flag per generator suffices for
+every order of the CNOTs~\cite[Theorem~2]{TansuwannontLeung2022Capped}.  The
+arguments use that the faces have weight six, and they do not extend to
+faces of weight eight.  Pato, Tansuwannont, and Brown showed that the obstacle is
 real~\cite[Appendix~B]{Pato2024ConcatenatedSteane}: if each weight-8
 generator of a triangular 4.8.8 code is measured with one syndrome ancilla
 and one flag qubit, coupled at any two of the nine positions around the
@@ -49,8 +50,9 @@ How many more is the question of this paper.  The known flag circuits for
 the octagon use three flag qubits: Chamberland and
 Beverland~\cite{ChamberlandBeverland2018} construct such a circuit and
 verify their fault-tolerance condition for the 17-qubit ($d=5$) 4.8.8 code
-by enumeration, and Liou and Lai~\cite{LiouLai2025FlagSharing} also use
-three flags on the octagon at $d=5$.  The generic scheme of Chao and
+by enumeration [their Fig.~7(b) is a 2-flag circuit for a weight-8
+operator with three flag qubits], and Liou and Lai~\cite{LiouLai2025FlagSharing}
+also use three flags on the octagon at $d=5$.  The generic scheme of Chao and
 Reichardt~\cite{ChaoReichardt2020AnyCode} uses $d+1$ extra qubits for the
 whole code when qubits can be measured and reset quickly.  In a different
 direction, Shutty~\cite{Shutty2026Denser} recently proposed superdense
@@ -64,23 +66,41 @@ that preserves the distance $d=5$, $7$, or $9$?  If so, which circuits do,
 and how many are there?}
 \end{quote}
 ``Preserves the distance'' is meant in the sense of the parent
-paper~\cite[Sec.~III]{Pato2024ConcatenatedSteane}: no set of at most $d-1$
-faults in a round of syndrome extraction produces a nontrivial logical
-error while the syndrome, read by a later perfect round, and every flag are
-trivial.  Section~\ref{sec:setting} makes this precise.
+paper~\cite[Sec.~III]{Pato2024ConcatenatedSteane}.  In its one-round fault
+model, one noisy round of flagged syndrome extraction is followed by a
+perfect syndrome readout, and a circuit preserves distance $d$ if no set of
+at most $d-1$ faults in the noisy round produces a nontrivial logical error
+while the syndrome and every flag are trivial.  Section~\ref{sec:setting}
+makes this precise.
+
+This is a weaker notion than fault tolerance of the individual circuit.
+The gadgets studied here are not $t$-flag circuits in the sense of
+Chamberland and Beverland~\cite{ChamberlandBeverland2018}
+(Sec.~\ref{sec:cbflag}): distance preservation is a property of the code,
+the schedule, and a decoder that uses each flag bit separately, not of one
+circuit alone.  What the third flag of the circuits of
+Ref.~\cite{ChamberlandBeverland2018} buys is a guarantee that is local to
+the circuit and independent of the code, which their generic
+error-correction protocol requires; the two-flag gadgets offer no such
+guarantee.
 
 The answer is yes at all three distances, and we can say exactly which
 circuits work.  Our contributions, each with the kind of evidence behind
 it, are the following.
 
 (i)~\emph{An exact classification.}  The circuits in question form a space
-of $954\times8!=\val{cert.space}$ \emph{schedules}; we show that this space
+of $954\times8!=\val{cert.space}$ \emph{schedules}, where $954$ is the
+number of admissible placements of the four flag CNOTs up to exchanging the
+two flags ($\val{lists.placements.admissible}/2$) and $8!$ the number of
+orders of the data CNOTs; we show that this space
 is complete for the stated family (Proposition~\ref{prop:complete}).
 Exactly $\val{cert.5.valid}$, $\val{cert.7.valid}$, and $\val{cert.9.valid}$
 of them preserve $d=5$, $7$, and $9$ (Result~\ref{res:counts}), the three
 sets are nested, and each of the $\val{cert.gap.n}$ schedules that work at
 $d=7$ but not at $d=9$ fails at $d=9$ by exactly one fault
-(Result~\ref{res:gap}).  These statements are \kwcert{}
+(Result~\ref{res:gap}), whereas the $\val{cert.diff.n}$ schedules that
+work at $d=5$ but not at $d=7$ fail at $d=7$ by one or by two faults
+(Result~\ref{res:diff}).  These statements are \kwcert{}
 (Sec.~\ref{sec:cert}): every schedule was decided individually by a checker
 that verifies an explicit fault set for each schedule that fails and proves
 each schedule that works by two exact methods.
@@ -121,8 +141,11 @@ distance (Conjecture~\ref{conj:types}).
 Together with the no-go theorem of
 Ref.~\cite{Pato2024ConcatenatedSteane}, the result says that, in this model
 and for circuits with one syndrome ancilla per check and flags coupled by
-two CNOTs each, two flag qubits per octagon are necessary and sufficient at
-$d=5$, $7$, and $9$.  We are not aware of earlier work that shows that two
+two CNOTs each, two flag qubits per octagon suffice at $d=5$, $7$, and $9$,
+and are necessary when the same circuit is used on every octagon (at $d=5$,
+which has a single octagon, this is no restriction).  Whether one flag can
+suffice on some of the octagons of $D_7$ and $D_9$ when the others have two
+is not settled here (Sec.~\ref{sec:discussion}).  We are not aware of earlier work that shows that two
 flags suffice at any of these distances or that counts such circuits; this
 statement rests on a literature search and has the caveats listed in
 Sec.~\ref{sec:related}.  At $d=7$ our circuits are not the first 4.8.8
@@ -132,17 +155,24 @@ reports circuits of a different kind there.
 The scope should be stated at the outset.  The classification concerns one
 noisy round followed by a perfect syndrome readout; repeated rounds are
 covered by a theorem, not by the certificate.  The same schedule is used on
-every octagon.  The distances are $d\le9$.  We did not study logical error
-rates, thresholds, or decoders beyond the lookup decoder that
-distinguishability implies.  Section~\ref{sec:discussion} discusses these
-limits.
+every octagon.  The distances are $d\le9$.  Logical error rates are treated
+only by a short $Z$-basis memory experiment ($\val{mem.5.rounds}$ noisy
+rounds at $d=5$, $\val{mem.7.rounds}$ at $d=7$; Sec.~\ref{sec:memory}),
+which is a consistency check.  Its decoder that realizes the distance uses
+exact tables and does not scale, a standard BP+OSD decoder does not realize
+it, and with idle errors the valid schedules do not have lower logical error
+rates at $p\approx10^{-3}$; thresholds and scalable decoders are not
+studied.
+Section~\ref{sec:discussion} discusses these limits.
 
 \paragraph*{Status of the claims.}
 Every claim in this paper has one of five kinds of support, and we use the
 same words throughout.  A statement is \kwproved{} if a complete written
 proof is given in the \SM{}, with the statement and the argument in the
 article; such statements are called Theorem, Proposition, Lemma, or
-Corollary.  Where a proof contains a finite exhaustive computation, we say
+Corollary.  Appendix~\ref{app:proofs} gives the arguments and, in
+Table~\ref{tab:labelmap}, the place of each complete proof in the proof
+document of the repository from which the \SM{} is prepared.  Where a proof contains a finite exhaustive computation, we say
 so.  A statement is \kwcert{} if it was decided schedule by schedule by the
 checker of Sec.~\ref{sec:cert} and recorded in the certificate; these are
 called Result, and the programs that must be trusted are named in the
@@ -171,8 +201,9 @@ The $954\times8!$ schedules are all two-flag circuits that can be valid & proved
 Exactly $\val{cert.5.valid}$, $\val{cert.7.valid}$, $\val{cert.9.valid}$ valid schedules at $d=5,7,9$ & computer-certified & Result~\ref{res:counts}\\
 $d=3$: no octagon; the weight-4 circuits preserve distance 3 & proved & Proposition~\ref{prop:d3}\\
 $V_7\subseteq V_5$ and $V_9\subseteq V_5$ & proved; exhaustive check of 256 patterns & Proposition~\ref{prop:nesting}\\
-$V_9\subseteq V_7$ & holds between the certified lists & Sec.~\ref{sec:nesting}\\
+$V_9\subseteq V_7$ & computer-certified (comparison of the certified lists) & Result~\ref{res:nest97}\\
 The $\val{cert.gap.n}$ schedules of $V_7\setminus V_9$ fail at $d=9$ by exactly one fault & computer-certified & Result~\ref{res:gap}\\
+Of the $\val{cert.diff.n}$ schedules of $V_5\setminus V_7$, $\val{cert.diff.five}$ fail at $d=7$ by two faults and $\val{cert.diff.six}$ by one & computer-certified & Result~\ref{res:diff}\\
 Reduction to toll tables; relabeling by the data order & proved; corroborated on Stim circuits & Theorems~\ref{thm:reduction},~\ref{thm:relabel}\\
 Lower bound for $R$ rounds; equality for sub-rounds & proved; corroborated on Stim circuits & Theorem~\ref{thm:rounds}\\
 Exact circuit distances agree on all of $V_7$ at $d=7,9$ and on samples & numerical corroboration & Sec.~\ref{sec:stim}\\
@@ -189,8 +220,8 @@ Section~\ref{sec:setting} defines the codes, the circuits, the fault model,
 and the schedule space.  Section~\ref{sec:results} states the main results.
 Section~\ref{sec:reduction} explains the reduction that makes the problem
 tractable, and Sec.~\ref{sec:cert} the certificate and what has to be
-trusted.  Section~\ref{sec:rounds} treats repeated rounds and the
-circuit-level corroboration, Sec.~\ref{sec:structure} the structure of the
+trusted.  Section~\ref{sec:rounds} treats repeated rounds, the
+circuit-level corroboration, and logical error rates, Sec.~\ref{sec:structure} the structure of the
 valid schedules, and Sec.~\ref{sec:related} the relation to earlier work
 and to the programs of the parent paper.  Section~\ref{sec:discussion}
 lists limitations and open problems.  The appendices contain proof

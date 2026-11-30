@@ -1,0 +1,21 @@
+{
+ "seed": 20261130,
+ "d": 7,
+ "rounds": 1,
+ "bposd_prior": 0.0001,
+ "n_schedules": 124,
+ "f4_samples": 100000,
+ "wall_seconds": 348.2,
+ "procs": 5,
+ "args": {
+  "stage": "census",
+  "procs": 5,
+  "random": 60,
+  "valid": 8,
+  "single_per_window": 1,
+  "bare": 4,
+  "scale": 1.0
+ },
+ "stim": "1.16.0",
+ "numpy": "2.4.6"
+}

@@ -34,13 +34,10 @@
 % TODO-AUTHOR (2): APS requires a contact e-mail in the byline at submission
 % (\email{...} after \author).  None is given here on purpose.
 % TODO-AUTHOR (3): repository.  The URL below is the `origin` remote of the
-% working copy.  As of 2026-11-30 the branch two-flag-proof and the release tag
-% were not pushed, there is no LICENSE file, and no archive DOI exists.  Before
-% submission: push, tag a release, deposit it (e.g. at Zenodo) and cite the DOI
-% in the Data Availability statement instead of, or in addition to, this URL.
+% working copy.  The Data Availability statement promises a Zenodo DOI on
+% acceptance; cite it there once minted.  There is no LICENSE file yet; choose
+% one before the release is archived.
 \newcommand{\repoURL}{\url{https://github.com/Michael-OvO/two-flag-color-code-syndrome-extraction}}
-% Visible marker for open items in the PDF.
-\newcommand{\todo}[1]{\textcolor{red!75!black}{\textbf{[TODO:~#1]}}}
 
 % -----------------------------------------------------------------------------
 % Generated values: \val{key} prints the value of `key' from values.tex.
@@ -80,8 +77,9 @@
 \newcommand{\FigTypes}{fig09_types.pdf}
 \newcommand{\FigWindows}{fig10_windows.pdf}
 \newcommand{\FigOneFlag}{fig11_oneflag.pdf}
-% Switch for the reserved appendix on larger distances (Appendix G).
-\newif\ifshowplaceholder \showplaceholdertrue
+% Copies of experiments/memory/logical_error_rates{,_d7}.pdf (see FIGURES.md).
+\newcommand{\FigMemory}{fig13_memory.pdf}
+\newcommand{\FigMemorySeven}{fig14_memory_d7.pdf}
 
 % -----------------------------------------------------------------------------
 % Theorem-like environments.  The environment tells the kind of evidence:
@@ -169,7 +167,7 @@ extraction in the 4.8.8 color codes of distance 5, 7, and 9}
 \input{appendices/D_codes}
 \input{appendices/E_reproducibility}
 \input{appendices/F_schedules}
-\ifshowplaceholder\input{appendices/G_placeholder}\fi
+\input{appendices/G_baseline}
 
 \bibliography{refs}
 
