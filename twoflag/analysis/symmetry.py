@@ -3,102 +3,90 @@
 Actions on schedules ``(pi, P)``
   * **relabelling** ``sigma in S_8`` of the local indices: ``(sigma o pi, P)``;
     the local toll table becomes ``kappa(sigma^{-1} E)``;
-  * **time reversal** ``R``: ``(reverse(pi), reverse(P))``;
-  * **flag-label swap**: already quotiented out by the canonical placements.
+  * **time reversal**: ``(reverse(pi), reverse(P))``;
+  * the flag-label swap is already quotiented out by the canonical placements.
 
-Results computed here (see :func:`summary`)
+What is computed (every number is pinned in ``tests/analysis/test_symmetry.py``
+and written to ``analysis_summary.json`` by :mod:`twoflag.analysis.make_figures`)
   * :func:`validity_stabilizer`: the exact group ``L_d`` of relabellings that
-    map the valid set onto itself (computed from the sweep results);
-  * :func:`profile_group`: relabellings that permute the per-block danger
-    profiles ``m_d^b``; because validity is exactly the conjunction of the
-    per-block conditions (:mod:`twoflag.analysis.structure`), every element of
-    this group preserves validity;
-  * :class:`AutSearch`: permutation automorphisms of the code (qubit
-    permutations preserving the stabilizer group, hence the logical class), the
-    subgroup preserving the set of weight-8 generators, and which relabellings
-    of a block they induce;
-  * :func:`dihedral_group`: the symmetry group D8 of the octagon in the cyclic
-    order :data:`OCTAGON_CYCLE`;
-  * :func:`orbits`: orbits of valid schedules under ``<L_d, R>``;
-  * :func:`toll_classes`: classes of valid schedules with the same data-closed
-    toll table (the verdict depends only on it), their multiplicities and
-    their ``L_d`` orbits, which explain the factorisation of the counts.
-
-Results (tests/analysis/test_symmetry.py; the full set is written by make_figures)
-  * ``|L_5| = 720 = S_5 x S_3`` on the label blocks {0,1,2,4,6} | {3,5,7};
-    ``|L_7| = 8`` (orbits {0,1} {2,4} {3,5} {6} {7}); ``|L_9| = 32`` (orbits
-    {0,1} {2,3,4,5} {6,7}).  Each equals the group permuting the danger
-    profiles of an irredundant set of block conditions (D5: the boundary
-    block; D7: interior block 0 + one boundary block; D9: interior blocks 0
-    and 1).  The profile group of *all* six D9 blocks has order 8 only.
-  * D8 of the octagon meets L_d in {id, one reflection} (d = 5, 9) or {id} (d = 7).
-  * Orbits of valid schedules under <L_d, R>: 552 (all of size 1440), 1104
-    (all of size 16), 232 (8 of size 32, 224 of size 64).
-  * Code automorphisms: |Aut| = 322,560 (D5; = |AGL(4,2)|), 1,486,356,480
-    (D7); preserving the weight-8 generators: 2880 (D5), 6912 (D7).  They
-    induce all 720 elements of L_5, but at d = 7, 9 only the identity of
-    L_d is induced uniformly on all blocks: the extra validity symmetries are
-    emergent, not geometric.
-  * Toll classes: distinct capped tables among valid schedules 524,520 /
-    12,336 / 10,048; distinct data-closed tables 7,920 / 224 / 160, every one
-    realised by 48 k schedules (k in {1, 2, 5, 18}); they form 14 / 28 / 9
-    orbits under L_d.  Hence 2^4 | count via the multiplicity 48 = 3 * 2^4,
-    2^3 via orbit sizes (all multiples of 8), and one final factor 2 is
-    arithmetic (the weighted orbit counts 2070 / 46 / 38 are even): there is
-    no free group action of order 256.
+    map the valid set onto itself;
+  * :func:`profile_permuting_group`: the relabellings that permute the danger
+    profiles of the blocks.  Validity is the conjunction of the per-block
+    conditions (:mod:`twoflag.analysis.structure`), so each of them preserves
+    validity.  ``L_d`` can be larger, because some block conditions are
+    redundant;
+  * :class:`AutomorphismSearch`: the permutation automorphisms of the code,
+    the subgroup that permutes the weight-8 generators, and the relabellings
+    of a block they induce.  For d >= 7 they induce only the identity of
+    ``L_d`` uniformly on all blocks: the other validity symmetries do not come
+    from the geometry of the code;
+  * :func:`dihedral_group`: the symmetry group D8 of the octagon;
+  * :func:`orbits`: the orbits of the valid schedules under ``L_d`` and reversal;
+  * :func:`toll_classes`: the valid schedules grouped by closed toll table
+    (the verdict depends only on it), the class sizes and the ``L_d`` orbits
+    of the classes.  Every class has a multiple of 48 schedules and every
+    orbit a multiple of 8 classes, which accounts for all but one factor 2 of
+    the divisibility of the valid counts by 256; no group of order 256 acts
+    freely.
 """
 from __future__ import annotations
 
 import itertools
-from collections import Counter
+from collections import Counter, defaultdict
 from dataclasses import dataclass
+from functools import reduce
+from math import gcd
 
 import numpy as np
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
 
-from ..codes import ColorCode, get_code
-from ..schedule import all_placements, placement_id, reverse_placement
-from .common import (N_PERMS, OCTAGON_CYCLE, PERMS, closed_base_tables, danger_profiles,
-                     load_valid, local_tables, pattern_action, perm_rank, valid_matrix)
+from ..codes import ColorCode
+from ..schedule import N_DATA, N_PERMS, all_placements, placement_id, reverse_placement
+from .common import (N_PATTERNS, N_PLACEMENTS, OCTAGON_CYCLE, PERMS, all_pattern_actions, base_tables,
+                     closed_base_tables, danger_profiles, load_valid, local_tables, pattern_action, perm_rank,
+                     valid_matrix)
+
+Permutation = tuple[int, ...]
+IDENTITY: Permutation = tuple(range(N_DATA))
+
+
+def _as_tuple(perm) -> Permutation:
+    return tuple(int(x) for x in perm)
 
 
 # ===================================================================== group helpers
 def rank_map(sigma) -> np.ndarray:
     """``out[r] = rank(sigma o PERMS[r])``: the action of a relabelling on Lehmer ranks."""
-    s = np.asarray(sigma, dtype=np.int64)
-    return perm_rank(s[PERMS.astype(np.int64)])
+    return perm_rank(np.asarray(sigma, dtype=np.int64)[PERMS])
 
 
 def reversal_maps() -> tuple[np.ndarray, np.ndarray]:
     """``(placement map, rank map)`` of time reversal."""
-    pl = all_placements()
-    rev_p = np.array([placement_id(reverse_placement(s)) for s in pl], dtype=np.int64)
-    rev_r = perm_rank(PERMS[:, ::-1].astype(np.int64))
-    return rev_p, rev_r
+    placement_map = np.array([placement_id(reverse_placement(p)) for p in all_placements()], dtype=np.int64)
+    return placement_map, perm_rank(PERMS[:, ::-1])
 
 
-def generate_group(gens: list[tuple[int, ...]]) -> list[tuple[int, ...]]:
-    """Closure of a set of permutations of 0..7 under composition."""
-    ident = tuple(range(8))
-    seen = {ident}
-    frontier = [ident]
+def generate_group(gens: list[Permutation]) -> list[Permutation]:
+    """Closure of a set of permutations of 0..7 under composition, sorted."""
+    seen = {IDENTITY}
+    frontier = [IDENTITY]
     while frontier:
-        nxt = []
+        new = []
         for g in frontier:
             for h in gens:
-                x = tuple(h[i] for i in g)
-                if x not in seen:
-                    seen.add(x)
-                    nxt.append(x)
-        frontier = nxt
+                product = tuple(h[i] for i in g)
+                if product not in seen:
+                    seen.add(product)
+                    new.append(product)
+        frontier = new
     return sorted(seen)
 
 
-def generators(group) -> list[tuple[int, ...]]:
+def generators(group) -> list[Permutation]:
     """A small generating set of a permutation group (greedy)."""
-    gens: list[tuple[int, ...]] = []
-    span = {tuple(range(8))}
+    gens: list[Permutation] = []
+    span = {IDENTITY}
     for g in group:
         if g not in span:
             gens.append(g)
@@ -110,313 +98,366 @@ def generators(group) -> list[tuple[int, ...]]:
 
 def label_orbits(group) -> list[list[int]]:
     """Orbits of a permutation group on the 8 local labels."""
-    seen, out = set(), []
-    for i in range(8):
-        if i in seen:
-            continue
-        orb = sorted({g[i] for g in group})
-        seen |= set(orb)
-        out.append(orb)
+    seen: set[int] = set()
+    out = []
+    for label in range(N_DATA):
+        if label not in seen:
+            orbit = sorted({g[label] for g in group})
+            seen |= set(orbit)
+            out.append(orbit)
     return out
 
 
-def dihedral_group(cycle=OCTAGON_CYCLE) -> list[tuple[int, ...]]:
+def dihedral_group(cycle=OCTAGON_CYCLE) -> list[Permutation]:
     """D8 acting on local labels: rotations and reflections of the octagon ``cycle``."""
-    pos = {lab: k for k, lab in enumerate(cycle)}
-    rot = tuple(cycle[(pos[i] + 1) % 8] for i in range(8))
-    ref = tuple(cycle[(-pos[i]) % 8] for i in range(8))
-    return generate_group([rot, ref])
+    position = {label: k for k, label in enumerate(cycle)}
+    rotation = tuple(cycle[(position[i] + 1) % N_DATA] for i in range(N_DATA))
+    reflection = tuple(cycle[(-position[i]) % N_DATA] for i in range(N_DATA))
+    return generate_group([rotation, reflection])
 
 
 # ===================================================================== validity stabilizer
-def validity_stabilizer(d: int, V: np.ndarray | None = None) -> list[tuple[int, ...]]:
-    """All sigma in S_8 with ``(sigma o pi, P)`` valid iff ``(pi, P)`` valid (exact).
+#: Number of valid orders of one placement on which candidate relabellings are tried first.
+PROBE_ORDERS = 64
 
-    Candidates are ``pi_1 o pi_0^{-1}`` for a fixed valid ``pi_0`` of the
-    placement with the fewest valid orders; each is tested on every valid
-    schedule (a bijection mapping the finite valid set into itself is onto).
+
+def validity_stabilizer(d: int) -> list[Permutation]:
+    """All sigma in S_8 with ``(sigma o pi, P)`` valid iff ``(pi, P)`` valid, sorted.
+
+    The result is exact:
+
+    1. *Candidates.*  A stabilizer element maps a valid schedule ``(pi_0, P)``
+       to a valid schedule ``(pi_1, P)``, so it equals ``pi_1 o pi_0^{-1}``
+       for a valid order ``pi_1`` of ``P``.  ``P`` is the placement with the
+       fewest valid orders and ``pi_0`` its first one.
+    2. *Rejection.*  A candidate that sends one of the first
+       :data:`PROBE_ORDERS` valid orders of ``P`` to an invalid order is not in
+       the stabilizer.
+    3. *Confirmation.*  A remaining candidate is in the stabilizer iff it maps
+       every valid schedule to a valid one (an injective map of a finite set
+       into itself is onto).  The stabilizer is a group, so a product of
+       confirmed elements needs no test of its own.
     """
-    if V is None:
-        V = valid_matrix(d)
-    pids, ranks = load_valid(d)
-    sizes = np.where(V.any(axis=1), V.sum(axis=1), N_PERMS + 1)
-    p0 = int(np.argmin(sizes))
-    idx = np.flatnonzero(V[p0])
-    inv0 = np.argsort(PERMS[idx[0]].astype(np.int64))
-    out = []
-    for j in idx:
-        sigma = PERMS[j].astype(np.int64)[inv0]
-        if V[pids, rank_map(sigma)[ranks]].all():
-            out.append(tuple(int(x) for x in sigma))
-    return sorted(out)
+    valid = valid_matrix(d)
+    placement_ids, ranks = load_valid(d)
+    orders_per_placement = valid.sum(axis=1)
+    sparsest = int(np.argmin(np.where(orders_per_placement > 0, orders_per_placement, N_PERMS + 1)))
+    orders = PERMS[np.flatnonzero(valid[sparsest])].astype(np.int64)
+    candidates = orders[:, np.argsort(orders[0])]  # candidates[j] = orders[j] o orders[0]^{-1}
+    probe_images = candidates[:, orders[:PROBE_ORDERS]]  # [j, i] = candidates[j] o orders[i]
+    survives_probe = valid[sparsest, perm_rank(probe_images)].all(axis=1)
+
+    confirmed: list[Permutation] = []
+    stabilizer = {IDENTITY}
+    for sigma in map(_as_tuple, candidates[survives_probe]):
+        if sigma not in stabilizer and valid[placement_ids, rank_map(sigma)[ranks]].all():
+            confirmed.append(sigma)
+            stabilizer = set(generate_group(confirmed))
+    return sorted(stabilizer)
 
 
-def profile_group(d: int, per_block: bool = False):
-    """Relabellings sigma with ``{m_b o sigma} = {m_b}`` as a multiset over blocks.
+# ===================================================================== symmetries of danger profiles
+def profile_automorphisms(profile: np.ndarray) -> list[Permutation]:
+    """All sigma with ``profile(sigma E) = profile(E)`` for every E, in rank order."""
+    fixes_profile = (profile[all_pattern_actions()] == profile).all(axis=1)
+    return [_as_tuple(PERMS[r]) for r in np.flatnonzero(fixes_profile)]
 
-    With ``per_block`` return instead the list (one per block) of groups
-    ``Aut(m_b) = {sigma : m_b(sigma E) = m_b(E)}``.
-    """
+
+def profile_automorphism_groups(d: int) -> list[list[Permutation]]:
+    """Per block, the group of relabellings that fix the block's danger profile."""
+    return [profile_automorphisms(profile) for profile in danger_profiles(d)]
+
+
+def profile_permuting_group(d: int) -> list[Permutation]:
+    """All sigma that permute the danger profiles: ``{m_b o sigma}`` = ``{m_b}`` as multisets over the blocks."""
     profiles = danger_profiles(d)
-    acts = np.array([pattern_action(p) for p in PERMS])  # (40320, 256)
-    if per_block:
-        return [[tuple(int(x) for x in PERMS[j]) for j in np.flatnonzero((m[acts] == m).all(axis=1))]
-                for m in profiles]
-    canon = sorted(m.tobytes() for m in profiles)
-    out = []
-    for j in range(N_PERMS):
-        if sorted(m[acts[j]].tobytes() for m in profiles) == canon:
-            out.append(tuple(int(x) for x in PERMS[j]))
-    return out
+    distinct = np.unique(profiles, axis=0)
+    # occurrences[u, r] = number of blocks b with m_b o PERMS[r] equal to the u-th distinct profile
+    occurrences = np.zeros((len(distinct), N_PERMS), dtype=np.int64)
+    for profile in profiles:
+        relabelled = profile[all_pattern_actions()]  # row r = m_b o PERMS[r]
+        for u, target in enumerate(distinct):
+            occurrences[u] += (relabelled == target).all(axis=1)
+    # Two multisets are equal iff every distinct element occurs equally often in both.
+    permutes = (occurrences == occurrences[:, :1]).all(axis=0)  # rank 0 is the identity
+    return [_as_tuple(PERMS[r]) for r in np.flatnonzero(permutes)]
 
 
 # ===================================================================== code automorphisms
 def rowspace(code: ColorCode) -> np.ndarray:
     """All stabilizer-group elements (X part) as uint64 bitmasks."""
-    piv: dict[int, int] = {}
-    for v in code.check_masks:
-        for h in sorted(piv, reverse=True):
-            if v >> h & 1:
-                v ^= piv[h]
-        if v:
-            piv[v.bit_length() - 1] = v
-    out = np.zeros(1, dtype=np.uint64)
-    for b in piv.values():
-        out = np.concatenate([out, out ^ np.uint64(b)])
-    return out
+    pivots: dict[int, int] = {}  # highest bit -> basis vector
+    for vector in code.check_masks:
+        for high_bit in sorted(pivots, reverse=True):
+            if vector >> high_bit & 1:
+                vector ^= pivots[high_bit]
+        if vector:
+            pivots[vector.bit_length() - 1] = vector
+    span = np.zeros(1, dtype=np.uint64)
+    for basis_vector in pivots.values():
+        span = np.concatenate([span, span ^ np.uint64(basis_vector)])
+    return span
 
 
-class AutSearch:
-    """Backtracking search for qubit permutations preserving the stabilizer group.
+def point_orbit(point: int, permutations) -> set[int]:
+    """The orbit of ``point`` under the group generated by ``permutations``."""
+    orbit = {point}
+    frontier = [point]
+    while frontier:
+        x = frontier.pop()
+        for g in permutations:
+            if g[x] not in orbit:
+                orbit.add(g[x])
+                frontier.append(g[x])
+    return orbit
 
-    The stabilizer group is generated by weight-4 and weight-8 elements, so a
-    permutation preserves it iff it maps the set W of weight-4 and weight-8
-    stabilizer elements onto itself.  The search assigns qubit images one at a
-    time and prunes as soon as the partial image of some word of W is not a
-    subset of a word of W of the same weight (and the same *mark*: marked words,
-    e.g. the weight-8 generators, must map to marked words).  The logical class
-    (all-ones) is invariant under every permutation, so nothing else is needed.
+
+def _nonzero_submasks(mask: int):
+    sub = mask
+    while sub:
+        yield sub
+        sub = (sub - 1) & mask
+
+
+def _merge_maps(maps) -> dict[int, int] | None:
+    """The union of partial maps, or None if two of them disagree on a qubit."""
+    merged: dict[int, int] = {}
+    for partial_map in maps:
+        for q, x in partial_map.items():
+            if merged.setdefault(q, x) != x:
+                return None
+    return merged
+
+
+class _PartialMap:
+    """An injective partial map of the qubits, kept together with the image of every word under it."""
+
+    def __init__(self, n: int, words_through: list[list[int]], allowed_images: list[set[int]]):
+        self.image = [-1] * n  # qubit -> image, -1 if unassigned
+        self._taken = [False] * n
+        self._word_image = [0] * len(allowed_images)
+        self._words_through = words_through
+        self._allowed_images = allowed_images
+
+    def assign(self, q: int, x: int) -> bool:
+        """Map q to x.  False, leaving the map unchanged, if x is taken or a word through q gets a forbidden image."""
+        if self._taken[x]:
+            return False
+        bit = 1 << x
+        words = self._words_through[q]
+        for position, word in enumerate(words):
+            self._word_image[word] |= bit
+            if self._word_image[word] not in self._allowed_images[word]:
+                for touched in words[:position + 1]:
+                    self._word_image[touched] ^= bit
+                return False
+        self.image[q] = x
+        self._taken[x] = True
+        return True
+
+    def unassign(self, q: int) -> None:
+        bit = 1 << self.image[q]
+        for word in self._words_through[q]:
+            self._word_image[word] ^= bit
+        self._taken[self.image[q]] = False
+        self.image[q] = -1
+
+
+class AutomorphismSearch:
+    """Backtracking search for the qubit permutations that preserve the stabilizer group.
+
+    The stabilizer group is generated by its elements of weight 4 and 8 (the
+    *words*), so a permutation preserves the group iff it maps the set of
+    words onto itself.  The logical class (all-ones) is invariant under every
+    permutation, so nothing else is needed.
+
+    The *class* of a word is its weight and whether it is marked; a word may
+    only map to a word of its class.  Marking the weight-8 generators
+    (:meth:`preserving_blocks`) restricts the search to automorphisms that
+    permute the octagons.
+
+    The search maps one qubit at a time and backtracks as soon as the partial
+    image of a word is not part of any word of its class.
     """
 
     def __init__(self, code: ColorCode, marked=()):
         self.code = code
         self.n = code.n
-        rs = rowspace(code)
-        w = np.bitwise_count(rs)
-        self.words = [int(x) for x in rs[(w == 4) | (w == 8)]]
-        self.marked = frozenset(int(m) for m in marked)
-        self._subsets: set[tuple[int, int, bool]] = set()
-        for x in self.words:
-            bits = [q for q in range(self.n) if x >> q & 1]
-            tag = x in self.marked
-            for m in range(1, 1 << len(bits)):
-                s = 0
-                for i, q in enumerate(bits):
-                    if m >> i & 1:
-                        s |= 1 << q
-                self._subsets.add((s, len(bits), tag))
-        self._words_of = [[x for x in self.words if x >> q & 1] for q in range(self.n)]
+        elements = rowspace(code)
+        weights = np.bitwise_count(elements)
+        words = [int(x) for x in elements[(weights == 4) | (weights == 8)]]
+        marked = frozenset(int(m) for m in marked)
+
+        def word_class(word):
+            return word.bit_count(), word in marked
+
+        parts_of_class: dict[tuple[int, bool], set[int]] = defaultdict(set)
+        for word in words:
+            parts_of_class[word_class(word)].update(_nonzero_submasks(word))
+        self._allowed_images = [parts_of_class[word_class(word)] for word in words]
+        self._words_through = [[i for i, word in enumerate(words) if word >> q & 1] for q in range(self.n)]
+        membership = np.array([[word >> q & 1 for q in range(self.n)] for word in words])
+        self._shared_words = membership.T @ membership  # [p, q] = number of words containing both p and q
 
     @classmethod
-    def preserving_blocks(cls, code: ColorCode) -> "AutSearch":
+    def preserving_blocks(cls, code: ColorCode) -> "AutomorphismSearch":
         """Search restricted to automorphisms that permute the weight-8 generators."""
-        return cls(code, marked=[code.check_masks[r] for r in code.weight8])
+        return cls(code, marked=[code.check_masks[row] for row in code.weight8])
 
-    def _consistent(self, img: list[int], q: int) -> bool:
-        for x in self._words_of[q]:
-            s = 0
-            y = x
-            while y:
-                p = (y & -y).bit_length() - 1
-                y &= y - 1
-                if img[p] >= 0:
-                    s |= 1 << img[p]
-            if (s, x.bit_count(), x in self.marked) not in self._subsets:
-                return False
-        return True
+    def extend(self, partial_map: dict[int, int]) -> Permutation | None:
+        """One automorphism extending ``partial_map`` (qubit -> qubit), or None if there is none."""
+        mapping = _PartialMap(self.n, self._words_through, self._allowed_images)
+        if not all(mapping.assign(q, x) for q, x in partial_map.items()):
+            return None
+        return tuple(mapping.image) if self._complete(mapping, self._search_order(list(partial_map)), 0) else None
 
-    def extend(self, fixed: dict[int, int]) -> tuple[int, ...] | None:
-        """One automorphism extending the partial map ``fixed`` (qubit -> qubit), or None."""
-        n = self.n
-        if len(set(fixed.values())) != len(fixed):
-            return None
-        img = [-1] * n
-        used = [False] * n
-        for a, b in fixed.items():
-            img[a] = b
-            used[b] = True
-        if not all(self._consistent(img, q) for q in fixed):
-            return None
-        order, assigned = [], set(fixed)
-        rest = [q for q in range(n) if q not in fixed]
-        while rest:  # most constrained qubit next
-            q = max(rest, key=lambda q: sum(1 for x in self._words_of[q] for p in assigned if x >> p & 1))
-            rest.remove(q)
+    def _search_order(self, placed: list[int]) -> list[int]:
+        """The unplaced qubits, most constrained first: each shares the most words with the qubits before it."""
+        score = self._shared_words[:, placed].sum(axis=1)
+        remaining = [q for q in range(self.n) if q not in placed]
+        order = []
+        while remaining:
+            q = max(remaining, key=score.__getitem__)
+            remaining.remove(q)
             order.append(q)
-            assigned.add(q)
+            score = score + self._shared_words[:, q]
+        return order
 
-        def rec(i: int) -> bool:
-            if i == len(order):
-                return True
-            q = order[i]
-            for x in range(n):
-                if used[x]:
-                    continue
-                img[q] = x
-                used[x] = True
-                if self._consistent(img, q) and rec(i + 1):
+    def _complete(self, mapping: _PartialMap, order: list[int], depth: int) -> bool:
+        """Assign ``order[depth:]`` so that the map becomes an automorphism; False (map unchanged) if impossible."""
+        if depth == len(order):
+            return True
+        q = order[depth]
+        for x in range(self.n):
+            if mapping.assign(q, x):
+                if self._complete(mapping, order, depth + 1):
                     return True
-                img[q] = -1
-                used[x] = False
-            return False
-
-        return tuple(img) if rec(0) else None
+                mapping.unassign(q)
+        return False
 
     def order(self) -> int:
-        """Group order by orbit-stabilizer along the base 0, 1, ..., n-1."""
-        total, fixed = 1, {}
-        for b in range(self.n):
-            orbit = [x for x in range(self.n) if x not in fixed.values() and self.extend({**fixed, b: x})]
+        """The group order, by orbit-stabilizer along the base 0, 1, ..., n-1.
+
+        With ``G_b`` the automorphisms that fix the qubits ``0..b-1``, the
+        order is the product over b of the size of the orbit of b under
+        ``G_b``.  A qubit x lies in that orbit iff some automorphism fixes
+        ``0..b-1`` and maps b to x, which :meth:`extend` decides.
+
+        The levels are visited from the last base point to the first, so every
+        automorphism found so far lies in ``G_b``.  The orbit of b under the
+        found ones is part of the true orbit, and when x is not in the true
+        orbit neither is any image of x under them, so one search settles a
+        whole orbit of the found automorphisms.
+        """
+        found: list[Permutation] = []
+        total = 1
+        for b in reversed(range(self.n)):
+            fixed = {q: q for q in range(b)}
+            orbit = {b}
+            outside: set[int] = set()
+            for x in range(b + 1, self.n):
+                if x in orbit or x in outside:
+                    continue
+                automorphism = self.extend({**fixed, b: x})
+                if automorphism is None:
+                    outside |= point_orbit(x, found)
+                else:
+                    found.append(automorphism)
+                    orbit = point_orbit(b, found)
             total *= len(orbit)
-            fixed[b] = b
         return total
 
-    def induced_block_group(self, block: int, candidates) -> list[tuple[int, ...]]:
-        """Relabellings sigma of weight-8 block ``block`` induced by automorphisms fixing that block."""
-        sup = self.code.checks[self.code.weight8[block]]
-        return [s for s in candidates if self.extend({sup[i]: sup[s[i]] for i in range(8)}) is not None]
+    def induced_block_group(self, block: int, candidates) -> list[Permutation]:
+        """The candidates sigma for which some automorphism maps qubit i of the block to its qubit sigma[i]."""
+        support = self.code.checks[self.code.weight8[block]]
+        return [sigma for sigma in candidates
+                if self.extend({support[i]: support[sigma[i]] for i in range(N_DATA)}) is not None]
 
     def realizes_uniform(self, sigma) -> bool:
-        """True iff some automorphism maps every block b to a block b' with local relabelling sigma."""
-        blocks = [self.code.checks[r] for r in self.code.weight8]
-        for beta in itertools.permutations(range(len(blocks))):
-            fx: dict[int, int] = {}
-            ok = True
-            for b, sup in enumerate(blocks):
-                for i in range(8):
-                    q, x = sup[i], blocks[beta[b]][sigma[i]]
-                    if fx.setdefault(q, x) != x:
-                        ok = False
-                        break
-                if not ok:
-                    break
-            if ok and self.extend(fx) is not None:
+        """True iff some automorphism maps every block onto a block with the same local relabelling sigma."""
+        blocks = [self.code.checks[row] for row in self.code.weight8]
+        for target_blocks in itertools.permutations(blocks):
+            partial_map = _merge_maps({support[i]: target[sigma[i]] for i in range(N_DATA)}
+                                      for support, target in zip(blocks, target_blocks))
+            if partial_map is not None and self.extend(partial_map) is not None:
                 return True
         return False
 
 
 # ===================================================================== orbits
 def orbits(d: int, group, include_reversal: bool = True) -> dict:
-    """Orbits of the valid schedules under the relabellings ``group`` (and reversal)."""
-    V = valid_matrix(d)
-    pids, ranks = load_valid(d)
-    n = len(pids)
-    pos = -np.ones(V.size, dtype=np.int64)
-    flat = pids * N_PERMS + ranks
-    pos[flat] = np.arange(n)
-    targets = []
+    """Orbits of the valid schedules under the relabellings ``group`` (and time reversal)."""
+    placement_ids, ranks = load_valid(d)
+    n = len(placement_ids)
+    position = -np.ones(N_PLACEMENTS * N_PERMS, dtype=np.int64)  # schedule number -> index in the valid list
+    position[placement_ids * N_PERMS + ranks] = np.arange(n)
+    images = []
     if include_reversal:
-        rev_p, rev_r = reversal_maps()
-        targets.append(pos[rev_p[pids] * N_PERMS + rev_r[ranks]])
+        reversed_placement, reversed_rank = reversal_maps()
+        images.append(position[reversed_placement[placement_ids] * N_PERMS + reversed_rank[ranks]])
     for sigma in generators(list(group)):
-        targets.append(pos[pids * N_PERMS + rank_map(sigma)[ranks]])
-    tgt = np.concatenate(targets)
-    if (tgt < 0).any():
+        images.append(position[placement_ids * N_PERMS + rank_map(sigma)[ranks]])
+    targets = np.concatenate(images)
+    if (targets < 0).any():
         raise AssertionError("group does not preserve the valid set")
-    src = np.tile(np.arange(n), len(targets))
-    k, lab = connected_components(coo_matrix((np.ones(len(src)), (src, tgt)), shape=(n, n)), directed=False)
-    sizes = Counter(Counter(lab.tolist()).values())
-    return {"n_orbits": int(k), "orbit_size_hist": dict(sorted(sizes.items()))}
+    sources = np.tile(np.arange(n), len(images))
+    graph = coo_matrix((np.ones(len(sources)), (sources, targets)), shape=(n, n))
+    n_orbits, orbit_of = connected_components(graph, directed=False)
+    size_hist = Counter(Counter(orbit_of.tolist()).values())
+    return {"n_orbits": int(n_orbits), "orbit_size_hist": dict(sorted(size_hist.items()))}
 
 
 # ===================================================================== toll classes
 @dataclass
 class TollClasses:
-    """Valid schedules grouped by their local data-closed toll table."""
+    """Valid schedules grouped by their local closed toll table."""
 
     d: int
     n_valid: int
-    n_raw_tables: int  # distinct capped kappa tables (finest invariant)
-    n_classes: int  # distinct data-closed tables (the verdict depends only on these)
+    n_raw_tables: int  # distinct capped kappa tables (the finest invariant)
+    n_classes: int  # distinct closed tables (the verdict depends only on these)
     multiplicity_hist: dict[int, int]  # schedules per class -> number of classes
     gcd_multiplicity: int
-    n_orbits: int  # classes modulo L_d
+    n_orbits: int  # classes modulo the group
     orbit_size_hist: dict[int, int]
 
 
-def toll_classes(d: int, group=None) -> TollClasses:
-    """Distinct (raw and data-closed) local toll tables among valid schedules and their L_d orbits."""
-    from math import gcd
-    from functools import reduce
+def _distinct_rows(tables: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """``(distinct rows, number of occurrences of each)`` of an ``(N, 256)`` uint8 array."""
+    row_type = np.dtype((np.void, N_PATTERNS))
+    keys, counts = np.unique(tables.view(row_type).ravel(), return_counts=True)
+    return np.frombuffer(keys.tobytes(), dtype=np.uint8).reshape(-1, N_PATTERNS), counts
 
-    from .common import base_tables
 
-    pids, ranks = load_valid(d)
-    raw = local_tables(np.minimum(base_tables(), d), pids, ranks)
-    n_raw = len(np.unique(raw.view(np.dtype((np.void, 256))).ravel()))
-    del raw
-    loc = local_tables(closed_base_tables(), pids, ranks)
-    keys, counts = np.unique(loc.view(np.dtype((np.void, 256))).ravel(), return_counts=True)
-    uniq = np.frombuffer(keys.tobytes(), dtype=np.uint8).reshape(-1, 256)
-    group = validity_stabilizer(d) if group is None else group
-    index = {u.tobytes(): i for i, u in enumerate(uniq)}
-    label = -np.ones(len(uniq), dtype=np.int64)
+def _orbit_sizes(tables: np.ndarray, group) -> list[int]:
+    """Sizes of the orbits of the given distinct local tables under the relabellings ``group``."""
+    index = {table.tobytes(): i for i, table in enumerate(tables)}
+    actions = [pattern_action(sigma) for sigma in group]
+    assigned = np.zeros(len(tables), dtype=bool)
     sizes = []
-    acts = [pattern_action(s) for s in group]
-    for i in range(len(uniq)):
-        if label[i] >= 0:
+    for i, table in enumerate(tables):
+        if assigned[i]:
             continue
-        orb = set()
-        for a in acts:
-            t = np.empty(256, dtype=np.uint8)
-            t[a] = uniq[i]  # table of the relabelled schedule: t(sigma E) = u(E)
-            orb.add(index[t.tobytes()])
-        label[list(orb)] = len(sizes)
-        sizes.append(len(orb))
-    return TollClasses(d=d, n_valid=len(pids), n_raw_tables=n_raw, n_classes=len(uniq),
-                       multiplicity_hist=dict(sorted(Counter(counts.tolist()).items())),
-                       gcd_multiplicity=reduce(gcd, counts.tolist()), n_orbits=len(sizes),
-                       orbit_size_hist=dict(sorted(Counter(sizes).items())))
+        orbit = set()
+        for action in actions:
+            relabelled = np.empty(N_PATTERNS, dtype=np.uint8)
+            relabelled[action] = table  # the table of the relabelled schedule: t(sigma E) = table(E)
+            orbit.add(index[relabelled.tobytes()])
+        assigned[list(orbit)] = True
+        sizes.append(len(orbit))
+    return sizes
 
 
-def time_automorphism_orders() -> np.ndarray:
-    """``|{tau in S_8 : hat_kappa_P(tau T) = hat_kappa_P(T)}|`` for every placement P."""
-    acts = np.array([pattern_action(p) for p in PERMS])
-    tabs = closed_base_tables()
-    uniq, inv = np.unique(tabs, axis=0, return_inverse=True)
-    orders = np.array([int((u[acts] == u).all(axis=1).sum()) for u in uniq])
-    return orders[inv.ravel()]
+def toll_classes(d: int, group=None) -> TollClasses:
+    """Distinct (raw and closed) local toll tables among the valid schedules, and their orbits.
 
-
-# ===================================================================== summary
-def summary(distances=(5, 7, 9), code_automorphisms: bool = True) -> dict:
-    """Every symmetry number quoted in the analysis (takes about a few minutes)."""
-    out: dict = {}
-    D8 = set(dihedral_group())
-    for d in distances:
-        L = validity_stabilizer(d)
-        Lset = set(L)
-        prof = profile_group(d)
-        per_block = profile_group(d, per_block=True)
-        common = set.intersection(*(set(g) for g in per_block))
-        entry = {
-            "validity_stabilizer_order": len(L),
-            "validity_stabilizer_label_orbits": label_orbits(L),
-            "profile_permuting_group_order": len(prof),
-            "profile_permuting_equals_stabilizer": set(prof) == Lset,
-            "per_block_profile_aut_orders": [len(g) for g in per_block],
-            "common_profile_aut_order": len(common),
-            "D8_intersect_stabilizer_order": len(D8 & Lset),
-            "D8_intersect_stabilizer": sorted(D8 & Lset),
-            "orbits_L_and_reversal": orbits(d, L),
-        }
-        tc = toll_classes(d, L)
-        entry["toll_classes"] = tc.__dict__
-        if code_automorphisms:
-            code = get_code(d)
-            S = AutSearch.preserving_blocks(code)
-            entry["block_preserving_automorphism_order"] = S.order() if d <= 7 else None
-            entry["induced_block_groups"] = [len(S.induced_block_group(b, g)) for b, g in enumerate(per_block)]
-            entry["uniform_relabellings_from_code_automorphisms"] = sum(S.realizes_uniform(s) for s in L)
-        out[d] = entry
-    return out
+    ``group`` defaults to the validity stabilizer ``L_d``.
+    """
+    placement_ids, ranks = load_valid(d)
+    n_raw_tables = len(_distinct_rows(local_tables(np.minimum(base_tables(), d), placement_ids, ranks))[0])
+    classes, multiplicities = _distinct_rows(local_tables(closed_base_tables(), placement_ids, ranks))
+    orbit_sizes = _orbit_sizes(classes, validity_stabilizer(d) if group is None else group)
+    return TollClasses(d=d, n_valid=len(placement_ids), n_raw_tables=n_raw_tables, n_classes=len(classes),
+                       multiplicity_hist=dict(sorted(Counter(multiplicities.tolist()).items())),
+                       gcd_multiplicity=reduce(gcd, multiplicities.tolist()), n_orbits=len(orbit_sizes),
+                       orbit_size_hist=dict(sorted(Counter(orbit_sizes).items())))

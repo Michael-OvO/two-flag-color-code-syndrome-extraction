@@ -1,44 +1,49 @@
 """Generate every analysis figure and a JSON summary of every quoted number.
 
-    python -m twoflag.analysis.make_figures [--out figures] [--sample 100000]
+    python -m twoflag.analysis.make_figures [--out figures] [--sample 100000] [--threads N]
                                             [--automorphisms] [--cb3]
 
 Figures (PNG + PDF, in ``--out``; default ``<repo>/figures``):
   gadget_timeline       the event timeline of an example D9-valid gadget, with a hook fault
   patches               the d = 5, 7, 9 patches; d = 9 shows a weight-8 witness of a
                         D7-valid but D9-invalid schedule
-  danger_profiles       the two universal danger profiles (boundary / interior octagon)
+  danger_profiles       the two type profiles (boundary / interior octagon)
   toll_vs_danger        per oriented block condition: patterns by (mu, kappa), valid vs invalid
   toll_table            the 16 x 16 toll table of the example schedule
   min_weight_histograms minimum bad-set weight over the space (D5 exact on all 954 x 8!;
                         D7, D9 exact on a uniform random sample, via the C++ verifier)
 
-The summary ``analysis_summary.json`` (gitignored, regenerable) holds the
-literature checks, symmetry groups, orbit counts, toll-class counts, block
-types, the local-rule exactness check and the description of the D9-valid set.
-Runtime is a few minutes; ``--automorphisms`` adds the code-automorphism search
-(about 10 more minutes) and ``--cb3`` the 270,270-gadget three-flag CB census.
+The summary ``analysis_summary.json`` holds the literature checks, symmetry
+groups, orbit counts, toll-class counts, block types, the local-rule exactness
+check and the description of the D9-valid set.  ``--automorphisms`` adds the
+code-automorphism searches and ``--cb3`` the 270,270-gadget three-flag CB
+census.
 """
 from __future__ import annotations
 
 import argparse
 import json
 import time
+from dataclasses import asdict, dataclass
 from pathlib import Path
 
 import numpy as np
 
+from .. import cppcore
 from ..codes import get_code
-from ..schedule import Schedule, all_placements
-from ..tables import schedule_kappa
+from ..schedule import N_PERMS, Schedule
 from . import literature, plots, structure, symmetry
-from .common import N_PERMS, PERMS, danger_profiles, load_valid
+from .common import (N_PATTERNS, N_PLACEMENTS, PERMS, danger_profiles, load_valid, min_weight_data_error,
+                     schedule_toll_table, valid_matrix)
 
 ROOT = Path(__file__).resolve().parents[2]
-
-
-def _schedule(pid: int, rank: int) -> Schedule:
-    return Schedule(tuple(int(x) for x in PERMS[rank]), all_placements()[pid])
+DISTANCES = (5, 7, 9)
+HISTOGRAM_SEED = 2026
+#: The example ancilla fault of the timeline figure sits just before this event.
+TIMELINE_FAULT_EVENT = 5
+#: D9 blocks shown in the toll-vs-danger figure: the two interior orientations, which decide D9
+#: validity, and one boundary block.
+TOLL_VS_DANGER_BLOCKS = (0, 1, 3)
 
 
 def _jsonable(x):
@@ -46,180 +51,229 @@ def _jsonable(x):
         return {str(k): _jsonable(v) for k, v in x.items()}
     if isinstance(x, (list, tuple, set)):
         return [_jsonable(v) for v in x]
-    if isinstance(x, (np.integer,)):
+    if isinstance(x, np.integer):
         return int(x)
-    if isinstance(x, (np.bool_,)):
+    if isinstance(x, np.bool_):
         return bool(x)
     return x
 
 
-def witness_on_block(schedule: Schedule, d: int):
-    """(block, E, kappa(E), data-error qubits) of a cheapest single-block witness, or None if none < d."""
+# ===================================================================== summary sections
+def literature_summary(three_flag_census: bool) -> dict:
+    """The Pato single-flag no-go at d = 5, 7, 9 and the Chamberland-Beverland census."""
+    no_go = {}
+    for d in DISTANCES:
+        exact = d == 5  # one weight-8 block: the per-block minimum is the exact minimum
+        result = literature.pato_no_go(d, classify=exact)
+        no_go[d] = {"n_schedules": result.n_schedules, "max_min_weight": result.max_min_weight,
+                    "no_go_holds": result.no_go_holds, "min_weight_hist": result.min_weight_hist, "exact": exact}
+        if exact:
+            no_go[d]["pato_families"] = result.family_counts
+            no_go[d]["minimum_witness_types"] = {f"kappa={kappa},wt={weight},mu={mu}": n for (kappa, weight, mu), n
+                                                 in sorted(result.witness_types.items())}
+    censuses = [literature.cb_census(2)] + ([literature.cb_census(3)] if three_flag_census else [])
+    return {"pato_single_flag_no_go": no_go, "cb_def6": censuses}
+
+
+def structure_summary() -> dict:
+    """Per-block conditions, block types, danger tables and the description of the valid sets."""
+    out: dict = {"local_rule_exact": {}, "block_pass_counts": {}}
+    for d in DISTANCES:
+        passes = structure.per_block_pass(d)
+        out["block_pass_counts"][d] = [int(p.sum()) for p in passes]
+        out["local_rule_exact"][d] = bool(np.array_equal(np.logical_and.reduce(passes), valid_matrix(d)))
+    out["block_types"] = [asdict(block_type) for block_type in structure.block_types()]
+    out["danger_histograms"] = {d: structure.danger_histogram(d) for d in DISTANCES}
+    for name, profile in structure.type_profiles().items():
+        group = symmetry.profile_automorphisms(profile)
+        out[f"danger_table_{name}"] = structure.danger_table(profile, group)
+        out[f"aut_{name}"] = {"order": len(group), "label_orbits": symmetry.label_orbits(group)}
+    out["describe_d9"] = structure.describe_valid_set(9)
+    out["describe_d7"] = {k: v for k, v in structure.describe_valid_set(7).items() if k != "classes"}
+    return out
+
+
+def code_automorphism_summary(d: int, stabilizer, profile_groups) -> dict:
+    """What the code automorphisms that permute the octagons induce on the blocks."""
+    search = symmetry.AutomorphismSearch.preserving_blocks(get_code(d))
+    return {
+        "block_preserving_automorphism_order": search.order() if d <= 7 else None,  # not computed at d = 9
+        "induced_block_group_orders": [len(search.induced_block_group(block, group))
+                                       for block, group in enumerate(profile_groups)],
+        "uniform_relabellings_realised_by_code_automorphisms": sum(search.realizes_uniform(sigma)
+                                                                   for sigma in stabilizer),
+    }
+
+
+def symmetry_summary(code_automorphisms: bool, log) -> dict:
+    """Validity stabilizers, profile groups, orbits and toll classes at d = 5, 7, 9."""
+    octagon_symmetries = set(symmetry.dihedral_group())
+    out = {}
+    for d in DISTANCES:
+        stabilizer = symmetry.validity_stabilizer(d)
+        profile_groups = symmetry.profile_automorphism_groups(d)
+        out[d] = {"validity_stabilizer_order": len(stabilizer), "label_orbits": symmetry.label_orbits(stabilizer),
+                  "generators": symmetry.generators(stabilizer),
+                  "per_block_profile_aut_orders": [len(group) for group in profile_groups],
+                  "profile_permuting_group_order": len(symmetry.profile_permuting_group(d)),
+                  "D8_intersect_stabilizer": sorted(octagon_symmetries & set(stabilizer)),
+                  "orbits_under_L_and_reversal": symmetry.orbits(d, stabilizer),
+                  "toll_classes": asdict(symmetry.toll_classes(d, stabilizer))}
+        if code_automorphisms:
+            out[d].update(code_automorphism_summary(d, stabilizer, profile_groups))
+        log(f"symmetry d={d} done")
+    return out
+
+
+# ===================================================================== examples
+def _schedule(placement_id: int, rank: int) -> Schedule:
+    return Schedule.from_ids(placement_id, PERMS[rank])
+
+
+def example_schedules() -> tuple[Schedule, Schedule]:
+    """``(the first D9-valid schedule, the first D7-valid schedule that is not D9-valid)`` of the result files."""
+    ids9, ranks9 = load_valid(9)
+    ids7, ranks7 = load_valid(7)
+    valid_at_9 = set(zip(ids9.tolist(), ranks9.tolist()))
+    d7_only = next(pair for pair in zip(ids7.tolist(), ranks7.tolist()) if pair not in valid_at_9)
+    return _schedule(int(ids9[0]), int(ranks9[0])), _schedule(*d7_only)
+
+
+@dataclass(frozen=True)
+class BlockWitness:
+    """A bad set confined to one block: gadget faults leaving a local pattern, plus completing data errors."""
+
+    block: int
+    pattern: int
+    toll: int  # number of gadget faults
+    hook_qubits: list[int]  # the qubits of the pattern
+    data_errors: list[int]
+
+    @property
+    def weight(self) -> int:
+        return self.toll + len(self.data_errors)
+
+
+def witness_on_block(schedule: Schedule, d: int) -> BlockWitness | None:
+    """A cheapest single-block witness of weight below d, or None if there is none.
+
+    Ties are broken towards few completing data errors, then the smallest
+    pattern, then the first block.
+    """
     code = get_code(d)
-    kap = schedule_kappa(schedule, 13).astype(np.int64)
-    best = None
-    for b, m in enumerate(danger_profiles(d)):
-        tot = kap + m
-        tot[0] = d
-        E = int(np.argmin(tot + 0.01 * m))  # prefer few completing data faults
-        if tot[E] < d and (best is None or tot[E] < best[0]):
-            best = (int(tot[E]), b, E)
+    toll = schedule_toll_table(schedule).astype(np.int64)
+    profiles = danger_profiles(d)
+    best = None  # (weight, block, pattern)
+    for block, danger in enumerate(profiles):
+        weight = toll + danger
+        weight[0] = d  # the empty pattern is not a witness
+        pattern = min(range(N_PATTERNS), key=lambda E: (weight[E], danger[E]))
+        if weight[pattern] < d and (best is None or weight[pattern] < best[0]):
+            best = (int(weight[pattern]), block, pattern)
     if best is None:
         return None
-    _, b, E = best
-    row = code.weight8[b]
-    e_mask = code.embed(row, E)
-    m = int(danger_profiles(d)[b][E])
-    F = plots.min_weight_data_error(d, code.syndrome(e_mask), (bin(e_mask).count("1") + 1) % 2, m)
-    hook = [q for q in code.checks[row] if e_mask >> q & 1]
-    return b, E, int(kap[E]), hook, list(F)
+    _, block, pattern = best
+    row = code.weight8[block]
+    error = code.embed(row, pattern)
+    data_errors = min_weight_data_error(d, code.syndrome(error), parity=(error.bit_count() + 1) % 2,
+                                        max_weight=int(profiles[block][pattern]))
+    hook_qubits = [q for q in code.checks[row] if error >> q & 1]
+    return BlockWitness(block, pattern, int(toll[pattern]), hook_qubits, list(data_errors))
 
 
-def min_weight_histograms(sample: int, seed: int = 2026) -> tuple[dict, dict]:
-    """D5 exact over the whole space; D7 and D9 exact on a uniform sample (C++ verifier)."""
-    from .. import cppcore
+def min_weight_histograms(sample: int, threads: int | None = None, seed: int = HISTOGRAM_SEED) -> tuple[dict, dict]:
+    """Histograms of the minimum bad-set weight: D5 over the whole space, D7 and D9 on a uniform sample.
 
-    hists: dict[int, dict[int, int]] = {}
-    w5 = structure.block_minimum(5, 0)  # exact at d = 5 (single weight-8 block)
-    vals, counts = np.unique(w5, return_counts=True)
-    hists[5] = {int(v): int(c) for v, c in zip(vals, counts)}
+    D5 has a single weight-8 block, so its per-block minimum is exact.  The
+    samples are evaluated exactly by the C++ verifier.
+    """
+
+    def histogram(weights) -> dict[int, int]:
+        values, counts = np.unique(weights, return_counts=True)
+        return {int(v): int(c) for v, c in zip(values, counts)}
+
+    hists = {5: histogram(structure.block_minimum(5, 0))}
+    notes = {5: f"all {N_PLACEMENTS * N_PERMS:,} schedules"}
     rng = np.random.default_rng(seed)
-    notes = {5: "all 38,465,280 schedules"}
     for d in (7, 9):
-        pids = rng.integers(0, 954, sample)
+        placement_ids = rng.integers(0, N_PLACEMENTS, sample)
         ranks = rng.integers(0, N_PERMS, sample)
-        sched = [(int(p), tuple(int(x) for x in PERMS[r])) for p, r in zip(pids, ranks)]
-        w, _ = cppcore.min_weights(d, sched)
-        vals, counts = np.unique(np.array(w), return_counts=True)
-        hists[d] = {int(v): int(c) for v, c in zip(vals, counts)}
+        schedules = [(int(p), tuple(int(x) for x in PERMS[r])) for p, r in zip(placement_ids, ranks)]
+        weights, _ = cppcore.min_weights(d, schedules, threads=threads)
+        hists[d] = histogram(np.array(weights))
         notes[d] = f"uniform sample of {sample:,}"
     return hists, notes
 
 
-def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--out", default=str(ROOT / "figures"))
-    ap.add_argument("--sample", type=int, default=100_000)
-    ap.add_argument("--automorphisms", action="store_true")
-    ap.add_argument("--cb3", action="store_true")
-    a = ap.parse_args(argv)
-    out = Path(a.out)
-    t0 = time.time()
-    summary: dict = {}
-
-    def log(msg):
-        print(f"[{time.time() - t0:7.1f}s] {msg}", flush=True)
-
-    # ---------------------------------------------------------- literature
-    nogo = {}
-    for d in (5, 7, 9):
-        r = literature.pato_no_go(d, classify=(d == 5))
-        nogo[d] = {"n_schedules": r.n_schedules, "max_min_weight": r.max_min_weight,
-                   "no_go_holds": r.no_go_holds, "min_weight_hist": r.min_weight_hist,
-                   "exact": d == 5}
-        if d == 5:
-            nogo[d]["pato_families"] = r.family_counts
-            nogo[d]["minimum_witness_types"] = {f"kappa={k},wt={w},mu={m}": n
-                                                for (k, w, m), n in sorted(r.witness_types.items())}
-    summary["pato_single_flag_no_go"] = nogo
-    summary["cb_def6"] = [literature.cb_census(2)] + ([literature.cb_census(3)] if a.cb3 else [])
-    log("literature checks done")
-
-    # ---------------------------------------------------------- structure
-    st: dict = {"local_rule_exact": {}, "block_pass_counts": {}}
-    for d in (5, 7, 9):
-        passes = structure.per_block_pass(d)
-        st["block_pass_counts"][d] = [int(p.sum()) for p in passes]
-        st["local_rule_exact"][d] = bool(np.array_equal(np.logical_and.reduce(passes),
-                                                        symmetry.valid_matrix(d)))
-    st["block_types"] = [b.__dict__ for b in structure.block_types()]
-    st["danger_histograms"] = {d: structure.danger_histogram(d) for d in (5, 7, 9)}
-    refs = structure.reference_profiles()
-    groups = {}
-    for name, ref in refs.items():
-        g = [tuple(int(x) for x in p) for p in PERMS if np.array_equal(ref[symmetry.pattern_action(p)], ref)]
-        groups[name] = g
-        st[f"danger_table_{name}"] = structure.danger_table(ref, g)
-        st[f"aut_{name}"] = {"order": len(g), "label_orbits": symmetry.label_orbits(g)}
-    st["describe_d9"] = structure.describe_valid_set(9)
-    st["describe_d7"] = {k: v for k, v in structure.describe_valid_set(7).items() if k != "classes"}
-    summary["structure"] = st
-    log("structure done")
-
-    # ---------------------------------------------------------- symmetry
-    sym: dict = {}
-    D8 = set(symmetry.dihedral_group())
-    for d in (5, 7, 9):
-        L = symmetry.validity_stabilizer(d)
-        per_block = symmetry.profile_group(d, per_block=True)
-        e = {"validity_stabilizer_order": len(L), "label_orbits": symmetry.label_orbits(L),
-             "generators": symmetry.generators(L),
-             "per_block_profile_aut_orders": [len(g) for g in per_block],
-             "profile_permuting_group_order": len(symmetry.profile_group(d)),
-             "D8_intersect_stabilizer": sorted(D8 & set(L)),
-             "orbits_under_L_and_reversal": symmetry.orbits(d, L),
-             "toll_classes": symmetry.toll_classes(d, L).__dict__}
-        if a.automorphisms:
-            S = symmetry.AutSearch.preserving_blocks(get_code(d))
-            e["block_preserving_automorphism_order"] = S.order() if d <= 7 else None
-            e["induced_block_group_orders"] = [len(S.induced_block_group(b, g)) for b, g in enumerate(per_block)]
-            e["uniform_relabellings_realised_by_code_automorphisms"] = sum(S.realizes_uniform(s) for s in L)
-        sym[d] = e
-        log(f"symmetry d={d} done")
-    summary["symmetry"] = sym
-
-    # ---------------------------------------------------------- figures
-    figs = []
-    p9, r9 = load_valid(9)
-    ex = _schedule(int(p9[0]), int(r9[0]))
+# ===================================================================== figures
+def draw_figures(out_dir: Path, valid_example: Schedule, invalid_example: Schedule, witness: BlockWitness,
+                 hists: dict, notes: dict) -> list[str]:
+    """Draw and save the six figures; return the paths of the files written."""
     code9 = get_code(9)
-    figs += plots.save(plots.plot_gadget_timeline(ex, support=code9.checks[code9.weight8[0]], fault_at=5,
-                                                  title=f"D9-valid gadget: pi = {''.join(map(str, ex.pi))}, "
-                                                        f"placement {ex.placement}; X fault on the ancilla before event 5"),
-                       out, "gadget_timeline")
-    # a D7-valid, D9-invalid schedule and its weight-8 witness
-    p7, r7 = load_valid(7)
-    s9 = set(zip(p9.tolist(), r9.tolist()))
-    bad = next((p, r) for p, r in zip(p7.tolist(), r7.tolist()) if (p, r) not in s9)
-    bad_s = _schedule(*bad)
-    wit = witness_on_block(bad_s, 9)
-    summary["example_witness_d9"] = {"schedule": {"pi": bad_s.pi, "placement": bad_s.placement},
-                                     "block": wit[0], "E": wit[1], "kappa": wit[2], "hook_qubits": wit[3],
-                                     "data_errors": wit[4], "weight": wit[2] + len(wit[4])}
-    import matplotlib.pyplot as plt
+    files = []
+    timeline = plots.plot_gadget_timeline(
+        valid_example, support=code9.checks[code9.weight8[0]], fault_at=TIMELINE_FAULT_EVENT,
+        title=f"D9-valid gadget: pi = {''.join(map(str, valid_example.pi))}, placement {valid_example.placement}; "
+              f"X fault on the ancilla before event {TIMELINE_FAULT_EVENT}")
+    files += plots.save(timeline, out_dir, "gadget_timeline")
 
-    fig, axs = plt.subplots(1, 3, figsize=(17, 6.2), facecolor=plots.SURFACE,
-                            gridspec_kw={"width_ratios": [1, 1.5, 2]})
-    plots.plot_patch(5, axs[0])
-    plots.plot_patch(7, axs[1])
-    plots.plot_patch(9, axs[2], hook_qubits=wit[3], data_errors=wit[4],
-                     title=f"d = 9: weight-{wit[2] + len(wit[4])} witness of a D7-valid schedule\n"
-                           f"{wit[2]} gadget faults on block {wit[0]} leave the orange error, "
-                           f"{len(wit[4])} red data faults complete a logical")
-    fig.tight_layout()
-    figs += plots.save(fig, out, "patches")
-    figs += plots.save(plots.plot_danger_profiles(), out, "danger_profiles")
-    # toll vs danger: the irredundant oriented conditions of D9 plus the boundary one
-    fig, axs = plt.subplots(2, 3, figsize=(13, 7.4), facecolor=plots.SURFACE)
-    for row, (s, label) in enumerate(((ex, "D9-valid"), (bad_s, "D7-valid, D9-invalid"))):
-        kap = schedule_kappa(s, 13)
-        for col, b in enumerate((0, 1, 3)):
-            mu = danger_profiles(9)[b] - 4
-            bt = next(x for x in st["block_types"] if x["d"] == 9 and x["block"] == b)
-            plots._style(axs[row, col])
-            plots.plot_toll_vs_danger(kap, mu, ax=axs[row, col],
-                                      title=f"{label}: block {b} ({bt['type']})")
-    fig.tight_layout()
-    figs += plots.save(fig, out, "toll_vs_danger")
-    figs += plots.save(plots.plot_toll_table(schedule_kappa(ex, 13), title="toll table of the D9-valid example"),
-                       out, "toll_table")
-    hists, notes = min_weight_histograms(a.sample)
+    patches = plots.plot_patches_with_witness(
+        (5, 7, 9), hook_qubits=witness.hook_qubits, data_errors=witness.data_errors,
+        witness_title=f"d = 9: weight-{witness.weight} witness of a D7-valid schedule\n"
+                      f"{witness.toll} gadget faults on block {witness.block} leave the orange error, "
+                      f"{len(witness.data_errors)} red data faults complete a logical")
+    files += plots.save(patches, out_dir, "patches")
+
+    files += plots.save(plots.plot_danger_profiles(), out_dir, "danger_profiles")
+
+    type_name = {block_type.block: block_type.type for block_type in structure.block_types((9,))}
+    panels = [[(schedule_toll_table(schedule), structure.block_type_profile(9, block),
+                f"{label}: block {block} ({type_name[block]})") for block in TOLL_VS_DANGER_BLOCKS]
+              for schedule, label in ((valid_example, "D9-valid"), (invalid_example, "D7-valid, D9-invalid"))]
+    files += plots.save(plots.plot_toll_vs_danger_grid(panels), out_dir, "toll_vs_danger")
+
+    toll_table = plots.plot_toll_table(schedule_toll_table(valid_example), title="toll table of the D9-valid example")
+    files += plots.save(toll_table, out_dir, "toll_table")
+
+    files += plots.save(plots.plot_min_weight_histograms(hists, notes), out_dir, "min_weight_histograms")
+    return files
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("--out", default=str(ROOT / "figures"), help="output directory (default: <repo>/figures)")
+    parser.add_argument("--sample", type=int, default=100_000,
+                        help="schedules sampled for the D7 and D9 histograms (default: 100000)")
+    parser.add_argument("--threads", type=int, default=None,
+                        help="threads of the C++ verifier (default: the verifier's own default)")
+    parser.add_argument("--automorphisms", action="store_true", help="also run the code-automorphism searches")
+    parser.add_argument("--cb3", action="store_true", help="also run the three-flag Chamberland-Beverland census")
+    args = parser.parse_args(argv)
+    out_dir = Path(args.out)
+    started = time.time()
+
+    def log(message: str) -> None:
+        print(f"[{time.time() - started:7.1f}s] {message}", flush=True)
+
+    summary = literature_summary(three_flag_census=args.cb3)
+    log("literature checks done")
+    summary["structure"] = structure_summary()
+    log("structure done")
+    summary["symmetry"] = symmetry_summary(args.automorphisms, log)
+
+    valid_example, invalid_example = example_schedules()
+    witness = witness_on_block(invalid_example, 9)
+    summary["example_witness_d9"] = {
+        "schedule": {"pi": invalid_example.pi, "placement": invalid_example.placement},
+        "block": witness.block, "E": witness.pattern, "kappa": witness.toll, "hook_qubits": witness.hook_qubits,
+        "data_errors": witness.data_errors, "weight": witness.weight}
+    hists, notes = min_weight_histograms(args.sample, args.threads)
     summary["min_weight_histograms"] = {"hists": hists, "notes": notes}
-    figs += plots.save(plots.plot_min_weight_histograms(hists, notes), out, "min_weight_histograms")
-    summary["figures"] = figs
-    summary["example_certificate_d9_block0"] = structure.certificate(ex, 9, 0, max_required=2)
-    (out / "analysis_summary.json").write_text(json.dumps(_jsonable(summary), indent=1))
-    log(f"wrote {len(figs)} figure files and analysis_summary.json to {out}")
+    summary["figures"] = draw_figures(out_dir, valid_example, invalid_example, witness, hists, notes)
+    summary["example_certificate_d9_block0"] = structure.certificate(valid_example, 9, 0, max_required=2)
+
+    (out_dir / "analysis_summary.json").write_text(json.dumps(_jsonable(summary), indent=1))
+    log(f"wrote {len(summary['figures'])} figure files and analysis_summary.json to {out_dir}")
     return 0
 
 

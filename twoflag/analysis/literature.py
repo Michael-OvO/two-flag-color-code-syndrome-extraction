@@ -1,4 +1,4 @@
-"""Literature regression checks.
+"""Two results from the literature, reproduced as regression checks.
 
 1. Pato-Tansuwannont-Brown, arXiv:2403.09978, Appendix B (single-flag no-go)
    With ONE flag qubit on the weight-8 check (flag CNOT pair at gaps
@@ -11,35 +11,24 @@
    * **W4L**: two faults with cancelling flags leave a weight-3 or weight-4
      piece, completed by 2 or 1 data faults (4 or 3 faults).
 
-   Here the D5 verdict of a single-flag schedule is exact:
-   ``w* = min_E kappa(E) + m_5(E)`` (one weight-8 block, see
-   :mod:`twoflag.verify`).  Each minimum witness ``E`` is classified by
-   ``(kappa(E), min(|E|, 8 - |E|), m_5(E))``: W2L is ``(1, 2, 3)``, W4L is
-   ``(2, 3, 2)`` or ``(2, 4, 1)``.
+   :func:`pato_no_go` sweeps every window and CNOT order.  At d = 5 the
+   minimum bad-set weight ``w* = min_E kappa(E) + m_5(E)`` is exact (one
+   weight-8 block, see :mod:`twoflag.verify`), and each witness ``E`` is
+   classified by ``(kappa(E), min(|E|, 8 - |E|), m_5(E))``: W2L is
+   ``(1, 2, 3)``, W4L is ``(2, 3, 2)`` or ``(2, 4, 1)``.  Every single-flag
+   schedule has a W2L or a W4L witness of weight below 5.
 
 2. Chamberland-Beverland, arXiv:1708.02246, Def. 6 ("t-flag circuit")
    A circuit for a weight-w Pauli P is t-flag if every set of v <= t faults
-   whose data error E has ``min(wt E, wt EP) > v`` raises a flag.  For the
+   whose data error E has ``min(wt E, wt EP) > v`` raises a flag.  None of the
    2970 labelled octagon gadgets with two flag qubits (each coupled twice,
-   empty flag windows included) none is a 2-flag circuit, so the two-flag
-   result lies outside the CB sufficient-condition framework.  The fault set
-   is: every ancilla location (suffix column, including the zero column after
-   the last CNOT), every single data-qubit error and every flag flip; faults
-   combine by XOR.  This is a clean port of the literature agent's
-   ``cb2flag.py``.  Census (:func:`cb_census`): 2358 gadgets fail with a
-   single fault; the other 612 fail only at v = 2, 532 of them with a hook
-   plus a flag-type fault and 80 only through two hooks whose flags cancel.
-   (The literature review's 460 / 152 split of the 612 reflects the
-   enumeration order of the first witness found, not a different count.)
-   With three flag qubits 1056 of the 270,270 labelled gadgets are CB 2-flag
-   circuits.
+   empty flag windows included) is a 2-flag circuit, so the two-flag result
+   lies outside the CB sufficient-condition framework (:func:`cb_census`).
+   The fault set is: every ancilla location (suffix column, including the
+   zero column after the last CNOT), every single data-qubit error and every
+   flag flip; faults combine by XOR.
 
-Results (reproduced by tests/analysis/test_literature.py)
-   Pato no-go at d = 5: all 1,451,520 single-flag schedules fail, minimum
-   bad-set weight 2 / 3 / 4 for 115,200 / 688,320 / 648,000 of them.  Every
-   one has a W2L or a W4L witness of weight < 5 (W2L only 53,280, W4L only
-   161,280, both 1,236,960, neither 0).  The per-block bound also fails at
-   d = 7 (max 6) and d = 9 (max 8).
+The counts are pinned in ``tests/analysis/test_literature.py``.
 """
 from __future__ import annotations
 
@@ -49,53 +38,29 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-from ..codes import get_code
 from ..columns import gadget_location_columns
-from .common import PATTERNS, danger_profile, local_to_time_all, popcount8
+from ..schedule import N_DATA
+from ..tables import kappa_table
+from .common import PATTERNS, danger_profiles, local_to_time_all, popcount8, reduced_weight
 
-WINDOWS: tuple[tuple[int, int], ...] = tuple((s, e) for s in range(9) for e in range(s + 1, 9))
+IDENTITY_ORDER = tuple(range(N_DATA))
+
+#: The flag windows ``(start gap, end gap)`` of a single flag; gap g lies before data CNOT g.
+WINDOWS: tuple[tuple[int, int], ...] = tuple((s, e) for s in range(N_DATA + 1) for e in range(s + 1, N_DATA + 1))
 
 
 # ===================================================================== Pato App. B
-def single_flag_events(s: int, e: int, pi=tuple(range(8))) -> tuple[tuple[str, int], ...]:
+def single_flag_events(s: int, e: int, pi=IDENTITY_ORDER) -> tuple[tuple[str, int], ...]:
     """Events of an octagon gadget with one flag whose CNOTs sit in gaps ``s < e``."""
-    if not 0 <= s < e <= 8:
-        raise ValueError("need 0 <= s < e <= 8")
-    ev: list[tuple[str, int]] = []
-    for g in range(9):
-        if g in (s, e):
-            ev.append(("f", 0))
-        if g < 8:
-            ev.append(("d", int(pi[g])))
-    return tuple(ev)
-
-
-def toll_table_with_split(loc_columns) -> tuple[np.ndarray, np.ndarray]:
-    """``(kappa, kappa_noflag)`` over 256 patterns.
-
-    ``kappa(E)`` charges each residual flag as one flag-measurement fault;
-    ``kappa_noflag(E)`` only allows subsets whose flags cancel by themselves
-    (99 = impossible).  ``kappa < kappa_noflag`` means a flag-measurement
-    fault is part of every cheapest realisation.
-    """
-    best = np.full(256, 99, dtype=np.int64)
-    best0 = np.full(256, 99, dtype=np.int64)
-    m = len(loc_columns)
-    for mask in range(1 << m):
-        data = flags = 0
-        size = 0
-        for i in range(m):
-            if mask >> i & 1:
-                dm, fm = loc_columns[i]
-                data ^= dm
-                flags ^= fm
-                size += 1
-        cost = size + flags.bit_count()
-        if cost < best[data]:
-            best[data] = cost
-        if flags == 0 and size < best0[data]:
-            best0[data] = size
-    return best, best0
+    if not 0 <= s < e <= N_DATA:
+        raise ValueError(f"need 0 <= s < e <= {N_DATA}")
+    events: list[tuple[str, int]] = []
+    for gap in range(N_DATA + 1):
+        if gap in (s, e):
+            events.append(("f", 0))
+        if gap < N_DATA:
+            events.append(("d", int(pi[gap])))
+    return tuple(events)
 
 
 @dataclass
@@ -117,9 +82,33 @@ class NoGoResult:
         return self.max_min_weight < self.d
 
 
-def _reduced_weight() -> np.ndarray:
-    w = popcount8(PATTERNS)
-    return np.minimum(w, 8 - w)
+def _single_flag_tolls(window: tuple[int, int], d: int) -> np.ndarray:
+    """``(40320, 256)`` int64: ``kappa_pi(E)``, capped at d, of the single-flag gadget for every CNOT order."""
+    base = kappa_table(gadget_location_columns(single_flag_events(*window)), N_DATA, d)
+    return base.astype(np.int64)[local_to_time_all()]
+
+
+def _minimum_witness_types(toll: np.ndarray, danger: np.ndarray, min_weight: np.ndarray) -> Counter:
+    """``(kappa, reduced weight, m)`` of the minimum witnesses -> number of CNOT orders that have one."""
+    is_minimum = toll + danger[None, :] == min_weight[:, None]
+    is_minimum[:, 0] = False  # the empty pattern is not a witness
+    # One decimal digit per component: each of the three is below 10.
+    type_code = toll * 100 + reduced_weight(PATTERNS)[None, :] * 10 + danger[None, :]
+    orders, patterns = np.nonzero(is_minimum)
+    order_type_pairs = np.unique(orders * 1000 + type_code[orders, patterns])
+    codes, n_orders = np.unique(order_type_pairs % 1000, return_counts=True)
+    return Counter({(int(c) // 100, int(c) // 10 % 10, int(c) % 10): int(n) for c, n in zip(codes, n_orders)})
+
+
+def _pato_family_counts(toll: np.ndarray, danger: np.ndarray, d: int) -> dict[str, int]:
+    """Number of CNOT orders with a W2L and/or W4L witness among all witnesses of weight below d."""
+    is_witness = toll + danger[None, :] < d
+    is_witness[:, 0] = False
+    reduced = reduced_weight(PATTERNS)[None, :]
+    w2l = (is_witness & (toll == 1) & (reduced == 2)).any(axis=1)
+    w4l = (is_witness & (toll == 2) & (reduced >= 3)).any(axis=1)
+    return {"W2L only": int((w2l & ~w4l).sum()), "W4L only": int((w4l & ~w2l).sum()),
+            "W2L and W4L": int((w2l & w4l).sum()), "neither": int((~w2l & ~w4l).sum())}
 
 
 def pato_no_go(d: int = 5, classify: bool = True) -> NoGoResult:
@@ -128,91 +117,68 @@ def pato_no_go(d: int = 5, classify: bool = True) -> NoGoResult:
     At d = 5 (one weight-8 block) the minimum bad-set weight is exact.  At
     d = 7, 9 the per-block bound ``min_b min_E kappa(E) + m_d^b(E)`` is an
     upper bound on the exact minimum (a single-block witness is a genuine bad
-    set), so ``max < d`` still proves the no-go.  Witness classification is
-    only done at d = 5.
+    set), so ``max < d`` still proves the no-go.  Witnesses are classified
+    only at d = 5.
     """
-    code = get_code(d)
-    profiles = [danger_profile(d, b) for b in range(len(code.weight8))]
-    L2T = local_to_time_all().astype(np.int64)
-    red = _reduced_weight()
-    hist: Counter = Counter()
-    per_window: dict[tuple[int, int], int] = {}
-    types: Counter = Counter()
-    fam = Counter()
-    for s, e in WINDOWS:
-        kap, _ = toll_table_with_split(gadget_location_columns(single_flag_events(s, e)))
-        kap = np.minimum(kap, d)
-        local = kap[L2T]  # (40320, 256): kappa_pi(E) for every order
-        w = np.full(L2T.shape[0], d, dtype=np.int64)
-        for m in profiles:
-            w = np.minimum(w, (local + m[None, :]).min(axis=1))
-        w = np.minimum(w, d)
-        per_window[(s, e)] = int(w.max())
-        hist.update(w.tolist())
+    profiles = danger_profiles(d)
+    weight_hist: Counter = Counter()
+    per_window_max: dict[tuple[int, int], int] = {}
+    witness_types: Counter = Counter()
+    family_counts: Counter = Counter()
+    for window in WINDOWS:
+        toll = _single_flag_tolls(window, d)
+        min_weight = np.full(len(toll), d, dtype=np.int64)
+        for danger in profiles:
+            min_weight = np.minimum(min_weight, (toll + danger[None, :]).min(axis=1))
+        per_window_max[window] = int(min_weight.max())
+        weight_hist.update(min_weight.tolist())
         if classify and d == 5:
-            m = profiles[0]
-            tot = local + m[None, :]
-            hit = tot == w[:, None]
-            hit[:, 0] = False
-            code_ = local * 100 + red[None, :] * 10 + m[None, :]  # type code (kappa, reduced wt, m)
-            rows, cols = np.nonzero(hit)
-            pairs = np.unique(rows * 1000 + code_[rows, cols])
-            for c, n in zip(*np.unique(pairs % 1000, return_counts=True)):
-                types[(int(c) // 100, int(c) // 10 % 10, int(c) % 10)] += int(n)
-            # Pato families among *all* witnesses of weight < d (not only the minimum ones)
-            short = tot < d
-            short[:, 0] = False
-            w2l = (short & (local == 1) & (red[None, :] == 2)).any(axis=1)
-            w4l = (short & (local == 2) & (red[None, :] >= 3)).any(axis=1)
-            fam["W2L only"] += int((w2l & ~w4l).sum())
-            fam["W4L only"] += int((w4l & ~w2l).sum())
-            fam["W2L and W4L"] += int((w2l & w4l).sum())
-            fam["neither"] += int((~w2l & ~w4l).sum())
-    return NoGoResult(d=d, n_schedules=sum(hist.values()), max_min_weight=max(hist),
-                      min_weight_hist=dict(sorted(hist.items())), per_window_max=per_window,
-                      witness_types=types, family_counts=dict(fam))
+            witness_types.update(_minimum_witness_types(toll, profiles[0], min_weight))
+            family_counts.update(_pato_family_counts(toll, profiles[0], d))
+    return NoGoResult(d=d, n_schedules=sum(weight_hist.values()), max_min_weight=max(weight_hist),
+                      min_weight_hist=dict(sorted(weight_hist.items())), per_window_max=per_window_max,
+                      witness_types=witness_types, family_counts=dict(family_counts))
 
 
 # ===================================================================== CB Def. 6
-def labelled_gadgets(n_flags: int, n_data: int = 8) -> list[tuple[tuple[str, int], ...]]:
+def labelled_gadgets(n_flags: int, n_data: int = N_DATA) -> list[tuple[tuple[str, int], ...]]:
     """All distinct event sequences: n_data data CNOTs plus two CNOTs per flag (empty windows allowed)."""
-    total = n_data + 2 * n_flags
-    labels = sorted(set(itertools.permutations([f for f in range(n_flags) for _ in range(2)])))
-    out = []
-    for pos in itertools.combinations(range(total), 2 * n_flags):
-        for lab in labels:
-            ev: list[tuple[str, int]] = []
-            it = iter(lab)
-            di = 0
-            pset = set(pos)
-            for i in range(total):
-                if i in pset:
-                    ev.append(("f", next(it)))
-                else:
-                    ev.append(("d", di))
-                    di += 1
-            out.append(tuple(ev))
-    return out
+    n_events = n_data + 2 * n_flags
+    flag_orders = sorted(set(itertools.permutations([flag for flag in range(n_flags) for _ in range(2)])))
+    gadgets = []
+    for flag_positions in itertools.combinations(range(n_events), 2 * n_flags):
+        for flag_order in flag_orders:
+            flags = iter(flag_order)
+            data = itertools.count()
+            gadgets.append(tuple(("f", next(flags)) if i in flag_positions else ("d", next(data))
+                                 for i in range(n_events)))
+    return gadgets
 
+
+ANCILLA_FAULT, DATA_FAULT, FLAG_FLIP = 0, 1, 2
 
 CB_REASONS = ("single fault", "hook + flag-type fault", "two hooks", "hook + data fault")
 
 
-def cb_fault_columns(events, n_flags: int, n_data: int = 8) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Distinct fault columns ``(data, flags, kind)`` of a gadget; kind 0 = ancilla location, 1 = data, 2 = flag flip."""
-    cols = {}
-    for dm, fm in gadget_location_columns(events) + [(0, 0)]:
-        cols.setdefault((dm, fm), 0)
+def cb_fault_columns(events, n_flags: int, n_data: int = N_DATA) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Distinct fault columns ``(data, flags, kind)`` of a gadget.
+
+    ``kind`` is ANCILLA_FAULT, DATA_FAULT or FLAG_FLIP; a column that arises in
+    several ways keeps the first kind in that order.
+    """
+    kind_of: dict[tuple[int, int], int] = {}
+    for column in gadget_location_columns(events) + [(0, 0)]:
+        kind_of.setdefault(column, ANCILLA_FAULT)
     for q in range(n_data):
-        cols.setdefault((1 << q, 0), 1)
-    for f in range(n_flags):
-        cols.setdefault((0, 1 << f), 2)
-    keys = list(cols)
-    return (np.array([k[0] for k in keys], dtype=np.int64), np.array([k[1] for k in keys], dtype=np.int64),
-            np.array([cols[k] for k in keys], dtype=np.int64))
+        kind_of.setdefault((1 << q, 0), DATA_FAULT)
+    for flag in range(n_flags):
+        kind_of.setdefault((0, 1 << flag), FLAG_FLIP)
+    data, flags = zip(*kind_of)
+    return (np.array(data, dtype=np.int64), np.array(flags, dtype=np.int64),
+            np.array(list(kind_of.values()), dtype=np.int64))
 
 
-def cb_t_flag_violation(events, n_flags: int, t: int = 2, n_data: int = 8) -> str | None:
+def cb_t_flag_violation(events, n_flags: int, t: int = 2, n_data: int = N_DATA) -> str | None:
     """None if the gadget is a CB Def. 6 t-flag circuit (t <= 2), else the reason it fails.
 
     Reasons, in order of precedence: a single unflagged fault of reduced weight
@@ -224,34 +190,31 @@ def cb_t_flag_violation(events, n_flags: int, t: int = 2, n_data: int = 8) -> st
     if t not in (1, 2):
         raise ValueError("only t = 1, 2 are implemented")
     data, flags, kind = cb_fault_columns(events, n_flags, n_data)
-    w = popcount8(data)
-    red = np.minimum(w, n_data - w)
-    if np.any((red > 1) & (flags == 0)):
+    weight = popcount8(data)
+    if np.any((np.minimum(weight, n_data - weight) > 1) & (flags == 0)):
         return CB_REASONS[0]
     if t == 1:
         return None
-    dx = data[:, None] ^ data[None, :]
-    fx = flags[:, None] ^ flags[None, :]
-    wx = popcount8(dx)
-    bad = (np.minimum(wx, n_data - wx) > 2) & (fx == 0)
-    if not bad.any():
+    pair_weight = popcount8(data[:, None] ^ data[None, :])
+    pair_flags = flags[:, None] ^ flags[None, :]
+    unflagged_heavy = (np.minimum(pair_weight, n_data - pair_weight) > 2) & (pair_flags == 0)
+    if not unflagged_heavy.any():
         return None
-    i, j = np.nonzero(bad)
-    loc = kind == 0
-    zero = data == 0
-    hook = loc & (w > 1)
-    pairs = list(zip(i.tolist(), j.tolist()))
-    if any((hook[a] and zero[b]) or (hook[b] and zero[a]) for a, b in pairs):
+    pairs = list(zip(*(index.tolist() for index in np.nonzero(unflagged_heavy))))
+    is_location = kind == ANCILLA_FAULT
+    is_flag_type = data == 0
+    is_hook = is_location & (weight > 1)
+    if any((is_hook[a] and is_flag_type[b]) or (is_hook[b] and is_flag_type[a]) for a, b in pairs):
         return CB_REASONS[1]
-    if any(loc[a] and loc[b] for a, b in pairs):
+    if any(is_location[a] and is_location[b] for a, b in pairs):
         return CB_REASONS[2]
     return CB_REASONS[3]
 
 
 def cb_census(n_flags: int = 2, t: int = 2) -> dict:
     """Census of CB Def. 6 over all labelled octagon gadgets with ``n_flags`` flag qubits."""
-    gad = labelled_gadgets(n_flags)
-    reasons = Counter(cb_t_flag_violation(g, n_flags, t) for g in gad)
-    good = reasons.pop(None, 0)
-    return {"n_flags": n_flags, "t": t, "n_gadgets": len(gad), "n_t_flag": good,
-            "failures": {r: reasons.get(r, 0) for r in CB_REASONS}}
+    gadgets = labelled_gadgets(n_flags)
+    reasons = Counter(cb_t_flag_violation(gadget, n_flags, t) for gadget in gadgets)
+    n_t_flag = reasons.pop(None, 0)
+    return {"n_flags": n_flags, "t": t, "n_gadgets": len(gadgets), "n_t_flag": n_t_flag,
+            "failures": {reason: reasons.get(reason, 0) for reason in CB_REASONS}}
