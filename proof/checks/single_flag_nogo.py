@@ -8,42 +8,42 @@ Method: w*(S) <= min over blocks b of min_E kappa_S(E) + mu_d(key_b(E) + (0,1))
 (put E_b' = 0 on the other blocks); this single-block bound is computed for
 every (placement, pi) and every block, vectorised over S_8.  For D5 (one
 block) the bound is exact, and its histogram is reported."""
-import itertools
-
 import numpy as np
 
-from common import IDENTITY, Code, Report, all_perms, events, kappa_from_columns, mu_table, perm_pattern_matrix, suffix_columns
+from common import (IDENTITY, LOGICAL_KEY, Code, Report, all_perms, events, kappa_from_columns, mu_table,
+                    perm_pattern_matrix, single_flag_strings, suffix_columns)
+
+BARE = "D" * 8
 
 
 def main() -> int:
-    rep = Report("single_flag_nogo")
-    singles = ["".join("F" if i in (x, y) else "D" for i in range(10)) for x, y in itertools.combinations(range(10), 2)]
-    strings = singles + ["D" * 8]
-    tabs = [kappa_from_columns(suffix_columns(events(IDENTITY, s))) for s in strings]
+    report = Report("single_flag_nogo")
+    gadgets = single_flag_strings() + [BARE]
+    base_tables = [kappa_from_columns(suffix_columns(events(IDENTITY, seq))) for seq in gadgets]
     perms = all_perms()
-    PM = perm_pattern_matrix(perms)                      # PM[i, E'] = local pattern of time pattern E'
+    local_pattern = perm_pattern_matrix(perms)          # [order, T] = pi T, the local pattern of the time pattern T
     for d in (5, 7, 9):
         code = Code(d)
-        mu = mu_table(d, d + 1).astype(np.int64)
-        worst = 0
-        hist = {}
-        for T in tabs:
-            T = np.minimum(T, d + 1)
-            bound = np.full(len(perms), 99, dtype=np.int64)
-            for row in code.w8:
-                m = mu[code.block_keys(row) ^ 1]          # m[E] = mu_d(key_b(E) + (0,1)), E local
-                vals = (T[None, :] + m[PM]).min(axis=1)
-                bound = np.minimum(bound, vals)
-            worst = max(worst, int(bound.max()))
+        cap = d + 1                                     # enough to tell "<= d - 1" from "more"
+        mu = mu_table(d, cap).astype(np.int64)
+        # eta[b][order, T] = mu_d(key_b(pi T) + (0,1)); kappa_{pi,P}(pi T) = kappa_{id,P}(T)
+        eta_of_time_pattern = [mu[code.block_keys(row) ^ LOGICAL_KEY][local_pattern] for row in code.w8]
+        largest_bound = 0
+        histogram = {}
+        for base in base_tables:
+            base = np.minimum(base, cap)
+            bound = np.minimum.reduce([(base[None, :] + eta).min(axis=1) for eta in eta_of_time_pattern])
+            largest_bound = max(largest_bound, int(bound.max()))
             if d == 5:
-                u, c = np.unique(bound, return_counts=True)
-                for a, b in zip(u.tolist(), c.tolist()):
-                    hist[a] = hist.get(a, 0) + b
-        rep.check(f"D{d}: every single-flag / bare schedule has w* <= d - 1", worst <= d - 1,
-                  f"{len(strings)} gadgets x 40320 orders, max single-block bound {worst}")
+                values, counts = np.unique(bound, return_counts=True)
+                for value, count in zip(values.tolist(), counts.tolist()):
+                    histogram[value] = histogram.get(value, 0) + count
+        report.check(f"D{d}: every single-flag / bare schedule has w* <= d - 1", largest_bound <= d - 1,
+                     f"{len(gadgets)} gadgets x 40320 orders, max single-block bound {largest_bound}")
         if d == 5:
-            rep.note("D5 exact w* histogram over 46 x 8! single/zero-flag schedules", dict(sorted(hist.items())))
-    return rep.finish()
+            report.note("D5 exact w* histogram over 46 x 8! single/zero-flag schedules",
+                        dict(sorted(histogram.items())))
+    return report.finish()
 
 
 if __name__ == "__main__":

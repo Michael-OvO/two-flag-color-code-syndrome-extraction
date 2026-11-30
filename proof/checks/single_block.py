@@ -19,62 +19,85 @@ import json
 
 import numpy as np
 
-from common import (REPO, Code, Report, all_perms, base_kappa, canonical_placements, load_valid, mu_table,
+from common import (LOGICAL_KEY, REPO, Code, Report, all_perms, base_kappa, canonical_placements, load_valid, mu_table,
                     perm_pattern_matrix)
+
+CERTIFICATE_SUMMARY = REPO / "certify" / "results" / "certificate_summary.json"
+
+
+def single_block_minimum(base_table: np.ndarray, eta_of_time_pattern: list, d: int) -> np.ndarray:
+    """For every CNOT order pi: min(d, min over blocks b and patterns E of
+    kappa_{pi,P}(E) + eta_d(E; b)), given the base table of P.
+
+    kappa_{pi,P}(pi T) = kappa_{id,P}(T), so the minimum runs over time
+    patterns T with E = pi T; ``eta_of_time_pattern[b][order, T]`` = eta_d(pi T; b)."""
+    base = np.minimum(base_table, d).astype(np.int8)
+    minimum = np.full(len(eta_of_time_pattern[0]), d, dtype=np.int8)
+    for eta in eta_of_time_pattern:
+        np.minimum(minimum, (eta + base[None, :]).min(axis=1), out=minimum)
+    return minimum
+
+
+def evaluate(d: int, placements_of_table: dict, perms: np.ndarray, local_pattern: np.ndarray):
+    """(schedules passing every single-block condition of D_d, histogram of the
+    single-block minimum over all schedules)."""
+    code = Code(d)
+    mu = mu_table(d, d + 1)
+    eta_of_time_pattern = [np.minimum(mu[code.block_keys(row) ^ LOGICAL_KEY], d)[local_pattern].astype(np.int8)
+                           for row in code.w8]
+    orders = [tuple(order) for order in perms.tolist()]
+    passing = set()
+    histogram = {}
+    for table_bytes, placement_ids in placements_of_table.items():
+        minimum = single_block_minimum(np.frombuffer(table_bytes, dtype=np.int16), eta_of_time_pattern, d)
+        values, counts = np.unique(minimum, return_counts=True)
+        for value, count in zip(values.tolist(), counts.tolist()):
+            histogram[value] = histogram.get(value, 0) + count * len(placement_ids)
+        passing_orders = [orders[i] for i in np.flatnonzero(minimum >= d).tolist()]
+        passing.update((placement_id, order) for placement_id in placement_ids for order in passing_orders)
+    return passing, dict(sorted(histogram.items()))
+
+
+def compare_with_certificate(report: Report, histogram7: dict) -> None:
+    """(c): the single-block minimum against the certified minimum weights at D7."""
+    if not CERTIFICATE_SUMMARY.exists():
+        return
+    certificate = json.loads(CERTIFICATE_SUMMARY.read_text())
+    certified = certificate["distances"]["7"].get("supplementary_minimum_witnesses", {}).get(
+        "min_weight_histogram_invalid")
+    if not certified:
+        return
+    certified = {int(weight): count for weight, count in certified.items()}
+    report.note("D7 certified minimum-weight histogram of the invalid schedules", dict(sorted(certified.items())))
+    single_block = {value: count for value, count in histogram7.items() if value < 7}
+    report.check("D7: both histograms cover the same 38,447,616 invalid schedules",
+                 sum(certified.values()) == sum(single_block.values()) == 954 * 40320 - 17664)
+    report.check("D7: multi-block bad sets lower w* for some invalid schedules (histograms differ)",
+                 certified != single_block)
 
 
 def main() -> int:
-    rep = Report("single_block")
-    P = canonical_placements()
+    report = Report("single_block")
     perms = all_perms()
-    PM = perm_pattern_matrix(perms)                     # PM[i, E'] = Pi_i E' (time pattern -> local pattern)
-    groups = {}
-    for pid, s in enumerate(P):
-        groups.setdefault(base_kappa(s).astype(np.int16).tobytes(), []).append(pid)
-    rep.note("distinct base tables", len(groups))
-    passed = {}
-    hists = {}
+    local_pattern = perm_pattern_matrix(perms)          # [order, T] = pi T, the local pattern of the time pattern T
+    placements_of_table = {}
+    for placement_id, seq in enumerate(canonical_placements()):
+        placements_of_table.setdefault(base_kappa(seq).astype(np.int16).tobytes(), []).append(placement_id)
+    report.note("distinct base tables", len(placements_of_table))
+    passing, histograms = {}, {}
     for d in (7, 9):
-        code = Code(d)
-        mu = mu_table(d, d + 1).astype(np.int16)
-        MP = [np.minimum(mu[code.block_keys(row) ^ 1], d)[PM].astype(np.int16) for row in code.w8]
-        ok = set()
-        hist = {}
-        for key, pids in groups.items():
-            B = np.minimum(np.frombuffer(key, dtype=np.int16), d)
-            bound = np.full(len(perms), d, dtype=np.int16)
-            for M in MP:
-                np.minimum(bound, (M + B[None, :]).min(axis=1), out=bound)
-            u, c = np.unique(bound, return_counts=True)
-            for a, b in zip(u.tolist(), c.tolist()):
-                hist[a] = hist.get(a, 0) + b * len(pids)
-            idx = np.flatnonzero(bound >= d)
-            for pid in pids:
-                for i in idx:
-                    ok.add((pid, tuple(int(x) for x in perms[i])))
-        passed[d] = ok
-        hists[d] = dict(sorted(hist.items()))
-        rep.note(f"D{d}: histogram of the single-block minimum over S (capped at {d})", hists[d])
+        passing[d], histograms[d] = evaluate(d, placements_of_table, perms, local_pattern)
+        report.note(f"D{d}: histogram of the single-block minimum over S (capped at {d})", histograms[d])
         valid = load_valid(d)
         if valid is None:
-            rep.check(f"D{d} valid list present", False)
+            report.check(f"D{d} valid list present", False)
             continue
-        rep.check(f"D{d}: schedules passing the single-block conditions == valid schedules", ok == set(valid),
-                  f"{len(ok)} pass, {len(valid)} valid, {len(ok - set(valid))} pass but invalid")
-    rep.check("D9 single-block conditions imply the D7 ones (lifting on rows 2, 4, 6)", passed[9] <= passed[7])
-    summ = REPO / "certify" / "results" / "certificate_summary.json"
-    if summ.exists():
-        cert = json.loads(summ.read_text())
-        mh = cert["distances"]["7"].get("supplementary_minimum_witnesses", {}).get("min_weight_histogram_invalid")
-        if mh:
-            mh = {int(k): v for k, v in mh.items()}
-            rep.note("D7 certified minimum-weight histogram of the invalid schedules", dict(sorted(mh.items())))
-            single_invalid = {k: v for k, v in hists[7].items() if k < 7}
-            rep.check("D7: both histograms cover the same 38,447,616 invalid schedules",
-                      sum(mh.values()) == sum(single_invalid.values()) == 954 * 40320 - 17664)
-            rep.check("D7: multi-block bad sets lower w* for some invalid schedules (histograms differ)",
-                      mh != single_invalid)
-    return rep.finish()
+        report.check(f"D{d}: schedules passing the single-block conditions == valid schedules",
+                     passing[d] == set(valid),
+                     f"{len(passing[d])} pass, {len(valid)} valid, {len(passing[d] - set(valid))} pass but invalid")
+    report.check("D9 single-block conditions imply the D7 ones (lifting on rows 2, 4, 6)", passing[9] <= passing[7])
+    compare_with_certificate(report, histograms[7])
+    return report.finish()
 
 
 if __name__ == "__main__":
