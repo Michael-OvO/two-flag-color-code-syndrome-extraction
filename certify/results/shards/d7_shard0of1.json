@@ -1,0 +1,27 @@
+{
+ "distance": 7,
+ "shard": 0,
+ "nshards": 1,
+ "n_lines": 17664,
+ "slice_sha256": "f28b3a49af42391ed734f110870bd8e2b6c030699c17e67391dadffc7ac6cd44",
+ "n_valid_confirmed": 17664,
+ "all_valid": true,
+ "not_confirmed": [],
+ "certcheck_rc": 0,
+ "certcheck": {
+  "tool": "certcheck 2.0",
+  "distance": 7,
+  "method": "mitm",
+  "max_weight": 6,
+  "n": 17664,
+  "max_distinct_nonzero_columns": 112,
+  "time_s": 1.733,
+  "threads": 10
+ },
+ "wall_time_s": 1.745,
+ "threads": 10,
+ "sources": {
+  "certcheck_sha256": "90119e8de0d735623459c4b726718888af41f4020d615bcfdb3f5b2fa480e220",
+  "generator_sha256": "850bc13271897bc21864e6675918b29206212d0874da45629f2789986b01d877"
+ }
+}

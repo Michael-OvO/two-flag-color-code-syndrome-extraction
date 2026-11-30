@@ -1,0 +1,27 @@
+{
+ "distance": 9,
+ "max_weight": 7,
+ "method": "block",
+ "n_gap": 3072,
+ "gap_sha256": "62dc239128c795c9349ceac1ae8eee6c4dba207cb3a2bcee00c35020f72acefb",
+ "n_lower_bound_confirmed": 3072,
+ "all_lower_bounds_hold": true,
+ "not_confirmed": [],
+ "certcheck_rc": 0,
+ "certcheck": {
+  "tool": "certcheck 2.0",
+  "distance": 9,
+  "method": "block",
+  "max_weight": 7,
+  "n": 3072,
+  "max_distinct_nonzero_columns": 187,
+  "time_s": 0.085,
+  "threads": 10
+ },
+ "wall_time_s": 0.106,
+ "threads": 10,
+ "sources": {
+  "certcheck_sha256": "90119e8de0d735623459c4b726718888af41f4020d615bcfdb3f5b2fa480e220",
+  "generator_sha256": "850bc13271897bc21864e6675918b29206212d0874da45629f2789986b01d877"
+ }
+}

@@ -1,12 +1,12 @@
 {
- "generated_utc": "2026-11-29T12:52:52+00:00",
+ "generated_utc": "2026-11-30T07:44:22+00:00",
  "python": "3.11.15",
  "platform": "macOS-27.0.1-arm64-arm-64bit",
  "n_scripts": 36,
  "n_pass": 36,
  "n_subchecks": 314,
  "all_pass": true,
- "wall_s": 137.8,
+ "wall_s": 13.22,
  "checks": {
   "boundary_kernel": {
    "name": "boundary_kernel",
@@ -46,9 +46,9 @@
      "2": 489
     }
    },
-   "elapsed_s": 0.14,
+   "elapsed_s": 0.19,
    "returncode": 0,
-   "wall_s": 0.21
+   "wall_s": 0.26
   },
   "cb_contrast": {
    "name": "cb_contrast",
@@ -85,7 +85,7 @@
    },
    "elapsed_s": 0.01,
    "returncode": 0,
-   "wall_s": 0.08
+   "wall_s": 0.07
   },
   "certificate_summary": {
    "name": "certificate_summary",
@@ -93,9 +93,9 @@
    "n_checks": 25,
    "checks": [
     {
-     "label": "D5: coverage, verified witnesses, exhaustive valid claims, count 794,880",
+     "label": "D5: coverage, verified witnesses, valid claims proved by both methods, count 794,880",
      "pass": true,
-     "detail": "valid 794880, invalid 37670400, witnesses 37670400, exhaustive 794880"
+     "detail": "valid 794880, invalid 37670400, witnesses 37670400, block method 794880, plain search 794880"
     },
     {
      "label": "D5: witnesses have < 5 faults; histogram sums to the invalid count",
@@ -113,9 +113,9 @@
      "detail": ""
     },
     {
-     "label": "D7: coverage, verified witnesses, exhaustive valid claims, count 17,664",
+     "label": "D7: coverage, verified witnesses, valid claims proved by both methods, count 17,664",
      "pass": true,
-     "detail": "valid 17664, invalid 38447616, witnesses 38447616, exhaustive 17664"
+     "detail": "valid 17664, invalid 38447616, witnesses 38447616, block method 17664, plain search 17664"
     },
     {
      "label": "D7: witnesses have < 7 faults; histogram sums to the invalid count",
@@ -133,9 +133,9 @@
      "detail": ""
     },
     {
-     "label": "D9: coverage, verified witnesses, exhaustive valid claims, count 14,592",
+     "label": "D9: coverage, verified witnesses, valid claims proved by both methods, count 14,592",
      "pass": true,
-     "detail": "valid 14592, invalid 38450688, witnesses 38450688, exhaustive 14592"
+     "detail": "valid 14592, invalid 38450688, witnesses 38450688, block method 14592, plain search 14592"
     },
     {
      "label": "D9: witnesses have < 9 faults; histogram sums to the invalid count",
@@ -155,7 +155,7 @@
     {
      "label": "certificate produced by the checker source on disk (SHA-256 of certify/certcheck.cpp)",
      "pass": true,
-     "detail": "summary 718043172e73..., disk 718043172e73..."
+     "detail": "summary 90119e8de0d7..., disk 90119e8de0d7..."
     },
     {
      "label": "certificate produced by the generator source on disk (SHA-256 of twoflag/cpp/twoflag.cpp)",
@@ -219,11 +219,11 @@
     }
    ],
    "info": {
-    "summary generated": "2026-11-29T07:49:25-0500",
-    "certcheck.cpp SHA-256 (disk)": "718043172e73b57c2de21389339625fd7085de002e62a7fa5e8a91842c53892d",
-    "twoflag.cpp SHA-256 (disk)": "2d77c8e43ef5b27cd0d5628bf6944745b166e0d1b30ecc6493586e1f0d24f8d7",
+    "summary generated": "2026-11-30T02:44:04-0500",
+    "certcheck.cpp SHA-256 (disk)": "90119e8de0d735623459c4b726718888af41f4020d615bcfdb3f5b2fa480e220",
+    "twoflag.cpp SHA-256 (disk)": "850bc13271897bc21864e6675918b29206212d0874da45629f2789986b01d877",
     "recorded git head / uncommitted certify or twoflag source changes": [
-     "836e2aab09bc36db4292b8778b1d7ff1c800d0ed",
+     "e7fa636daeedfe3e0a6f6fc93366f6c96ac3efcc",
      false
     ],
     "D9 witness histogram minus the D7 histogram shifted by 2": {
@@ -234,9 +234,9 @@
     "D5: supplementary minimum witnesses verified by the current checker source": true,
     "D7: supplementary minimum witnesses verified by the current checker source": true
    },
-   "elapsed_s": 2.19,
+   "elapsed_s": 1.46,
    "returncode": 0,
-   "wall_s": 2.47
+   "wall_s": 1.74
   },
   "certificates": {
    "name": "certificates",
@@ -270,9 +270,9 @@
     }
    ],
    "info": {},
-   "elapsed_s": 6.87,
+   "elapsed_s": 3.47,
    "returncode": 0,
-   "wall_s": 6.95
+   "wall_s": 3.54
   },
   "coarse_flags": {
    "name": "coarse_flags",
@@ -304,9 +304,9 @@
      "14520367"
     ]
    },
-   "elapsed_s": 1.71,
+   "elapsed_s": 1.29,
    "returncode": 0,
-   "wall_s": 1.78
+   "wall_s": 1.36
   },
   "code_properties": {
    "name": "code_properties",
@@ -581,9 +581,9 @@
      "5": 794880
     }
    },
-   "elapsed_s": 38.59,
+   "elapsed_s": 3.48,
    "returncode": 0,
-   "wall_s": 38.83
+   "wall_s": 3.55
   },
   "counts_d9": {
    "name": "counts_d9",
@@ -602,9 +602,9 @@
     }
    ],
    "info": {},
-   "elapsed_s": 99.66,
+   "elapsed_s": 2.82,
    "returncode": 0,
-   "wall_s": 99.72
+   "wall_s": 2.9
   },
   "d3_base": {
    "name": "d3_base",
@@ -660,7 +660,7 @@
    "info": {},
    "elapsed_s": 0.01,
    "returncode": 0,
-   "wall_s": 0.07
+   "wall_s": 0.08
   },
   "d5_local": {
    "name": "d5_local",
@@ -708,9 +708,9 @@
      23
     ]
    },
-   "elapsed_s": 3.19,
+   "elapsed_s": 2.86,
    "returncode": 0,
-   "wall_s": 3.27
+   "wall_s": 2.95
   },
   "dominance": {
    "name": "dominance",
@@ -744,9 +744,9 @@
     }
    ],
    "info": {},
-   "elapsed_s": 4.08,
+   "elapsed_s": 2.21,
    "returncode": 0,
-   "wall_s": 4.15
+   "wall_s": 2.3
   },
   "duality": {
    "name": "duality",
@@ -785,9 +785,9 @@
     }
    ],
    "info": {},
-   "elapsed_s": 1.39,
+   "elapsed_s": 0.85,
    "returncode": 0,
-   "wall_s": 1.47
+   "wall_s": 0.94
   },
   "extended_columns": {
    "name": "extended_columns",
@@ -823,7 +823,7 @@
    "info": {},
    "elapsed_s": 0.51,
    "returncode": 0,
-   "wall_s": 0.57
+   "wall_s": 0.58
   },
   "fault_mapping": {
    "name": "fault_mapping",
@@ -982,9 +982,9 @@
     }
    ],
    "info": {},
-   "elapsed_s": 0.21,
+   "elapsed_s": 0.22,
    "returncode": 0,
-   "wall_s": 0.27
+   "wall_s": 0.29
   },
   "flag_swap": {
    "name": "flag_swap",
@@ -1023,9 +1023,9 @@
     }
    ],
    "info": {},
-   "elapsed_s": 0.33,
+   "elapsed_s": 0.36,
    "returncode": 0,
-   "wall_s": 0.39
+   "wall_s": 0.43
   },
   "gadget_noiseless": {
    "name": "gadget_noiseless",
@@ -1054,9 +1054,9 @@
     }
    ],
    "info": {},
-   "elapsed_s": 12.14,
+   "elapsed_s": 0.12,
    "returncode": 0,
-   "wall_s": 12.2
+   "wall_s": 0.21
   },
   "lemma_a": {
    "name": "lemma_a",
@@ -1096,9 +1096,9 @@
      "2": 18
     }
    },
-   "elapsed_s": 0.16,
+   "elapsed_s": 0.17,
    "returncode": 0,
-   "wall_s": 0.21
+   "wall_s": 0.23
   },
   "lemma_b": {
    "name": "lemma_b",
@@ -1127,9 +1127,9 @@
     }
    ],
    "info": {},
-   "elapsed_s": 0.3,
+   "elapsed_s": 0.31,
    "returncode": 0,
-   "wall_s": 0.35
+   "wall_s": 0.37
   },
   "lifting": {
    "name": "lifting",
@@ -1190,9 +1190,9 @@
      "2+4+6": 75776
     }
    },
-   "elapsed_s": 2.29,
+   "elapsed_s": 2.12,
    "returncode": 0,
-   "wall_s": 2.52
+   "wall_s": 2.21
   },
   "logical_parity": {
    "name": "logical_parity",
@@ -1283,7 +1283,7 @@
    "info": {},
    "elapsed_s": 0.04,
    "returncode": 0,
-   "wall_s": 0.11
+   "wall_s": 0.1
   },
   "minplus_dp": {
    "name": "minplus_dp",
@@ -1307,9 +1307,9 @@
     }
    ],
    "info": {},
-   "elapsed_s": 21.31,
+   "elapsed_s": 2.99,
    "returncode": 0,
-   "wall_s": 21.38
+   "wall_s": 3.09
   },
   "multiround": {
    "name": "multiround",
@@ -1345,9 +1345,9 @@
      "5": 6
     }
    },
-   "elapsed_s": 2.89,
+   "elapsed_s": 2.22,
    "returncode": 0,
-   "wall_s": 2.97
+   "wall_s": 2.29
   },
   "multiround_stim": {
    "name": "multiround_stim",
@@ -1379,9 +1379,9 @@
     },
     "equality d_circ = w* for whole-gadget orders and valid CNOT-level interleavings": "80 of 80"
    },
-   "elapsed_s": 69.08,
+   "elapsed_s": 0.62,
    "returncode": 0,
-   "wall_s": 69.17
+   "wall_s": 0.69
   },
   "orbit_expansion": {
    "name": "orbit_expansion",
@@ -1435,9 +1435,9 @@
     }
    ],
    "info": {},
-   "elapsed_s": 7.59,
+   "elapsed_s": 7.58,
    "returncode": 0,
-   "wall_s": 7.67
+   "wall_s": 7.66
   },
   "placement_census": {
    "name": "placement_census",
@@ -1513,7 +1513,7 @@
    "info": {},
    "elapsed_s": 0.02,
    "returncode": 0,
-   "wall_s": 0.08
+   "wall_s": 0.1
   },
   "reduction": {
    "name": "reduction",
@@ -1557,9 +1557,9 @@
     }
    ],
    "info": {},
-   "elapsed_s": 38.46,
+   "elapsed_s": 1.74,
    "returncode": 0,
-   "wall_s": 38.52
+   "wall_s": 1.82
   },
   "reduction_d9": {
    "name": "reduction_d9",
@@ -1593,9 +1593,9 @@
     }
    ],
    "info": {},
-   "elapsed_s": 120.12,
+   "elapsed_s": 7.77,
    "returncode": 0,
-   "wall_s": 120.2
+   "wall_s": 7.87
   },
   "relabeling": {
    "name": "relabeling",
@@ -1626,7 +1626,7 @@
    "info": {},
    "elapsed_s": 0.18,
    "returncode": 0,
-   "wall_s": 0.25
+   "wall_s": 0.24
   },
   "reversal": {
    "name": "reversal",
@@ -1732,9 +1732,9 @@
    "info": {
     "placements with kappa_{omega,P^R} != kappa_{id,P} pointwise": 915
    },
-   "elapsed_s": 4.78,
+   "elapsed_s": 2.99,
    "returncode": 0,
-   "wall_s": 4.86
+   "wall_s": 3.06
   },
   "sector_reduction": {
    "name": "sector_reduction",
@@ -1870,9 +1870,9 @@
    "info": {
     "d5_cases": 24
    },
-   "elapsed_s": 1.23,
+   "elapsed_s": 0.8,
    "returncode": 0,
-   "wall_s": 1.3
+   "wall_s": 0.88
   },
   "single_block": {
    "name": "single_block",
@@ -1926,9 +1926,9 @@
      "6": 5735048
     }
    },
-   "elapsed_s": 10.09,
+   "elapsed_s": 7.19,
    "returncode": 0,
-   "wall_s": 10.16
+   "wall_s": 7.26
   },
   "single_flag_nogo": {
    "name": "single_flag_nogo",
@@ -1958,9 +1958,9 @@
      "4": 763200
     }
    },
-   "elapsed_s": 5.89,
+   "elapsed_s": 4.33,
    "returncode": 0,
-   "wall_s": 5.97
+   "wall_s": 4.43
   },
   "stim_columns": {
    "name": "stim_columns",
@@ -1996,9 +1996,9 @@
      "7": 3
     }
    },
-   "elapsed_s": 18.35,
+   "elapsed_s": 0.61,
    "returncode": 0,
-   "wall_s": 18.42
+   "wall_s": 0.7
   },
   "subadditivity": {
    "name": "subadditivity",
@@ -2042,9 +2042,9 @@
     }
    ],
    "info": {},
-   "elapsed_s": 0.88,
+   "elapsed_s": 1.15,
    "returncode": 0,
-   "wall_s": 0.94
+   "wall_s": 1.24
   },
   "tl_equivalence": {
    "name": "tl_equivalence",
@@ -2063,9 +2063,9 @@
     }
    ],
    "info": {},
-   "elapsed_s": 2.94,
+   "elapsed_s": 2.96,
    "returncode": 0,
-   "wall_s": 3.0
+   "wall_s": 3.03
   },
   "w4_neutral": {
    "name": "w4_neutral",
@@ -2148,9 +2148,9 @@
      "1111": 1
     }
    },
-   "elapsed_s": 1.17,
+   "elapsed_s": 1.39,
    "returncode": 0,
-   "wall_s": 1.23
+   "wall_s": 1.47
   }
  }
 }

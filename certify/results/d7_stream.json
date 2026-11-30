@@ -1,11 +1,12 @@
 {
  "distance": 7,
- "wall_time_s": 12.39,
+ "wall_time_s": 9.578,
  "generator_rc": 0,
  "certcheck_rc": 0,
  "certcheck": {
-  "tool": "certcheck 1.0",
+  "tool": "certcheck 2.0",
   "distance": 7,
+  "method": "block",
   "ok": true,
   "placements": 954,
   "space": 38465280,
@@ -27,10 +28,10 @@
   "stream_bytes": 2007237699,
   "stream_sha256": "61ca9828e2e699752e9e896a7c58000a11ad9610b6f022b9d9023a26bd7996b6",
   "valid_list_sha256": "f28b3a49af42391ed734f110870bd8e2b6c030699c17e67391dadffc7ac6cd44",
-  "threads": 18,
-  "time_stream_s": 10.824,
-  "time_exhaustive_s": 1.545,
-  "time_total_s": 12.383,
+  "threads": 10,
+  "time_stream_s": 9.446,
+  "time_exhaustive_s": 0.111,
+  "time_total_s": 9.572,
   "errors": []
  },
  "generator": {
@@ -42,8 +43,8 @@
   "distinct_tables_per_placement_sum": 33717600,
   "multiblock_pattern_witnesses": 0,
   "internal_errors": 0,
-  "threads": 18,
-  "time_s": 10.58,
+  "threads": 10,
+  "time_s": 9.261,
   "witness_size_histogram": {
    "4": 196312,
    "5": 2297672,
@@ -55,7 +56,7 @@
  "matches_twoflag_results": true,
  "certcheck_stderr": "",
  "sources": {
-  "certcheck_sha256": "718043172e73b57c2de21389339625fd7085de002e62a7fa5e8a91842c53892d",
-  "generator_sha256": "2d77c8e43ef5b27cd0d5628bf6944745b166e0d1b30ecc6493586e1f0d24f8d7"
+  "certcheck_sha256": "90119e8de0d735623459c4b726718888af41f4020d615bcfdb3f5b2fa480e220",
+  "generator_sha256": "850bc13271897bc21864e6675918b29206212d0874da45629f2789986b01d877"
  }
 }
