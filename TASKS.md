@@ -58,7 +58,7 @@ Rules:
 | S3 | Bring Ken in, following Balint's advice | blocked (S2) |
 | S4 | Baseline on DCC: Zenodo configs, 71/71 C++ tests, `genconf` tables (`tccd9` 67,166,572 entries, matching the README) | done (2026-11-30, jobs 63026423, 63027771) |
 | S5 | Reproduce the concatenated Steane curve near 1e-3 to 4e-3; pilot p_L = 1.01e-3 at p = 1.6e-3 | done (2026-11-30, DCC job 63028958: pseudothreshold 1.62e-3 vs the paper's 1.64e-3, points within 1.5 sigma; `experiments/488_vs_steane/baseline_repro.md`) |
-| S6 | Schema generator for the D9 two-flag circuits; gates: DEM distance 9 on valid schedules and < 9 on an invalid control, columns match `twoflag/`, location count 240/108 | todo (after S5) |
+| S6 | Schema generator for the D9 two-flag circuits; gates: DEM distance 9 on valid schedules and < 9 on an invalid control, agreement with `twoflag/`, location count | done (2026-11-30, `experiments/488_vs_steane/schema488.py`; `check_schema488.py`: exact circuit distance equals the twoflag w* in both bases on 501 schedules, 0 mismatches (200 valid give 9; invalid give 3–8, including one with certified w* = 8); locations 240 Z / 228 X gates, 108 prep+meas, calibration 216/96 on the baseline schema; log `results/schema_gates.jsonl`) |
 | S7 | Multi-flag lookup table and time-decoder bit layout; gate: every combination of at most 4 faults decodes correctly | todo |
 | S8 | Rank valid schedules by number of weight-5 bad sets, run the best, a median one and an invalid control, compare pseudothresholds | todo |
 | S9 | Low-p tail and an idle-noise curve for both codes (DCC; ask the owner about size) | todo |

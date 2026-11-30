@@ -31,13 +31,17 @@ circuit distance exactly 9 for every valid schedule.
 |---|---|---|
 | Concatenated Steane [[49,1,9]] | 216 | 96 |
 | 6.6.6 [[61,1,9]] | 276 | 120 |
-| **4.8.8 [[49,1,9]], two flags on octagons** | **240** (180 CNOT + 60 H) | **108** |
+| **4.8.8 [[49,1,9]], two flags on octagons** | **240** Z-type (180 CNOT + 60 flag H), **228** X-type (180 CNOT + 48 ancilla H) | **108** |
 
 4.8.8 d = 9 has 18 squares and 6 octagons. Squares use the single-flag gadget
-`d0 F d1 d2 F d3`; octagons use one ancilla and two flags. That gives about 11 %
-more locations than the concatenated Steane code and fewer than the 6.6.6 code.
+`d0 F d1 d2 F d3`; octagons use one ancilla and two flags. The concatenated
+Steane code has one flag per check, so its two types tie at 216. Here there are
+30 flags but only 24 ancillas, so the types differ. On average that is about 8 %
+more locations than the concatenated Steane code, and fewer than the 6.6.6 code.
 The parent paper's "more flags means many more locations" worry is therefore
-small here. Check this count against the generated circuits in step 1.
+small here. These counts were measured on the generated circuits (step 1), with
+the counting convention calibrated on the baseline's own schema, which gives
+216 / 96.
 
 ## What exists
 
