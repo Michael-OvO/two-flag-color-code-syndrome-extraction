@@ -1,34 +1,38 @@
-"""Fault columns of the one-noisy-round ("aligned syndromes") model.
+"""Fault columns of the one-noisy-round model.
 
 Model (X sector; the Z sector is its exact dual).  X-check gadgets: ancilla
 in |+>, CNOTs ancilla->data and ancilla->flag, flags prepared in |0> and read
 in Z.  The detectors are the flag outcomes of the noisy round and the perfect
-Z-type syndrome of the residual data error (equivalently a noiseless round,
-the noisy round and a noiseless round, with X-check flags paired to Z-check
-syndromes).  The logical is the all-ones vector, so its value on a
-zero-syndrome error is the data parity.
+Z-type syndrome of the residual data error.  The logical is the all-ones
+vector, so its value on a zero-syndrome error is the data parity.
 
-Columns (each of weight 1):
-  * data      -- X on one data qubit (any time in the round);
-  * flag      -- one flipped flag measurement (also covers flag prep errors and
-                 X on a flag after its CNOT);
-  * location  -- per gadget and per event index k, an X on the syndrome ancilla
-                 just before event k.  It propagates to every later event, so
-                 the column is the XOR of events k..end (the *suffix*).  An
-                 X_anc X_target fault after event k equals location k; X_anc
-                 alone after event k equals location k+1.  Location 0 is the
-                 whole stabiliser with every flag hit twice (data part 1_8, a stabiliser,
-                 hence zero in key space).
+Every fault is one *column* of weight 1.  The labels are the fault names of
+the witness stream (``certify/README.md``):
 
-A column is stored as ``(syndrome, flags, parity)``; the packed signature is
-``syndrome | flags << r`` and the packed key is ``signature << 1 | parity``.
-Flag numbering: one flag per weight-4 check (row order of ``code.weight4``),
-then ``2b, 2b+1`` after that for weight-8 block number b (row order of
-``code.weight8``).
+``q<i>``
+    X on data qubit i, at any time in the round.
+``f<row>.<k>``
+    One flipped measurement of flag k of check ``row`` (k = 0 for a weight-4
+    check; k = 0 / 1 for the flag labelled ``'1'`` / ``'2'`` of a weight-8
+    check).  It also covers a flag preparation error and an X on the flag
+    after its CNOT.
+``g<row>.<p>``
+    X on the syndrome ancilla of check ``row`` just before event p of its
+    gadget.  The fault propagates through every later CNOT, so the column is
+    the XOR of events p..end (a *suffix*).  An X_anc X_target fault after
+    event p equals location p; X_anc alone after event p equals location
+    p + 1.  Location 0 hits the whole support and every flag twice; its data
+    part is a stabiliser, so its key is zero.
+
+A column is stored as ``(syndrome, flags, parity)``.  Its packed key is
+``((syndrome | flags << r) << 1) | parity``.  Flag bits: one per weight-4
+check (in the order of ``code.weight4``), then two per weight-8 check (in the
+order of ``code.weight8``).
 """
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import NamedTuple
 
 import numpy as np
 
@@ -37,40 +41,34 @@ from .schedule import W4_EVENTS, Schedule
 
 
 def gadget_location_columns(events) -> list[tuple[int, int]]:
-    """Suffix columns of a gadget: [(local data mask, local flag mask)] for k = 0..m-1.
+    """Suffix columns of a gadget: ``(local data mask, local flag mask)`` for each event index.
 
-    ``events`` is a time-ordered sequence of ``('d', local_index)`` /
-    ``('f', flag_index)`` tuples.
+    ``events`` is a time-ordered sequence of ``('d', local index)`` and
+    ``('f', flag index)`` tuples.
     """
-    out = []
+    suffixes = []
     data = flags = 0
-    for kind, x in reversed(events):
+    for kind, index in reversed(events):
         if kind == "d":
-            data ^= 1 << x
+            data ^= 1 << index
         elif kind == "f":
-            flags ^= 1 << x
+            flags ^= 1 << index
         else:
             raise ValueError(kind)
-        out.append((data, flags))
-    out.reverse()
-    return out
+        suffixes.append((data, flags))
+    suffixes.reverse()
+    return suffixes
 
 
 @dataclass(frozen=True)
 class ColumnSet:
+    """All columns of a code and schedule, as parallel tuples."""
+
     code: ColorCode
     syndrome: tuple[int, ...]
     flags: tuple[int, ...]
     parity: tuple[int, ...]
     labels: tuple[str, ...]
-
-    @property
-    def r(self) -> int:
-        return self.code.r
-
-    def signatures(self) -> np.ndarray:
-        r = self.code.r
-        return np.array([s | (f << r) for s, f in zip(self.syndrome, self.flags)], dtype=np.uint64)
 
     def keys(self) -> np.ndarray:
         r = self.code.r
@@ -84,29 +82,47 @@ class ColumnSet:
         return len(self.syndrome)
 
 
+class _Gadget(NamedTuple):
+    """The gadget of one check and where its flags sit in the flag bitmask."""
+
+    row: int
+    events: tuple
+    n_flags: int
+    first_flag_bit: int
+
+
+def _gadgets(code: ColorCode, schedule: Schedule | None) -> list[_Gadget]:
+    """Gadgets in flag-bit order: the weight-4 checks, then the weight-8 checks."""
+    per_check = [(row, W4_EVENTS, 1) for row in code.weight4]
+    if code.weight8:
+        per_check += [(row, schedule.events(), 2) for row in code.weight8]
+    gadgets = []
+    first_flag_bit = 0
+    for row, events, n_flags in per_check:
+        gadgets.append(_Gadget(row, events, n_flags, first_flag_bit))
+        first_flag_bit += n_flags
+    return gadgets
+
+
 def build_columns(code: ColorCode, schedule: Schedule | None) -> ColumnSet:
     """All columns for ``code`` with ``schedule`` on every weight-8 check."""
     if code.weight8 and schedule is None:
         raise ValueError("this code has weight-8 checks: a schedule is required")
-    syn, fl, par, lab = [], [], [], []
+    syndromes, flag_masks, parities, labels = [], [], [], []
 
-    def add(data_mask, flag_mask, label):
-        syn.append(code.syndrome(data_mask))
-        fl.append(flag_mask)
-        par.append(data_mask.bit_count() & 1)
-        lab.append(label)
+    def add(data_mask: int, flag_mask: int, label: str) -> None:
+        syndromes.append(code.syndrome(data_mask))
+        flag_masks.append(flag_mask)
+        parities.append(data_mask.bit_count() & 1)
+        labels.append(label)
 
+    gadgets = _gadgets(code, schedule)
     for q in range(code.n):
-        add(1 << q, 0, f"data{q}")
-    for f in range(code.n_flags):
-        add(0, 1 << f, f"flag{f}")
-    for j, row in enumerate(code.weight4):
-        for k, (dm, fm) in enumerate(gadget_location_columns(W4_EVENTS)):
-            add(code.embed(row, dm), (fm << j) if fm else 0, f"w4[{row}]loc{k}")
-    if code.weight8:
-        events = schedule.events()
-        base = len(code.weight4)
-        for b, row in enumerate(code.weight8):
-            for k, (dm, fm) in enumerate(gadget_location_columns(events)):
-                add(code.embed(row, dm), fm << (base + 2 * b), f"w8[{row}]loc{k}")
-    return ColumnSet(code, tuple(syn), tuple(fl), tuple(par), tuple(lab))
+        add(1 << q, 0, f"q{q}")
+    for gadget in gadgets:
+        for k in range(gadget.n_flags):
+            add(0, 1 << (gadget.first_flag_bit + k), f"f{gadget.row}.{k}")
+    for gadget in gadgets:
+        for p, (local_data, local_flags) in enumerate(gadget_location_columns(gadget.events)):
+            add(code.embed(gadget.row, local_data), local_flags << gadget.first_flag_bit, f"g{gadget.row}.{p}")
+    return ColumnSet(code, tuple(syndromes), tuple(flag_masks), tuple(parities), tuple(labels))

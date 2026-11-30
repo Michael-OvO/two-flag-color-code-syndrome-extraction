@@ -1,15 +1,13 @@
+"""The toll tables kappa and the fixed-part table M."""
 import numpy as np
 import pytest
+from schedule_sampling import random_schedule
 
 from twoflag.codes import get_code
 from twoflag.columns import gadget_location_columns
-from twoflag.schedule import W4_EVENTS, Schedule, all_placements
-from twoflag.tables import (base_kappa, block_keys, fixed_cost_table, fixed_cost_table_explicit,
+from twoflag.schedule import W4_EVENTS, all_placements, compose
+from twoflag.tables import (KAPPA_UNCAPPED, base_kappa, block_keys, fixed_cost_table, fixed_cost_table_explicit,
                             permute_table, schedule_kappa, schedule_kappa_direct, w4_kappa)
-
-
-def random_schedule(rng):
-    return Schedule(tuple(rng.sample(range(8), 8)), rng.choice(all_placements()))
 
 
 def test_kappa_zero_and_cap(rng):
@@ -27,7 +25,6 @@ def test_kappa_permutation_identity(cap, rng):
 
 
 def test_permute_table_is_group_action(rng):
-    from twoflag.schedule import compose
     T = base_kappa(all_placements()[123], 9)
     for _ in range(50):
         a = tuple(rng.sample(range(8), 8))
@@ -41,7 +38,7 @@ def test_distinct_base_tables():
     P = all_placements()
     for cap in (4, 5, 7, 9):
         assert len({base_kappa(p, cap).tobytes() for p in P}) == 547
-    assert max(int(base_kappa(p, 20).max()) for p in P) == 8
+    assert max(int(base_kappa(p, 20).max()) for p in P) == 8 < KAPPA_UNCAPPED
 
 
 @pytest.mark.parametrize("d", (3, 5))
@@ -63,6 +60,8 @@ def test_weight4_gadget_never_beats_data(d):
         keys = block_keys(code, row)
         for E in range(1, 16):
             assert k4[E] >= M[keys[E]]
+    data_columns = {(code.syndrome(1 << q) << 1) | 1: 1 for q in range(code.n)}
+    assert np.array_equal(M, fixed_cost_table(code, d, generators=data_columns))
 
 
 # ---------------------------------------------------------------- explicit M check (D7, D9)

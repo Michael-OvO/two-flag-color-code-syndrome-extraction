@@ -1,3 +1,4 @@
+"""The four codes: CSS conditions, shapes, exact distance."""
 import pytest
 
 from twoflag.codes import DISTANCES, exact_distance, get_code, gf2_nullspace, validate_code

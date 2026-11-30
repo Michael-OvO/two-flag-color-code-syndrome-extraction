@@ -1,13 +1,11 @@
+"""The fault columns: counts, gadget identities and the independent construction."""
 import pytest
+from schedule_sampling import random_schedule
 
 from twoflag import bruteforce
 from twoflag.codes import get_code
 from twoflag.columns import build_columns, gadget_location_columns
-from twoflag.schedule import W4_EVENTS, Schedule, all_placements, block_events
-
-
-def random_schedule(rng):
-    return Schedule(tuple(rng.sample(range(8), 8)), rng.choice(all_placements()))
+from twoflag.schedule import W4_EVENTS, block_events
 
 
 @pytest.mark.parametrize("d,ncols", [(3, 7 + 3 + 18), (5, 80), (7, 157), (9, 259)])
@@ -16,6 +14,7 @@ def test_column_counts(d, ncols, rng):
     s = random_schedule(rng) if code.weight8 else None
     cs = build_columns(code, s)
     assert len(cs) == ncols
+    assert len(set(cs.labels)) == ncols  # every column is a distinct fault location
 
 
 def test_location_zero_is_trivial(rng):
