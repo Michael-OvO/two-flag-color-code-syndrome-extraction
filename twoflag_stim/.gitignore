@@ -1,4 +1,4 @@
-_build/
+build/
 __pycache__/
 # Result summaries are small and meant to be tracked, despite the repo-wide
 # *.json / *.csv ignore rules.

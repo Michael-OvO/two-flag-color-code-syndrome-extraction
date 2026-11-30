@@ -90,7 +90,7 @@ def placement_strings() -> tuple[str, ...]:
     return tuple(sorted(strings))
 
 
-placement_codes = placement_strings  # the name used outside this package
+placement_codes = placement_strings  # alias, so that importers of the former name keep working
 
 
 @lru_cache(maxsize=None)

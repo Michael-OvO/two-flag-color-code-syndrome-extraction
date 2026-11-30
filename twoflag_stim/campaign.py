@@ -161,7 +161,7 @@ def write_outputs(stem: str, summary: dict, records: list[dict], exps: list[str]
         f.write(buffer.getvalue())
 
 
-def main(argv=None) -> int:
+def parse_args(argv=None) -> argparse.Namespace:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("set", choices=list(SETS), metavar="SET", help=", ".join(SETS))
     ap.add_argument("--exps", default="A", help="comma-separated, from: " + ", ".join(EXPERIMENTS))
@@ -173,11 +173,16 @@ def main(argv=None) -> int:
     ap.add_argument("--timeout", type=float, default=600.0, help="per-search limit (s)")
     ap.add_argument("--tag", default="", help="suffix of the output file names")
     args = ap.parse_args(argv)
-    exps = args.exps.split(",")
-    for exp in exps:
+    args.exps = args.exps.split(",")
+    for exp in args.exps:
         if exp not in EXPERIMENTS:
-            raise SystemExit(f"unknown experiment {exp!r}")
+            ap.error(f"unknown experiment {exp!r}")
+    return args
 
+
+def main(argv=None) -> int:
+    args = parse_args(argv)
+    exps = args.exps
     d, rows, expected, mapping = build_set(args.set, args.limit, args.seed)
     cap = max(expected) - 1
     tasks = [dict(d=d, pid=placement, legacy_idx=config, pi=pi, expected=e, cap=cap, exps=exps,

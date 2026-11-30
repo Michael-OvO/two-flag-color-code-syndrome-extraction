@@ -297,13 +297,14 @@ _NO_SIZE_LIMIT = 100_000
 def stim_search(circuit: stim.Circuit) -> DistanceResult:
     """Reference solver: Stim's ``search_for_undetectable_logical_errors``, untruncated.
 
-    Stim documents this function as a heuristic: its ``dont_explore_*`` arguments
-    truncate the search, and a truncated search can miss the shortest error, so its
-    result is then only an upper bound on the distance.  Here both size limits exceed
-    the number of detectors and the degree-increase cut is off, so nothing is truncated
-    and the breadth-first search is exhaustive.  It is used only to cross-check
-    ``exact_distance``; no reported distance comes from it.  It needs far more time and
-    memory than dem_mindist (about 16 GB for a combined D5 circuit).
+    Stim documents this function as a heuristic without guarantees: its
+    ``dont_explore_*`` arguments truncate the search, and a truncated search can miss
+    the shortest error, so its result is then only an upper bound on the distance.
+    Here both size limits exceed the number of detectors and the degree-increase cut is
+    off, so nothing is truncated.  Even so, the function is used only to cross-check
+    ``exact_distance`` with an independent implementation; no reported distance comes
+    from it.  It needs far more time and memory than dem_mindist (about 16 GB for a
+    combined D5 circuit).
     """
     if circuit.num_detectors >= _NO_SIZE_LIMIT:
         raise ValueError("circuit too large for an untruncated Stim search")

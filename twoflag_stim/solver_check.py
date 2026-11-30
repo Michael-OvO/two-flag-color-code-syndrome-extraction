@@ -117,7 +117,7 @@ def summarize(records5: list[dict], records7: list[dict]) -> dict:
     return summary
 
 
-def main(argv=None) -> int:
+def parse_args(argv=None) -> argparse.Namespace:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--n5", type=int, default=300, help="random D5 schedules")
     ap.add_argument("--n5valid", type=int, default=100, help="D5-valid schedules")
@@ -127,7 +127,11 @@ def main(argv=None) -> int:
     ap.add_argument("--threads", "--procs", dest="threads", type=int, default=default_threads(),
                     help="worker processes (--procs is an alias)")
     ap.add_argument("--deadline", type=float, default=1500.0, help="wall-clock limit (s)")
-    args = ap.parse_args(argv)
+    return ap.parse_args(argv)
+
+
+def main(argv=None) -> int:
+    args = parse_args(argv)
     d5_cases, d7_cases = sample_cases(args.n5, args.n5valid, args.n7, args.nboth, args.seed)
     tasks = [("d7", case) for case in d7_cases] + [("d5", case) for case in d5_cases]
     start = time.time()

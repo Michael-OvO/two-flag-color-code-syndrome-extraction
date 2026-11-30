@@ -9,7 +9,7 @@
 #
 # Environment:
 #     SET       schedule set (required): d7valid@7, d7valid@9, d9valid@9,
-#               d5valid@5, d5rand@5, d7rand@7 (see twoflag_stim/campaign.py)
+#               d5valid@5, d5rand@5, d7rand@7 (see twoflag_stim/schedule_sets.py)
 #     EXPS      experiments, ':'- or ','-separated (default: A):
 #               A, AX, B2, B3, B2X, Adep, Both
 #     LIMIT     number of schedules: a seeded random subset of the valid sets
@@ -39,7 +39,7 @@ PYTHON=${PYTHON:-$REPO/.venv/bin/python}
 SET=${SET:?set SET, e.g. --export=ALL,SET=d7valid@9}
 EXPS=${EXPS:-A}
 EXPS=${EXPS//:/,}
-PROCS=${SLURM_CPUS_PER_TASK:-1}
+THREADS=${SLURM_CPUS_PER_TASK:-1}
 
 if [[ -z "${DEADLINE:-}" ]]; then
     # Leave 5 minutes of the job's time limit for writing the outputs.
@@ -50,7 +50,7 @@ if [[ -z "${DEADLINE:-}" ]]; then
     DEADLINE=$(( ${limit_min:-60} > 10 ? (${limit_min:-60} - 5) * 60 : 300 ))
 fi
 
-args=("$SET" --exps "$EXPS" --procs "$PROCS" --deadline "$DEADLINE")
+args=("$SET" --exps "$EXPS" --threads "$THREADS" --deadline "$DEADLINE")
 [[ -n "${LIMIT:-}" ]] && args+=(--limit "$LIMIT")
 [[ -n "${SEED:-}" ]] && args+=(--seed "$SEED")
 [[ -n "${TIMEOUT:-}" ]] && args+=(--timeout "$TIMEOUT")
