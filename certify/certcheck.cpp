@@ -1,5 +1,5 @@
 // certcheck.cpp -- independent certificate checker for two-flag schedules on the
-// 4.8.8 color codes D5, D7, D9.
+// 4.8.8 color codes D5, D7, D9, D11.
 //
 // THE MODEL (X sector, one noisy round, perfect later syndrome readout)
 //   A weight-4 check is measured by the fixed one-flag gadget  d0 F d1 d2 F d3
@@ -43,18 +43,29 @@
 //
 // CHECK-LIST MODE
 //     certcheck --distance d --check-list FILE [--method block|mitm]
-//               [--max-weight W] [--threads N]
+//               [--max-weight W] [--threads N] [--shard i/N]
 //   FILE has lines "<placement> <pi>".  For each line, in order, certcheck prints
 //     <placement> <pi> VALID             no bad set of at most W faults
 //     <placement> <pi> BAD <fault> ...   a bad set of at most W faults
 //     <line> ERROR <message>             the line is not a schedule
-//   and a JSON summary on stderr.  W is d - 1 unless --max-weight (1..8) is given.
+//   and a JSON summary on stderr.  W is d - 1 unless --max-weight (1..10) is given.
+//   --shard i/N (0 <= i < N) restricts the run to the non-empty lines with index
+//   in [i * L / N, (i + 1) * L / N), L = number of non-empty lines: the N shards are
+//   the contiguous slices of the list, in order, and their outputs concatenated are
+//   the output of the unsharded run.  The output is deterministic (the same input
+//   gives the same verdict lines whatever the threads), so a shard that is run
+//   again prints the same lines.  The summary records the shard and the SHA-256 of
+//   the slice and of the whole list (lines with "\n").
 //   The exit code is 2 if some line was not a schedule, else 0.
 //
 // OTHER MODES
 //     certcheck --self-test        certcheck --version
+//     certcheck --print-code d     the check table of distance d, as JSON
 //
 // In both modes --method defaults to block and --threads to the number of cores.
+// d is one of 5, 7, 9, 11.  For d = 11 the stream stage is meant to be run with
+// --defer-exhaustive and the V claims proved by both methods in check-list mode,
+// in shards (certify/README.md, "d = 11").
 //
 // THE TWO METHODS FOR A VALID VERDICT
 //   mitm   Plain meet-in-the-middle search (section 7).  It enumerates every set of
@@ -75,7 +86,9 @@
 //                        with "syndrome 0, flags 0, parity 1" (section 6).
 //   VALID by mitm        section 7.  One lemma: a smallest bad set has distinct
 //                        nonzero keys and splits into two parts of at most
-//                        ceil(W/2) and floor(W/2) keys.
+//                        ceil(W/2) and floor(W/2) keys; and the passes (a
+//                        partition of those parts by a linear function of their
+//                        XOR that ignores the parity bit).
 //   VALID by block       section 8.  Hypotheses H0-H2, tested on the actual keys of
 //                        every schedule, and Lemmas B1-B5.
 //   Coverage             section 10: one counter per schedule of the space.
@@ -89,6 +102,9 @@
 // is a transcription to compare with certify/README.md; [PROOF] carries a verdict
 // and contains its argument; [IO] can make the program stop or reject, and says why
 // it cannot make it accept wrongly.
+//
+// Keys are 128-bit words (type Key, section 1): D11 needs 81 key bits and 71
+// data-qubit bits.
 //
 // Build: clang++ -std=c++20 -O3 -o certcheck certcheck.cpp
 #include <algorithm>
@@ -105,6 +121,7 @@
 #include <string>
 #include <thread>
 #include <tuple>
+#include <type_traits>
 #include <vector>
 
 // =============================================================================
@@ -116,8 +133,12 @@
 using u8 = uint8_t;
 using u32 = uint32_t;
 using u64 = uint64_t;
+// A KEY (section 3) and a set of data qubits are 128-bit words.  unsigned __int128 is
+// a GCC/Clang extension with exact wrap-free bitwise operations, shifts and
+// comparison; only those are used on it (and popcount through key_popcount).
+using Key = unsigned __int128;
 
-static const char* VERSION = "certcheck 2.0";
+static const char* VERSION = "certcheck 2.1";
 
 static constexpr int N_DATA_EVENTS = 8;            // data CNOTs of a weight-8 gadget; pi permutes them
 static constexpr int N_EVENTS = 12;                // all its CNOTs: 8 data + 2 per flag
@@ -125,8 +146,9 @@ static constexpr int N_PERMUTATIONS = 40320;       // 8!
 static constexpr int N_PLACEMENTS = 954;           // canonical admissible placements
 static constexpr int N_TERNARY_STRINGS = 531441;   // 3^12 strings over {'1', '2', 'D'}
 static constexpr int HEAD_LENGTH = N_EVENTS + 1 + N_DATA_EVENTS;  // "<placement> <pi>"
-static constexpr int MAX_WEIGHT_BOUND = 8;         // largest bound W: d - 1 for d = 9
-static constexpr int MAX_KEY_BITS = 61;            // a fault key and 4 marker bits share 64 bits (section 7)
+static constexpr int MAX_WEIGHT_BOUND = 10;        // largest bound W: d - 1 for d = 11
+static constexpr int KEY_BITS = 128;               // width of a Key
+static constexpr int MAX_KEY_BITS = 125;           // (key >> 1) and 4 marker bits share 128 bits (section 7)
 
 static double now_s() {
     return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count();
@@ -136,6 +158,12 @@ static double now_s() {
     fprintf(stderr, "certcheck: %s\n", message.c_str());
     exit(2);
 }
+
+// Returns the word with only bit i set (0 <= i < 128).
+static Key key_bit(int i) { return Key(1) << i; }
+
+// Returns the number of set bits of x.
+static int key_popcount(Key x) { return __builtin_popcountll(u64(x)) + __builtin_popcountll(u64(x >> 64)); }
 
 // Runs work(0), ..., work(threads - 1) concurrently and waits for all of them.
 template <class Work>
@@ -232,7 +260,9 @@ struct Sha256 {
 // WHY         supports() is a table, to be compared with the statement.  The code
 //             properties are computed by make_model, which stops if one fails.
 // CHECKED BY  proof/checks/certificate_summary.py compares the table with the text
-//             of the proof; self-test "number of weight-8 checks".
+//             of the proof; tests/twoflag/test_family.py compares it (certcheck
+//             --print-code) with twoflag/codes.py and with a generator of the
+//             family; self-test "number of weight-8 checks".
 // =============================================================================
 
 // Returns the check supports of the code of distance d, rows in a fixed order, and
@@ -261,10 +291,29 @@ static std::vector<std::vector<int>> supports(int d, int& n) {
         rows.insert(rows.end(), rest.begin(), rest.end());
         return rows;
     }
-    die("unsupported distance " + std::to_string(d) + " (choose 5, 7 or 9)");
+    if (d == 11) {
+        // The first 24 rows are the faces of D9 in D9's order (rows 0-11 as in D7 and
+        // D9; the four hypotenuse half octagons of D9 are full octagons, rows 19-22),
+        // then the 11 new faces.  Every octagon lists its vertices in the same
+        // geometric order as at d <= 9 (tests/twoflag/test_family.py).
+        n = 71;
+        std::vector<std::vector<int>> rows(d7.begin(), d7.begin() + 12);
+        const std::vector<std::vector<int>> rest = {
+            {18, 19, 25, 26, 33, 34, 42, 43}, {20, 21, 27, 28, 35, 36, 44, 45},
+            {22, 23, 29, 30, 37, 38, 46, 47}, {24, 25, 32, 33}, {28, 29, 36, 37},
+            {26, 27, 34, 35}, {30, 31, 38, 39}, {32, 33, 41, 42, 51, 52, 62, 63},
+            {36, 37, 45, 46, 55, 56, 66, 67}, {34, 35, 43, 44, 53, 54, 64, 65},
+            {38, 39, 47, 48, 57, 58, 68, 69}, {31, 39, 48, 49}, {40, 41, 50, 51},
+            {42, 43, 52, 53}, {44, 45, 54, 55}, {46, 47, 56, 57}, {48, 49, 58, 59},
+            {40, 50, 60, 61}, {50, 51, 61, 62}, {52, 53, 63, 64}, {54, 55, 65, 66},
+            {56, 57, 67, 68}, {58, 59, 69, 70}};
+        rows.insert(rows.end(), rest.begin(), rest.end());
+        return rows;
+    }
+    die("unsupported distance " + std::to_string(d) + " (choose 5, 7, 9 or 11)");
 }
 
-// A code together with the packing of a fault effect into one 64-bit KEY:
+// A code together with the packing of a fault effect into one 128-bit KEY:
 //     bit 0                      parity of the data error
 //     bits 1 .. n_checks         syndrome (bit 1 + row)
 //     bits above                 flags (weight-4 checks have one, weight-8 checks two)
@@ -276,30 +325,30 @@ struct Model {
     int n_checks = 0;
     int n_flags = 0;
     std::vector<std::vector<int>> support;   // support[row] = data qubits of check `row`, by local index
-    std::vector<u64> support_mask;           // the same as a bit mask over the data qubits
+    std::vector<Key> support_mask;           // the same as a bit mask over the data qubits
     std::vector<int> first_flag;             // position of flag 0 of each check among all flags
     std::vector<int> weight8_rows;           // the checks measured by a two-flag gadget
 
     int flags_of(int row) const { return support[row].size() == 4 ? 1 : 2; }
-    u64 flag_bit(int row, int k) const { return u64(1) << (1 + n_checks + first_flag[row] + k); }
-    u64 global_mask() const { return (u64(1) << (1 + n_checks)) - 1; }  // parity and syndrome bits
+    Key flag_bit(int row, int k) const { return key_bit(1 + n_checks + first_flag[row] + k); }
+    Key global_mask() const { return key_bit(1 + n_checks) - 1; }  // parity and syndrome bits
 
     // Returns the key of the data error with support `data_mask`.
-    u64 data_key(u64 data_mask) const {
-        u64 syndrome = 0;
+    Key data_key(Key data_mask) const {
+        Key syndrome = 0;
         for (int row = 0; row < n_checks; ++row)
-            syndrome |= u64(__builtin_popcountll(data_mask & support_mask[row]) & 1) << row;
-        return u64(__builtin_popcountll(data_mask) & 1) | syndrome << 1;
+            syndrome |= Key(key_popcount(data_mask & support_mask[row]) & 1) << row;
+        return Key(key_popcount(data_mask) & 1) | syndrome << 1;
     }
 };
 
 // Returns the rank of the given vectors over GF(2).
-static int gf2_rank(std::vector<u64> v) {
+static int gf2_rank(std::vector<Key> v) {
     int rank = 0;
-    for (int bit = 63; bit >= 0; --bit) {
-        auto it = std::find_if(v.begin(), v.end(), [&](u64 x) { return x >> bit & 1; });
+    for (int bit = KEY_BITS - 1; bit >= 0; --bit) {
+        auto it = std::find_if(v.begin(), v.end(), [&](Key x) { return (x >> bit & 1) != 0; });
         if (it == v.end()) continue;
-        u64 p = *it; v.erase(it); ++rank;
+        Key p = *it; v.erase(it); ++rank;
         for (auto& x : v) if (x >> bit & 1) x ^= p;
     }
     return rank;
@@ -315,23 +364,23 @@ static Model make_model(int d) {
     for (int row = 0; row < m.n_checks; ++row) {
         const auto& s = m.support[row];
         if (s.size() != 4 && s.size() != 8) die("check of unexpected weight");
-        u64 mask = 0;
+        Key mask = 0;
         for (int q : s) {
-            if (q < 0 || q >= m.n || (mask >> q & 1)) die("bad support");
-            mask |= u64(1) << q;
+            if (q < 0 || q >= m.n || q >= KEY_BITS || (mask >> q & 1)) die("bad support");
+            mask |= key_bit(q);
         }
         m.support_mask.push_back(mask);
         m.first_flag.push_back(m.n_flags);
         m.n_flags += m.flags_of(row);
         if (s.size() == 8) m.weight8_rows.push_back(row);
     }
-    if (1 + m.n_checks + m.n_flags > MAX_KEY_BITS) die("key does not fit in 61 bits");
+    if (1 + m.n_checks + m.n_flags > MAX_KEY_BITS) die("key does not fit in 125 bits");
     // Self-dual CSS code with k = 1: even overlaps (X and Z checks commute), even
     // weights, n odd and n - 2 rank = 1.  Then ker H = rowspace + {0, 1^n} and the
     // nontrivial zero-syndrome X errors are exactly the odd-weight ones.
     for (int i = 0; i < m.n_checks; ++i)
         for (int j = 0; j < m.n_checks; ++j)
-            if (__builtin_popcountll(m.support_mask[i] & m.support_mask[j]) & 1) die("checks do not commute");
+            if (key_popcount(m.support_mask[i] & m.support_mask[j]) & 1) die("checks do not commute");
     if (m.n % 2 != 1) die("n must be odd");
     if (m.n - 2 * gf2_rank(m.support_mask) != 1) die("code does not encode exactly one qubit");
     return m;
@@ -435,7 +484,7 @@ struct Schedule {
     std::vector<std::vector<Event>> gadget;   // gadget[row] = the CNOTs of check `row` in time order
 };
 
-struct Fault { u64 key; std::string name; };
+struct Fault { Key key; std::string name; };
 
 static std::vector<Event> weight4_events(const Model& model, int row) {
     const auto& s = model.support[row];
@@ -463,12 +512,12 @@ static void build_schedule(const Model& model, const std::string& placement, Sch
 // Returns the key of an X fault on the ancilla of `row` just before its CNOT p.
 // A CNOT maps X on its control to X on control and target, so the ancilla keeps
 // its X and every CNOT from p on copies it onto that CNOT's target.
-static u64 ancilla_fault_key(const Model& model, const Schedule& schedule, int row, int p) {
-    u64 data = 0, flags = 0;
+static Key ancilla_fault_key(const Model& model, const Schedule& schedule, int row, int p) {
+    Key data = 0, flags = 0;
     const auto& events = schedule.gadget[row];
     for (size_t k = size_t(p); k < events.size(); ++k) {
         if (events[k].is_flag) flags ^= model.flag_bit(row, events[k].target);
-        else data ^= u64(1) << events[k].target;
+        else data ^= key_bit(events[k].target);
     }
     return model.data_key(data) ^ flags;
 }
@@ -476,7 +525,7 @@ static u64 ancilla_fault_key(const Model& model, const Schedule& schedule, int r
 // Replaces `columns` by every fault of the schedule, in the order stated above.
 static void all_columns(const Model& model, const Schedule& schedule, std::vector<Fault>& columns) {
     columns.clear();
-    for (int q = 0; q < model.n; ++q) columns.push_back({model.data_key(u64(1) << q), "q" + std::to_string(q)});
+    for (int q = 0; q < model.n; ++q) columns.push_back({model.data_key(key_bit(q)), "q" + std::to_string(q)});
     for (int row = 0; row < model.n_checks; ++row) {
         for (int k = 0; k < model.flags_of(row); ++k)
             columns.push_back({model.flag_bit(row, k), "f" + std::to_string(row) + "." + std::to_string(k)});
@@ -556,7 +605,7 @@ static bool parse_int(const char*& p, const char* end, int& v) {
 static int verify_witness(const Model& model, const Schedule& schedule, const char* p, const char* end,
                           std::string& err) {
     std::set<std::tuple<char, int, int>> seen;  // (type, first number, second number) of the faults so far
-    u64 acc = 0;
+    Key acc = 0;
     int count = 0;
     while (p < end) {
         if (*p != ' ') { err = "expected space"; return -1; }
@@ -567,7 +616,7 @@ static int verify_witness(const Model& model, const Schedule& schedule, const ch
         if (!parse_int(p, end, a)) { err = "bad number"; return -1; }
         if (type == 'q') {
             if (a >= model.n) { err = "qubit out of range"; return -1; }
-            acc ^= model.data_key(u64(1) << a);
+            acc ^= model.data_key(key_bit(a));
         } else if (type == 'f' || type == 'g') {
             if (p >= end || *p != '.') { err = "expected '.'"; return -1; }
             ++p;
@@ -597,9 +646,9 @@ static int verify_witness(const Model& model, const Schedule& schedule, const ch
 
 // Returns true iff `faults` is a strictly ascending list of positions in `keys`, of
 // length at most max_weight, whose keys XOR to 1.
-static bool is_bad_set(const std::vector<u64>& keys, const std::vector<int>& faults, int max_weight) {
+static bool is_bad_set(const std::vector<Key>& keys, const std::vector<int>& faults, int max_weight) {
     if (int(faults.size()) > max_weight) return false;
-    u64 acc = 0;
+    Key acc = 0;
     for (size_t i = 0; i < faults.size(); ++i) {
         if (faults[i] < 0 || faults[i] >= int(keys.size())) return false;
         if (i > 0 && faults[i] <= faults[i - 1]) return false;
@@ -611,7 +660,7 @@ static bool is_bad_set(const std::vector<u64>& keys, const std::vector<int>& fau
 // =============================================================================
 // 7  Plain search (--method mitm)                              [PROOF: valid]
 // CLAIM       mitm_no_bad_set(keys, W, ...) returns true iff no set of at most W of
-//             the listed faults has key XOR 1.
+//             the listed faults has key XOR 1 (1 <= W <= 10).
 // WHY         (1) A smallest bad set contains no fault with key 0 and no two faults
 //             with equal keys: removing them leaves the XOR unchanged.  So a bad
 //             set of at most W faults exists iff some set of at most W DISTINCT
@@ -621,32 +670,53 @@ static bool is_bad_set(const std::vector<u64>& keys, const std::vector<int>& fau
 //             |B| <= R and xor(A) ^ xor(B) = 1: split the set into two parts of
 //             these sizes; conversely the symmetric difference of A and B has at
 //             most L + R = W keys and XOR 1.
-//             (3) xor(A) ^ xor(B) = 1 says that xor(A) and xor(B) agree in every
-//             bit except the parity bit.  find_parity_pair enumerates every A with
-//             |A| <= L, files it under xor(A) >> 1 with its parity and whether
-//             |A| <= R ("small"), and reports a pair iff some value of xor >> 1 is
-//             reached with both parities, at least once by a small set.  That is
-//             (2), with B the small one.
-//             W <= 8 because the enumeration is written out for sizes up to 4.
-// CHECKED BY  self-test "plain search: ..." (directly: the subset enumeration, the
-//             merge table, and a single meeting planted in each bucket in turn),
-//             "synthetic: ..." (same verdict as brute force and as the block method
-//             for every bound 1..8) and "real schedules: ...".
+//             (3) PASSES.  pass_of(x) maps a key x to t bits; bit j is the parity of
+//             x & PASS_MASK[j], and bit 0 of every PASS_MASK[j] is 0.  So pass_of is
+//             GF(2)-linear and pass_of(1) = 0.  If xor(A) ^ xor(B) = 1, then
+//             pass_of(xor(A)) ^ pass_of(xor(B)) = pass_of(1) = 0: A and B lie in
+//             the same PASS p = pass_of(xor(A)).  So the pairs of (2) exist iff, for
+//             some p, they exist among the sets A, B with pass_of(xor) = p.  This
+//             holds for any masks; the masks only spread the sets over the 2^t
+//             passes, which bounds the memory (t = 0: one pass holding every set).
+//             (4) Within pass p, xor(A) ^ xor(B) = 1 says that xor(A) and xor(B)
+//             agree in every bit except the parity bit.  find_parity_pair
+//             enumerates every A with |A| <= L in the pass, files it under
+//             xor(A) >> 1 with its parity and whether |A| <= R ("small"), and
+//             reports a pair iff some value of xor >> 1 is reached with both
+//             parities, at least once by a small set.  That is (2) within the pass,
+//             with B the small one.  The values are compared exactly (128 bits).
+//             (5) for_each_subset_in_pass visits every set of at most L keys whose
+//             XOR is in pass p, each exactly once, and no other set.  [Proof there.]
+//             As a run-time check, find_parity_pair stops the program unless the
+//             passes together visited C(N, 0) + ... + C(N, L) sets (N keys).
+//             W <= 10 because the sets have at most L <= MAX_HALF = 5 keys.
+// CHECKED BY  self-test "plain search: ..." (directly: the pass enumeration for 1, 2,
+//             8 and 16 passes, the merge table, and a single meeting planted in
+//             each bucket and in each pass in turn), "synthetic: ..." (same verdict
+//             as brute force and as the block method for every bound 1..10, with 1
+//             and with 4 passes) and "real schedules: ...".
 // =============================================================================
-static constexpr int MAX_HALF = 4;                // largest subset size the enumeration is written for
-static constexpr u64 TARGET_BUCKET_LOAD = 4096;   // subsets per bucket; keeps one bucket's table in cache
+static constexpr int MAX_HALF = 5;                       // largest set size L of one side
+static constexpr int AUTOMATIC_PASS_BITS = -1;           // choose t from the number of sets
+static constexpr int MAX_PASS_BITS = 16;                 // at most 2^16 passes
+// Sets per pass (time and memory only; measured on this machine): 2^23 narrow entries
+// (64 MiB per thread) were faster at d = 9 than larger passes; at d = 11 smaller
+// passes repeat the enumeration of prefixes too often, so 2^24 wide entries (256 MiB).
+static constexpr u64 TARGET_PASS_SETS_NARROW = u64(1) << 23;
+static constexpr u64 TARGET_PASS_SETS_WIDE = u64(1) << 24;
+static constexpr u64 TARGET_BUCKET_LOAD = 4096;          // sets per bucket; keeps one bucket's table in cache
 static constexpr u64 BUCKET_HASH_MULTIPLIER = 0x9E3779B97F4A7C15ull;
 static constexpr u64 TABLE_HASH_MULTIPLIER = 0xD6E8FEB86659FD93ull;
 
 // The distinct nonzero keys of a fault list, ascending, and for each the position of
 // the first fault that has it.
 struct DistinctKeys {
-    std::vector<u64> key;
+    std::vector<Key> key;
     std::vector<int> first_fault;
 };
 
-static DistinctKeys distinct_nonzero_keys(const std::vector<u64>& fault_keys) {
-    std::vector<std::pair<u64, int>> by_key;
+static DistinctKeys distinct_nonzero_keys(const std::vector<Key>& fault_keys) {
+    std::vector<std::pair<Key, int>> by_key;
     for (int i = 0; i < int(fault_keys.size()); ++i)
         if (fault_keys[i] != 0) by_key.push_back({fault_keys[i], i});
     std::sort(by_key.begin(), by_key.end());
@@ -659,33 +729,6 @@ static DistinctKeys distinct_nonzero_keys(const std::vector<u64>& fault_keys) {
     return distinct;
 }
 
-// Calls visit(xor(A), |A|) once for every subset A of `keys` with |A| <= max_size:
-// the subsets are the strictly increasing index tuples (a), (a, b), (a, b, c),
-// (a, b, c, e), and the empty one.
-template <class Visit>
-static void for_each_small_subset(const std::vector<u64>& keys, int max_size, Visit&& visit) {
-    if (max_size < 0 || max_size > MAX_HALF) die("plain search: subset size must be in [0, 4]");
-    const int n = int(keys.size());
-    visit(u64(0), 0);
-    if (max_size < 1) return;
-    for (int a = 0; a < n; ++a) {
-        const u64 xa = keys[a];
-        visit(xa, 1);
-        if (max_size < 2) continue;
-        for (int b = a + 1; b < n; ++b) {
-            const u64 xb = xa ^ keys[b];
-            visit(xb, 2);
-            if (max_size < 3) continue;
-            for (int c = b + 1; c < n; ++c) {
-                const u64 xc = xb ^ keys[c];
-                visit(xc, 3);
-                if (max_size < 4) continue;
-                for (int e = c + 1; e < n; ++e) visit(xc ^ keys[e], 4);
-            }
-        }
-    }
-}
-
 // Returns the number of subsets of an n-set with at most max_size elements.
 static u64 n_small_subsets(u64 n, int max_size) {
     u64 total = 0, binomial = 1;
@@ -696,73 +739,230 @@ static u64 n_small_subsets(u64 n, int max_size) {
     return total;
 }
 
-// An enumerated subset A is stored as one ENTRY:  (xor(A) >> 1) << 4 | markers.
+// Returns PASS_MASK[j]: a fixed pseudo-random 128-bit mask (splitmix64 of j) with
+// bit 0 cleared.  WHY (3) holds for any such masks.
+static Key pass_mask(int j) {
+    auto mix = [](u64 z) {
+        z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ull;
+        z = (z ^ (z >> 27)) * 0x94D049BB133111EBull;
+        return z ^ (z >> 31);
+    };
+    const u64 base = 0x243F6A8885A308D3ull + 2 * u64(j);
+    return (Key(mix(base)) << 64 | Key(mix(base + 1))) & ~Key(1);
+}
+
+// Returns pass_of(x) for the given masks: bit j is the parity of x & mask[j].
+static u32 pass_of(Key x, const std::vector<Key>& mask) {
+    u32 pass = 0;
+    for (size_t j = 0; j < mask.size(); ++j) pass |= u32(key_popcount(x & mask[j]) & 1) << j;
+    return pass;
+}
+
+// Returns the smallest t <= MAX_PASS_BITS with n_sets / 2^t <= target.
+static int pass_bits_for(u64 n_sets, u64 target) {
+    int pass_bits = 0;
+    while ((n_sets >> pass_bits) > target && pass_bits < MAX_PASS_BITS) ++pass_bits;
+    return pass_bits;
+}
+
+// The keys of one search, sorted by class (pass_of of the key), so that a pass can be
+// enumerated without visiting the sets of the other passes:
+//   single[c]  the positions i with class_of[i] = c, ascending;
+//   pairs[c]   the pairs i < j with class_of[i] ^ class_of[j] = c, with key_i ^ key_j,
+//              ordered by i DESCENDING (then j ascending).
+struct KeyPair { Key xor_of_pair; int i, j; };
+
+struct Passes {
+    int max_size = 0;                          // L: the sets have at most this many keys
+    std::vector<Key> key;
+    std::vector<Key> mask;                     // PASS_MASK[0 .. t)
+    std::vector<u32> class_of;
+    std::vector<std::vector<int>> single;
+    std::vector<std::vector<KeyPair>> pairs;
+
+    u32 n_passes() const { return u32(1) << mask.size(); }
+};
+
+static void make_passes(const std::vector<Key>& keys, int max_size, int pass_bits, Passes& passes) {
+    if (max_size < 0 || max_size > MAX_HALF) die("plain search: set size must be in [0, 5]");
+    if (pass_bits < 0 || pass_bits > MAX_PASS_BITS) die("plain search: pass bits must be in [0, 16]");
+    const int n = int(keys.size());
+    passes.max_size = max_size;
+    passes.key = keys;
+    passes.mask.clear();
+    for (int j = 0; j < pass_bits; ++j) passes.mask.push_back(pass_mask(j));
+    passes.class_of.resize(n);
+    for (int i = 0; i < n; ++i) passes.class_of[i] = pass_of(keys[i], passes.mask);
+    passes.single.assign(passes.n_passes(), {});
+    passes.pairs.assign(passes.n_passes(), {});
+    for (int i = n - 1; i >= 0; --i) {
+        passes.single[passes.class_of[i]].push_back(i);
+        if (max_size < 2) continue;  // no set has a pair
+        for (int j = i + 1; j < n; ++j)
+            passes.pairs[passes.class_of[i] ^ passes.class_of[j]].push_back({keys[i] ^ keys[j], i, j});
+    }
+    for (auto& positions : passes.single) std::reverse(positions.begin(), positions.end());
+}
+
+// The positions of the set being visited: prefix[0 .. prefix_size), then i (a set
+// of one key: i alone) and j (a set of at least two keys: the pair (i, j)).  Used only
+// to report a bad set, which is then verified.
+struct SubsetPositions {
+    int prefix[MAX_HALF];
+    int prefix_size = 0;
+    int i = -1, j = -1;
+};
+
+// The sets of at least two keys of for_each_subset_in_pass whose prefix starts with
+// at.prefix[0 .. at.prefix_size) (positions < first, XOR acc, class acc_class).
+template <class Visit>
+static void visit_prefix_and_pairs(const Passes& passes, u32 p, int first, Key acc, u32 acc_class,
+                                   SubsetPositions& at, Visit& visit) {
+    const int size = at.prefix_size + 2;
+    for (const KeyPair& pair : passes.pairs[p ^ acc_class]) {
+        if (pair.i < first) break;
+        at.i = pair.i;
+        at.j = pair.j;
+        visit(acc ^ pair.xor_of_pair, size, at);
+    }
+    if (size + 1 > passes.max_size) return;  // a longer prefix would give sets of more than max_size keys
+    for (int a = first; a < int(passes.key.size()); ++a) {
+        at.prefix[at.prefix_size++] = a;
+        visit_prefix_and_pairs(passes, p, a + 1, acc ^ passes.key[a], acc_class ^ passes.class_of[a], at, visit);
+        --at.prefix_size;
+    }
+}
+
+// Calls visit(xor(A), |A|, positions of A) once for every set A of at most
+// passes.max_size keys with pass_of(xor(A)) = p, and for no other set.
+//   The empty set (XOR 0, pass 0) is visited iff p = 0, a single key i iff
+//   class_of[i] = p.  A set of s >= 2 keys is visited as its PREFIX, its s - 2
+//   smallest positions, followed by its PAIR, its two largest positions (i, j).  By
+//   linearity pass_of(xor(A)) = class(prefix) ^ class_of[i] ^ class_of[j], so A is in
+//   pass p iff its pair is in pairs[p ^ class(prefix)]; exactly these pairs with i
+//   above the prefix are visited.
+//   Exactly once: a set has one prefix and one pair; visit_prefix_and_pairs extends a
+//   prefix by increasing positions only, so it meets each prefix once, and each pair
+//   is in one list once.  Every set of pass p: its prefix has at most max_size - 2
+//   positions, and every shorter prefix of it continues to it (each recursion level
+//   adds one position up to that size); pairs[c] is ordered by i descending, so the
+//   scan stops only after the last pair with i above the prefix.
+template <class Visit>
+static void for_each_subset_in_pass(const Passes& passes, u32 p, Visit&& visit) {
+    SubsetPositions at;
+    if (p == 0) visit(Key(0), 0, at);
+    if (passes.max_size < 1) return;
+    for (int i : passes.single[p]) {
+        at.i = i;
+        visit(passes.key[i], 1, at);
+    }
+    at.i = -1;
+    if (passes.max_size < 2) return;
+    visit_prefix_and_pairs(passes, p, 0, Key(0), 0, at, visit);
+}
+
+// An enumerated set A is stored as one ENTRY:  (xor(A) >> 1) << 4 | markers.
 // The VALUE of the entry is xor(A) >> 1.  The markers say which parity xor(A) has
 // and whether A is small.  Entries of the same value are merged by OR, so the
-// markers of a merged entry describe all subsets with that value.  An entry is
-// never 0, because it has a marker.
+// markers of a merged entry describe all sets with that value.  An entry is never
+// 0, because it has a marker.
+// ENTRY WIDTH.  An entry is a 64-bit word (u64) when every key of the search has at
+// most 61 bits, as at d <= 9 (and in certcheck 2.0), and a 128-bit word (Key)
+// otherwise (d = 11 needs 81 key bits).  Either way the entry holds the value
+// exactly: a key below 2^b gives an entry below 2^(b - 1 + 4), and b <= 61 resp.
+// b <= MAX_KEY_BITS = 125.  The narrow width only halves the memory traffic; the
+// code below is the same template for both.
 static constexpr int MARKER_BITS = 4;
+static constexpr int MAX_NARROW_KEY_BITS = 61;
 static constexpr u64 EVEN_SEEN = 1, EVEN_SMALL_SEEN = 2, ODD_SEEN = 4, ODD_SMALL_SEEN = 8;
 // MARKERS[parity of xor(A)][A is small]
 static constexpr u64 MARKERS[2][2] = {{EVEN_SEEN, EVEN_SEEN | EVEN_SMALL_SEEN}, {ODD_SEEN, ODD_SEEN | ODD_SMALL_SEEN}};
 
-static u64 subset_entry(u64 x, bool small) { return (x >> 1) << MARKER_BITS | MARKERS[x & 1][small]; }
-
-// Returns true iff the markers show both parities, at least one from a small subset.
-static bool markers_show_pair(u64 entry) {
-    return ((entry & EVEN_SMALL_SEEN) && (entry & ODD_SEEN)) || ((entry & EVEN_SEEN) && (entry & ODD_SMALL_SEEN));
+template <class Entry>
+static Entry subset_entry(Key x, bool small) {
+    return Entry(x >> 1) << MARKER_BITS | Entry(MARKERS[int(x & 1)][small]);
 }
 
-// The entries of all enumerated subsets, sorted into buckets: bucket b is
-// entries[bucket_start[b] .. bucket_start[b + 1]).  The buckets only keep the
-// merge table of one bucket small; which bucket a value goes to does not matter,
-// as long as all entries of one value go to the same one.
-struct MitmScratch {
-    std::vector<u32> bucket_start, fill_position;
-    std::vector<u64> entries, table;
+// Returns true iff the markers show both parities, at least one from a small set.
+template <class Entry>
+static bool markers_show_pair(Entry entry) {
+    const u64 markers = u64(entry) & 15;
+    return ((markers & EVEN_SMALL_SEEN) && (markers & ODD_SEEN)) || ((markers & EVEN_SEEN) && (markers & ODD_SMALL_SEEN));
+}
+
+// A 64-bit hash of a value.  Which bucket or slot a value goes to does not matter
+// for the result, only that all entries of one value go to the same one.
+static u64 hash_of_value(u64 value, u64 multiplier) { return value * multiplier; }
+static u64 hash_of_value(Key value, u64 multiplier) { return (u64(value) ^ u64(value >> 64)) * multiplier; }
+
+// The entries of one pass, sorted into buckets: bucket b is entries[bucket_start[b] ..
+// bucket_start[b + 1]).  The buckets only keep the merge table of one bucket small.
+template <class Entry>
+struct EntryBuffers {
+    std::vector<Entry> entries, table;
 };
 
-// Returns the smallest number of bits for which `n_subsets` subsets, spread over
+// Per-thread working memory of the plain search.
+struct MitmScratch {
+    Passes passes;
+    std::vector<u32> bucket_start, fill_position;
+    EntryBuffers<u64> narrow;
+    EntryBuffers<Key> wide;
+
+    template <class Entry>
+    EntryBuffers<Entry>& buffers() {
+        if constexpr (std::is_same_v<Entry, u64>) return narrow;
+        else return wide;
+    }
+};
+
+// Returns the smallest number of bits for which `n_sets` sets, spread over
 // 2^bits buckets, give at most TARGET_BUCKET_LOAD per bucket on average.
-static int bucket_bits_for(u64 n_subsets) {
+static int bucket_bits_for(u64 n_sets) {
     int bucket_bits = 0;
-    while ((n_subsets >> bucket_bits) > TARGET_BUCKET_LOAD) ++bucket_bits;
+    while ((n_sets >> bucket_bits) > TARGET_BUCKET_LOAD) ++bucket_bits;
     return bucket_bits;
 }
 
 // Returns the bucket, in [0, 2^bucket_bits), of the entries with this value.
-static u64 bucket_of_value(u64 value, int bucket_bits) {
-    return bucket_bits ? (value * BUCKET_HASH_MULTIPLIER) >> (64 - bucket_bits) : 0;
+template <class Entry>
+static u64 bucket_of_value(Entry value, int bucket_bits) {
+    return bucket_bits ? hash_of_value(value, BUCKET_HASH_MULTIPLIER) >> (64 - bucket_bits) : 0;
 }
 
-// Fills scratch.entries with the entry of every subset of `keys` of size <= max_left
-// (marked small if its size is <= max_right), sorted by bucket, and
-// scratch.bucket_start with the bucket boundaries.  Returns the number of buckets.
-//   Counting sort: count the subsets of each bucket, turn the counts into start
+// Fills the entries with the entry of every set of pass p (marked small if its size
+// is <= max_right), sorted by bucket, and scratch.bucket_start with the bucket
+// boundaries.  Returns the number of sets of the pass.
+//   Counting sort: count the sets of each bucket, turn the counts into start
 //   positions, then enumerate again and put each entry at the next free position of
-//   its bucket.  Both passes are the same enumeration, so each bucket is filled
-//   exactly; the two tests that stop the program guard the array bounds.
-static u64 sort_subsets_into_buckets(const std::vector<u64>& keys, int max_left, int max_right, MitmScratch& scratch) {
-    const u64 total = n_small_subsets(keys.size(), max_left);
-    if (total > UINT32_MAX) die("plain search: too many subsets");
-    const int bucket_bits = bucket_bits_for(total);
+//   its bucket.  Both enumerations are the same, so each bucket is filled exactly;
+//   the tests that stop the program guard the array bounds.
+template <class Entry>
+static u64 sort_pass_into_buckets(u32 p, int max_right, int bucket_bits, MitmScratch& scratch) {
+    const Passes& passes = scratch.passes;
+    std::vector<Entry>& entries = scratch.buffers<Entry>().entries;
     const u64 n_buckets = u64(1) << bucket_bits;
+    std::vector<u64> count(n_buckets + 1, 0);
+    u64 total = 0;
+    for_each_subset_in_pass(passes, p, [&](Key x, int, const SubsetPositions&) {
+        ++count[bucket_of_value(Entry(x >> 1), bucket_bits) + 1];
+        ++total;
+    });
+    if (total > UINT32_MAX) die("plain search: too many sets in one pass");
     auto& start = scratch.bucket_start;
     start.assign(n_buckets + 1, 0);
-    u64 counted = 0;
-    for_each_small_subset(keys, max_left, [&](u64 x, int) {
-        ++start[bucket_of_value(x >> 1, bucket_bits) + 1];
-        ++counted;
-    });
-    if (counted != total) die("plain search: internal: the number of subsets is not the expected one");
-    for (u64 b = 0; b < n_buckets; ++b) start[b + 1] += start[b];
-    scratch.entries.resize(total);
+    for (u64 b = 0; b < n_buckets; ++b) start[b + 1] = u32(start[b] + count[b + 1]);
+    entries.resize(total);
     scratch.fill_position.assign(start.begin(), start.end() - 1);
-    for_each_small_subset(keys, max_left, [&](u64 x, int size) {
-        scratch.entries[scratch.fill_position[bucket_of_value(x >> 1, bucket_bits)]++] =
-            subset_entry(x, size <= max_right);
+    u64 filled = 0;
+    for_each_subset_in_pass(passes, p, [&](Key x, int size, const SubsetPositions&) {
+        u32& position = scratch.fill_position[bucket_of_value(Entry(x >> 1), bucket_bits)];
+        if (++filled > total) die("plain search: internal: the second enumeration is longer");
+        entries[position++] = subset_entry<Entry>(x, size <= max_right);
     });
-    return n_buckets;
+    for (u64 b = 0; b < n_buckets; ++b)
+        if (scratch.fill_position[b] != start[b + 1]) die("plain search: internal: a bucket is not filled exactly");
+    return total;
 }
 
 // Returns the slot of `value` in an open-addressed table of 2^table_bits entries: the
@@ -770,9 +970,10 @@ static u64 sort_subsets_into_buckets(const std::vector<u64>& keys, int max_left,
 // of this value.  Entries of equal value therefore meet in one slot, and entries of
 // different values never share one.  The caller keeps the table at most half full,
 // so an empty slot always ends the probe.
-static u64& slot_of_value(std::vector<u64>& table, int table_bits, u64 value) {
+template <class Entry>
+static Entry& slot_of_value(std::vector<Entry>& table, int table_bits, Entry value) {
     const u64 slot_mask = (u64(1) << table_bits) - 1;
-    u64 slot = (value * TABLE_HASH_MULTIPLIER) >> (64 - table_bits);
+    u64 slot = hash_of_value(value, TABLE_HASH_MULTIPLIER) >> (64 - table_bits);
     while (table[slot] != 0 && (table[slot] >> MARKER_BITS) != value) slot = (slot + 1) & slot_mask;
     return table[slot];
 }
@@ -784,12 +985,13 @@ static u64& slot_of_value(std::vector<u64>& table, int table_bits, u64 value) {
 //   most half full.  A slot holds 0 or the OR of the entries of one value seen so
 //   far (slot_of_value).  Markers only grow, so the test after each insertion sees
 //   a pair when its second half arrives.
-static bool bucket_shows_pair(const u64* first, const u64* last, std::vector<u64>& table, u64* merged_entry) {
+template <class Entry>
+static bool bucket_shows_pair(const Entry* first, const Entry* last, std::vector<Entry>& table, Entry* merged_entry) {
     int table_bits = 4;
     while ((u64(1) << table_bits) < 2 * u64(last - first)) ++table_bits;
     table.assign(size_t(1) << table_bits, 0);
-    for (const u64* entry = first; entry < last; ++entry) {
-        u64& merged = slot_of_value(table, table_bits, *entry >> MARKER_BITS);
+    for (const Entry* entry = first; entry < last; ++entry) {
+        Entry& merged = slot_of_value(table, table_bits, Entry(*entry >> MARKER_BITS));
         merged |= *entry;
         if (!markers_show_pair(merged)) continue;
         *merged_entry = merged;
@@ -798,60 +1000,89 @@ static bool bucket_shows_pair(const u64* first, const u64* last, std::vector<u64
     return false;
 }
 
-// Returns true iff subsets A, B of `keys` exist with |A| <= max_left, |B| <= max_right
-// and xor(A) ^ xor(B) = 1.  Then *xor_a and *xor_b are the XORs of one such pair.
-//   A and B form such a pair iff their entries have the same value, opposite parity
-//   markers, and B is marked small.  Entries of one value lie in one bucket, and
-//   every bucket is examined, so the pair exists iff some bucket shows one.
-static bool find_parity_pair(const std::vector<u64>& keys, int max_left, int max_right, MitmScratch& scratch,
-                             u64* xor_a, u64* xor_b) {
-    const u64 n_buckets = sort_subsets_into_buckets(keys, max_left, max_right, scratch);
-    const u64* entries = scratch.entries.data();
-    for (u64 b = 0; b < n_buckets; ++b) {
-        u64 merged = 0;
-        if (!bucket_shows_pair(entries + scratch.bucket_start[b], entries + scratch.bucket_start[b + 1],
-                               scratch.table, &merged))
-            continue;
-        const bool small_is_even = (merged & EVEN_SMALL_SEEN) && (merged & ODD_SEEN);
-        *xor_b = (merged >> MARKER_BITS) << 1 | (small_is_even ? 0 : 1);
-        *xor_a = *xor_b ^ 1;
-        return true;
+// The passes of find_parity_pair, with entries of type Entry.
+template <class Entry>
+static bool find_pair_in_passes(int max_right, int bucket_bits, MitmScratch& scratch, u64& visited, Key* xor_a,
+                                Key* xor_b) {
+    EntryBuffers<Entry>& buffers = scratch.buffers<Entry>();
+    for (u32 p = 0; p < scratch.passes.n_passes(); ++p) {
+        visited += sort_pass_into_buckets<Entry>(p, max_right, bucket_bits, scratch);
+        const Entry* entries = buffers.entries.data();
+        for (u64 b = 0; b + 1 < scratch.bucket_start.size(); ++b) {
+            Entry merged = 0;
+            if (!bucket_shows_pair(entries + scratch.bucket_start[b], entries + scratch.bucket_start[b + 1],
+                                   buffers.table, &merged))
+                continue;
+            const bool small_is_even = (merged & EVEN_SMALL_SEEN) && (merged & ODD_SEEN);
+            *xor_b = Key(merged >> MARKER_BITS) << 1 | Key(small_is_even ? 0 : 1);
+            *xor_a = *xor_b ^ 1;
+            return true;
+        }
     }
     return false;
 }
 
-// Appends to `subset` (ascending positions >= first) keys that bring the running
-// XOR `acc` to `target`, keeping at most max_size positions in total.  Returns false
-// if that is impossible.
-static bool find_subset_with_xor(const std::vector<u64>& keys, u64 target, int max_size, int first, u64 acc,
-                                 std::vector<int>& subset) {
-    if (acc == target) return true;
-    if (int(subset.size()) == max_size) return false;
-    for (int i = first; i < int(keys.size()); ++i) {
-        subset.push_back(i);
-        if (find_subset_with_xor(keys, target, max_size, i + 1, acc ^ keys[i], subset)) return true;
-        subset.pop_back();
-    }
+// Returns true iff sets A, B of `keys` exist with |A| <= max_left, |B| <= max_right
+// and xor(A) ^ xor(B) = 1.  Then *xor_a and *xor_b are the XORs of one such pair, and
+// scratch.passes is the pass structure they were found in.
+//   A and B form such a pair iff they are in the same pass (WHY (3)) and their entries
+//   have the same value, opposite parity markers, and B is marked small.  Entries of
+//   one value lie in one bucket of the pass, and every bucket of every pass is
+//   examined, so the pair exists iff some bucket shows one.  pass_bits = t, or
+//   AUTOMATIC_PASS_BITS to choose t by pass_bits_for.  The entry width is chosen
+//   from the widest key (ENTRY WIDTH above).
+static bool find_parity_pair(const std::vector<Key>& keys, int max_left, int max_right, int pass_bits,
+                             MitmScratch& scratch, Key* xor_a, Key* xor_b) {
+    Key all_bits = 0;
+    for (Key key : keys) all_bits |= key;
+    if (all_bits >> MAX_KEY_BITS) die("plain search: key does not fit in 125 bits");
+    const bool narrow = (all_bits >> MAX_NARROW_KEY_BITS) == 0;
+    const u64 expected = n_small_subsets(keys.size(), max_left);
+    if (pass_bits == AUTOMATIC_PASS_BITS)
+        pass_bits = pass_bits_for(expected, narrow ? TARGET_PASS_SETS_NARROW : TARGET_PASS_SETS_WIDE);
+    make_passes(keys, max_left, pass_bits, scratch.passes);
+    const int bucket_bits = bucket_bits_for(expected >> pass_bits);
+    u64 visited = 0;
+    const bool found = narrow ? find_pair_in_passes<u64>(max_right, bucket_bits, scratch, visited, xor_a, xor_b)
+                              : find_pair_in_passes<Key>(max_right, bucket_bits, scratch, visited, xor_a, xor_b);
+    if (found) return true;
+    if (visited != expected) die("plain search: internal: the passes did not visit every set exactly once");
     return false;
+}
+
+// Writes to `subset` the positions of a set of at most max_size keys with XOR
+// `target`, found by enumerating the pass of `target`.  Returns false if there is none.
+static bool find_subset_in_pass(const Passes& passes, Key target, int max_size, std::vector<int>& subset) {
+    bool found = false;
+    for_each_subset_in_pass(passes, pass_of(target, passes.mask), [&](Key x, int size, const SubsetPositions& at) {
+        if (found || x != target || size > max_size) return;
+        found = true;
+        subset.assign(at.prefix, at.prefix + at.prefix_size);
+        if (size >= 1) subset.push_back(at.i);
+        if (size >= 2) subset.push_back(at.j);
+    });
+    return found;
 }
 
 // Returns true iff no set of at most max_weight of the listed faults has key XOR 1.
 // Otherwise *bad_set receives candidate positions of such a set (the caller
 // verifies them with is_bad_set; the reconstruction below is not relied on).
-static bool mitm_no_bad_set(const std::vector<u64>& fault_keys, int max_weight, MitmScratch& scratch,
-                            std::vector<int>* bad_set) {
-    if (max_weight < 1 || max_weight > 2 * MAX_HALF) die("plain search: the weight bound must be in [1, 8]");
+static bool mitm_no_bad_set(const std::vector<Key>& fault_keys, int max_weight, MitmScratch& scratch,
+                            std::vector<int>* bad_set, int pass_bits = AUTOMATIC_PASS_BITS) {
+    if (max_weight < 1 || max_weight > 2 * MAX_HALF) die("plain search: the weight bound must be in [1, 10]");
     const DistinctKeys distinct = distinct_nonzero_keys(fault_keys);
-    for (u64 key : distinct.key)
-        if (key >> MAX_KEY_BITS) die("plain search: key does not fit in 61 bits");
+    for (Key key : distinct.key)
+        if (key >> MAX_KEY_BITS) die("plain search: key does not fit in 125 bits");
     const int max_left = (max_weight + 1) / 2, max_right = max_weight / 2;
-    u64 xor_a = 0, xor_b = 0;
-    if (!find_parity_pair(distinct.key, max_left, max_right, scratch, &xor_a, &xor_b)) return true;
+    Key xor_a = 0, xor_b = 0;
+    if (!find_parity_pair(distinct.key, max_left, max_right, pass_bits, scratch, &xor_a, &xor_b)) return true;
 
     std::vector<int> a, b;
-    if (!find_subset_with_xor(distinct.key, xor_a, max_left, 0, 0, a) ||
-        !find_subset_with_xor(distinct.key, xor_b, max_right, 0, 0, b))
+    if (!find_subset_in_pass(scratch.passes, xor_a, max_left, a) ||
+        !find_subset_in_pass(scratch.passes, xor_b, max_right, b))
         die("plain search: could not reconstruct the pair");
+    std::sort(a.begin(), a.end());
+    std::sort(b.begin(), b.end());
     bad_set->clear();
     for (int key_index : symmetric_difference(a, b)) bad_set->push_back(distinct.first_fault[key_index]);
     std::sort(bad_set->begin(), bad_set->end());
@@ -883,9 +1114,9 @@ static bool mitm_no_bad_set(const std::vector<u64>& fault_keys, int max_weight, 
 //
 // WHY         Write xor(Y) for the XOR of the keys of a set of faults Y.
 //
-//   B1 (data table)  min_size[v] is the smallest number of data faults with XOR v
+//   B1 (data table)  min_size(v) is the smallest number of data faults with XOR v
 //      if that number is at most `radius`, and BEYOND_RADIUS otherwise.
-//      [Proof at fill_data_table.]
+//      [Proof at fill_data_table and DataTable::slot_of.]
 //
 //   B2 (data sets)  find_data_set succeeds iff some set of at most `budget` data
 //      faults has XOR `target`.  [Proof at extend_enumerated_part.]
@@ -902,7 +1133,7 @@ static bool mitm_no_bad_set(const std::vector<u64>& fault_keys, int max_weight, 
 //   B4 (options)  For v != 0 inside G let cost_b(v) be the smallest size of a subset
 //      of block b with XOR v.  Every option (v, c, Y) returned by block_options has
 //      Y inside block b, xor(Y) = v and |Y| = c = cost_b(v) <= W.  For every v with
-//      cost_b(v) <= W there is such an option, unless min_size[v] <= cost_b(v).
+//      cost_b(v) <= W there is such an option, unless min_size(v) <= cost_b(v).
 //      [Proof at block_options.]
 //
 //   B5 (reduction)  A bad set of at most W faults exists iff there are options
@@ -912,15 +1143,22 @@ static bool mitm_no_bad_set(const std::vector<u64>& fault_keys, int max_weight, 
 //      and is bad by B3.  Only if: let X be bad with |X| <= W, split it as in B3 and
 //      put v_b = xor(X_b), which lies inside G.  Drop the blocks with v_b = 0.  If
 //      block b has an option for v_b, choose it; by B4 its cost is at most |X_b|.
-//      Otherwise B4 gives min_size[v_b] <= cost_b(v_b) <= |X_b|, so by B1 some set
+//      Otherwise B4 gives min_size(v_b) <= cost_b(v_b) <= |X_b|, so by B1 some set
 //      S_b of at most |X_b| data faults has XOR v_b.  Let S be the symmetric
 //      difference of X_data and these S_b.  Then the equation holds by B3, and the
 //      left side of the inequality is at most |X|.]
 //      OptionSearch::completes tries every choice of options of distinct blocks
 //      with total cost at most W and asks B2 for the set S.  [Proof there.]
 //
+//   THE BOUND AND THE RADIUS.  B1-B5 hold for every bound W and every radius:
+//      B2 enumerates the part of a data set beyond the radius, and B4 records
+//      options of any cost up to W.  The radius changes the running time only.
+//      At d = 11 (W = 10) the radius stays 5: a table to radius 5 holds at most
+//      C(71, 0) + ... + C(71, 5) = 14,051,256 values, and B2 then enumerates up
+//      to W - c - 5 data faults for a choice of cost c (up to 5 when c = 0).
+//
 // CHECKED BY  self-test "synthetic: ..." (same verdict as brute force and as the
-//             plain search for every bound 1..8 and several table radii, on hand-made
+//             plain search for every bound 1..10 and several table radii, on hand-made
 //             and random fault lists; the hand-made ones need six gadgets at once,
 //             a block subset of seven faults, and data sets beyond the radius),
 //             "structure: ..." (each clause of H0-H2, violated alone, is reported
@@ -928,60 +1166,91 @@ static bool mitm_no_bad_set(const std::vector<u64>& fault_keys, int max_weight, 
 //             "real schedules: ...".
 // =============================================================================
 static constexpr int DATA_TABLE_RADIUS = 5;    // the data table is exact up to this many data faults
-static constexpr u8 BEYOND_RADIUS = 255;       // table entry of a value that needs more
-static constexpr int MAX_GLOBAL_BITS = 26;     // the data table has 2^(global bits) one-byte entries
+static constexpr u8 BEYOND_RADIUS = 255;       // min_size of a value that needs more
+static constexpr int MAX_GLOBAL_BITS = 56;     // a value inside G and its size share one 64-bit slot
 static constexpr int MAX_BLOCK_FAULTS = 20;    // a block's subsets are walked in 2^(faults) steps
+static constexpr u64 EMPTY_SLOT = ~u64(0);     // never a stored slot: a stored size is < 255
 
 // How a fault list splits: first the data faults, then block 0, block 1, ...
 struct BlockLayout {
-    u64 global_mask = 0;             // G
+    Key global_mask = 0;             // G
     int n_data = 0;
     std::vector<int> block_size;     // number of faults of each block
-    std::vector<u64> private_mask;   // P_b
+    std::vector<Key> private_mask;   // P_b
 };
 
+// The data table: for every value v inside G reached by at most `radius` data faults,
+// the smallest such number, in an open-addressed hash table.  A slot is EMPTY_SLOT or
+// holds one value and its size as  v << 8 | size  (v < 2^56, size <= radius < 255).
 struct DataTable {
-    u64 global_mask = 0;         // G: the lowest bits, starting with the parity bit
+    Key global_mask = 0;         // G: the lowest bits, starting with the parity bit
     int radius = 0;
-    std::vector<u64> key;        // keys of the data faults
-    std::vector<u8> min_size;    // indexed by a value inside G; see B1
+    std::vector<Key> key;        // keys of the data faults
+    int slot_bits = 0;
+    std::vector<u64> slots;
+
+    // The slot of value v: the first slot, in the probe order of v, that is empty or
+    // holds v.  So slots of different values are never shared, and a value that was
+    // stored is found.  The table has at least twice as many slots as there are sets
+    // of at most `radius` data faults, hence than stored values: it is at most half
+    // full, and an empty slot always ends the probe.
+    size_t slot_of(u64 v) const {
+        const u64 slot_mask = (u64(1) << slot_bits) - 1;
+        u64 slot = (v * TABLE_HASH_MULTIPLIER) >> (64 - slot_bits);
+        while (slots[slot] != EMPTY_SLOT && (slots[slot] >> 8) != v) slot = (slot + 1) & slot_mask;
+        return size_t(slot);
+    }
+    // B1.  A value outside G is reached by no set of data faults (their keys lie inside
+    // G, tested by build_data_table), so it gets BEYOND_RADIUS without a lookup.
+    // The guard is needed for values with bits >= 64, which u64(value) would cut to a
+    // value inside G; below 2^64 slot_of could not match them anyway (stored values
+    // are < 2^56 and are compared whole).  test_data_table checks both kinds.
+    u8 min_size(Key value) const {
+        if (value & ~global_mask) return BEYOND_RADIUS;
+        const u64 slot = slots[slot_of(u64(value))];
+        return slot == EMPTY_SLOT ? BEYOND_RADIUS : u8(slot & 255);
+    }
 };
 
 // B1.  Called with (first, size, acc) = "a set of `size` data faults, all before
 // position `first`, has XOR acc".  The recursion visits every set of at most
 // `radius` data faults exactly once (as an increasing list of positions) and the
-// table keeps the smallest size seen for each XOR.
-static void fill_data_table(DataTable& table, int first, int size, u64 acc) {
-    if (table.min_size[acc] > size) table.min_size[acc] = u8(size);
+// table keeps, in the slot of each XOR, the smallest size seen for it.  A value that
+// no such set reaches keeps no slot, so min_size gives it BEYOND_RADIUS.
+static void fill_data_table(DataTable& table, int first, int size, Key acc) {
+    u64& slot = table.slots[table.slot_of(u64(acc))];
+    if (slot == EMPTY_SLOT || int(slot & 255) > size) slot = u64(acc) << 8 | u64(size);
     if (size == table.radius) return;
     for (int i = first; i < int(table.key.size()); ++i) fill_data_table(table, i + 1, size + 1, acc ^ table.key[i]);
 }
 
-static DataTable build_data_table(const std::vector<u64>& data_keys, u64 global_mask, int radius) {
+static DataTable build_data_table(const std::vector<Key>& data_keys, Key global_mask, int radius) {
     if (!(global_mask & 1) || (global_mask & (global_mask + 1)))
         die("block method: the global bits must be the lowest bits, starting with the parity bit");
     if (global_mask >> MAX_GLOBAL_BITS) die("block method: too many global bits for the data table");
     if (radius < 0 || radius >= BEYOND_RADIUS) die("block method: bad table radius");
-    for (u64 key : data_keys)
+    for (Key key : data_keys)
         if (key & ~global_mask) die("block method: a data fault touches a non-global bit");
     DataTable table;
     table.global_mask = global_mask;
     table.radius = radius;
     table.key = data_keys;
-    table.min_size.assign(size_t(global_mask) + 1, BEYOND_RADIUS);
+    table.slot_bits = 4;
+    while ((u64(1) << table.slot_bits) < 2 * n_small_subsets(data_keys.size(), radius)) ++table.slot_bits;
+    table.slots.assign(size_t(1) << table.slot_bits, EMPTY_SLOT);
     fill_data_table(table, 0, 0, 0);
     return table;
 }
 
 // The question "is there a set of at most `budget` data faults with XOR `target`?"
 // and, after a successful find_data_set, one answer: the set is the symmetric
-// difference of `enumerated` and min_size[table_part] faults with XOR table_part.
+// difference of `enumerated` and min_size(table_part) faults with XOR table_part.
 struct DataSetSearch {
     const DataTable& table;
-    u64 target = 0;
+    Key target = 0;
     int budget = 0;
     std::vector<int> enumerated;
-    u64 table_part = 0;
+    Key table_part = 0;
 };
 
 // B2.  Tries S1 = `enumerated` (XOR acc) and every extension of it by later data
@@ -995,9 +1264,9 @@ struct DataSetSearch {
 //   S1 = the rest, |S1| = |S| - radius <= budget - radius.  Every proper prefix of
 //   S1 is smaller than budget - radius, so the recursion reaches S1, where the
 //   table entry is at most radius and |S1| + entry <= |S| <= budget.
-static bool extend_enumerated_part(DataSetSearch& search, int first, u64 acc) {
+static bool extend_enumerated_part(DataSetSearch& search, int first, Key acc) {
     const int size = int(search.enumerated.size());
-    const u8 rest = search.table.min_size[search.target ^ acc];
+    const u8 rest = search.table.min_size(search.target ^ acc);
     if (rest != BEYOND_RADIUS && size + rest <= search.budget) {
         search.table_part = search.target ^ acc;
         return true;
@@ -1016,14 +1285,14 @@ static bool find_data_set(DataSetSearch& search) {
     return search.budget >= 0 && extend_enumerated_part(search, 0, 0);
 }
 
-// Returns positions of min_size[value] data faults with XOR `value`, by stepping
+// Returns positions of min_size(value) data faults with XOR `value`, by stepping
 // down the table.  Used only to report a bad set, which is then verified.
-static std::vector<int> data_faults_from_table(const DataTable& table, u64 value) {
+static std::vector<int> data_faults_from_table(const DataTable& table, Key value) {
     std::vector<int> faults;
-    for (int left = table.min_size[value]; left > 0; --left) {
+    for (int left = table.min_size(value); left > 0; --left) {
         int next = -1;
         for (int q = 0; q < int(table.key.size()) && next < 0; ++q)
-            if (table.min_size[value ^ table.key[q]] == left - 1) next = q;
+            if (table.min_size(value ^ table.key[q]) == left - 1) next = q;
         if (next < 0) die("block method: no step down in the data table");
         faults.push_back(next);
         value ^= table.key[next];
@@ -1035,7 +1304,7 @@ static std::vector<int> data_faults_from_table(const DataTable& table, u64 value
 // this layout, data faults equal to those of the table); otherwise names the
 // violation.
 static const char* block_structure_violation(const BlockLayout& layout, const DataTable& table,
-                                             const std::vector<u64>& fault_keys) {
+                                             const std::vector<Key>& fault_keys) {
     const int n_blocks = int(layout.block_size.size());
     if (int(layout.private_mask.size()) != n_blocks) return "layout: one private mask per block is required";
     int n_faults = layout.n_data;
@@ -1045,8 +1314,8 @@ static const char* block_structure_violation(const BlockLayout& layout, const Da
     }
     if (int(fault_keys.size()) != n_faults) return "the number of faults differs from the layout";
     if (layout.global_mask != table.global_mask) return "(H0) the data table was built for other global bits";
-    u64 claimed = layout.global_mask;
-    for (u64 private_mask : layout.private_mask) {
+    Key claimed = layout.global_mask;
+    for (Key private_mask : layout.private_mask) {
         if (claimed & private_mask) return "(H0) private bits overlap the global bits or another block's";
         claimed |= private_mask;
     }
@@ -1068,15 +1337,15 @@ struct BlockProver {
     int max_weight = 0;
 };
 
-static BlockProver make_block_prover(const BlockLayout& layout, const std::vector<u64>& data_keys, int max_weight,
+static BlockProver make_block_prover(const BlockLayout& layout, const std::vector<Key>& data_keys, int max_weight,
                                      int radius) {
-    if (max_weight < 0 || max_weight > MAX_WEIGHT_BOUND) die("block method: the weight bound must be in [0, 8]");
+    if (max_weight < 0 || max_weight > MAX_WEIGHT_BOUND) die("block method: the weight bound must be in [0, 10]");
     return {layout, build_data_table(data_keys, layout.global_mask, radius), max_weight};
 }
 
 // A flag-neutral subset of one block, the cheapest for its value.
 struct Option {
-    u64 value;    // its XOR: nonzero, inside G
+    Key value;    // its XOR: nonzero, inside G
     int cost;     // its size
     u32 subset;   // bit i = the i-th fault of the block belongs to it
 };
@@ -1090,10 +1359,10 @@ struct Option {
 //   data faults have the same XOR (B1; BEYOND_RADIUS exceeds every size).  So for
 //   every v with cost_b(v) <= W and min_size[v] > cost_b(v), a smallest subset
 //   with XOR v is recorded, nothing smaller is, and the sort puts it first for v.
-static void block_options(const u64* key, int n_faults, const BlockProver& prover, std::vector<Option>& options) {
+static void block_options(const Key* key, int n_faults, const BlockProver& prover, std::vector<Option>& options) {
     options.clear();
-    const u64 global_mask = prover.layout.global_mask;
-    u64 acc = 0;
+    const Key global_mask = prover.layout.global_mask;
+    Key acc = 0;
     u32 subset = 0;
     for (u32 step = 1; step < (u32(1) << n_faults); ++step) {
         const int changed = __builtin_ctz(step);
@@ -1102,7 +1371,7 @@ static void block_options(const u64* key, int n_faults, const BlockProver& prove
         if ((acc & ~global_mask) || acc == 0) continue;
         const int size = __builtin_popcount(subset);
         if (size > prover.max_weight) continue;
-        if (prover.table.min_size[acc] <= size) continue;
+        if (prover.table.min_size(acc) <= size) continue;
         options.push_back({acc, size, subset});
     }
     std::sort(options.begin(), options.end(), [](const Option& a, const Option& b) {
@@ -1133,7 +1402,7 @@ struct OptionSearch {
     //   max_weight, so by induction the recursion reaches it, unless it has already
     //   returned true.  Options over budget are skipped one by one; no order of the
     //   options is assumed.
-    bool completes(int first_block, u64 value, int cost) {
+    bool completes(int first_block, Key value, int cost) {
         data_part.target = value ^ 1;
         data_part.budget = prover.max_weight - cost;
         if (find_data_set(data_part)) return true;
@@ -1175,7 +1444,7 @@ static std::vector<int> bad_set_found(const OptionSearch& search, const std::vec
 //   empty (so a caller that overlooked the violation still stops at is_bad_set); or
 //   *violation is nullptr and *bad_set receives candidate positions of a bad set
 //   (the caller verifies them with is_bad_set; bad_set_found is not relied on).
-static bool block_no_bad_set(const BlockProver& prover, const std::vector<u64>& fault_keys, BlockScratch& scratch,
+static bool block_no_bad_set(const BlockProver& prover, const std::vector<Key>& fault_keys, BlockScratch& scratch,
                              std::vector<int>* bad_set, const char** violation) {
     bad_set->clear();
     *violation = block_structure_violation(prover.layout, prover.table, fault_keys);
@@ -1202,7 +1471,7 @@ static BlockLayout gadget_block_layout(const Model& model, const Schedule& any_s
     layout.global_mask = model.global_mask();
     layout.n_data = model.n;
     for (int row = 0; row < model.n_checks; ++row) {
-        u64 flag_bits = 0;
+        Key flag_bits = 0;
         for (int k = 0; k < model.flags_of(row); ++k) flag_bits |= model.flag_bit(row, k);
         layout.private_mask.push_back(flag_bits);
         layout.block_size.push_back(model.flags_of(row) + int(any_schedule.gadget[row].size()));
@@ -1236,15 +1505,15 @@ struct Prover {
 };
 
 static Prover make_prover(const Context& ctx, Method method, int max_weight) {
-    if (max_weight < 1 || max_weight > MAX_WEIGHT_BOUND) die("the weight bound must be in [1, 8]");
+    if (max_weight < 1 || max_weight > MAX_WEIGHT_BOUND) die("the weight bound must be in [1, 10]");
     Prover prover{ctx.model, method, max_weight, {}};
     if (method == Method::Block) {
         // The sizes of the gadgets do not depend on the schedule; take them from any one.
         Schedule any_schedule;
         lehmer_unrank(0, any_schedule.pi);
         build_schedule(ctx.model, ctx.placements[0], any_schedule);
-        std::vector<u64> data_keys;
-        for (int q = 0; q < ctx.model.n; ++q) data_keys.push_back(ctx.model.data_key(u64(1) << q));
+        std::vector<Key> data_keys;
+        for (int q = 0; q < ctx.model.n; ++q) data_keys.push_back(ctx.model.data_key(key_bit(q)));
         prover.block = make_block_prover(gadget_block_layout(ctx.model, any_schedule), data_keys, max_weight,
                                          DATA_TABLE_RADIUS);
     }
@@ -1255,7 +1524,7 @@ static Prover make_prover(const Context& ctx, Method method, int max_weight) {
 // nonzero keys among the schedules decided so far.
 struct ProofScratch {
     std::vector<Fault> columns;
-    std::vector<u64> keys;
+    std::vector<Key> keys;
     MitmScratch mitm;
     BlockScratch block;
     size_t max_distinct_columns = 0;
@@ -1601,19 +1870,43 @@ static int run_stream(int d, Method method, int threads, const std::string& vali
 // 11  Check-list mode                                                      [IO]
 // CLAIM       Every output line "<placement> <pi> VALID" or "... BAD <faults>" is
 //             the verdict of no_bad_set for the schedule on the input line with the
-//             same number.
+//             same number (within the shard).  With --shard i/N the input lines are
+//             those of index [i * L / N, (i + 1) * L / N) among the L non-empty
+//             lines of the file; for i = 0 .. N - 1 these are disjoint, contiguous
+//             and cover all L lines.
 // WHY         Each worker reads line i and writes result i only; lines that are not
-//             schedules get "ERROR" and make the exit code 2.
-// CHECKED BY  certify tests: test_check_list_verdicts, test_methods_agree.
+//             schedules get "ERROR" and make the exit code 2.  The slice bounds are
+//             floor(i * L / N), which increase with i and run from 0 (i = 0) to L
+//             (i = N).  The verdict of a schedule depends on nothing but the
+//             schedule, the method and W (sections 7-9), so the output lines do not
+//             depend on threads, timing or the shard a line falls in.
+// CHECKED BY  certify tests: test_check_list_verdicts, test_methods_agree,
+//             test_shards_partition_the_list.
 // =============================================================================
-static int run_check_list(int d, Method method, int threads, const std::string& path, int max_weight) {
+struct Shard {
+    u64 index = 0, count = 1;  // shard `index` of `count`; the default is the whole list
+};
+
+static int run_check_list(int d, Method method, int threads, const std::string& path, int max_weight,
+                          const Shard& shard) {
     const Context ctx = make_context(d);
     const Prover prover = make_prover(ctx, method, max_weight);
     std::ifstream in(path);
     if (!in) die("cannot open " + path);
-    std::vector<std::string> lines;
+    std::vector<std::string> all_lines;
     for (std::string line; std::getline(in, line);)
-        if (!line.empty()) lines.push_back(line);
+        if (!line.empty()) all_lines.push_back(line);
+    const u64 first_line = shard.index * all_lines.size() / shard.count;
+    const u64 end_line = (shard.index + 1) * all_lines.size() / shard.count;
+    Sha256 list_hash, slice_hash;
+    for (u64 i = 0; i < all_lines.size(); ++i) {
+        list_hash.update(all_lines[i].data(), all_lines[i].size());
+        list_hash.update("\n", 1);
+        if (i < first_line || i >= end_line) continue;
+        slice_hash.update(all_lines[i].data(), all_lines[i].size());
+        slice_hash.update("\n", 1);
+    }
+    const std::vector<std::string> lines(all_lines.begin() + first_line, all_lines.begin() + end_line);
 
     std::vector<std::string> results(lines.size());
     std::vector<size_t> max_distinct_columns(threads, 0);
@@ -1644,6 +1937,13 @@ static int run_check_list(int d, Method method, int threads, const std::string& 
     summary.text("method", method_name(method));
     summary.number("max_weight", max_weight);
     summary.number("n", lines.size());
+    summary.number("shard", shard.index);
+    summary.number("nshards", shard.count);
+    summary.number("list_lines", all_lines.size());
+    summary.number("first_line", first_line);
+    summary.number("end_line", end_line);
+    summary.text("list_sha256", list_hash.hex());
+    summary.text("slice_sha256", slice_hash.hex());
     summary.number("max_distinct_nonzero_columns",
                    *std::max_element(max_distinct_columns.begin(), max_distinct_columns.end()));
     summary.seconds("time_s", now_s() - t_start);
@@ -1660,11 +1960,14 @@ static int run_check_list(int d, Method method, int threads, const std::string& 
 //             set spread over six gadgets, a block subset of seven faults, data
 //             sets larger than the table radius, an option that two data faults
 //             almost replace, a value reached by a cheap and a dear block subset,
-//             a block of 14 faults, and random lists.  Real schedules add searches
-//             with many buckets.  Tested directly: is_bad_set; of the plain search
-//             the subset enumeration, the merge table, and that a single meeting
-//             is found in whichever bucket it lies; of the block method that each
-//             clause of H0-H2, violated alone, is reported under its own name.
+//             a block of 14 faults, bad sets of 9 and 10 faults, and random lists;
+//             the plain search with one pass and with four.  Real schedules of D5,
+//             D7 and D11 add searches with many buckets and 128-bit keys.  Tested
+//             directly: is_bad_set; of the plain search the pass enumeration (every
+//             set once, in its own pass, with the right positions), the merge
+//             table, and that a single meeting is found in whichever bucket and in
+//             whichever pass it lies; of the block method that each clause of
+//             H0-H2, violated alone, is reported under its own name.
 // =============================================================================
 struct SelfTest {
     int failures = 0;
@@ -1684,11 +1987,11 @@ static u64 next_random(u64& state) {
 }
 
 // Returns the key with only bit i set.
-static u64 bit(int i) { return u64(1) << i; }
+static Key bit(int i) { return key_bit(i); }
 
 // is_bad_set must reject everything that is not a bad set within the bound.
 static void test_bad_set_check(SelfTest& test) {
-    const std::vector<u64> keys = {bit(0) | bit(1), bit(1), bit(2), bit(2)};
+    const std::vector<Key> keys = {bit(0) | bit(1), bit(1), bit(2), bit(2)};
     test.expect(is_bad_set(keys, {0, 1}, 2), "is_bad_set: accepts a bad set");
     test.expect(!is_bad_set(keys, {0}, 2), "is_bad_set: rejects a wrong XOR");
     test.expect(!is_bad_set(keys, {}, 2), "is_bad_set: rejects the empty set");
@@ -1697,24 +2000,39 @@ static void test_bad_set_check(SelfTest& test) {
     test.expect(!is_bad_set(keys, {0, 1, 4}, 4), "is_bad_set: rejects a position outside the list");
 }
 
-// With one distinct bit per key, the XOR of a subset is the subset itself, so the
-// visits can be counted and compared with C(12, 0) + ... + C(12, max_size).
-static void test_subset_enumeration(SelfTest& test) {
-    std::vector<u64> keys;
-    for (int i = 0; i < 12; ++i) keys.push_back(bit(i));
-    const u64 n_subsets[MAX_HALF + 1] = {1, 13, 79, 299, 794};
-    for (int max_size = 0; max_size <= MAX_HALF; ++max_size) {
-        std::set<u64> seen;
-        u64 visits = 0;
-        bool sizes_right = true;
-        for_each_small_subset(keys, max_size, [&](u64 x, int size) {
-            ++visits;
-            seen.insert(x);
-            sizes_right &= __builtin_popcountll(x) == size && size <= max_size;
-        });
-        test.expect(sizes_right && visits == n_subsets[max_size] && seen.size() == visits &&
-                        n_small_subsets(keys.size(), max_size) == visits,
-                    "plain search: every subset of at most " + std::to_string(max_size) + " keys is visited once");
+// With one distinct bit per key (bits 0 .. 12, the parity bit too), the XOR of a set
+// is the set itself, so the visits can be counted and compared with C(13, 0) + ... +
+// C(13, max_size), and the reported positions compared with the set.  For 1, 2, 8
+// and 16 passes and every max_size, each set must be visited exactly once, in the
+// pass of its XOR.
+static void test_pass_enumeration(SelfTest& test) {
+    std::vector<Key> keys;
+    for (int i = 0; i < 13; ++i) keys.push_back(bit(i));
+    const u64 n_subsets[MAX_HALF + 1] = {1, 14, 92, 378, 1093, 2380};
+    for (int pass_bits : {0, 1, 3, 4}) {
+        for (int max_size = 0; max_size <= MAX_HALF; ++max_size) {
+            Passes passes;
+            make_passes(keys, max_size, pass_bits, passes);
+            std::set<Key> seen;
+            u64 visits = 0;
+            bool right = true;
+            for (u32 p = 0; p < passes.n_passes(); ++p) {
+                for_each_subset_in_pass(passes, p, [&](Key x, int size, const SubsetPositions& at) {
+                    ++visits;
+                    seen.insert(x);
+                    Key from_positions = 0;
+                    for (int k = 0; k < at.prefix_size; ++k) from_positions |= keys[at.prefix[k]];
+                    if (size >= 1) from_positions |= keys[at.i];
+                    if (size >= 2) from_positions |= keys[at.j];
+                    right &= key_popcount(x) == size && size <= max_size && pass_of(x, passes.mask) == p &&
+                             from_positions == x && at.prefix_size == std::max(0, size - 2);
+                });
+            }
+            test.expect(right && visits == n_subsets[max_size] && seen.size() == visits &&
+                            n_small_subsets(keys.size(), max_size) == visits,
+                        "plain search: with " + std::to_string(1 << pass_bits) + " passes every set of at most " +
+                            std::to_string(max_size) + " keys is visited once, in its pass");
+        }
     }
 }
 
@@ -1726,16 +2044,19 @@ static void test_merge_table(SelfTest& test) {
     u64 rng = 16;
     bool as_a_map = true;
     for (int round = 0; round < 1000; ++round) {
-        std::vector<u64> table(size_t(1) << table_bits, 0);
+        std::vector<Key> table(size_t(1) << table_bits, 0);
         std::map<u64, u64> markers_of;  // value -> OR of the markers inserted for it
         while (markers_of.size() < table.size() / 2) {
             const u64 value = next_random(rng) % 16;
             const u64 marker = u64(1) << (next_random(rng) % MARKER_BITS);
-            slot_of_value(table, table_bits, value) |= value << MARKER_BITS | marker;
+            const Key wide = Key(value) << 100 | value;  // the high word must count too
+            slot_of_value(table, table_bits, wide) |= wide << MARKER_BITS | marker;
             markers_of[value] |= marker;
         }
-        for (const auto& [value, markers] : markers_of)
-            as_a_map &= slot_of_value(table, table_bits, value) == (value << MARKER_BITS | markers);
+        for (const auto& [value, markers] : markers_of) {
+            const Key wide = Key(value) << 100 | value;
+            as_a_map &= slot_of_value(table, table_bits, wide) == (wide << MARKER_BITS | markers);
+        }
     }
     test.expect(as_a_map, "plain search: the merge table keeps the markers of each value");
 }
@@ -1751,7 +2072,7 @@ static void test_single_meeting_in_every_bucket(SelfTest& test) {
     const int bucket_bits = bucket_bits_for(n_small_subsets(n_keys + 1, 1));
     const int n_buckets = 1 << bucket_bits;
     u64 rng = 40000;
-    std::vector<u64> keys;
+    std::vector<Key> keys;
     for (int i = 0; i < n_keys; ++i) keys.push_back((next_random(rng) >> 4) | 2);  // nonzero value, below 2^61
     std::sort(keys.begin(), keys.end());
     bool distinct_values = true;
@@ -1769,22 +2090,62 @@ static void test_single_meeting_in_every_bucket(SelfTest& test) {
     if (!distinct_values || !keys_in_every_bucket) return;
 
     MitmScratch scratch;
-    u64 xor_a = 0, xor_b = 0;
+    Key xor_a = 0, xor_b = 0;
     keys.push_back(0);  // the partner; with key 0 it meets nothing but is counted, so the buckets stay the same
-    test.expect(!find_parity_pair(keys, 1, 1, scratch, &xor_a, &xor_b),
+    test.expect(!find_parity_pair(keys, 1, 1, 0, scratch, &xor_a, &xor_b),
                 "plain search: no meeting among keys with distinct values");
     for (int bucket = 0; bucket < n_buckets; ++bucket) {
         for (int i : {first_key[bucket], last_key[bucket]}) {
             keys.back() = keys[i] ^ 1;
-            const bool found = find_parity_pair(keys, 1, 1, scratch, &xor_a, &xor_b);
+            const bool found = find_parity_pair(keys, 1, 1, 0, scratch, &xor_a, &xor_b);
             test.expect(found && (xor_a ^ xor_b) == 1 && (xor_a >> 1) == (keys[i] >> 1),
                         "plain search: the single meeting in bucket " + std::to_string(bucket) + " is found");
         }
     }
 }
 
+// find_parity_pair must examine every pass.  The same construction with 8 passes and
+// keys above 2^64: for every pass, the first and the last key of that pass (in the
+// order of the keys) gets a partner that differs from it in the parity bit only, and
+// that single meeting must be found.
+static void test_single_meeting_in_every_pass(SelfTest& test) {
+    const int n_keys = 20000, pass_bits = 3, n_passes = 1 << pass_bits;
+    u64 rng = 20000;
+    std::vector<Key> keys;
+    for (int i = 0; i < n_keys; ++i) keys.push_back(Key(next_random(rng) >> 8) << 64 | (next_random(rng) | 2));
+    std::sort(keys.begin(), keys.end());
+    bool distinct_values = true;
+    for (int i = 1; i < n_keys; ++i) distinct_values &= (keys[i] >> 1) != (keys[i - 1] >> 1);
+    std::vector<Key> masks;
+    for (int j = 0; j < pass_bits; ++j) masks.push_back(pass_mask(j));
+    std::vector<int> first_key(n_passes, -1), last_key(n_passes, -1);
+    for (int i = 0; i < n_keys; ++i) {
+        const int pass = int(pass_of(keys[i], masks));
+        if (first_key[pass] < 0) first_key[pass] = i;
+        last_key[pass] = i;
+    }
+    bool keys_in_every_pass = true;
+    for (int pass = 0; pass < n_passes; ++pass) keys_in_every_pass &= first_key[pass] >= 0;
+    test.expect(distinct_values && keys_in_every_pass, "plain search: the test keys are distinct and fill 8 passes");
+    if (!distinct_values || !keys_in_every_pass) return;
+
+    MitmScratch scratch;
+    Key xor_a = 0, xor_b = 0;
+    keys.push_back(0);
+    test.expect(!find_parity_pair(keys, 1, 1, pass_bits, scratch, &xor_a, &xor_b),
+                "plain search: no meeting among keys with distinct values, 8 passes");
+    for (int pass = 0; pass < n_passes; ++pass) {
+        for (int i : {first_key[pass], last_key[pass]}) {
+            keys.back() = keys[i] ^ 1;
+            const bool found = find_parity_pair(keys, 1, 1, pass_bits, scratch, &xor_a, &xor_b);
+            test.expect(found && (xor_a ^ xor_b) == 1 && (xor_a >> 1) == (keys[i] >> 1),
+                        "plain search: the single meeting in pass " + std::to_string(pass) + " is found");
+        }
+    }
+}
+
 // Returns true iff some set of exactly `size` positions >= first has key XOR acc ^ 1.
-static bool some_set_of_size_is_bad(const std::vector<u64>& keys, int first, int size, u64 acc) {
+static bool some_set_of_size_is_bad(const std::vector<Key>& keys, int first, int size, Key acc) {
     if (size == 0) return acc == 1;
     for (int i = first; i + size <= int(keys.size()); ++i)
         if (some_set_of_size_is_bad(keys, i + 1, size - 1, acc ^ keys[i])) return true;
@@ -1793,7 +2154,7 @@ static bool some_set_of_size_is_bad(const std::vector<u64>& keys, int first, int
 
 // Returns the size of a smallest bad set of the fault list if it is at most
 // `limit`, and limit + 1 otherwise.  Plain enumeration of all sets.
-static int brute_force_min_bad_weight(const std::vector<u64>& keys, int limit) {
+static int brute_force_min_bad_weight(const std::vector<Key>& keys, int limit) {
     for (int size = 1; size <= limit; ++size)
         if (some_set_of_size_is_bad(keys, 0, size, 0)) return size;
     return limit + 1;
@@ -1801,12 +2162,12 @@ static int brute_force_min_bad_weight(const std::vector<u64>& keys, int limit) {
 
 // A fault list given by its parts, for tests of the two searches without a circuit.
 struct SyntheticFaults {
-    u64 global_mask = 0;
-    std::vector<u64> data;                  // keys of the data faults
-    std::vector<u64> private_mask;          // per block
-    std::vector<std::vector<u64>> block;    // keys of each block's faults
+    Key global_mask = 0;
+    std::vector<Key> data;                  // keys of the data faults
+    std::vector<Key> private_mask;          // per block
+    std::vector<std::vector<Key>> block;    // keys of each block's faults
 
-    void add_block(u64 mask, std::vector<u64> keys) {
+    void add_block(Key mask, std::vector<Key> keys) {
         private_mask.push_back(mask);
         block.push_back(std::move(keys));
     }
@@ -1818,8 +2179,8 @@ struct SyntheticFaults {
         for (const auto& keys : block) layout.block_size.push_back(int(keys.size()));
         return layout;
     }
-    std::vector<u64> fault_keys() const {
-        std::vector<u64> keys = data;
+    std::vector<Key> fault_keys() const {
+        std::vector<Key> keys = data;
         for (const auto& block_keys : block) keys.insert(keys.end(), block_keys.begin(), block_keys.end());
         return keys;
     }
@@ -1827,12 +2188,13 @@ struct SyntheticFaults {
 
 static constexpr int SELF_TEST_RADII[] = {0, 2, DATA_TABLE_RADIUS};
 
-// Expects that, for every bound 1..8, the plain search and the block method (with a
-// data table of each radius above) give the verdict of brute force, and that every
-// set they report is a bad set within the bound.  Returns the brute-force minimum
-// bad weight (9 if there is no bad set of at most 8 faults).
+// Expects that, for every bound 1..10, the plain search (with one pass and with four)
+// and the block method (with a data table of each radius above) give the verdict of
+// brute force, and that every set they report is a bad set within the bound.
+// Returns the brute-force minimum bad weight (11 if there is no bad set of at most
+// 10 faults).
 static int expect_methods_agree(SelfTest& test, const SyntheticFaults& faults, const std::string& what) {
-    const std::vector<u64> keys = faults.fault_keys();
+    const std::vector<Key> keys = faults.fault_keys();
     const int min_weight = brute_force_min_bad_weight(keys, MAX_WEIGHT_BOUND);
     MitmScratch mitm_scratch;
     BlockScratch block_scratch;
@@ -1840,8 +2202,12 @@ static int expect_methods_agree(SelfTest& test, const SyntheticFaults& faults, c
         const bool none = min_weight > max_weight;
         const std::string at = what + ", bound " + std::to_string(max_weight);
         std::vector<int> bad_set;
-        test.expect(mitm_no_bad_set(keys, max_weight, mitm_scratch, &bad_set) == none, at + ": plain search verdict");
-        test.expect(none || is_bad_set(keys, bad_set, max_weight), at + ": plain search bad set");
+        for (int pass_bits : {0, 2}) {
+            const std::string with = at + ", " + std::to_string(1 << pass_bits) + " passes";
+            test.expect(mitm_no_bad_set(keys, max_weight, mitm_scratch, &bad_set, pass_bits) == none,
+                        with + ": plain search verdict");
+            test.expect(none || is_bad_set(keys, bad_set, max_weight), with + ": plain search bad set");
+        }
         for (int radius : SELF_TEST_RADII) {
             const BlockProver prover = make_block_prover(faults.layout(), faults.data, max_weight, radius);
             const std::string with = at + ", radius " + std::to_string(radius);
@@ -1885,6 +2251,33 @@ static void test_handmade_fault_lists(SelfTest& test) {
         test.expect(expect_methods_agree(test, faults, "synthetic: eight data faults") == 8,
                     "synthetic: eight data faults have minimum bad weight 8");
     }
+    {   // Ten data faults in a chain: a bad set of 10, more than twice the table radius.
+        SyntheticFaults faults;
+        faults.global_mask = bit(11) - 1;
+        for (int j = 0; j < 10; ++j) faults.data.push_back(j < 9 ? bit(j) | bit(j + 1) : bit(9));
+        faults.add_block(bit(12), {bit(10) | bit(12), bit(12)});
+        test.expect(expect_methods_agree(test, faults, "synthetic: ten data faults") == 10,
+                    "synthetic: ten data faults have minimum bad weight 10");
+    }
+    {   // Five gadgets, two faults each, as in the four-gadget case: a bad set of 10 faults, all in
+        // blocks, five options of cost 2 at once.
+        SyntheticFaults faults;
+        faults.global_mask = bit(6) - 1;
+        faults.data = {bit(5)};
+        for (int j = 0; j < 5; ++j)
+            faults.add_block(bit(8 + j), {(j < 4 ? bit(j) | bit(j + 1) : bit(4)) | bit(8 + j), bit(8 + j)});
+        test.expect(expect_methods_agree(test, faults, "synthetic: five gadgets, two faults each") == 10,
+                    "synthetic: five gadgets with two faults each have minimum bad weight 10");
+    }
+    {   // Four gadgets with two faults each, and the data fault that ends the chain: a bad set of 9.
+        SyntheticFaults faults;
+        faults.global_mask = bit(5) - 1;
+        faults.data = {bit(4)};
+        for (int j = 0; j < 4; ++j)
+            faults.add_block(bit(8 + j), {(j < 3 ? bit(j) | bit(j + 1) : bit(3) | bit(4)) | bit(8 + j), bit(8 + j)});
+        test.expect(expect_methods_agree(test, faults, "synthetic: four gadgets and one data fault") == 9,
+                    "synthetic: four gadgets with two faults each and one data fault have minimum bad weight 9");
+    }
     {   // One block fault starts the chain and six data faults finish it: more data faults than
         // the table radius after an option was chosen.
         SyntheticFaults faults;
@@ -1899,7 +2292,7 @@ static void test_handmade_fault_lists(SelfTest& test) {
         SyntheticFaults faults;
         faults.global_mask = bit(2) - 1;
         faults.data = {bit(1)};
-        std::vector<u64> chain;
+        std::vector<Key> chain;
         for (int j = 0; j < 7; ++j) chain.push_back((j == 0 ? bit(0) : bit(9 + j)) | (j < 6 ? bit(10 + j) : 0));
         faults.add_block(bit(16) - bit(10), chain);
         test.expect(expect_methods_agree(test, faults, "synthetic: block subset of seven faults") == 7,
@@ -1910,7 +2303,7 @@ static void test_handmade_fault_lists(SelfTest& test) {
         SyntheticFaults faults;
         faults.global_mask = bit(3) - 1;
         faults.data = {bit(1) | bit(2)};
-        std::vector<u64> keys;
+        std::vector<Key> keys;
         for (int j = 0; j < 14; ++j) keys.push_back(bit(10 + j));
         keys[6] = bit(0) | bit(1) | bit(9);
         keys[13] = bit(2) | bit(9);
@@ -1949,14 +2342,30 @@ static void test_random_fault_lists(SelfTest& test) {
         int next_private_bit = global_bits;
         for (int b = 0; b < n_blocks; ++b) {
             const int private_bits = 1 + int(next_random(rng) % 2);
-            const u64 private_mask = (bit(private_bits) - 1) << next_private_bit;
+            const Key private_mask = (bit(private_bits) - 1) << next_private_bit;
             next_private_bit += private_bits;
-            std::vector<u64> keys(2 + next_random(rng) % 2);
-            for (u64& key : keys) key = next_random(rng) & (faults.global_mask | private_mask);
+            std::vector<Key> keys(2 + next_random(rng) % 2);
+            for (Key& key : keys) key = next_random(rng) & (faults.global_mask | private_mask);
             faults.add_block(private_mask, keys);
         }
         expect_methods_agree(test, faults, "synthetic: random list " + std::to_string(round));
     }
+}
+
+// The data table (B1) on two data faults, read value by value: exact sizes up to the
+// radius, BEYOND_RADIUS for values no set reaches, for values beyond the radius, and
+// for values outside G, also those that agree with a value inside G in their low 64
+// bits (a slot holds 64 bits of a value).
+static void test_data_table(SelfTest& test) {
+    const std::vector<Key> data = {bit(1), bit(0) | bit(2)};
+    const DataTable table = build_data_table(data, bit(3) - 1, 1);
+    test.expect(table.min_size(0) == 0 && table.min_size(bit(1)) == 1 && table.min_size(bit(0) | bit(2)) == 1,
+                "data table: sizes within the radius");
+    test.expect(table.min_size(bit(0) | bit(1) | bit(2)) == BEYOND_RADIUS, "data table: a value beyond the radius");
+    test.expect(table.min_size(bit(0)) == BEYOND_RADIUS, "data table: a value that no set reaches");
+    test.expect(table.min_size(bit(3) | bit(1)) == BEYOND_RADIUS && table.min_size(bit(64) | bit(1)) == BEYOND_RADIUS &&
+                    table.min_size(bit(100)) == BEYOND_RADIUS,
+                "data table: values outside G");
 }
 
 // Each clause of the structure test, violated alone, must make block_no_bad_set
@@ -1971,7 +2380,7 @@ static void test_block_structure_check(SelfTest& test) {
     const DataTable table = build_data_table(good.data, good.global_mask, DATA_TABLE_RADIUS);
     BlockScratch scratch;
     // Returns true iff block_no_bad_set gives no verdict and reports a violation that starts with `clause`.
-    auto refused = [&](const BlockLayout& layout, const std::vector<u64>& keys, const std::string& clause) {
+    auto refused = [&](const BlockLayout& layout, const std::vector<Key>& keys, const std::string& clause) {
         const BlockProver prover{layout, table, 2};
         std::vector<int> bad_set = {0};
         const char* violation = nullptr;
@@ -1991,7 +2400,7 @@ static void test_block_structure_check(SelfTest& test) {
     test.expect(refused(layout, good.fault_keys(), "layout: one private mask"), "structure: a private mask is missing");
     layout = good.layout();
     layout.block_size[1] = MAX_BLOCK_FAULTS + 1;
-    std::vector<u64> keys = good.fault_keys();
+    std::vector<Key> keys = good.fault_keys();
     keys.resize(good.data.size() + 2 + MAX_BLOCK_FAULTS + 1, bit(5));  // the right number of faults, all inside G | P_1
     test.expect(refused(layout, keys, "layout: a block has more than"), "structure: a block of 21 faults");
     keys = good.fault_keys();
@@ -2053,14 +2462,16 @@ static void test_block_structure_check(SelfTest& test) {
 }
 
 // On pseudo-random schedules of the real codes, both methods must give the same
-// verdict for every bound, and the stream-mode witness check must accept every bad
-// set they report with fewer than d faults.
+// verdict for every bound (D5 and D7: 1..8; D11, with 128-bit keys: 4 and 6), and the
+// stream-mode witness check must accept every bad set they report with fewer than d
+// faults.
 static void test_real_schedules(SelfTest& test, const std::vector<std::string>& placements) {
     u64 rng = 488;
-    for (int d : {5, 7}) {
+    for (int d : {5, 7, 11}) {
         const Context ctx = make_context(d);
-        const int n_schedules = d == 5 ? 24 : 4;
-        for (int max_weight = 1; max_weight <= MAX_WEIGHT_BOUND; ++max_weight) {
+        const int n_schedules = d == 5 ? 24 : d == 7 ? 4 : 2;
+        const std::vector<int> bounds = d == 11 ? std::vector<int>{4, 6} : std::vector<int>{1, 2, 3, 4, 5, 6, 7, 8};
+        for (int max_weight : bounds) {
             const Prover block = make_prover(ctx, Method::Block, max_weight);
             const Prover mitm = make_prover(ctx, Method::Mitm, max_weight);
             ProofScratch scratch;
@@ -2102,9 +2513,11 @@ static int run_self_test() {
     }
     test.expect(round_trip, "Lehmer round trip");
 
-    for (int d : {5, 7, 9}) {
+    for (int d : {5, 7, 9, 11}) {
         const Model model = make_model(d);
-        test.expect(int(model.weight8_rows.size()) == (d == 5 ? 1 : d == 7 ? 3 : 6), "number of weight-8 checks");
+        test.expect(int(model.weight8_rows.size()) == (d == 5 ? 1 : d == 7 ? 3 : d == 9 ? 6 : 10),
+                    "number of weight-8 checks");
+        test.expect(model.n == (d * d + 2 * d - 1) / 2, "number of data qubits");
         // A fault before the first CNOT of a gadget spreads to the whole check (a
         // stabilizer) and hits every flag twice: its key is 0.
         Schedule schedule;
@@ -2115,11 +2528,13 @@ static int run_self_test() {
     }
 
     test_bad_set_check(test);
-    test_subset_enumeration(test);
+    test_pass_enumeration(test);
     test_merge_table(test);
     test_single_meeting_in_every_bucket(test);
+    test_single_meeting_in_every_pass(test);
     test_handmade_fault_lists(test);
     test_random_fault_lists(test);
+    test_data_table(test);
     test_block_structure_check(test);
     test_real_schedules(test, placements);
 
@@ -2139,13 +2554,40 @@ static int int_argument(const std::string& name, const std::string& text) {
     return int(value);
 }
 
+// Returns the shard written "i/N" with 0 <= i < N <= 1000000; stops otherwise.
+static Shard shard_argument(const std::string& text) {
+    const size_t slash = text.find('/');
+    if (slash == std::string::npos) die("--shard must be i/N");
+    Shard shard;
+    const int index = int_argument("--shard", text.substr(0, slash));
+    const int count = int_argument("--shard", text.substr(slash + 1));
+    if (count < 1 || index < 0 || index >= count) die("--shard i/N needs 0 <= i < N");
+    shard.index = u64(index);
+    shard.count = u64(count);
+    return shard;
+}
+
+// Prints the check table of distance d (after make_model has validated it) as JSON.
+static int print_code(int d) {
+    const Model model = make_model(d);
+    std::string rows;
+    for (const auto& support : model.support) {
+        std::string row;
+        for (int q : support) row += (row.empty() ? "" : ", ") + std::to_string(q);
+        rows += (rows.empty() ? "[" : ", [") + row + "]";
+    }
+    printf("{\"distance\": %d, \"n\": %d, \"supports\": [%s]}\n", d, model.n, rows.c_str());
+    return 0;
+}
+
 int main(int argc, char** argv) {
     int d = 0;
     int max_weight = 0;  // 0: not given, use d - 1
     int threads = int(std::max(1u, std::thread::hardware_concurrency()));
     Method method = Method::Block;
     std::string check_list, valid_out;
-    bool self_test = false, defer = false;
+    bool self_test = false, defer = false, sharded = false;
+    Shard shard;
     for (int i = 1; i < argc; ++i) {
         const std::string name = argv[i];
         auto value = [&]() -> std::string {
@@ -2158,7 +2600,12 @@ int main(int argc, char** argv) {
         else if (name == "--valid-out") valid_out = value();
         else if (name == "--max-weight") {
             max_weight = int_argument(name, value());
-            if (max_weight < 1 || max_weight > MAX_WEIGHT_BOUND) die("--max-weight must be in [1, 8]");
+            if (max_weight < 1 || max_weight > MAX_WEIGHT_BOUND) die("--max-weight must be in [1, 10]");
+        } else if (name == "--shard") {
+            shard = shard_argument(value());
+            sharded = true;
+        } else if (name == "--print-code") {
+            return print_code(int_argument(name, value()));
         } else if (name == "--method") {
             const std::string choice = value();
             if (choice == "block") method = Method::Block;
@@ -2170,8 +2617,10 @@ int main(int argc, char** argv) {
         else die("unknown argument " + name);
     }
     if (self_test) return run_self_test();
-    if (d != 5 && d != 7 && d != 9) die("--distance 5|7|9 required");
+    if (d != 5 && d != 7 && d != 9 && d != 11) die("--distance 5|7|9|11 required");
     if (max_weight && check_list.empty()) die("--max-weight needs --check-list");
-    if (!check_list.empty()) return run_check_list(d, method, threads, check_list, max_weight ? max_weight : d - 1);
+    if (sharded && check_list.empty()) die("--shard needs --check-list");
+    if (!check_list.empty())
+        return run_check_list(d, method, threads, check_list, max_weight ? max_weight : d - 1, shard);
     return run_stream(d, method, threads, valid_out, defer);
 }
