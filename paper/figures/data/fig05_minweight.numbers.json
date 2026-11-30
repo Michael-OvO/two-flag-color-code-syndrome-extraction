@@ -1,0 +1,52 @@
+{
+ "checks": {
+  "d5_histogram_recomputed_by_the_reduction": true,
+  "d7_sample_z_scores": {
+   "3": -0.74,
+   "4": -1.14,
+   "5": -0.59,
+   "6": 2.5,
+   "7": 0.31
+  },
+  "d9_valid_fraction_z_score": 0.34
+ },
+ "d5": {
+  "histogram": {
+   "2": 1670400,
+   "3": 13962240,
+   "4": 22037760,
+   "5": 794880
+  },
+  "total": 38465280
+ },
+ "d7": {
+  "histogram": {
+   "3": 924216,
+   "4": 9490528,
+   "5": 22297824,
+   "6": 5735048,
+   "7": 17664
+  },
+  "total": 38465280
+ },
+ "d9_sample": {
+  "certified_valid_fraction": 0.0003793550963362284,
+  "histogram": {
+   "3": 1703,
+   "4": 2705,
+   "5": 28726,
+   "6": 37890,
+   "7": 26604,
+   "8": 2332,
+   "9": 40
+  },
+  "total": 100000
+ },
+ "figure": "fig05_minweight",
+ "sources": [
+  "certify/results/d5_minimum_witnesses.json",
+  "certify/results/d7_minimum_witnesses.json",
+  "certify/results/certificate_summary.json",
+  "figures/analysis_summary.json"
+ ]
+}

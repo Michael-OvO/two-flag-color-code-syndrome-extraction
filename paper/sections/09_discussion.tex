@@ -1,0 +1,114 @@
+\section{Discussion, limitations, and open problems}\label{sec:discussion}
+
+The results are exact, but they are exact statements about a specific
+model and a specific family of circuits.  We list the restrictions and
+what they leave open.
+
+\paragraph*{The same schedule on every octagon.}
+The counts assume one schedule for all weight-8 checks, applied through
+the local labels of Sec.~\ref{sec:codes}.  This is natural for a
+translation-invariant layout, and it is what makes the space finite and
+small.  It has two consequences.  First, the counts at $d=7$ and $d=9$ are
+relative to the orientation of the local labels, which is uniform but is a
+convention.  The circuits that we certify preserve the distance whatever
+labels are used to describe them, and the count at $d=5$, where there is
+one octagon, does not depend on the labels; but with another convention
+for carrying the labels from one octagon to the next, other circuits
+would count as uniform, and the numbers at $d=7$ and $d=9$ would change.
+We have not computed them for other conventions.  Second, schedules that
+differ between octagons are excluded.  Since validity is decided octagon
+by octagon (Observation~\ref{obs:local}) and the octagons appear to come
+in two types, allowing one schedule per type could enlarge the valid sets;
+this has not been computed, and locality has been verified only for
+uniform schedules.
+
+\paragraph*{The gadget family.}
+Each weight-8 check has one syndrome ancilla and two private flags, each
+coupled exactly twice; the weight-4 circuit is fixed.  Nothing is lost by
+fixing the weight-4 circuit, which is distance-neutral
+(Lemma~\ref{lem:w4}), and Proposition~\ref{prop:complete} shows that the
+schedule space is complete for this family.  Flags coupled more than
+twice, flags or ancillas shared between checks, and several syndrome
+ancillas per check are outside it.  ``Two flags suffice'' and, with
+Ref.~\cite{Pato2024ConcatenatedSteane}, ``two flags are necessary'' are
+statements about this family.
+
+\paragraph*{The fault model.}
+Faults are Pauli faults at single locations and measurement flips, chosen
+adversarially, without leakage, crosstalk, or faults correlated over
+several locations.  The classification concerns one noisy round followed
+by a perfect syndrome readout, and the decoder must see every flag bit.
+For repeated rounds, Theorem~\ref{thm:rounds} shows that valid schedules
+give the full circuit distance for every interleaving that satisfies the
+crossing condition; for schedules that are not valid, the equality of the
+circuit distance with $\wst$ is proved for sub-rounds only.
+
+\paragraph*{Distance, not performance.}
+We have not studied logical error rates, thresholds, or decoders beyond
+the lookup decoder implied by Proposition~\ref{prop:TL}, nor the
+interaction with decoding in the time direction that a memory experiment
+needs.  The circuit distance counts the faults of a worst-case failure; it
+does not say how many low-weight failures there are or how a practical
+decoder performs.  A circuit-level simulation that compares valid
+schedules with schedules that fail by one fault would be the natural next
+step, and we regard its absence as the main gap of this work.  We have
+also not addressed circuit depth, connectivity, or the compilation of the
+gadgets to a hardware layout.
+
+\paragraph*{Larger distances.}
+We decided $d=5$, $7$, and $9$ only.  The reduction of
+Sec.~\ref{sec:reduction} makes $d=11$ computationally accessible, but
+neither the generator nor the certificate has been run there, and the
+checker is limited to bounds $W\le8$.  Conjecture~\ref{conj:types}
+suggests that the requirements on a schedule do not depend on the
+distance, but it does not imply that schedules of $V_9$ remain valid at
+larger distances (Sec.~\ref{sec:structure}).
+% ---------------------------------------------------------------------------
+% PLACEHOLDER D11 (begin).  Results for d = 11 go here, and in Result 1, only
+% if they are marked as proved or exactly computed in
+%   <scratchpad>/research_d11/REPORT.md  or  <scratchpad>/research_theory/REPORT.md
+% and they are then labelled "preliminary" unless they have been through the
+% certificate.  As of 2026-11-30 neither file exists; nothing was used.
+% PLACEHOLDER D11 (end).
+% ---------------------------------------------------------------------------
+
+\paragraph*{Statements without a structural proof.}
+The inclusion $V_9\subseteq V_7$, the locality of validity, and the value
+$\wst=8$ on $V_7\setminus V_9$ are facts established by computation.  We
+have no explanation of why bad sets on several octagons never decide
+validity, and the direct lifting argument that proves $V_7\subseteq V_5$
+fails from $D_7$ to $D_9$.  The exact minimum weights of the schedules
+that are not valid are certified as upper bounds only, except on
+$V_7\setminus V_9$.
+
+\paragraph*{The certificate.}
+The trusted base is one C++ program, its compiler and the hardware, the
+bookkeeping of the driver, and the face supports, which the checker
+validates only as a code with the right parameters
+(Sec.~\ref{sec:trust}).  The checker has not been formally verified, and
+its two arguments are short proofs on paper, not machine-checked ones.
+Both methods share the construction of the fault keys.  The block method
+shares its central idea with the untrusted generator, which is why the
+plain search is required as well.  The programs and the written proofs
+were produced with substantial AI assistance (see the AI Use Disclosure);
+the certificate reduces what must be trusted to a short text, but that
+text still has to be read.
+
+\paragraph*{Corroboration and comparisons.}
+No claim rests on the Stim computations.  Their exhaustive part covers
+the schedules of $V_7$; the $Z$ sector with more than one noisy round and
+the combined depolarizing circuit were run on samples only
+(Sec.~\ref{sec:stim}).  The comparison with earlier programs
+(Sec.~\ref{sec:baseline}) is on a few thousand sampled schedules at $d=5$
+and $d=7$, and its timings are rough.
+
+\paragraph*{Open problems.}
+(1)~Are the schedules of $V_9$, or some of them, valid for all odd
+$d\ge9$?  A proof would need the octagon types of
+Conjecture~\ref{conj:types} at all distances and a structural proof of
+locality.  (2)~Does allowing different schedules on boundary and interior
+octagons give more, or simpler, valid circuits?  (3)~Is $\dcirc=\wst$ for
+every interleaving that satisfies the crossing condition, also for
+schedules that are not valid?  (4)~How do valid schedules compare with one
+another, and with three-flag and flag-free circuits, in logical error
+rate?

@@ -1,0 +1,201 @@
+\section{Main results}\label{sec:results}
+
+Throughout this section ``valid'' means $d$-valid in the sense of
+Definition~\ref{def:columns}, which by Proposition~\ref{prop:column} is the
+same as preserving distance $d$ in the one-round model.
+
+\subsection{Existence and exact counts}
+
+\begin{result}[classification; computer-certified]\label{res:counts}
+Among the $\val{cert.space}$ schedules of $\cS$, the number that are
+$d$-valid is
+\begin{equation}
+\wt{V_5}=\val{cert.5.valid},\quad
+\wt{V_7}=\val{cert.7.valid},\quad
+\wt{V_9}=\val{cert.9.valid}.
+\end{equation}
+Every one of the other $\val{cert.5.invalid}$, $\val{cert.7.invalid}$, and
+$\val{cert.9.invalid}$ schedules has an explicit bad set of fewer than $d$
+columns.  \emph{Trust base:} the source of the checker
+(\val{cert.version}, $\val{cert.checker.lines}$ lines), including its
+transcription of the supports of Appendix~\ref{app:codes}, of the gadgets,
+and of Definition~\ref{def:schedule}; the bookkeeping of its driver; the
+compiler; and the hardware.
+\end{result}
+
+The certificate is described in Sec.~\ref{sec:cert}.  Every schedule was
+decided individually at each distance: for a schedule that is not valid
+the checker adds up the columns of an explicit bad set, and for a valid
+schedule the checker itself establishes, by two exact methods that must
+agree, that no set of fewer than $d$ columns is bad.  The program that
+found the schedules is not trusted.  The answer to the question of
+Sec.~\ref{sec:intro} is therefore positive at all three distances.  Valid
+schedules are rare: they make up $\val{cert.5.percent}\%$,
+$\val{cert.7.percent}\%$, and $\val{cert.9.percent}\%$ of the space at
+$d=5$, $7$, and $9$.  By contrast, no circuit of the same kind with a
+single flag is valid at any of the three distances
+(Observation~\ref{obs:nogo}), in agreement with the theorem of
+Ref.~\cite{Pato2024ConcatenatedSteane}.
+
+Table~\ref{tab:counts} gives the counts at several levels of
+identification, since the number of schedules overstates the number of
+essentially different circuits.  Time reversal (Sec.~\ref{sec:reduction})
+pairs up the valid schedules without fixed points.  The numbers of distinct
+data orders, of placements that carry a valid schedule, and of orbits under
+the relabelings of Sec.~\ref{sec:structure} were computed from the
+certified lists.  The number of distinct toll tables among the valid
+schedules is \kwassist{}.  All three counts are multiples of $256$
+($\val{lists.5.cofactor}$, $\val{lists.7.cofactor}$, and
+$\val{lists.9.cofactor}$ times $256$).
+
+\begin{table}
+\caption{\label{tab:counts}Valid two-flag schedules.  First row:
+computer-certified (Result~\ref{res:counts}).  Rows 3--5 and 7: computed
+from the certified lists.  Row 6: computer-assisted (recomputed by a
+machine check of the proofs).}
+\begin{ruledtabular}
+\begin{tabular}{lrrr}
+ & $d=5$ & $d=7$ & $d=9$\\
+\colrule
+Valid schedules & \val{cert.5.valid} & \val{cert.7.valid} & \val{cert.9.valid}\\
+Share of $\cS$ (\%) & \val{cert.5.percent} & \val{cert.7.percent} & \val{cert.9.percent}\\
+Time-reversal pairs & \val{lists.5.pairs} & \val{lists.7.pairs} & \val{lists.9.pairs}\\
+Distinct data orders $\pi$ & \val{lists.5.orders} & \val{lists.7.orders} & \val{lists.9.orders}\\
+Placements with a valid $\pi$ & \val{lists.5.placements} & \val{lists.7.placements} & \val{lists.9.placements}\\
+Distinct toll tables $\kappa_S$ & \val{chk.tables.valid.5} & \val{chk.tables.valid.7} & \val{chk.tables.valid.9}\\
+Orbits (labels, reversal) & \val{ana.sym.5.orbits} & \val{ana.sym.7.orbits} & \val{orbit.9.n}\\
+\end{tabular}
+\end{ruledtabular}
+\end{table}
+
+\begin{figure}
+\centering
+\paperfig{\FigCounts}
+\caption{\label{fig:counts}(a)~Numbers of valid schedules
+(computer-certified), of distinct data orders among them, and of
+placements that carry a valid schedule, at $d=5$, $7$, and $9$.  (b)~The
+nesting $V_9\subset V_7\subset V_5$; each of the $\val{cert.gap.n}$
+schedules of $V_7\setminus V_9$ has $\wst=8$ at $d=9$
+(Result~\ref{res:gap}).}
+\end{figure}
+
+\paragraph*{An explicit schedule.}
+The schedule
+\begin{equation}\label{eq:example}
+\pi=\val{lists.example.pi},\qquad P=\val{lists.example.placement}
+\end{equation}
+belongs to $V_9$, and hence to $V_7$ and $V_5$ (Fig.~\ref{fig:gadget}).
+Flag~1 is coupled before the first data CNOT and again after the third;
+flag~2 is coupled before the first data CNOT and again after the seventh.
+The eight data CNOTs act on the local indices $0,6,7,2,3,1,4,5$ of the
+octagon, in this order.  Appendix~\ref{app:schedules} lists
+$\val{orbit.9.n}$ schedules from which all of $V_9$ is obtained by
+explicit symmetries.
+
+\subsection{The base case \texorpdfstring{$d=3$}{d = 3}}
+
+\begin{proposition}[distance 3]\label{prop:d3}
+The Steane code $D_3$ has no weight-8 face.  With the single-flag circuit
+\plw{DFDDFD} on its three faces, $\wst=3$.  With flag-free circuits
+\plw{DDDD} on the faces, $\wst=2$.
+\end{proposition}
+
+The proposition is \kwproved{}: by Theorem~\ref{thm:reduction} and
+Lemma~\ref{lem:w4} the weight-4 gadgets are distance-neutral, so
+$\wst=\mu_3(\lgc)=3$; for the flag-free circuit a hook of weight two
+together with one data error is a bad set of size two.  There is thus no
+schedule to choose at $d=3$, and the single flag on the weight-4 faces is
+needed.
+
+\subsection{Nesting}\label{sec:nesting}
+
+\begin{proposition}[nesting]\label{prop:nesting}
+$V_7\subseteq V_5$ and $V_9\subseteq V_5$.
+\end{proposition}
+
+This is \kwproved{}, with an exhaustive check of $256$ patterns inside the
+proof: a pattern of errors on the octagon of $D_5$ that witnesses
+$\wst\le4$ can be placed on a suitable octagon of $D_7$ (of $D_9$) and
+completed to a logical operator with at most two (four) additional data
+errors (Appendix~\ref{app:proofs}).  The inclusion
+\begin{equation}
+V_9\subseteq V_7,\qquad \wt{V_7\setminus V_9}=\val{lists.gap97},
+\end{equation}
+holds between the certified lists.  We have no direct proof of it: the
+lifting argument from $D_7$ to $D_9$ fails for some patterns that involve
+two or three octagons.  A \kwassist{} derivation is given in
+Sec.~\ref{sec:structure}.
+
+\begin{result}[the gap; computer-certified]\label{res:gap}
+Each of the $\val{cert.gap.n}$ schedules of $V_7\setminus V_9$ has
+$\wst=8$ in $D_9$: it has a bad set of eight columns and no bad set of at
+most seven.  \emph{Trust base:} as in Result~\ref{res:counts}.
+\end{result}
+
+Both methods of the checker confirm, for each of these schedules, that no
+set of at most seven columns is bad, and the certificate at $d=9$ contains
+a verified bad set of fewer than nine columns for each.  These schedules
+therefore miss distance~9 by a single fault.  An example is the schedule
+$\pi=\val{lists.gapexample.pi}$, $P=\val{lists.gapexample.placement}$:
+$\val{ana.gapexample.kappa}$ faults inside the gadget of one octagon in
+the bulk of the patch, together with $\val{ana.gapexample.data}$ data
+errors, form an undetected logical operator.
+
+The corresponding statement one step down is false.  Of the
+$\val{lists.gap75}$ schedules of $V_5\setminus V_7$, $\val{gap75.five}$
+have $\wst=5$ in $D_7$ and $\val{gap75.six}$ have $\wst=6$.  These two
+numbers were computed with the faster method of the certified checker
+(none of the schedules has a bad set of at most four columns;
+$\val{gap75.five}$ have one of five), in a run that is not part of the
+recorded certificate and that we repeated for this manuscript.
+
+\subsection{How schedules fail}\label{sec:hist}
+
+Table~\ref{tab:hist} and Fig.~\ref{fig:hist} show the distribution of the
+minimum bad weight over the schedule space.  The status of the three
+columns differs.  At $d=5$ the histogram is exact: a supplementary stage
+of the certificate verifies, for every schedule that is not valid, a bad
+set of the stated size, and an independent exhaustive recount confirms
+that no smaller one exists (\kwassist{}).  At $d=7$ the same stage
+verifies bad sets of the stated sizes, so the entries are certified upper
+bounds on $\wst$; that they are attained rests on the reduction of
+Sec.~\ref{sec:reduction} as implemented in the untrusted program, except
+on $V_5\setminus V_7$, where the checker confirms the values as described
+above.  At $d=9$ only a uniform random sample of $\val{ana.sample9.n}$
+schedules was evaluated (\kwassist{}).  Most schedules fail by a wide
+margin: in the sample at $d=9$ only $\val{ana.sample9.percent8}\%$ reach
+$\wst=8$.
+
+\begin{table}
+\caption{\label{tab:hist}Number of schedules by minimum bad weight
+$\wst$.  The last entry of each column is the number of valid schedules.
+$d=5$: exact (see text).  $d=7$: certified upper bounds; exactness rests on
+the reduction.  $d=9$: uniform random sample of $\val{ana.sample9.n}$
+schedules.}
+\begin{ruledtabular}
+\begin{tabular}{crrr}
+$\wst$ & $d=5$ & $d=7$ & $d=9$ (sample)\\
+\colrule
+2 & \val{cert.5.minhist.2} & & \\
+3 & \val{cert.5.minhist.3} & \val{cert.7.minhist.3} & \val{ana.sample9.3}\\
+4 & \val{cert.5.minhist.4} & \val{cert.7.minhist.4} & \val{ana.sample9.4}\\
+5 & \val{cert.5.valid} & \val{cert.7.minhist.5} & \val{ana.sample9.5}\\
+6 & & \val{cert.7.minhist.6} & \val{ana.sample9.6}\\
+7 & & \val{cert.7.valid} & \val{ana.sample9.7}\\
+8 & & & \val{ana.sample9.8}\\
+9 & & & \val{ana.sample9.9}\\
+\end{tabular}
+\end{ruledtabular}
+\end{table}
+
+\begin{figure*}
+\centering
+\paperfig[\textwidth]{\FigHist}
+\caption{\label{fig:hist}Fraction of the schedules by minimum bad
+weight $\wst$, with the number of schedules above each bar and the valid
+schedules highlighted.  (a)~$d=5$ and (b)~$d=7$: all schedules.
+(c)~$d=9$: a uniform random sample of $\val{ana.sample9.n}$ schedules with
+binomial standard errors; the horizontal line on the last bar is the
+certified fraction of valid schedules.  Status of the data as in
+Table~\ref{tab:hist}.}
+\end{figure*}

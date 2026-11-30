@@ -1,0 +1,57 @@
+{
+ "bad_set": [
+  "g7.7",
+  "f7.1",
+  "q1",
+  "q9",
+  "q14"
+ ],
+ "bad_set_size": 5,
+ "column_sum": [
+  1,
+  0,
+  0
+ ],
+ "completing_data_faults": [
+  1,
+  9,
+  14
+ ],
+ "data_error_local_labels": [
+  3,
+  1,
+  4,
+  5
+ ],
+ "data_error_qubits": [
+  3,
+  6,
+  9,
+  10
+ ],
+ "distance": 5,
+ "fault_event": 7,
+ "figure": "fig03_columns",
+ "flags_raised": [
+  0,
+  1
+ ],
+ "pi": [
+  0,
+  6,
+  7,
+  2,
+  3,
+  1,
+  4,
+  5
+ ],
+ "placement": "12DDD1DDDD2D",
+ "sources": [
+  "twoflag/columns.py",
+  "twoflag/tables.py",
+  "twoflag/analysis/common.py",
+  "twoflag/codes.py"
+ ],
+ "toll_of_the_data_error": 2
+}

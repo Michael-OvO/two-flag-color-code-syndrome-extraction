@@ -1,0 +1,53 @@
+\section{The plain search, the verification of bad sets, and coverage}
+\label{app:plain}
+
+\paragraph*{Proof of Lemma~\ref{lem:mitm}.}
+Let $X$ be a bad set of minimum size, so $\wt X\le W$.  It contains no
+fault with key zero and no two faults with equal keys, since removing
+them would leave the sum unchanged and give a smaller bad set.  The keys
+of its faults are therefore $\wt X\le W_1+W_2$ distinct nonzero keys, which we
+split into a set $A$ of at most $W_1$ and a set $B$ of at most $W_2$ keys;
+their sums add up to $\mathbf p$, that is, they differ exactly in the
+parity bit.  Conversely, if the sums of $A$ and $B$ differ exactly in the
+parity bit, then $A\ne B$, and the symmetric difference $A\triangle B$ is
+a nonempty set of at most $W_1+W_2=W$ distinct keys with sum $\mathbf p$;
+choosing one fault for each of these keys gives a bad set of at most $W$
+faults.  \hfill$\square$
+
+\paragraph*{Implementation.}
+The plain search lists the distinct nonzero keys of the schedule,
+enumerates every set $A$ of at most $W_1\le4$ of them as an increasing tuple
+of indices, and files the sum of $A$ under its value without the parity
+bit, together with its parity and a mark that says whether $\wt A\le W_2$.
+Since $W_2\le W_1$, sets $A$ and $B$ as in the lemma exist if and only if two
+filed sets have the same value and opposite parities and at least one of
+them is marked.  The entries are distributed into buckets by a hash of the
+value and merged bucket by bucket; the hash selects only the bucket and
+the probe position, and values are compared as full machine words, so
+entries with equal values always meet and entries with different values
+are never identified.
+
+\paragraph*{Acceptance of a bad set.}
+A line of the stream names a placement, a data order, and either the claim
+\plw{V} or a list of faults.  The placement must be one of the $954$
+canonical admissible words and the data order a permutation of
+$0,\dots,7$.  A fault is named by its kind and position: a data qubit $i$;
+flag $k$ of check $j$; or the syndrome ancilla of check $j$ just before
+its $p$th CNOT.  The checker accepts a list of faults as a bad set for the
+schedule if and only if (i)~every named fault exists for that schedule,
+(ii)~the faults are distinct, (iii)~there are fewer than $d$ of them, and
+(iv)~the bitwise sum of their keys is the word in which only the parity
+bit is set, that is, zero syndrome, no flag, and odd data parity.  The key
+of a fault is computed from the definition of the gadget: an $X$ on the
+ancilla before its $p$th CNOT is propagated through the CNOTs
+$p,p+1,\dots$ of that gadget, and the data qubits and flags that it
+reaches determine the parity, syndrome, and flag bits.
+
+\paragraph*{Coverage.}
+The checker identifies a schedule by its own index of the placement
+among the $954$ canonical admissible words and by the lexicographic rank
+of the data order, and keeps one counter for each of the
+$\val{cert.space}$ pairs.  A line whose schedule has already occurred, a
+line that does not parse, and a schedule that never occurs each make the
+run fail.  The certificate at each distance therefore consists of exactly
+one accepted line per schedule (Table~\ref{tab:cert}).

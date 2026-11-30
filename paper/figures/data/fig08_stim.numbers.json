@@ -1,0 +1,41 @@
+{
+ "cpu_seconds_per_schedule": {
+  "7": {
+   "A": 0.0163,
+   "AX": 0.0161,
+   "B2": 0.024,
+   "B3": 0.0446
+  },
+  "9": {
+   "A": 0.0497,
+   "AX": 0.0465,
+   "B2": 0.397,
+   "B3": 0.8163
+  }
+ },
+ "experiments": [
+  "A",
+  "AX",
+  "B2",
+  "B3"
+ ],
+ "figure": "fig08_stim",
+ "mismatches": 0,
+ "pairs": {
+  "d=7,predicted=7,found=7": 70656,
+  "d=9,predicted=8,found=8": 12288,
+  "d=9,predicted=9,found=9": 58368
+ },
+ "schedules": 17664,
+ "sources": [
+  "twoflag_stim/results/d7valid_at7__A+AX+B2+B3.json",
+  "twoflag_stim/results/d7valid_at7__A+AX+B2+B3.csv.gz",
+  "twoflag_stim/results/d7valid_at9__A+AX+B2.json",
+  "twoflag_stim/results/d7valid_at9__A+AX+B2.csv.gz",
+  "twoflag_stim/results/d7valid_at9__B3.json",
+  "twoflag_stim/results/d7valid_at9__B3.csv.gz",
+  "certify/results/d7_valid.txt.gz",
+  "certify/results/d9_valid.txt.gz"
+ ],
+ "stim_versions_recorded": []
+}

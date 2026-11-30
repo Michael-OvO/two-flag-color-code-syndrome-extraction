@@ -1,0 +1,113 @@
+{
+ "events": [
+  [
+   "f",
+   0
+  ],
+  [
+   "f",
+   1
+  ],
+  [
+   "d",
+   0
+  ],
+  [
+   "d",
+   6
+  ],
+  [
+   "d",
+   7
+  ],
+  [
+   "f",
+   0
+  ],
+  [
+   "d",
+   2
+  ],
+  [
+   "d",
+   3
+  ],
+  [
+   "d",
+   1
+  ],
+  [
+   "d",
+   4
+  ],
+  [
+   "f",
+   1
+  ],
+  [
+   "d",
+   5
+  ]
+ ],
+ "figure": "fig02_gadget",
+ "flag_gaps": [
+  [
+   0,
+   3
+  ],
+  [
+   0,
+   7
+  ]
+ ],
+ "in_certified_valid_list": {
+  "5": true,
+  "7": true,
+  "9": true
+ },
+ "pi": [
+  0,
+  6,
+  7,
+  2,
+  3,
+  1,
+  4,
+  5
+ ],
+ "placement": "12DDD1DDDD2D",
+ "placement_id": 34,
+ "sources": [
+  "certify/results/d5_valid.txt.gz",
+  "certify/results/d7_valid.txt.gz",
+  "certify/results/d9_valid.txt.gz",
+  "twoflag/schedule.py",
+  "twoflag/placements.py"
+ ],
+ "w4_events": [
+  [
+   "d",
+   0
+  ],
+  [
+   "f",
+   0
+  ],
+  [
+   "d",
+   1
+  ],
+  [
+   "d",
+   2
+  ],
+  [
+   "f",
+   0
+  ],
+  [
+   "d",
+   3
+  ]
+ ]
+}

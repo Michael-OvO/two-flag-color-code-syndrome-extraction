@@ -1,0 +1,20 @@
+2F-V7  standard   236.8 s
+2F-V5  standard   240.0 s
+2F-V9  standard   264.9 s
+2F-V7  noidle     413.7 s
+2F-V9  noidle     428.9 s
+2F-V5  noidle     432.9 s
+2F-D6  standard   238.1 s
+2F-D5  standard   220.1 s
+2F-D6  noidle     462.1 s
+2F-D4  standard   279.0 s
+2F-D3  standard   263.0 s
+2F-D5  noidle     454.1 s
+2F-D4  noidle     499.2 s
+1F-D6  standard   231.6 s
+bare   standard   201.3 s
+2F-D3  noidle     463.7 s
+1F-D6  noidle     393.8 s
+bare   noidle     303.1 s
+done 1171.0 s
+finished

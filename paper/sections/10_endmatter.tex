@@ -1,0 +1,100 @@
+\section{Conclusion}\label{sec:conclusion}
+
+One flag qubit per weight-8 check cannot preserve the distance of the
+4.8.8 color codes~\cite{Pato2024ConcatenatedSteane}.  We have shown that
+two can, at $d=5$, $7$, and $9$, in the one-round model of that work, and
+we have determined all schedules that do so within a complete space of
+$\val{cert.space}$: there are $\val{cert.5.valid}$, $\val{cert.7.valid}$,
+and $\val{cert.9.valid}$ of them, nested, with an explicit example in
+Eq.~\eqref{eq:example} and a full list at $d=9$ in
+Appendix~\ref{app:schedules}.  The classification is computer-certified
+with a stated trust base; the model is tied to physical circuits and to
+memory experiments by proofs and by independent exact computations.
+Whether these schedules keep working at larger distances, and how they
+perform under realistic noise, are the questions that this work leaves
+open.
+
+\begin{acknowledgments}
+This work started from the code and data release of Balint Pato, Theerapat
+Tansuwannont, and Kenneth R.~Brown for
+Ref.~\cite{Pato2024ConcatenatedSteane}, written by Balint
+Pato~\cite{PatoZenodo2024}.  That release is the baseline of this work:
+the question answered here is the one left open by the no-go theorem in
+Appendix~B of their paper, the notion of distance preservation is theirs,
+and their programs were used for the comparison of
+Sec.~\ref{sec:baseline}.  AI tools were used substantially in this work;
+their use is described in the AI Use Disclosure below and in
+Sec.~\ref{sec:trust}.
+\todo{funding, computing resources, and personal acknowledgments, to be
+supplied by the author}
+\end{acknowledgments}
+
+\section*{Data availability}
+
+The data that support the findings of this article are openly
+available at \repoURL{}
+\todo{replace by the DOI of an archived release; see the comment at the
+top of \texttt{main.tex}}.  The archive contains the source of the
+checker and of the generator, the lists of valid schedules at $d=5$, $7$,
+and $9$ with their SHA-256 values, the certification summary and the
+stage records from which Table~\ref{tab:cert} is printed, the
+circuit-level result tables behind Table~\ref{tab:stim}, the scripts that
+accompany the proofs, and the sources of the figures and of this article.
+The baseline release is available from its own
+archive~\cite{PatoZenodo2024}.  The streams
+of bad sets ($\val{cert.5.streamgb}$ to $\val{cert.9.streamgb}$~GB per
+distance) are not archived; they are regenerated in seconds and are
+identified by SHA-256 values in the certification summary.
+Appendix~\ref{app:repro} gives the commands and the hashes.
+
+% TODO-AUTHOR: APS places the AI Use Disclosure below the Conflicts of
+% Interest statement.  A conflict-of-interest statement is the author's to
+% make and is not drafted here.
+
+\section*{AI use disclosure}
+
+% TODO-AUTHOR: this section must be completed and confirmed by the author.
+% APS policy "Appropriate Use of AI Tools" (in force since 17 June 2026)
+% asks for the name and version of every tool, how it assisted, and how the
+% author directed and verified its output.  The tool names and versions of
+% the earlier phases (2025-06 to 2026-11) are not recorded in the repository.
+% The session that drafted this manuscript identified itself as Claude Code
+% (Anthropic), model ID claude-fable-5-2; this is recorded here for the
+% author's convenience and has not been verified against account logs.
+AI tools were used substantially in this work, in every category that the
+policy of the publisher asks authors to disclose.
+\todo{draft disclosure, to be confirmed and completed by the author,
+including the names and versions of the AI tools used in each phase}
+
+\emph{What the tools did.}  AI coding tools wrote or helped to write and
+debug all programs: the generator, the checker, the circuit-level
+pipeline, the analysis and figure scripts, and the tests.  AI tools
+drafted and revised the written proofs of the \SM{}, carried out the
+literature search and its synthesis, and drafted this manuscript,
+including its tables.  The figures are deterministic plots and drawings
+produced by scripts from the result files; the scripts were written with
+AI assistance.  During the project the code, the proofs, and the report
+were repeatedly examined by further AI agents acting as reviewers; these
+were not human reviewers.
+
+\emph{How the work was directed.}  The author posed the question, fixed
+the model, the scope, and the limits on computing resources, and decided
+which claims to keep, weaken, or drop.
+
+\emph{How the output was verified.}  The certified statements
+(Results~\ref{res:counts} and~\ref{res:gap}) do not depend on the
+correctness of AI-written reasoning outside a short trusted core.  Every
+schedule that is not valid carries an explicit fault set that is verified
+by adding up fault effects, every valid schedule is proved by two exact
+methods that must agree, and the program that proposes the verdicts is
+not trusted (Sec.~\ref{sec:cert}).  The trusted core consists of the
+problem statement and the verification of bad sets in the checker and of
+the arguments of Appendices~\ref{app:block} and~\ref{app:plain}.
+\todo{author to confirm having read and checked the trusted core, the
+statements of the propositions and theorems, and their proofs}
+Each proved statement of the \SM{} is accompanied by a script that tests
+it exhaustively on small cases or on samples, and the circuit-level
+results were obtained by a separate program that shares no code with the
+checker.  The entries of the bibliography were checked against the
+metadata of arXiv or, where there is no preprint, of the publisher.  The
+author takes full responsibility for the content of this article.

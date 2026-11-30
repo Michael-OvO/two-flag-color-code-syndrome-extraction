@@ -1,0 +1,34 @@
+{
+ "checker": "certcheck 2.0",
+ "counts": {
+  "5": 794880,
+  "7": 17664,
+  "9": 14592
+ },
+ "figure": "fig07_architecture",
+ "gap": 3072,
+ "height_in": 2.691,
+ "sources": [
+  "certify/results/certificate_summary.json",
+  "twoflag_stim/results/d7valid_at7__A+AX+B2+B3.json",
+  "twoflag_stim/results/d7valid_at9__A+AX+B2.json",
+  "twoflag_stim/results/d7valid_at9__B3.json"
+ ],
+ "space": 38465280,
+ "stim_experiments": {
+  "7": [
+   "A",
+   "AX",
+   "B2",
+   "B3"
+  ],
+  "9": [
+   "A",
+   "AX",
+   "B2",
+   "B3"
+  ]
+ },
+ "stim_schedules": 17664,
+ "width_in": 6.994
+}

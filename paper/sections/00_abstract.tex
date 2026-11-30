@@ -1,0 +1,30 @@
+\begin{abstract}
+Pato, Tansuwannont, and Brown proved that one flag qubit per stabilizer
+generator cannot preserve the distance of the triangular 4.8.8 color codes
+for any distance $d\ge5$; the obstruction is the weight-8 (octagon) checks.
+We settle the next case for $d=5$, $7$, and $9$.  Each octagon is measured
+with one syndrome ancilla and two flag qubits, each flag coupled by two CNOT
+gates.  A schedule consists of a placement of the four flag CNOTs among the
+eight data CNOTs and an order of the data CNOTs; the same schedule is used on
+every octagon, and the weight-4 checks use a fixed single-flag circuit.  Up to
+an exchange of the two flags there are $954\times8!=\val{cert.space}$
+schedules, and we show that no other circuit of this type preserves these
+distances.  In the one-round fault model of the earlier work (one noisy round
+of flagged syndrome extraction followed by a perfect syndrome readout; a
+schedule preserves the distance if no set of fewer than $d$ faults causes a
+logical error with trivial syndrome and trivial flags), exactly
+$\val{cert.5.valid}$, $\val{cert.7.valid}$, and $\val{cert.9.valid}$ schedules
+preserve $d=5$, $7$, and $9$, and the three sets are nested.  This
+classification is computer-certified: every other schedule carries an
+explicit fault set that is checked by direct propagation, and every valid
+schedule is proved valid by two exact searches of a checker that shares no
+code with the program that found the schedules.  We prove that the criterion
+is equivalent to distinguishability of the fault set in the sense of
+Tansuwannont and Leung, and that it is a lower bound on the circuit distance
+of a memory experiment with any number of rounds, under a parity condition on
+the interleaving of the $X$- and $Z$-type circuits, with equality when the
+two types run in separate sub-rounds.  Exact circuit-level distances computed
+from Stim circuits agree with the classification on every schedule tested.
+Schedules that differ between octagons, other code families, distances
+$d\ge11$, and logical error rates are not treated.
+\end{abstract}

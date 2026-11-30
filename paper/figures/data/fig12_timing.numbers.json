@@ -1,0 +1,37 @@
+{
+ "caveats": [
+  "timings on a loaded shared 18-core arm64 laptop (load average 9-14), noise of a few tens of percent",
+  "the fast tools timed are prototypes and an earlier checker binary, not certify/certcheck.cpp 2.0",
+  "samples inside the legacy 714 x 8! space; agreement is on samples, not exhaustive",
+  "the per-schedule times of the fast tools at d = 5 are dominated by process start-up"
+ ],
+ "distance": 7,
+ "figure": "fig12_timing",
+ "n_schedules": {
+  "block method (prototype)": 1000,
+  "block method (second prototype)": 1000,
+  "earlier checker, bit path": 1000,
+  "earlier checker, classic path": 1000,
+  "plain search (certcheck 1.1)": 1000,
+  "search of Ref.~[parent]": 80
+ },
+ "ratio_to_fastest": {
+  "block method (prototype)": 1.0,
+  "block method (second prototype)": 1.6,
+  "earlier checker, bit path": 189.7,
+  "earlier checker, classic path": 327.5,
+  "plain search (certcheck 1.1)": 20.6,
+  "search of Ref.~[parent]": 16187.6
+ },
+ "seconds_per_schedule": {
+  "block method (prototype)": 7.029008865356445e-05,
+  "block method (second prototype)": 0.0001133270263671875,
+  "earlier checker, bit path": 0.013337,
+  "earlier checker, classic path": 0.023022348,
+  "plain search (certcheck 1.1)": 0.0014470138549804688,
+  "search of Ref.~[parent]": 1.1378297
+ },
+ "sources": [
+  "paper/figures/data/baseline_comparison.json"
+ ]
+}

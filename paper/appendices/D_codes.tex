@@ -1,0 +1,53 @@
+\section{The codes}\label{app:codes}
+
+Table~\ref{tab:supports} lists the supports of the faces of $D_5$, $D_7$,
+and $D_9$ as they are written in the checker; they are printed here from
+its source.  The Steane code $D_3$ has the faces $(0,1,2,3)$,
+$(0,2,4,5)$, and $(2,3,5,6)$.  The order in which the qubits of a face are
+listed is part of the problem statement: for an octagon, the $i$th listed
+qubit carries the local index $i$ to which a schedule refers, and for a
+weight-4 face the four data CNOTs of the circuit \plw{DFDDFD} act on the
+qubits in the listed order.  The faces $0$ to $11$ of $D_9$ have the same
+supports as the faces $0$ to $11$ of $D_7$.
+
+\begin{table*}
+\caption{\label{tab:supports}Supports of the faces of the three codes, by
+face number, with the qubits in the listed order.  Octagons are marked by
+an asterisk; their $i$th listed qubit has local index $i$.  Every face
+carries an $X$-type and a $Z$-type check.}
+\footnotesize
+\begin{tabular}{@{}rl@{\qquad}rl@{\qquad}rl@{\qquad}rl@{}}
+\toprule
+\multicolumn{8}{@{}l}{$D_5$: $n=\val{code.5.n}$ qubits, $\val{code.5.r}$ faces}\\
+\midrule
+\valrows{code.5.table}
+\midrule
+\multicolumn{8}{@{}l}{$D_7$: $n=\val{code.7.n}$ qubits, $\val{code.7.r}$ faces}\\
+\midrule
+\valrows{code.7.table}
+\midrule
+\multicolumn{8}{@{}l}{$D_9$: $n=\val{code.9.n}$ qubits, $\val{code.9.r}$ faces}\\
+\midrule
+\valrows{code.9.table}
+\bottomrule
+\end{tabular}
+\end{table*}
+
+The following properties of these supports were verified by computation
+(\kwassist{}).  They satisfy Lemma~\ref{lem:parity}; the distance was
+obtained by enumerating $\ker H$.  They embed into the square-octagon
+tiling, with every octagon mapped to an octagon of the tiling, every
+weight-4 face mapped to a square or to four consecutive vertices of an
+octagon, and distinct qubits mapped to distinct vertices;
+Fig.~\ref{fig:patches} is drawn from this embedding.  The numbers of
+qubits and octagons agree with $n=(d^2+2d-1)/2$ and $B=(d-1)(d-3)/8$.
+The local labels have the uniformity property stated in
+Sec.~\ref{sec:codes}.  The checker itself verifies parts (a) and (b) of
+Lemma~\ref{lem:parity} each time it starts.
+
+Since the supports entered the checker and the generator from a common
+source, an error in them would not be caught by the comparison of the two
+programs.  The independent evidence that they are the intended codes is
+the list of properties above, and the fact that the circuit-level program
+of Sec.~\ref{sec:stim}, which has its own transcription, yields the code
+distance as the circuit distance of the valid schedules.

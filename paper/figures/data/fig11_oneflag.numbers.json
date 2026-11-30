@@ -1,0 +1,29 @@
+{
+ "distance": 5,
+ "figure": "fig11_oneflag",
+ "one_flag": {
+  "histogram": {
+   "2": 115200,
+   "3": 688320,
+   "4": 648000,
+   "5": 0
+  },
+  "total": 1451520,
+  "windows": 36
+ },
+ "sources": [
+  "twoflag/analysis/literature.py",
+  "figures/analysis_summary.json",
+  "certify/results/d5_minimum_witnesses.json",
+  "certify/results/certificate_summary.json"
+ ],
+ "two_flags": {
+  "histogram": {
+   "2": 1670400,
+   "3": 13962240,
+   "4": 22037760,
+   "5": 794880
+  },
+  "total": 38465280
+ }
+}

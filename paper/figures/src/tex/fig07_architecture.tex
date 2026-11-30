@@ -1,0 +1,62 @@
+\pdfobjcompresslevel=0 % keeps the MediaBox readable for the width check
+\documentclass[10pt,border=0.5pt]{standalone}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,calc,backgrounds}
+\definecolor{trustfill}{HTML}{DCE9F5}
+\definecolor{trustline}{HTML}{0072B2}
+\definecolor{indepfill}{HTML}{FBE9DC}
+\definecolor{indepline}{HTML}{D55E00}
+\definecolor{plainfill}{HTML}{F0F0F0}
+\begin{document}
+\hyphenpenalty=10000 \exhyphenpenalty=10000
+\begin{tikzpicture}[x=1cm,y=1cm,
+  every node/.style={font=\footnotesize,inner sep=3pt},
+  box/.style={draw,rounded corners=1.5pt,align=center,line width=0.5pt},
+  plain/.style={box,fill=white},
+  untrusted/.style={box,fill=plainfill,dashed},
+  trusted/.style={box,fill=trustfill,draw=trustline,line width=1.1pt},
+  indep/.style={box,fill=indepfill,draw=indepline},
+  item/.style={draw=trustline,fill=white,rounded corners=1pt,align=left,line width=0.4pt,text width=4.75cm,inner sep=2.5pt,font=\scriptsize},
+  data/.style={-{Stealth[length=1.8mm,width=1.5mm]},line width=0.6pt},
+  cmp/.style={{Stealth[length=1.8mm,width=1.5mm]}-{Stealth[length=1.8mm,width=1.5mm]},line width=0.6pt,dashed},
+  lab/.style={font=\scriptsize,align=center,inner sep=2pt}]
+% frame that fixes the width of the figure to 7 in = 17.78 cm
+\path[use as bounding box] (0,-3.15) rectangle (17.73,3.65);
+% ---- certificate pipeline
+\node[plain,text width=2.45cm] (stmt) at (1.45,1.55)
+  {\textbf{Problem statement}\\[2pt]{\scriptsize check supports of the $d=5,7,9$ codes; the gadgets; $954\times 8!$ schedules; single-fault model\par}};
+\node[untrusted,text width=3.1cm] (gen) at (5.4,2.42)
+  {\textbf{Generator} (untrusted)\\[2pt]{\scriptsize decides every schedule by the toll-table reduction; writes one line per schedule: \texttt{V}, or \texttt{W} and a fault set\par}};
+\node[font=\footnotesize,align=center,anchor=north] (cctitle) at (10.95,3.45)
+  {\textbf{Checker} \texttt{certcheck~2.0} (trusted, own code)};
+\node[item,anchor=north] (w) at ($(cctitle.south)+(0,-0.02)$)
+  {\texttt{W} line: the listed faults, fewer than $d$, are propagated and added; their sum must be $(1,0,0)$\par};
+\node[item,anchor=north] (v) at ($(w.south)+(0,-0.09)$)
+  {\texttt{V} line: no bad set of fewer than $d$ faults; proved by the \emph{block method} and by a \emph{plain search}, which are both required and must agree\par};
+\node[item,anchor=north] (cov) at ($(v.south)+(0,-0.09)$)
+  {coverage: each of the 38{,}465{,}280 schedules occurs exactly once\par};
+\begin{scope}[on background layer]
+\node[trusted,fit=(cctitle)(w)(v)(cov),inner sep=4pt] (cc) {};
+\end{scope}
+\node[trusted,text width=2.95cm] (out) at (16.02,0 |- cc.center)
+  {\textbf{Certified}\\[2pt]{\scriptsize $|V_5|=794{,}880$\\ $|V_7|=17{,}664$\\ $|V_9|=14{,}592$\\[2pt] $w^{*}=8$ on all 3{,}072 schedules of $V_7\setminus V_9$\par}};
+\draw[data] (stmt.east |- gen.west) -- (gen.west);
+\coordinate (s1) at ($(stmt.east)+(0,-0.8)$);
+\draw[data] (s1) -- node[lab,below,pos=0.5] {rebuilt independently by the checker} (s1 -| cc.west);
+\draw[data] (gen.east) -- (gen.east -| cc.west);
+\draw[data] (cc.east) -- (out.west);
+% ---- circuit-level corroboration
+\node[indep,text width=3.1cm] (circ) at (5.4,-2.2)
+  {\textbf{Stim circuits}\\[2pt]{\scriptsize circuit-level noise; one noisy round in both sectors, two and three noisy rounds in the $X$ sector\par}};
+\node[indep,text width=4.75cm] (dem) at (10.95,-2.2)
+  {\textbf{Exact minimum-weight search}\\[2pt]{\scriptsize on the detector error model, with our own search (the heuristic search of Stim is not used)\par}};
+\node[indep,text width=2.95cm] (dist) at (16.02,-2.2)
+  {\textbf{Circuit distances}\\[2pt]{\scriptsize all 17{,}664 schedules of $V_7$ at $d=7$ and $d=9$; experiments A, AX, B2, B3\par}};
+\draw[data] (stmt.south) |- (circ.west);
+\draw[data] (circ.east) -- (dem.west);
+\draw[data] (dem.east) -- (dist.west);
+\coordinate (c1) at ($(dist.north)+(-0.95,0)$);
+\draw[cmp] (c1) -- node[lab,right,align=left] {equal on\\ every schedule\\ (corroboration\\ only)} (c1 |- out.south);
+\end{tikzpicture}
+\end{document}

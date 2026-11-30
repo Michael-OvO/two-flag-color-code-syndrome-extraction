@@ -1,0 +1,199 @@
+\section{Proof sketches}\label{app:proofs}
+
+This appendix gives the arguments for the proved statements in enough
+detail to be checked; the complete proofs, with all lemmas, are in the
+\SM{}.  Notation is as in Secs.~\ref{sec:setting}
+and~\ref{sec:reduction}.  The conjugation rules of a CNOT with control $c$
+and target $t$ are $X_c\mapsto X_cX_t$, $Z_t\mapsto Z_cZ_t$, with $Z_c$ and
+$X_t$ unchanged.
+
+\subsection{Proposition~\ref{prop:column} (column model)}
+
+\emph{Single faults.}  Consider an $X$-type gadget with ancilla $a$.  An
+$X_a$ present just before its $k$th CNOT is copied onto the target of every
+later CNOT; copies on data qubits are residual data errors, copies on flags
+flip their $Z$-basis measurements, and $X_a$ commutes with the $X$-basis
+measurement of $a$.  The effect is the location column $\sigma_{\gamma,k}$.
+A Pauli after the $k$th CNOT with $X$ part $X_aX_t$ equals $X_a$ before
+that CNOT; an $X_t$ on a target is never copied and gives a data column or
+a flag column.  In a $Z$-type gadget the data qubits are controls and the
+ancilla is the target, so an $X$ on a data qubit stays there and is copied
+only onto $Z$-type ancillas, whose outcomes are not part of the
+observation; all other $X$ parts have no $X$-sector effect.  $Z$ parts
+never create $X$ errors and never flip $Z$-basis measurements.  Hence the
+$X$-sector effect of every single fault is zero or the vector of a column.
+
+\emph{$D_X\ge\wst$.}  Given an undetected logical fault set, replace each
+fault by its $X$ part.  The $X$-sector effect is unchanged and the weight
+does not increase.  Assign to each remaining fault the column label of its
+effect and reduce the multiset of labels modulo two.  The result is a bad
+set that is not larger than the fault set.
+
+\emph{$D_X\le\wst$.}  Every column is the effect of a single $X$-type
+fault: $X_a$ after the preparation of $a$ or after a CNOT of the gadget
+for a location column, a flipped flag measurement for a flag column, and
+an $X$ on a data qubit, right after a CNOT of a $Z$-type gadget that
+contains it, for a data column.  These locations are distinct for distinct
+columns, so a bad set of size $w$ is realized by $w$ faults.
+
+\emph{Sectors and duality.}  The circuits are of CSS type, so the
+$X$-sector observation and class of a fault set depend only on the $X$
+parts of its faults; replacing all faults by their $X$ parts, or all by
+their $Z$ parts, which are allowed faults by the closure assumption, gives
+$D=\min(D_X,D_Z)$.  Hadamard gates on all qubits map each $Z$-type gadget
+to the $X$-type gadget with the same sequence of CNOTs, and since the
+codes are self-dual the $Z$-sector columns coincide label by label with
+the $X$-sector columns, so $D_Z=D_X$.  If a gadget on a face $h$ runs its
+CNOTs in the reverse order, its location columns become
+$\sigma_{\gamma,m-k}+(h,0)$, because the sum of all CNOT vectors of the
+gadget is $(h,0)$; this vector has zero key and no flag part, so the
+family of keys of the columns, on which $\wst$ depends, is unchanged.
+
+\subsection{Proposition~\ref{prop:TL} (distinguishability)}
+
+Let $D(S)\ge2t+1$ and let $\Lambda,\Lambda'\in F_t$ have the same
+observation.  Form the fault set whose fault at each location is the
+product of the faults of $\Lambda$ and $\Lambda'$ there.  It consists of
+allowed faults by closure, has weight at most $2t$, zero observation by
+linearity, and class equal to the sum of the two classes.  Since its
+weight is below $D(S)$, its class is zero, so the data errors of $\Lambda$
+and $\Lambda'$ differ by an element of $\ker H$ of even weight, a
+stabilizer by Lemma~\ref{lem:parity}.  Conversely, if $D(S)\le2t$, split
+an undetected logical fault set of weight at most $2t$ into two parts of
+at most $t$ locations each: they have equal observations and different
+classes.
+
+\subsection{Theorem~\ref{thm:reduction} (reduction) and Lemma~\ref{lem:w4}}
+
+Split a set $Y$ of columns into its data columns $x$, and, for each
+gadget $\gamma$, its location columns $L_\gamma$ and its flag columns
+$U_\gamma$.  A flag of $\gamma$ receives contributions only from
+$L_\gamma$ and from its own flag column.  Hence the flag part of the sum
+of $Y$ vanishes if and only if $U_\gamma$ consists exactly of the flags
+that $L_\gamma$ leaves raised, for every $\gamma$; then
+$\wt{L_\gamma}+\wt{U_\gamma}\ge\kappa_\gamma(E_\gamma)$, where $E_\gamma$
+is the data part of the sum of $L_\gamma$ in local coordinates, and the
+key of the data part of the sum of $Y$ is
+$\key(x)+\sum_\gamma\key_\gamma(E_\gamma)$.
+
+For a weight-4 face $h$, $E$ and $E+\one_4$ have the same key because
+$\key(h)=0$, so $\mu_d(\key_\gamma(E))\le\min(\wt E,4-\wt E)\le\kappa_4(E)$,
+the last inequality being the content of Lemma~\ref{lem:w4}; it is read
+off the $16$ values $\kappa_4=0,2,2,3,2,4,2,2,1,3,3,3,2,3,1,1$ for
+$E=E_0E_1E_2E_3=0000,1000,0100,1100,\dots,1111$ (binary counting with
+$E_0$ the fastest digit).  By subadditivity of $\mu_d$, the data columns
+and the weight-4 pieces of $Y$ together cost at least $\mu_d$ of their
+total key.
+
+\emph{Lower bound.}  If $Y$ is bad, the total key is $\lgc$, so the
+non-octagon part has key $\lgc+\sum_b\key_b(E_b)$ and costs at least
+$\mu_d$ of it, while the octagon pieces cost at least
+$\sum_b\kappa_S(E_b)$.  \emph{Upper bound.}  For any tuple $(E_b)$ take,
+for each octagon, a subset of location columns that attains
+$\kappa_S(E_b)$ together with the flag columns of the flags it leaves
+raised, and data columns that attain $\mu_d(\lgc+\sum_b\key_b(E_b))$.
+These pieces carry different labels, so their union is a set of columns of
+the stated size, and it is bad by the first paragraph.
+
+\subsection{Theorem~\ref{thm:relabel} and Proposition~\ref{prop:sym}}
+
+The local columns of $(\pi,P)$ are those of $(\mathrm{id},P)$ with every
+data part mapped by the coordinate permutation $\Pi_\pi$ and flag parts
+unchanged; the minimization~\eqref{eq:kappa} for $\kappa_{\pi,P}(E)$ is
+therefore the one for $\kappa_{\mathrm{id},P}(\Pi_\pi^{-1}E)$.  Exchanging
+the flags permutes the two flag coordinates and changes neither data
+parts nor the number of raised flags.  For time reversal, the location
+columns of the reversed gadget are $\sigma'_0=\sigma_0=(\one_8,0)$ and
+$\sigma'_k=\sigma_{12-k}+(\one_8,0)$ for $1\le k\le11$.  The bijection
+$k\mapsto12-k$ of the location columns (with $0\mapsto0$) preserves sizes
+and flag parts and changes data parts by a multiple of $\one_8$, which
+gives $\min(\kappa_{\rho S}(E),\kappa_{\rho S}(E+\one_8))
+=\min(\kappa_S(E),\kappa_S(E+\one_8))$.  Since $\key_b(E+\one_8)=\key_b(E)$,
+Eq.~\eqref{eq:reduction} depends on $\kappa_S$ only through this minimum.
+The map $\rho$ has no fixed point because $\pi\circ\omega\ne\pi$.
+
+\subsection{Proposition~\ref{prop:complete} (completeness)}
+
+\emph{Empty windows.}  Let the two CNOTs of a flag $f$ be adjacent, at
+positions $a$ and $a+1$, and let $\sigma$ be the location column after
+them.  Then the location column at $a$ equals $\sigma$, and the one at
+$a+1$ equals $\sigma$ plus the unit vector of $f$.  In a minimum set of
+columns with a prescribed data part and no raised flag, the column at
+$a+1$ and the flag column of $f$ occur together or not at all, and if they
+occur they can be replaced by the single column $\sigma$; so neither
+occurs, and the toll table equals that of the gadget without $f$.  If the
+window of $f$ contains CNOTs of the other flag but no data CNOT, a similar
+exchange argument with three cases applies (\SM{}).  \emph{Conclusion.}
+The single-octagon bound of Eq.~\eqref{eq:single} depends on the schedule
+only through its toll table, so a gadget with an empty window inherits the
+bound of a gadget with at most one flag, which is at most $d-1$ by the
+computation of Observation~\ref{obs:nogo}.
+
+\subsection{Proposition~\ref{prop:nesting} (nesting) and
+Proposition~\ref{prop:d3}}
+
+Let $b_0$ be the octagon of $D_7$, and of $D_9$, with support
+$\{2,3,5,6,9,10,14,15\}$ in the numbering of Appendix~\ref{app:codes}.
+An exhaustive evaluation over the $256$ patterns gives
+$m_7^{b_0}(E)\le m_5(E)+2$ and $m_9^{b_0}(E)\le m_5(E)+4$ for all
+$E$, where $m_5$ refers to the octagon of $D_5$.  If $S\notin V_5$,
+there is a pattern $E$ with $\kappa_S(E)+m_5(E)\le4$; placing $E$ on
+$b_0$ and zero on the other octagons in Eq.~\eqref{eq:reduction} gives
+$\wst\le6$ in $D_7$ and $\wst\le8$ in $D_9$.  For the other octagons of
+$D_7$ the first inequality fails, so the choice of $b_0$ matters.
+
+For $D_3$ there is no octagon, and Eq.~\eqref{eq:reduction} gives
+$\wst=\mu_3(\lgc)=3$.  With flag-free weight-4 circuits, the hook after
+the second data CNOT of the face $(0,1,2,3)$ leaves $X$ on qubits $2$ and
+$3$; with a data error on qubit $4$ this is $X$ on $\{2,3,4\}$, which
+meets each of the faces $(0,1,2,3)$, $(0,2,4,5)$, and $(2,3,5,6)$ in two
+qubits.  No single column is bad, so $\wst=2$.
+
+\subsection{Lemma~\ref{lem:noiseless} (noiseless round)}
+
+Move all measurements to the end of the round and pull the measured
+operators back to its start.  Going backwards through its own gadget, the
+operator $X_{a_j}$ on the ancilla of the $X$-type check $j$ acquires a
+factor $X_q$ for every $q$ in the support.  Going further back, such an
+$X_q$ is unchanged by $X$-type CNOTs, where $q$ is a target, and acquires
+a factor $X_{b_k}$ at every earlier $Z$-type CNOT from $q$ to the ancilla
+$b_k$ of a $Z$-type check $k$.  Hence $X_{a_j}$ pulls back to
+$X_{a_j}X(h_j)\prod_kX_{b_k}^{c(j,k)}$.  The ancilla $b_k$ starts in
+$\lvert0\rangle$, an eigenstate of $Z_{b_k}$ with which $X_{b_k}$
+anticommutes; so the outcome is the eigenvalue of $X(h_j)$ if all $c(j,k)$
+are even and uniformly random otherwise.  The dual computation gives the
+same condition for the $Z$-type ancillas, because the overlaps of faces
+are even.  Flag operators pull back to themselves, since the two CNOTs on
+a flag contribute the square of an ancilla operator, and the stabilizers
+and logical operators pull back to themselves because all overlaps and all
+face weights are even.
+
+\subsection{Theorem~\ref{thm:rounds} (repeated rounds)}
+
+\emph{Lower bound.}  Let $F$ be a fault set that flips the observable and
+no detector; replace its faults by their $X$ parts.  By
+Lemma~\ref{lem:noiseless} all detectors and the observable are
+deterministic without faults.  For each $Z$-type check $j$ the sum of its
+detectors over all rounds and the final comparison telescopes to
+$m_{0,j}+(Hr)_j$, whose change is the $j$th syndrome bit of the total
+residual data error $x_F$ at the readout.  So $Hx_F=0$, and $\wt{x_F}$ is
+odd because the observable is flipped.  An $X$ error on a data qubit is
+never copied onto another data qubit or onto a flag of an $X$-type gadget,
+and the ancilla and flags of a gadget are fresh in every round; so every
+fault of $F$ has a column label whose data part is its residual data error
+at the readout and whose flag part is the set of flags it flips.  All flag
+outcomes are detectors, so the flag parts cancel.  Reducing the labels
+modulo two gives a bad set of size at most $\wt F$.
+
+\emph{Equality for sub-rounds.}  Realize a minimum bad set by faults
+inside the $X$-type gadgets of one round: a location column by an $X$ on
+the ancilla, a flag column by a flipped flag measurement, and a data
+column on $q$ by an $X$ on $q$ right after a CNOT of an $X$-type gadget
+onto $q$.  Two of these faults could share a location only if the bad set
+contained a data column and a location column whose sum is another
+location column, which contradicts minimality.  With sub-rounds, every
+$Z$-type gadget runs entirely before or entirely after these faults and
+sees none or all of the data error, whose syndrome is zero.  No detector
+is flipped, and the observable is.  The $X$-basis experiment is the
+Hadamard dual, and Proposition~\ref{prop:column}(c) transfers the result
+to the $Z$ sector, with either order of the $Z$-type gadgets.

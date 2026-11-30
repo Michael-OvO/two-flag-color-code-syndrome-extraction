@@ -1,0 +1,117 @@
+{
+ "checks_passed": "lattice.verify",
+ "facts": {
+  "5": {
+   "boundary_edges": 12,
+   "checks": 8,
+   "colour_counts": {
+    "b": 3,
+    "g": 2,
+    "r": 3
+   },
+   "corner_qubits": [
+    1,
+    12,
+    16
+   ],
+   "half_octagons": 4,
+   "n": 17,
+   "octagons": 1,
+   "sides": {
+    "diagonal": {
+     "colour": "r",
+     "deviation_from_straight_line": 0.0
+    },
+    "horizontal": {
+     "colour": "b",
+     "deviation_from_straight_line": 0.2929
+    },
+    "vertical": {
+     "colour": "g",
+     "deviation_from_straight_line": 0.2929
+    }
+   },
+   "squares": 3
+  },
+  "7": {
+   "boundary_edges": 18,
+   "checks": 15,
+   "colour_counts": {
+    "b": 4,
+    "g": 5,
+    "r": 6
+   },
+   "corner_qubits": [
+    1,
+    24,
+    30
+   ],
+   "half_octagons": 6,
+   "n": 31,
+   "octagons": 3,
+   "sides": {
+    "diagonal": {
+     "colour": "r",
+     "deviation_from_straight_line": 0.0
+    },
+    "horizontal": {
+     "colour": "b",
+     "deviation_from_straight_line": 0.2929
+    },
+    "vertical": {
+     "colour": "g",
+     "deviation_from_straight_line": 0.2929
+    }
+   },
+   "squares": 6
+  },
+  "9": {
+   "boundary_edges": 24,
+   "checks": 24,
+   "colour_counts": {
+    "b": 8,
+    "g": 6,
+    "r": 10
+   },
+   "corner_qubits": [
+    1,
+    40,
+    48
+   ],
+   "half_octagons": 8,
+   "n": 49,
+   "octagons": 6,
+   "sides": {
+    "diagonal": {
+     "colour": "r",
+     "deviation_from_straight_line": 0.0
+    },
+    "horizontal": {
+     "colour": "b",
+     "deviation_from_straight_line": 0.2929
+    },
+    "vertical": {
+     "colour": "g",
+     "deviation_from_straight_line": 0.2929
+    }
+   },
+   "squares": 10
+  },
+  "local_label_angle_deg": {
+   "0": 22.5,
+   "1": 67.5,
+   "2": 337.5,
+   "3": 112.5,
+   "4": 292.5,
+   "5": 157.5,
+   "6": 247.5,
+   "7": 202.5
+  }
+ },
+ "figure": "fig01_lattice",
+ "inches_per_tiling_unit": 0.6389,
+ "sources": [
+  "twoflag/codes.py",
+  "twoflag/analysis/geometry.py"
+ ]
+}

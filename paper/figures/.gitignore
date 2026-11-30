@@ -1,0 +1,7 @@
+# Figures of the paper: the PDFs, their sources and the recorded numbers are tracked.
+# (The repository ignores *.json by default; re-include the data of the figures.)
+!data/
+!data/*.json
+# LaTeX build files of the TikZ figure and Python caches
+build/
+src/__pycache__/

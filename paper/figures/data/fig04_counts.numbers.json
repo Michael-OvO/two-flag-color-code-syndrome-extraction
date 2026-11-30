@@ -1,0 +1,35 @@
+{
+ "V5_minus_V7": 777216,
+ "V7_minus_V9": 3072,
+ "V9": 14592,
+ "figure": "fig04_counts",
+ "gap_certified": true,
+ "gap_minimum_bad_weight": 8,
+ "nested": true,
+ "orders": 40320,
+ "per_distance": {
+  "5": {
+   "distinct_pi": 21600,
+   "valid": 794880,
+   "valid_placements": 212
+  },
+  "7": {
+   "distinct_pi": 1744,
+   "valid": 17664,
+   "valid_placements": 128
+  },
+  "9": {
+   "distinct_pi": 1376,
+   "valid": 14592,
+   "valid_placements": 128
+  }
+ },
+ "placements": 954,
+ "sources": [
+  "certify/results/certificate_summary.json",
+  "certify/results/d5_valid.txt.gz",
+  "certify/results/d7_valid.txt.gz",
+  "certify/results/d9_valid.txt.gz"
+ ],
+ "space": 38465280
+}

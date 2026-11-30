@@ -1,0 +1,94 @@
+\section{Reproducibility}\label{app:repro}
+
+All certified and computer-assisted numbers of this article can be
+regenerated from the archive.  The exception is the comparison of
+Sec.~\ref{sec:baseline}, whose harness is not archived.  The numbers in
+the text and tables are not typed by hand: a script reads them from the
+result files and writes the macros from which they are printed, and it
+stops if the files disagree with one another or with the certified
+sources.
+
+\paragraph*{Requirements.}
+A C++20 compiler for the checker and the generator; Python~3.11 with
+NumPy for the driver and the scripts that accompany the proofs; Stim
+\val{stim.version} for the circuit-level computations.  The recorded
+certification used \val{cert.compiler} with the options \val{cert.flags}
+and Python~\val{cert.python} on a \val{cert.cpus}-core machine
+(\val{cert.platform}), with $\val{cert.9.threads}$ threads.
+
+\paragraph*{Commands.}
+Table~\ref{tab:commands} lists the commands.  Each stage of the
+certification is a separate command; the last one writes the summary and
+declares a count certified only if all stages ran on the same sources and
+with both methods.  The stages write into the directory of the recorded
+certificate unless another directory is given.
+
+\begin{table*}
+\caption{\label{tab:commands}Commands that regenerate the certificate and
+the other computations, run from the root of the archive with its Python
+environment.}
+\footnotesize
+\begin{verbatim}
+python -m certify.run_certification build                      # compile both programs; self-test of the checker
+python -m certify.run_certification stream --distance 5        # also 7, 9: bad sets, coverage, block method
+python -m certify.run_certification exhaustive --distance 5    # also 7: plain search on the valid list
+python -m certify.run_certification exhaustive --distance 9 --shard 0 --nshards 3     # and shards 1, 2
+python -m certify.run_certification gap --distance 9           # no bad set of 7 faults on V7 minus V9 (block method)
+python -m certify.run_certification gap --distance 9 --method mitm                    # the same by the plain search
+python -m certify.run_certification minimum --distance 5       # also 7: supplementary minimum bad sets
+python -m certify.run_certification summarize                  # writes certify/results/certificate_summary.json
+
+certify/build/certcheck --self-test
+certify/build/certcheck --distance 9 --check-list LIST         # LIST: lines "<placement> <pi>"; block method
+certify/build/certcheck --distance 9 --check-list LIST --method mitm                  # plain search
+certify/build/certcheck --distance 7 --check-list LIST --max-weight 5                 # bound other than d - 1
+
+python proof/run_all.py                                        # the scripts that accompany the proofs
+python -m twoflag_stim.campaign d7valid@9 --exps A,AX,B2 --tag rerun                  # circuit-level distances
+python paper/scripts/make_values.py                            # the numbers printed in this article
+\end{verbatim}
+\end{table*}
+
+\paragraph*{Identification of the certified objects.}
+Table~\ref{tab:hashes} gives the SHA-256 values of the three lists of
+valid schedules (sorted text files with one line
+``\texttt{<placement> <pi>}'' per schedule), of the two sources, and of
+the summary.  The summary records the commit at which it was written
+(\texttt{\val{cert.git.short}}) and that the sources were unmodified with
+respect to that commit; the result files themselves were committed
+afterwards, so the SHA-256 values of the sources are the authoritative
+identification.
+
+\begin{table*}
+\caption{\label{tab:hashes}SHA-256 values of the certified lists, of the
+sources, and of the certification summary.}
+\begin{ruledtabular}
+\begin{tabular}{ll}
+Object & SHA-256\\
+\colrule
+Valid schedules, $d=5$ (\val{cert.5.valid} lines) & \texttt{\val{cert.5.sha}}\\
+Valid schedules, $d=7$ (\val{cert.7.valid} lines) & \texttt{\val{cert.7.sha}}\\
+Valid schedules, $d=9$ (\val{cert.9.valid} lines) & \texttt{\val{cert.9.sha}}\\
+Checker source (\val{cert.version}) & \texttt{\val{cert.sha.checker}}\\
+Generator source & \texttt{\val{cert.sha.generator}}\\
+Certification summary & \texttt{\val{cert.sha.summary}}\\
+\end{tabular}
+\end{ruledtabular}
+\end{table*}
+
+\paragraph*{Run times.}
+On the machine above, which was shared with other jobs, the stream stage
+(generator, verification of all bad sets, coverage, and the block-method
+proofs) took $\val{cert.5.t.stream}$, $\val{cert.7.t.stream}$, and
+$\val{cert.9.t.stream}$~s at $d=5$, $7$, and $9$; the plain search on the
+valid lists took $\val{cert.5.t.plain}$ and $\val{cert.7.t.plain}$~s at
+$d=5$ and $7$ and $\val{cert.9.t.plain}$~s in
+$\val{cert.9.plain.nshards}$ parts at $d=9$; the gap stage took
+$\val{cert.gap.t.block}$~s with the block method and
+$\val{cert.gap.t.plain}$~s with the plain search.  The generator alone
+decides the whole space in $\val{sweep.5.t}$ to $\val{sweep.9.t}$~s.  The
+$\val{chk.scripts}$ scripts that accompany the proofs run in about
+$\val{chk.wall}$~s.  The circuit-level runs over $V_7$ took
+$\val{stim.v7at7.wall}$~s at $d=7$ and
+$\val{stim.v7at9.wall}$~s plus $\val{stim.v7at9.wallB}$~s at $d=9$ on
+$\val{stim.workers}$ worker processes.

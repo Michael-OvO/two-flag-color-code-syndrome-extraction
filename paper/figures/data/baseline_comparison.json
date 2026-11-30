@@ -1,0 +1,127 @@
+{
+ "what": "baseline comparison: single-thread seconds per schedule valid at d, and verdict agreement on samples",
+ "caveats": [
+  "timings on a loaded shared 18-core arm64 laptop (load average 9-14), noise of a few tens of percent",
+  "the fast tools timed are prototypes and an earlier checker binary, not certify/certcheck.cpp 2.0",
+  "samples inside the legacy 714 x 8! space; agreement is on samples, not exhaustive",
+  "the per-schedule times of the fast tools at d = 5 are dominated by process start-up"
+ ],
+ "report_date": "2026-11-29",
+ "durable_report": "docs/baseline_comparison.md (same measurements; its Section 6 adds certcheck 2.0)",
+ "copied_from": "scratch directory compare_baseline of the working session of 2026-11-29 (not durable)",
+ "sha256_of_sources": {
+  "compare_baseline/out/time_big.json": "823b4fd9eed3910f2702c96d44d809b9b7555d0582bd4d57b3c03bb503ec8cfc",
+  "compare_baseline/out/compare.json": "27ffffd896481ca3231039cc0db69968884e00071c2323364ca9c5727a2a7cc3",
+  "compare_baseline/out/big_unmod_d5_valid.log": "df53aadc6bb4d27d18838f09017fa7ad2e628e73ada2b4c1f123053bdf81f530",
+  "compare_baseline/out/balint_spark_d5.txt": "5c297df7ee62c1b8b1982df36f1ce7e371a7d15ff355d247de1c7d65e3c9b7e6",
+  "compare_baseline/out/big_unmod_d7_valid.log": "b7412b53e3ee7feffcd8da0974f3a4b48c49df4401c50c01ed32e074a0ac652b",
+  "compare_baseline/out/balint_spark_d7.txt": "3edb93b08009122932acbd24f9ce7578e2493afc2089114d8b562c99ceb06256",
+  "compare_baseline/REPORT.md": "0b4192f701b89ecca6565b38ee07b8a95d1954510e2001d17552be7160b26956"
+ },
+ "timing": {
+  "5": {
+   "n_schedules_in_list": 2000,
+   "seconds_per_valid_schedule": {
+    "spark_logical (parent paper's search) on the two-flag effective matrix": {
+     "value": 0.0009747964734299516,
+     "n": 207,
+     "source": "out/balint_spark_d5.txt, mean search time over the rows with value >= d"
+    },
+    "legacy checker, effective matrix + rewritten search": {
+     "value": 6.084850000000117e-05,
+     "n": 2000,
+     "source": "out/time_big.json"
+    },
+    "legacy checker, packed-bit meet-in-the-middle (unmodified binary)": {
+     "value": 3.5999999999999994e-05,
+     "n": 2000,
+     "source": "out/big_unmod_d5_valid.log, elapsed / rows"
+    },
+    "certcheck (earlier binary, plain search)": {
+     "value": 1.3537883758544921e-05,
+     "n": 2000,
+     "source": "out/time_big.json"
+    },
+    "block-method prototype (blockcheck)": {
+     "value": 3.654897212982178e-05,
+     "n": 2000,
+     "source": "out/time_big.json"
+    },
+    "algebraic prototype (algcheck)": {
+     "value": 2.001357078552246e-05,
+     "n": 2000,
+     "source": "out/time_big.json"
+    }
+   }
+  },
+  "7": {
+   "n_schedules_in_list": 1000,
+   "seconds_per_valid_schedule": {
+    "spark_logical (parent paper's search) on the two-flag effective matrix": {
+     "value": 1.1378297,
+     "n": 80,
+     "source": "out/balint_spark_d7.txt, mean search time over the rows with value >= d"
+    },
+    "legacy checker, effective matrix + rewritten search": {
+     "value": 0.023022348,
+     "n": 1000,
+     "source": "out/time_big.json"
+    },
+    "legacy checker, packed-bit meet-in-the-middle (unmodified binary)": {
+     "value": 0.013337,
+     "n": 1000,
+     "source": "out/big_unmod_d7_valid.log, elapsed / rows"
+    },
+    "certcheck (earlier binary, plain search)": {
+     "value": 0.0014470138549804688,
+     "n": 1000,
+     "source": "out/time_big.json"
+    },
+    "block-method prototype (blockcheck)": {
+     "value": 0.0001133270263671875,
+     "n": 1000,
+     "source": "out/time_big.json"
+    },
+    "algebraic prototype (algcheck)": {
+     "value": 7.029008865356445e-05,
+     "n": 1000,
+     "source": "out/time_big.json"
+    }
+   }
+  }
+ },
+ "agreement": {
+  "5": {
+   "sample_n": 500,
+   "verdict_mismatches_sample": {
+    "legacy_bit_mitm(max d-1)": 0,
+    "legacy_classic_Heff(max d+1)": 0,
+    "legacy_classic_Heff(max d-1)": 0,
+    "legacy_fingerprint_bfs": 0,
+    "balint_spark_logical_on_legacy_Heff(max d+1)": 0
+   },
+   "minW_mismatch_algcheck_vs_certcheck_ref": 0,
+   "minW_mismatch_blockcheck_vs_certcheck_ref": 0,
+   "big_lists_n": 4000,
+   "big_lists_verdict_mismatches_vs_legacy_bit": 0
+  },
+  "7": {
+   "sample_n": 200,
+   "verdict_mismatches_sample": {
+    "legacy_bit_mitm(max d-1)": 0,
+    "legacy_classic_Heff(max d+1)": 0,
+    "legacy_classic_Heff(max d-1)": 0,
+    "balint_spark_logical_on_legacy_Heff(max d+1)": 0
+   },
+   "minW_mismatch_algcheck_vs_certcheck_ref": 0,
+   "minW_mismatch_blockcheck_vs_certcheck_ref": 0,
+   "big_lists_n": 2000,
+   "big_lists_verdict_mismatches_vs_legacy_bit": 0
+  }
+ },
+ "total_schedules_compared": {
+  "5": 4500,
+  "7": 2200,
+  "source": "REPORT.md section 3b"
+ }
+}

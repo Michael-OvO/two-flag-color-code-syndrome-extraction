@@ -1,0 +1,176 @@
+% =============================================================================
+% Two flag qubits per octagon suffice for distance-preserving syndrome
+% extraction in the 4.8.8 color codes of distance 5, 7, and 9
+%
+% Target: Physical Review A, Regular Article (REVTeX 4.2).  See paper/VENUE.md
+% and paper/PLAN.md.  Build: `latexmk` in this directory (paper/latexmkrc);
+% the PDF is paper/two_flag_paper.pdf, auxiliary files go to paper/build/.
+%
+% Every number is printed with \val{key} from values.tex, which is generated
+% by scripts/make_values.py from the result files of the repository.  Do not
+% type numbers by hand.
+% =============================================================================
+\documentclass[aps,pra,reprint,superscriptaddress,longbibliography,amsmath,amssymb,floatfix]{revtex4-2}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx}
+\usepackage{bm}
+\usepackage{mathtools}
+\usepackage{amsthm}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{xurl}
+\usepackage[colorlinks=true,allcolors=blue!50!black]{hyperref}
+
+% -----------------------------------------------------------------------------
+% TO BE COMPLETED BY THE AUTHOR BEFORE SUBMISSION (search for "TODO-AUTHOR")
+% -----------------------------------------------------------------------------
+% TODO-AUTHOR (1): affiliation.  It is not known to the drafting tool and must
+% not be guessed.  Replace the text of \affilTODO by the real affiliation(s);
+% add co-authors, if any, with their own \author / \affiliation lines.
+\newcommand{\affilTODO}{[Affiliation to be supplied by the author]}
+% TODO-AUTHOR (2): APS requires a contact e-mail in the byline at submission
+% (\email{...} after \author).  None is given here on purpose.
+% TODO-AUTHOR (3): repository.  The URL below is the `origin` remote of the
+% working copy.  As of 2026-11-30 the branch two-flag-proof and the release tag
+% were not pushed, there is no LICENSE file, and no archive DOI exists.  Before
+% submission: push, tag a release, deposit it (e.g. at Zenodo) and cite the DOI
+% in the Data Availability statement instead of, or in addition to, this URL.
+\newcommand{\repoURL}{\url{https://github.com/Michael-OvO/two-flag-color-code-syndrome-extraction}}
+% Visible marker for open items in the PDF.
+\newcommand{\todo}[1]{\textcolor{red!75!black}{\textbf{[TODO:~#1]}}}
+
+% -----------------------------------------------------------------------------
+% Generated values: \val{key} prints the value of `key' from values.tex.
+% A missing key is printed in red and reported in the log (grep "papervalues").
+% -----------------------------------------------------------------------------
+\makeatletter
+\newcommand{\valdef}[2]{\expandafter\gdef\csname pv@#1\endcsname{#2}}
+\DeclareRobustCommand{\val}[1]{\@ifundefined{pv@#1}%
+  {\PackageWarning{papervalues}{missing value `#1'}%
+   \textbf{\textcolor{red}{[missing:~\detokenize{#1}]}}}%
+  {\csname pv@#1\endcsname}}
+% Table bodies stored as values must be expanded at the start of a row.
+\newcommand{\valrows}[1]{\csname pv@#1\endcsname}
+\makeatother
+\InputIfFileExists{values.tex}{}{\PackageWarning{papervalues}{values.tex not
+  found: run scripts/make_values.py}}
+
+% -----------------------------------------------------------------------------
+% Figures are produced by a separate script set in paper/figures (see
+% paper/figures/FIGURES.md).  \paperfig[width]{file} includes figures/<file>
+% if it exists and prints a framed note otherwise, so the build never breaks.
+% -----------------------------------------------------------------------------
+\newcommand{\paperfig}[2][\columnwidth]{%
+  \IfFileExists{figures/#2}{\includegraphics[width=#1]{figures/#2}}%
+  {\fbox{\parbox{0.9\linewidth}{\centering\small\vspace{2ex}%
+     \texttt{figures/\detokenize{#2}}\\[0.5ex] (figure file not yet available)\vspace{2ex}}}}}
+% File names in paper/figures (produced by the figure scripts; keep in sync
+% with paper/figures/FIGURES.md).
+\newcommand{\FigPatches}{fig01_lattice.pdf}
+\newcommand{\FigGadget}{fig02_gadget.pdf}
+\newcommand{\FigColumns}{fig03_columns.pdf}
+\newcommand{\FigCounts}{fig04_counts.pdf}
+\newcommand{\FigHist}{fig05_minweight.pdf}
+\newcommand{\FigToll}{fig06_toll.pdf}
+\newcommand{\FigArch}{fig07_architecture.pdf}
+\newcommand{\FigStim}{fig08_stim.pdf}
+\newcommand{\FigTypes}{fig09_types.pdf}
+\newcommand{\FigWindows}{fig10_windows.pdf}
+\newcommand{\FigOneFlag}{fig11_oneflag.pdf}
+% Switch for the reserved appendix on larger distances (Appendix G).
+\newif\ifshowplaceholder \showplaceholdertrue
+
+% -----------------------------------------------------------------------------
+% Theorem-like environments.  The environment tells the kind of evidence:
+%   Theorem, Proposition, Lemma, Corollary : proved (full proof in the
+%                                            Supplemental Material)
+%   Result                                 : computer-certified
+%   Observation                            : computer-assisted
+%   Conjecture                             : supported, not established
+% -----------------------------------------------------------------------------
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\newtheorem{result}{Result}
+\newtheorem{observation}{Observation}
+\newtheorem{conjecture}{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+% -----------------------------------------------------------------------------
+% Notation
+% -----------------------------------------------------------------------------
+\newcommand{\F}{\mathbb{F}_2}
+\newcommand{\key}{\operatorname{key}}
+\newcommand{\wt}[1]{\lvert #1\rvert}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\lgc}{\ell}
+\newcommand{\wst}{w^{*}}
+\newcommand{\cK}{\mathcal{K}}
+\newcommand{\cC}{\mathcal{C}}
+\newcommand{\cP}{\mathcal{P}}
+\newcommand{\cS}{\mathcal{S}}
+\newcommand{\dcirc}{d_{\mathrm{circ}}}
+\newcommand{\canon}{\operatorname{canon}}
+\newcommand{\rev}{\operatorname{rev}}
+\newcommand{\cost}{\operatorname{cost}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\rowsp}{\operatorname{row}}
+\newcommand{\bd}{\partial}
+\newcommand{\ind}[1]{[\,#1\,]}
+\newcommand{\plw}[1]{\texttt{#1}}                 % placement words and tokens
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}  % file and program names
+\newcommand{\SM}{Supplemental Material~\cite{SM}}
+\newcommand{\kwproved}{\emph{proved}}
+\newcommand{\kwcert}{\emph{computer-certified}}
+\newcommand{\kwassist}{\emph{computer-assisted}}
+\newcommand{\kwcorr}{\emph{numerically corroborated}}
+\newcommand{\kwconj}{\emph{conjectured}}
+
+\setlength{\emergencystretch}{1.5em}
+\hyphenation{sched-ule sched-ules place-ment place-ments}
+
+\begin{document}
+
+\title{Two flag qubits per octagon suffice for distance-preserving syndrome
+extraction in the 4.8.8 color codes of distance 5, 7, and 9}
+
+\author{Michael Wang}
+\affiliation{\affilTODO}
+
+\date{\today}
+
+\input{sections/00_abstract}
+
+\maketitle
+
+\input{sections/01_introduction}
+\input{sections/02_setting}
+\input{sections/03_results}
+\input{sections/04_reduction}
+\input{sections/05_certification}
+\input{sections/06_rounds}
+\input{sections/07_structure}
+\input{sections/08_related}
+\input{sections/09_discussion}
+\input{sections/10_endmatter}
+
+\appendix
+\input{appendices/A_proofs}
+\input{appendices/B_block_method}
+\input{appendices/C_plain_search}
+\input{appendices/D_codes}
+\input{appendices/E_reproducibility}
+\input{appendices/F_schedules}
+\ifshowplaceholder\input{appendices/G_placeholder}\fi
+
+\bibliography{refs}
+
+\end{document}

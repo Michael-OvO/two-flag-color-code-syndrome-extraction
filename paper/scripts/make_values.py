@@ -1,0 +1,767 @@
+#!/usr/bin/env python3
+"""Generate paper/values.tex: every number printed in the paper, read from result files.
+
+Run from anywhere:
+
+    .venv/bin/python paper/scripts/make_values.py
+
+The script only READS the repository (certificate summary, certified valid lists,
+Stim result tables, analysis summaries, machine-check summary, the checker source and
+two notes in docs/) and WRITES exactly one file, paper/values.tex.  It needs only the
+Python standard library.  It takes about ten seconds (the d = 5 list has 794,880 lines).
+
+In the paper a value is printed with \\val{key}.  A key without a value is printed as a
+red marker and reported in the LaTeX log (grep the log for "papervalues").
+
+Provenance classes (the comment above each block of values.tex repeats them):
+  cert.*      certify/results/certificate_summary.json            (computer-certified)
+  lists.*     recomputed here from certify/results/d{5,7,9}_valid.txt.gz
+  orbit.*     recomputed here from the d = 9 list (label group and time reversal)
+  stim.*      twoflag_stim/results/*.json                         (corroboration)
+  ana.*       figures/analysis_summary.json, figures/report/report_numbers.json
+  chk.*       proof/results/checks_summary.json                   (machine checks)
+  sweep.*     twoflag/results/d{5,7,9}_summary.json               (untrusted generator)
+  base.*      docs/baseline_comparison.md (a record of one measurement; transcribed
+              here and checked to be present in that file)
+  gap75.*     docs/block_method.md section 9 (checker run outside the recorded workflow;
+              transcribed here and checked to be present in that file)
+  code.*      check supports parsed from certify/certcheck.cpp
+  res.*       arithmetic on the gadget definition (qubit and CNOT counts)
+"""
+from __future__ import annotations
+
+import gzip
+import hashlib
+import itertools
+import json
+import re
+import sys
+from collections import Counter
+from pathlib import Path
+
+PAPER = Path(__file__).resolve().parents[1]
+ROOT = PAPER.parent
+OUT = PAPER / "values.tex"
+
+values: dict[str, str] = {}
+blocks: list[tuple[str, list[str]]] = []
+_current: list[str] = []
+
+
+def section(title: str) -> None:
+    global _current
+    _current = []
+    blocks.append((title, _current))
+
+
+def fmt_int(n: int) -> str:
+    """794880 -> 794{,}880 (works in text and in math mode)."""
+    s = f"{abs(int(n)):,}".replace(",", "{,}")
+    return ("-" if n < 0 else "") + s
+
+
+def put(key: str, value) -> None:
+    if isinstance(value, bool):
+        text = "yes" if value else "no"
+    elif isinstance(value, int):
+        text = fmt_int(value)
+    else:
+        text = str(value)
+    if key in values:
+        raise SystemExit(f"duplicate key {key}")
+    values[key] = text
+    _current.append(key)
+
+
+def need(cond: bool, message: str) -> None:
+    if not cond:
+        raise SystemExit(f"make_values: check failed: {message}")
+
+
+def load(rel: str):
+    return json.loads((ROOT / rel).read_text())
+
+
+def fixed(x: float, digits: int) -> str:
+    return f"{x:.{digits}f}"
+
+
+# --------------------------------------------------------------------------- certificate
+cert = load("certify/results/certificate_summary.json")
+need(cert["certified"] is True, "certificate summary is not certified")
+section("cert.*  certify/results/certificate_summary.json (computer-certified)")
+put("cert.space", cert["distances"]["5"]["space"])
+need(cert["distances"]["5"]["space"] == 954 * 40320, "space is not 954 * 8!")
+for d in ("5", "7", "9"):
+    r = cert["distances"][d]
+    need(r["certified"] is True, f"d={d} not certified")
+    need(r["space"] == cert["distances"]["5"]["space"], "space differs between distances")
+    need(r["valid"] + r["invalid"] == r["space"], "valid + invalid != space")
+    need(r["witnesses_verified"] == r["invalid"], "witnesses != invalid")
+    need(r["valid_proved_by_block_method"] == r["valid"] == r["valid_exhaustively_verified"],
+         "methods do not both cover every valid schedule")
+    need(r["methods_agree_on_every_valid_schedule"] is True, "methods disagree")
+    need(r["stages_ran_on_current_sources"] is True, "stages did not run on current sources")
+    need(cert["counts"][d] == r["valid"], "counts table differs")
+    put(f"cert.{d}.valid", r["valid"])
+    put(f"cert.{d}.invalid", r["invalid"])
+    put(f"cert.{d}.witnesses", r["witnesses_verified"])
+    put(f"cert.{d}.lines", r["coverage"]["lines"])
+    put(f"cert.{d}.missing", r["coverage"]["missing"])
+    put(f"cert.{d}.duplicated", r["coverage"]["duplicated"])
+    put(f"cert.{d}.malformed", r["coverage"]["malformed_or_bad_lines"])
+    put(f"cert.{d}.block", r["valid_proved_by_block_method"])
+    put(f"cert.{d}.plain", r["valid_exhaustively_verified"])
+    put(f"cert.{d}.agree", r["methods_agree_on_every_valid_schedule"])
+    put(f"cert.{d}.maxkeys", r["exhaustive"]["max_distinct_nonzero_columns"])
+    put(f"cert.{d}.t.stream", fixed(r["timings_s"]["pipeline_wall"], 1))
+    put(f"cert.{d}.t.block", fixed(r["timings_s"]["block_method"], 2))
+    put(f"cert.{d}.t.plain", fixed(r["timings_s"]["exhaustive_total_wall"], 1))
+    put(f"cert.{d}.plain.nshards", r["exhaustive"]["nshards"])
+    put(f"cert.{d}.threads", r["exhaustive"]["threads"][0])
+    put(f"cert.{d}.streambytes", r["stream_bytes"])
+    put(f"cert.{d}.streamgb", fixed(r["stream_bytes"] / 1e9, 1))
+    put(f"cert.{d}.percent", f"{100.0 * r['valid'] / r['space']:.{2 if d == '5' else 3}f}")
+    put(f"cert.{d}.sha", r["valid_list_sha256"])
+    put(f"cert.{d}.shashort", r["valid_list_sha256"][:12])
+    for size, count in sorted(r["witness_size_histogram"].items(), key=lambda kv: int(kv[0])):
+        put(f"cert.{d}.wsize.{size}", count)
+    need(sum(r["witness_size_histogram"].values()) == r["invalid"], "witness histogram sum")
+    need(max(int(k) for k in r["witness_size_histogram"]) < int(d), "witness of d or more faults")
+    if "supplementary_minimum_witnesses" in r:
+        m = r["supplementary_minimum_witnesses"]
+        need(m["ok"] and m["ran_on_current_sources"], "minimum-witness stage stale")
+        need(m["witnesses_verified"] == r["invalid"], "minimum-witness count")
+        for size, count in sorted(m["min_weight_histogram_invalid"].items(), key=lambda kv: int(kv[0])):
+            put(f"cert.{d}.minhist.{size}", count)
+        put(f"cert.{d}.minhist.t", fixed(m["wall_time_s"], 1))
+gap = cert["distances"]["9"]["gap_exact_weight"]
+need(gap["certified"] and gap["gap_list_matches_valid_lists"], "gap stage not certified")
+need(gap["plain_search_cross_check"]["holds"], "gap stage plain search")
+put("cert.gap.n", gap["n"])
+put("cert.gap.block", gap["lower_bound_confirmed"])
+put("cert.gap.plain", gap["plain_search_cross_check"]["lower_bound_confirmed"])
+put("cert.gap.t.block", fixed(gap["wall_time_s"], 2))
+put("cert.gap.t.plain", fixed(gap["plain_search_cross_check"]["wall_time_s"], 1))
+need(gap["n"] == gap["lower_bound_confirmed"] == gap["plain_search_cross_check"]["lower_bound_confirmed"],
+     "gap stage counts")
+t9 = cert["distances"]["9"]["timings_s"]
+put("cert.9.speedup", int(round(t9["exhaustive_total_wall"] / t9["block_method"], -1)))
+put("cert.gap.speedup", int(round(gap["plain_search_cross_check"]["wall_time_s"] / gap["wall_time_s"], -2)))
+t7 = cert["distances"]["7"]["timings_s"]
+put("cert.7.speedup", int(round(t7["exhaustive_total_wall"] / t7["block_method"])))
+shards = cert["distances"]["9"]["exhaustive"]["shard_wall_times_s"]
+put("cert.9.shardmin", fixed(min(shards) / 60.0, 1))
+put("cert.9.shardmax", fixed(max(shards) / 60.0, 1))
+put("cert.9.plainminutes", fixed(t9["exhaustive_total_wall"] / 60.0, 0))
+tools = cert["tools"]
+put("cert.version", tools["certcheck"]["version"])
+put("cert.sha.checker", tools["certcheck"]["source_sha256"])
+put("cert.sha.checkershort", tools["certcheck"]["source_sha256"][:16])
+put("cert.sha.generator", tools["witness_generator"]["source_sha256"])
+put("cert.sha.generatorshort", tools["witness_generator"]["source_sha256"][:16])
+put("cert.compiler", tools["compiler"].replace("(", "").replace(")", ""))
+put("cert.flags", r"\texttt{" + tools["compile_flags"].replace("+", "{+}") + "}")
+put("cert.python", tools["python"])
+put("cert.git.head", cert["git"]["head"])
+put("cert.git.short", cert["git"]["head"][:7])
+put("cert.git.branch", r"\texttt{" + cert["git"]["branch"] + "}")
+put("cert.git.clean", not cert["git"]["uncommitted_source_changes"])
+put("cert.cpus", cert["machine"]["cpus"])
+put("cert.platform", cert["machine"]["platform"].replace("_", r"\_"))
+put("cert.generated", cert["generated"][:10])
+need(tools["certcheck"]["self_test_ok"] is True, "checker self-test")
+
+# the checker and generator sources on disk must be the certified ones
+src_checker = (ROOT / "certify/certcheck.cpp").read_bytes()
+src_generator = (ROOT / "twoflag/cpp/twoflag.cpp").read_bytes()
+need(hashlib.sha256(src_checker).hexdigest() == tools["certcheck"]["source_sha256"],
+     "certify/certcheck.cpp on disk is not the certified source")
+need(hashlib.sha256(src_generator).hexdigest() == tools["witness_generator"]["source_sha256"],
+     "twoflag/cpp/twoflag.cpp on disk is not the certified source")
+put("cert.checker.lines", src_checker.count(b"\n"))
+from math import comb
+put("cert.9.mitmsets", sum(comb(cert["distances"]["9"]["exhaustive"]["max_distinct_nonzero_columns"], s) for s in range(5)))
+put("cert.5.mitmsets", sum(comb(cert["distances"]["5"]["exhaustive"]["max_distinct_nonzero_columns"], s) for s in range(3)))
+_lines = src_checker.decode().split("\n")
+_comment = sum(1 for l in _lines if l.strip().startswith("//"))
+_i0 = next(i for i, l in enumerate(_lines) if l.startswith("// 12  Self-test"))
+_i1 = next(i for i, l in enumerate(_lines) if l.startswith("// 13  main"))
+put("cert.checker.comment", int(round(_comment, -1)))
+put("cert.checker.selftest", int(round(_i1 - _i0, -1)))
+put("cert.sha.summary", hashlib.sha256((ROOT / "certify/results/certificate_summary.json").read_bytes()).hexdigest())
+
+# --------------------------------------------------------------------------- code supports
+section("code.*  check supports parsed from certify/certcheck.cpp")
+
+
+def parse_rows(text: str) -> list[list[int]]:
+    return [[int(x) for x in grp.split(",")] for grp in re.findall(r"\{([0-9, ]+)\}", text)]
+
+
+src = src_checker.decode()
+m_d7 = re.search(r"d7 = \{(.*?)\};", src, re.S)
+m_d5 = re.search(r"if \(d == 5\) \{\s*n = 17;\s*return \{(.*?)\};", src, re.S)
+m_rest = re.search(r"rest = \{(.*?)\};", src, re.S)
+need(bool(m_d7 and m_d5 and m_rest), "could not parse the supports of certcheck.cpp")
+SUP = {5: parse_rows(m_d5.group(1)), 7: parse_rows(m_d7.group(1))}
+SUP[9] = SUP[7][:12] + parse_rows(m_rest.group(1))
+NQ = {5: 17, 7: 31, 9: 49}
+for d, rows in SUP.items():
+    n = NQ[d]
+    need(max(max(r) for r in rows) == n - 1, f"D{d}: qubit range")
+    need(len(rows) == (n - 1) // 2, f"D{d}: number of checks")
+    need(all(len(r) in (4, 8) for r in rows), f"D{d}: weights")
+    for a, b in itertools.combinations(rows, 2):
+        need(len(set(a) & set(b)) % 2 == 0, f"D{d}: odd overlap")
+    blocks_d = [i for i, r in enumerate(rows) if len(r) == 8]
+    put(f"code.{d}.n", n)
+    put(f"code.{d}.r", len(rows))
+    put(f"code.{d}.B", len(blocks_d))
+    put(f"code.{d}.W", len(rows) - len(blocks_d))
+    put(f"code.{d}.blockrows", ", ".join(str(i) for i in blocks_d))
+    need(n == (d * d + 2 * d - 1) // 2, f"D{d}: n != (d^2+2d-1)/2")
+    need(len(blocks_d) == (d - 1) * (d - 3) // 8, f"D{d}: number of octagons")
+    body = []
+    for i, r in enumerate(rows):
+        sup = r"\,".join(str(q) for q in r) if False else " ".join(str(q) for q in r)
+        mark = r"$^{\ast}$" if len(r) == 8 else ""
+        body.append(f"{i}{mark} & {sup}")
+    # four (row, support) pairs per line of the paper, filled column by column
+    PAIRS = 4
+    nlines = -(-len(body) // PAIRS)
+    lines = []
+    for k in range(nlines):
+        cells = [body[k + j * nlines] if k + j * nlines < len(body) else " & " for j in range(PAIRS)]
+        lines.append(" & ".join(cells) + " \\\\")
+    put(f"code.{d}.table", "%\n" + "\n".join(lines) + "\n")
+put("block.9.datasets", sum(comb(NQ[9], s) for s in range(6)))
+put("block.9.subsets", sum(2 ** (14 if len(r) == 8 else 7) for r in SUP[9]))
+put("block.5.subsets", sum(2 ** (14 if len(r) == 8 else 7) for r in SUP[5]))
+put("block.9.tablebits", len(SUP[9]) + 1)
+# D3 is not in the checker (it has no weight-8 check); the numbers are those of the machine check
+chk = load("proof/results/checks_summary.json")
+need(chk["all_pass"] is True, "machine checks do not all pass")
+details = {c["label"]: str(c["detail"]) for c in chk["checks"]["code_properties"]["checks"]}
+need(details["D3 sizes"] == "n=7 r=3 #w8=0", "D3 sizes")
+for d in (5, 7, 9):
+    need(details[f"D{d} sizes"] == f"n={NQ[d]} r={len(SUP[d])} #w8={values[f'code.{d}.B']}", f"D{d} sizes vs machine check")
+    need(details[f"D{d} exact distance"] == f"distance={d}", f"D{d} distance")
+put("code.3.n", 7)
+put("code.3.r", 3)
+put("code.3.B", 0)
+
+# --------------------------------------------------------------------------- resources
+section("res.*  arithmetic on the gadget definition")
+for d in (5, 7, 9):
+    B = sum(1 for r in SUP[d] if len(r) == 8)
+    W = len(SUP[d]) - B
+    put(f"res.{d}.anc.sector", 3 * B + 2 * W)          # ancillas + flags for the checks of one type
+    put(f"res.{d}.anc.both", 2 * (3 * B + 2 * W))
+    put(f"res.{d}.cnot.sector", 12 * B + 6 * W)
+    put(f"res.{d}.cnot.both", 2 * (12 * B + 6 * W))
+    put(f"res.{d}.total", NQ[d] + 2 * (3 * B + 2 * W))
+
+# --------------------------------------------------------------------------- certified lists
+section("lists.*  recomputed from certify/results/d{5,7,9}_valid.txt.gz")
+
+
+def read_list(d: int) -> list[str]:
+    raw = gzip.open(ROOT / f"certify/results/d{d}_valid.txt.gz", "rb").read()
+    need(hashlib.sha256(raw).hexdigest() == cert["distances"][str(d)]["valid_list_sha256"],
+         f"d={d} valid list does not have the certified SHA-256")
+    lines = [l for l in raw.decode().split("\n") if l]
+    need(lines == sorted(set(lines)), f"d={d} list not sorted/distinct")
+    need(len(lines) == cert["counts"][str(d)], f"d={d} list length")
+    return lines
+
+
+def canon(p: str) -> str:
+    first = next(ch for ch in p if ch != "D")
+    return p if first == "1" else p.translate(str.maketrans("12", "21"))
+
+
+def reverse(line: str) -> str:
+    p, pi = line.split()
+    return canon(p[::-1]) + " " + pi[::-1]
+
+
+def gap_pairs(p: str) -> dict[str, list[int]]:
+    g, res = 0, {"1": [], "2": []}
+    for ch in p:
+        if ch == "D":
+            g += 1
+        else:
+            res[ch].append(g)
+    return res
+
+
+def window_property(p: str) -> bool:
+    g = gap_pairs(p)
+    return min(g["1"][0], g["2"][0]) <= 1 and max(g["1"][1], g["2"][1]) >= 7
+
+
+# all labelled placements, the admissible ones and the canonical ones
+labelled = []
+for pos in itertools.combinations(range(12), 4):
+    for a in itertools.combinations(pos, 2):
+        b = [q for q in pos if q not in a]
+        s = ["D"] * 12
+        s[a[0]] = s[a[1]] = "1"
+        s[b[0]] = s[b[1]] = "2"
+        labelled.append("".join(s))
+admissible = [s for s in labelled if all("D" in s[s.index(c) + 1:s.rindex(c)] for c in "12")]
+canonical = sorted(s for s in admissible if canon(s) == s)
+put("lists.placements.labelled", len(labelled))
+put("lists.placements.admissible", len(admissible))
+put("lists.placements.canonical", len(canonical))
+need((len(labelled), len(admissible), len(canonical)) == (2970, 1908, 954), "placement census")
+put("lists.placements.window", sum(window_property(p) for p in canonical))
+
+V = {d: read_list(d) for d in (5, 7, 9)}
+Vset = {d: set(V[d]) for d in V}
+need(Vset[9] <= Vset[7] <= Vset[5], "certified lists are not nested")
+put("lists.gap97", len(Vset[7] - Vset[9]))
+put("lists.gap75", len(Vset[5] - Vset[7]))
+need(len(Vset[7] - Vset[9]) == gap["n"], "gap size")
+for d in (5, 7, 9):
+    pls = {l.split()[0] for l in V[d]}
+    pis = {l.split()[1] for l in V[d]}
+    need(all(p in set(canonical) for p in pls), "non-canonical placement in a list")
+    need(all(reverse(l) in Vset[d] and reverse(l) != l for l in V[d]), f"d={d}: reversal closure")
+    need(all(window_property(p) for p in pls), f"d={d}: flag-window property fails")
+    put(f"lists.{d}.placements", len(pls))
+    put(f"lists.{d}.orders", len(pis))
+    put(f"lists.{d}.pairs", len(V[d]) // 2)
+    put(f"lists.{d}.cofactor", len(V[d]) // 256)
+    need(len(V[d]) % 256 == 0, "count not divisible by 256")
+need({l.split()[0] for l in V[7]} == {l.split()[0] for l in V[9]}, "d=7 and d=9 use different placements")
+
+EXAMPLE = ("12DDD1DDDD2D", "06723145")
+need(" ".join(EXAMPLE) in Vset[9], "example schedule is not in the certified d = 9 list")
+put("lists.example.placement", r"\texttt{" + EXAMPLE[0] + "}")
+put("lists.example.pi", "(" + ",".join(EXAMPLE[1]) + ")")
+put("lists.example.id", canonical.index(EXAMPLE[0]))
+GAPEX = ("1D2DDD1DDD2D", "20673415")
+need(" ".join(GAPEX) in Vset[7] and " ".join(GAPEX) not in Vset[9], "gap example")
+put("lists.gapexample.placement", r"\texttt{" + GAPEX[0] + "}")
+put("lists.gapexample.pi", "(" + ",".join(GAPEX[1]) + ")")
+
+# placement classes of V9: placements with identical sets of valid orders
+orders_of: dict[str, frozenset] = {}
+tmp: dict[str, set] = {}
+for l in V[9]:
+    p, pi = l.split()
+    tmp.setdefault(p, set()).add(pi)
+classes: dict[frozenset, list[str]] = {}
+for p, s in tmp.items():
+    classes.setdefault(frozenset(s), []).append(p)
+put("lists.9.classes", len(classes))
+by_orders = Counter(len(k) for k in classes)
+for n_orders, n_classes in sorted(by_orders.items()):
+    put(f"lists.9.classes.orders{n_orders}", n_classes)
+by_size = Counter(len(v) for v in classes.values())
+for size, n_classes in sorted(by_size.items()):
+    put(f"lists.9.classes.size{size}", n_classes)
+
+# --------------------------------------------------------------------------- orbits of V9
+section("orbit.*  label symmetries of the d = 9 list, recomputed here")
+ana = load("figures/analysis_summary.json")
+GENS = [tuple(g) for g in ana["symmetry"]["9"]["generators"]]
+
+
+def act(lam, line: str) -> str:
+    p, pi = line.split()
+    return p + " " + "".join(str(lam[int(c)]) for c in pi)
+
+
+for lam in GENS:
+    need(all(act(lam, l) in Vset[9] for l in V[9]), f"label permutation {lam} does not preserve the d = 9 list")
+# group generated by GENS
+group = {tuple(range(8))}
+frontier = list(group)
+while frontier:
+    g = frontier.pop()
+    for lam in GENS:
+        h = tuple(lam[g[i]] for i in range(8))
+        if h not in group:
+            group.add(h)
+            frontier.append(h)
+put("orbit.9.grouporder", len(group))
+need(len(group) == ana["symmetry"]["9"]["validity_stabilizer_order"] == 32, "order of the d = 9 label group")
+put("orbit.9.generators", "; ".join("(" + ",".join(str(x) for x in g) + ")" for g in GENS))
+seen: set[str] = set()
+reps: list[str] = []
+sizes = Counter()
+for l in V[9]:
+    if l in seen:
+        continue
+    orb = {l}
+    stack = [l]
+    while stack:
+        x = stack.pop()
+        for y in [reverse(x)] + [act(lam, x) for lam in GENS]:
+            if y not in orb:
+                orb.add(y)
+                stack.append(y)
+    seen |= orb
+    reps.append(min(orb))
+    sizes[len(orb)] += 1
+need(len(seen) == len(V[9]), "orbits do not cover the list")
+put("orbit.9.n", len(reps))
+for size, count in sorted(sizes.items()):
+    put(f"orbit.9.size{size}", count)
+need(dict(sizes) == {64: 224, 32: 8}, "orbit sizes of the d = 9 list")
+COLS = 6
+cells = [r"\texttt{" + r.replace(" ", r"\,") + "}" for r in reps]
+nrows = -(-len(cells) // COLS)
+table_lines = []
+for i in range(nrows):
+    row = [cells[i + j * nrows] if i + j * nrows < len(cells) else "" for j in range(COLS)]
+    table_lines.append(" & ".join(row) + r" \\")
+put("orbit.9.table", "%\n" + "\n".join(table_lines) + "\n")
+need(COLS == 6, "the table of appendix F is typeset with six columns")
+need(reps[0] == " ".join(EXAMPLE), "the first orbit representative is not the example schedule")
+
+# --------------------------------------------------------------------------- exact weights on V5 minus V7
+section("gap75.*  docs/block_method.md section 9 (checker run outside the recorded workflow)")
+note = (ROOT / "docs/block_method.md").read_text()
+need("269,760" in note and "507,456" in note and "777,216" in note, "docs/block_method.md no longer has the d = 7 run")
+need(269760 + 507456 == len(Vset[5] - Vset[7]), "d = 7 exact weights do not add up to |V5 - V7|")
+put("gap75.five", 269760)
+put("gap75.six", 507456)
+
+# --------------------------------------------------------------------------- Stim
+section("stim.*  twoflag_stim/results/*.json (corroboration; no claim rests on it)")
+
+
+def stim(rel: str):
+    r = load("twoflag_stim/results/" + rel)
+    for exp, rec in r["per_experiment"].items():
+        need(rec["n_mismatch"] == 0 and rec["n_match"] == r["n"], f"{rel}: mismatch in {exp}")
+    return r
+
+
+s77 = stim("d7valid_at7__A+AX+B2+B3.json")
+s79 = stim("d7valid_at9__A+AX+B2.json")
+s79b = stim("d7valid_at9__B3.json")
+need(s77["experiments"] == ["A", "AX", "B2", "B3"] and s79["experiments"] == ["A", "AX", "B2"]
+     and s79b["experiments"] == ["B3"], "Stim experiment lists changed")
+need(s77["n"] == s79["n"] == s79b["n"] == cert["counts"]["7"], "Stim runs do not cover all of V7")
+need(s77["expected_hist"] == {"7": cert["counts"]["7"]}, "Stim d=7 expected histogram")
+need(s79["expected_hist"] == {"8": gap["n"], "9": cert["counts"]["9"]} == s79b["expected_hist"], "Stim d=9 expected")
+for exp in ("A", "AX", "B2"):
+    need(s79["per_experiment"][exp]["hist"] == s79["expected_hist"], f"Stim d=9 {exp}")
+need(s79b["per_experiment"]["B3"]["hist"] == s79["expected_hist"], "Stim d=9 B3")
+put("stim.v7.n", s77["n"])
+put("stim.v7at7.wall", int(round(s77["wall_seconds"])))
+put("stim.v7at9.wall", int(round(s79["wall_seconds"])))
+put("stim.v7at9.wallB", int(round(s79b["wall_seconds"])))
+put("stim.workers", int(round(s79["cpu_seconds"] / s79["wall_seconds"])))
+put("stim.v7at9.cpuhours", fixed((s79["cpu_seconds"] + s79b["cpu_seconds"]) / 3600.0, 1))
+for name, r in (("v7at7", s77), ("v7at9", s79), ("v7at9", s79b)):
+    for exp, t in r["cpu_seconds_per_schedule"].items():
+        put(f"stim.{name}.cpu.{exp}", f"{t:.3f}" if t < 0.1 else f"{t:.2f}")
+s5v = stim("d5valid_at5__A+AX+B2+B2X.json")
+s5r = stim("d5rand_at5__A+AX+B2+B2X.json")
+need(s5v["experiments"] == s5r["experiments"] == ["A", "AX", "B2", "B2X"], "Stim d=5 experiments")
+put("stim.v5.n", s5v["n"])
+put("stim.v5.placements", s5v["placements"])
+put("stim.v5.perplacement", s5v["n"] // s5v["placements"])
+put("stim.r5.n", s5r["n"])
+for k, v in sorted(s5r["expected_hist"].items()):
+    put(f"stim.r5.hist.{k}", v)
+s7r = stim("d7rand_at7__A+AX+B2X+Both.json")
+need(s7r["experiments"] == ["A", "AX", "B2X", "Both"], "Stim d=7 random experiments")
+put("stim.r7.n", s7r["n"])
+for k, v in sorted(s7r["expected_hist"].items()):
+    put(f"stim.r7.hist.{k}", v)
+b5v = stim("d5valid_at5__Both+Adep__dep.json")
+b5r = stim("d5rand_at5__Both+Adep__dep.json")
+b7v = stim("d7valid_at7__Both__dep.json")
+b9 = stim("d7valid_at9__Both__dep.json")
+put("stim.both.v5.n", b5v["n"])
+put("stim.both.r5.n", b5r["n"])
+put("stim.both.v7.n", b7v["n"])
+put("stim.both.r7.n", s7r["n"])
+put("stim.both.v9.n", b9["n"])
+put("stim.both.v9.nine", b9["expected_hist"]["9"])
+put("stim.both.v9.eight", b9["expected_hist"]["8"])
+put("stim.both.v9.cpumin", fixed(b9["cpu_seconds_per_schedule"]["Both"] / 60.0, 0))
+put("stim.both.v7.cpu", fixed(b7v["cpu_seconds_per_schedule"]["Both"], 2))
+put("stim.z2.n5", s5v["n"] + s5r["n"])   # Z-sector two-round runs (B2X) exist only on these
+sv = load("twoflag_stim/results/solver_validation.json")
+for exp in ("A", "AX", "B2"):
+    need(sv["d5"][exp]["n_mismatch"] == 0, "solver validation d5")
+put("stim.solver.d5.n", sv["d5"]["A"]["n"])
+put("stim.solver.d5.models", 3 * sv["d5"]["A"]["n"])
+put("stim.solver.milp.d5", sv["d5"]["Both_vs_milp_per_observable"]["n_circuits"])
+put("stim.solver.milp.d5values", 2 * sv["d5"]["Both_vs_milp_per_observable"]["n_circuits"])
+need(sv["d5"]["Both_vs_milp_per_observable"]["n_mismatch"] == 0, "MILP d5")
+need(sv["d7"]["A"]["n_mismatch"] == 0 and sv["d7"]["AX"]["n_mismatch"] == 0, "MILP d7")
+put("stim.solver.milp.d7", sv["d7"]["A"]["n"])
+put("stim.solver.milp.d7values", sv["d7"]["A"]["n"] + sv["d7"]["AX"]["n"])
+readme = (ROOT / "twoflag_stim/README.md").read_text()
+need("Stim 1.16.0" in readme, "Stim version in twoflag_stim/README.md")
+put("stim.version", "1.16.0")
+need("340 small random hypergraph DEMs" in readme, "brute-force comparison count in twoflag_stim/README.md")
+put("stim.solver.brute", 340)
+
+# --------------------------------------------------------------------------- analysis
+section("ana.*  figures/analysis_summary.json and figures/report/report_numbers.json (computer-assisted analysis)")
+sf = ana["pato_single_flag_no_go"]
+put("ana.sf.n", sf["5"]["n_schedules"])
+need(sf["5"]["n_schedules"] == 36 * 40320 and sf["5"]["exact"] is True, "single-flag d=5")
+for d in ("5", "7", "9"):
+    need(sf[d]["no_go_holds"] is True and sf[d]["max_min_weight"] == int(d) - 1, f"single-flag no-go d={d}")
+    put(f"ana.sf.{d}.max", sf[d]["max_min_weight"])
+for k, v in sorted(sf["5"]["min_weight_hist"].items()):
+    put(f"ana.sf.5.hist.{k}", v)
+st = ana["structure"]
+types = Counter((b["d"], b["type"]) for b in st["block_types"])
+for (d, t), c in sorted(types.items()):
+    put(f"ana.types.{d}.{t}", c)
+bh = st["danger_histograms"]["5"][0]
+ih = st["danger_histograms"]["7"][0]
+need(st["block_types"][1]["type"] == "interior" and st["block_types"][0]["type"] == "boundary", "block type order")
+for k in sorted(bh):
+    put(f"ana.danger.boundary.{k}", bh[k])
+for k in sorted(ih):
+    put(f"ana.danger.interior.{int(k) - 2}", ih[k])
+need(all(st["local_rule_exact"][d] for d in ("5", "7", "9")), "local rule")
+put("ana.pass.interior", st["block_pass_counts"]["7"][0])
+put("ana.pass.boundary", st["block_pass_counts"]["5"][0])
+need(st["block_pass_counts"]["9"] == [st["block_pass_counts"]["7"][0]] * 3 + [cert["counts"]["5"]] * 3, "block pass counts d=9")
+put("ana.aut.boundary", st["aut_boundary"]["order"])
+put("ana.aut.interior", st["aut_interior"]["order"])
+sym = ana["symmetry"]
+for d in ("5", "7", "9"):
+    put(f"ana.sym.{d}.order", sym[d]["validity_stabilizer_order"])
+    put(f"ana.sym.{d}.orbits", sym[d]["orbits_under_L_and_reversal"]["n_orbits"])
+    put(f"ana.sym.{d}.labelorbits", r"\,|\,".join(r"\{" + ",".join(str(x) for x in o) + r"\}" for o in sym[d]["label_orbits"]))
+    put(f"ana.sym.{d}.closed", sym[d]["toll_classes"]["n_classes"])
+    put(f"ana.sym.{d}.rawtables", sym[d]["toll_classes"]["n_raw_tables"])
+    put(f"ana.sym.{d}.mult", ", ".join(str(k) for k in sorted(int(x) for x in sym[d]["toll_classes"]["multiplicity_hist"])))
+    put(f"ana.sym.{d}.gcd", sym[d]["toll_classes"]["gcd_multiplicity"])
+need(sym["5"]["orbits_under_L_and_reversal"]["orbit_size_hist"] == {"1440": 552}, "d=5 orbits")
+need(sym["7"]["orbits_under_L_and_reversal"]["orbit_size_hist"] == {"16": 1104}, "d=7 orbits")
+need(sym["9"]["orbits_under_L_and_reversal"]["orbit_size_hist"] == {"32": 8, "64": 224}, "d=9 orbits")
+need(sym["9"]["orbits_under_L_and_reversal"]["n_orbits"] == len(reps), "d=9 orbit count vs recomputation")
+mh = ana["min_weight_histograms"]
+need(mh["notes"]["9"] == "uniform sample of 100,000", "d=9 sample note")
+put("ana.sample9.n", sum(mh["hists"]["9"].values()))
+for k, v in sorted(mh["hists"]["9"].items()):
+    put(f"ana.sample9.{k}", v)
+put("ana.sample9.percent8", fixed(100.0 * mh["hists"]["9"]["8"] / sum(mh["hists"]["9"].values()), 2))
+for k, v in sorted(mh["hists"]["5"].items()):
+    need(v == (cert["distances"]["5"]["supplementary_minimum_witnesses"]["min_weight_histogram_invalid"].get(k)
+               or cert["counts"]["5"]), "d=5 histogram: analysis vs certificate")
+ex = ana["example_witness_d9"]
+need("".join(str(x) for x in ex["schedule"]["pi"]) == GAPEX[1] and ex["schedule"]["placement"] == GAPEX[0], "gap example")
+put("ana.gapexample.kappa", ex["kappa"])
+put("ana.gapexample.data", len(ex["data_errors"]))
+put("ana.gapexample.weight", ex["weight"])
+put("ana.gapexample.block", ex["block"])
+rn = load("figures/report/report_numbers.json")
+for d in ("5", "7", "9"):
+    need(rn[d]["valid"] == cert["counts"][d], "report_numbers valid")
+    need(rn[d]["reversal_pairs"] == cert["counts"][d] // 2, "report_numbers pairs")
+    need(fmt_int(rn[d]["distinct_pi"]) == values[f"lists.{d}.orders"], "report_numbers orders")
+    need(fmt_int(rn[d]["valid_placements"]) == values[f"lists.{d}.placements"], "report_numbers placements")
+    put(f"ana.legacy.{d}.valid", rn[d]["valid_legacy714"])
+    put(f"ana.legacy.{d}.extra", rn[d]["valid_extra240"])
+    put(f"ana.legacy.{d}.placements", rn[d]["valid_placements_legacy714"])
+    need(rn[d]["distinct_pi_legacy714"] == rn[d]["distinct_pi"], "new data orders outside the 714 placements")
+
+# --------------------------------------------------------------------------- machine checks
+section("chk.*  proof/results/checks_summary.json (machine checks of the proofs)")
+C = chk["checks"]
+
+
+def detail(script: str, starts: str) -> str:
+    for c in C[script]["checks"]:
+        if c["label"].startswith(starts):
+            need(c["pass"] is True, f"{script}: {starts}")
+            return str(c["detail"])
+    raise SystemExit(f"make_values: no check '{starts}' in {script}")
+
+
+put("chk.scripts", chk["n_scripts"])
+put("chk.subchecks", chk["n_subchecks"])
+put("chk.wall", fixed(chk["wall_s"], 0))
+need(chk["n_pass"] == chk["n_scripts"], "machine checks")
+need(detail("orbit_expansion", "547 distinct base tables") == "547, 471", "base tables")
+need(detail("orbit_expansion", "470 orbits") == "470, 409", "orbits")
+need(detail("orbit_expansion", "distinct schedule tables") == "16944480, 14908320", "distinct tables")
+need(detail("orbit_expansion", "588 distinct base tables") == "588, 508", "symmetrised tables")
+put("chk.tables.base", 547)
+put("chk.tables.orbits", 470)
+put("chk.tables.all", 16944480)
+put("chk.tables.sym", 508)
+for d, n in ((5, 524520), (7, 12336), (9, 10048)):
+    need(str(n) in detail("orbit_expansion", f"D{d}: {n:,} distinct tables"), f"distinct valid tables d={d}")
+    need(sym[str(d)]["toll_classes"]["n_raw_tables"] == n, "distinct valid tables: analysis vs check")
+    need(load(f"twoflag/results/d{d}_summary.json")["all954"]["distinct_valid_tables"] == n, "distinct valid tables: sweep")
+    put(f"chk.tables.valid.{d}", n)
+need(detail("multiround_stim", "noiseless detectors") ==
+     "714 circuits (D3, D5; R = 1, 2), 282 nondeterministic, 0 disagreements", "crossing check")
+need(detail("multiround_stim", "T6(a)") == "160 circuits, 0 failures", "T6(a)")
+need(detail("multiround_stim", "T6(b)") == "80 circuits, 0 failures", "T6(b)")
+need(C["multiround_stim"]["info"]["equality d_circ = w* for whole-gadget orders and valid CNOT-level interleavings"] == "80 of 80", "equality")
+put("chk.cross.circuits", 714)
+put("chk.cross.nondet", 282)
+put("chk.mr.lower", 160)
+put("chk.mr.sub", 80)
+put("chk.mr.nonsub", 80)
+need(detail("stim_columns", "D5:").startswith("45 schedules, 180 circuits, 0 mismatches"), "stim_columns D5")
+need(detail("stim_columns", "D7:").startswith("6 schedules, 24 circuits, 0 mismatches"), "stim_columns D7")
+need(len(json.loads(detail("stim_columns", "D3:"))) == 10, "stim_columns D3")
+put("chk.cols.d3", 10)
+put("chk.cols.d5", 45)
+put("chk.cols.d5c", 180)
+put("chk.cols.d7", 6)
+put("chk.cols.d7c", 24)
+need(detail("reduction", "D5: reduction theorem == brute force over the Stim DEM").startswith("500 schedules, 0 mismatches"), "reduction D5")
+need(detail("reduction", "D7: reduction theorem == brute force over the Stim DEM").startswith("85 schedules, 0 mismatches"), "reduction D7")
+put("chk.red.d5", 500)
+put("chk.red.d7", 85)
+put("chk.red.d9", C["reduction_d9"]["n_checks"])
+need(C["reduction_d9"]["n_checks"] == 5 and C["reduction_d9"]["pass"], "reduction_d9")
+nogo = C["single_flag_nogo"]["info"]["D5 exact w* histogram over 46 x 8! single/zero-flag schedules"]
+for k, v in sorted(nogo.items()):
+    put(f"chk.nogo.5.hist.{k}", v)
+need(sum(nogo.values()) == 46 * 40320, "single-flag histogram total")
+for d, b in ((5, 4), (7, 6), (9, 8)):
+    need(detail("single_flag_nogo", f"D{d}:") == f"46 gadgets x 40320 orders, max single-block bound {b}", f"no-go D{d}")
+need(detail("cb_contrast", "no two-flag gadget") ==
+     "2970 labelled strings: 2358 fail with one fault, 612 with two, 0 satisfy CB Def. 6", "CB contrast")
+put("chk.cb.one", 2358)
+put("chk.cb.two", 612)
+need(ana["cb_def6"][0]["n_gadgets"] == 2970 and ana["cb_def6"][0]["n_t_flag"] == 0, "CB contrast (analysis)")
+cf = C["coarse_flags"]["info"]
+put("chk.coarse.d5", cf["D5_with_coarse_collision"])
+put("chk.coarse.d5n", cf["D5_sampled_valid"])
+put("chk.coarse.d7", cf["D7_with_coarse_collision"])
+put("chk.coarse.d7n", cf["D7_sampled_valid"])
+sb = C["single_block"]["info"]
+need(detail("single_block", "D7: schedules passing") == "17664 pass, 17664 valid, 0 pass but invalid", "single block D7")
+need(detail("single_block", "D9: schedules passing") == "14592 pass, 14592 valid, 0 pass but invalid", "single block D9")
+for k, v in sorted(sb["D7: histogram of the single-block minimum over S (capped at 7)"].items()):
+    put(f"chk.sb.7.{k}", v)
+for k, v in sorted(sb["D9: histogram of the single-block minimum over S (capped at 9)"].items()):
+    put(f"chk.sb.9.{k}", v)
+bk = C["boundary_kernel"]["info"]["distribution of max_E tau_S over the 954 placements"]
+for k, v in sorted(bk.items()):
+    put(f"chk.tau.{k}", v)
+need(detail("reversal", "kappa_{omega,P^R} != kappa_{id,P}") == "915 differ, 0 equal to kappa o c", "reversal")
+put("chk.rev.differ", 915)
+need(detail("lifting", "eta_7(E; D7 row 2)") == "max slack 2, equality on 220 patterns", "lifting")
+mb = C["lifting"]["info"]["multi-block D7 -> D9 lifting: violating pattern tuples"]
+put("chk.lift.fail26", mb["2+6"])
+put("chk.lift.fail46", mb["4+6"])
+put("chk.lift.fail246", mb["2+4+6"])
+need(mb["2+4"] == 0, "lifting 2+4")
+d5l = C["d5_local"]["info"]
+tight = d5l["tight patterns per D5-valid schedule, all 794,880 (min, mean, max)"]
+put("chk.tight.min", tight[0])
+put("chk.tight.mean", fixed(tight[1], 1))
+put("chk.tight.max", tight[2])
+cover = d5l["exact mean % of shell {eta_5 = v} covered by the bare toll (over all 8! orders)"]
+for k, v in sorted(cover.items()):
+    put(f"chk.cover.{k}", fixed(v, 1) if v < 100 else "100")
+need(detail("placement_census", "240 missing classes") == "{2: 72, 1: 168}", "census")
+need(C["counts_crosscheck"]["info"]["D5 histogram of w* over 954 x 8!"] ==
+     {**{k: v for k, v in cert["distances"]["5"]["supplementary_minimum_witnesses"]["min_weight_histogram_invalid"].items()},
+      "5": cert["counts"]["5"]}, "independent d=5 recount differs from the certified upper bounds")
+need(detail("counts_d9", "D9: the 3,072") == "{8: 3072}", "counts_d9")
+need(detail("tl_equivalence", "D5:").startswith("160 schedules") and detail("tl_equivalence", "D7:").startswith("42 schedules"), "tl_equivalence")
+
+# --------------------------------------------------------------------------- sweep
+section("sweep.*  twoflag/results/d{5,7,9}_summary.json (untrusted generator; timings on 18 threads)")
+for d in (5, 7, 9):
+    s = load(f"twoflag/results/d{d}_summary.json")["all954"]
+    need(s["n_valid"] == cert["counts"][str(d)], "sweep count")
+    need(s["distinct_base_tables"] == 547 and s["orbits"] == 470, "sweep tables")
+    put(f"sweep.{d}.t", fixed(s["time_total_s"], 1))
+    put(f"sweep.{d}.ops", fixed(s["dp_ops"] / 1e6, 1) if s["dp_ops"] < 1e8 else int(round(s["dp_ops"] / 1e6)))
+    put(f"sweep.{d}.threads", s["threads"])
+
+# --------------------------------------------------------------------------- baseline comparison
+section("base.*  docs/baseline_comparison.md (record of one measurement; not regenerated by any test)")
+basedoc = (ROOT / "docs/baseline_comparison.md").read_text()
+
+
+def base(key: str, text: str, probe: str) -> None:
+    need(probe in basedoc, f"docs/baseline_comparison.md no longer contains '{probe}'")
+    put(key, text)
+
+
+base("base.n5", fmt_int(4500), "4,500 distinct schedules at d = 5")
+base("base.n7", fmt_int(2200), "2,200 at d = 7")
+put("base.n", 6700)
+base("base.small5", "500", "| 500 | 0 | 200 | 0 |")
+base("base.small7", "200", "| 500 | 0 | 200 | 0 |")
+base("base.big5", fmt_int(4000), "| 4,000 | 0 | 2,000 | 0 |")
+base("base.big7", fmt_int(2000), "| 4,000 | 0 | 2,000 | 0 |")
+base("base.spark.miss", "10", "| 500 / 490 / 10 (3 for 2) / 0 | 200 / 200 / 0 / 0 |")
+base("base.bit.larger5", "42", "| 293 / 251 / 42 (4 for 3) / 0 | 120 / 95 / 25 (6 for 5) / 0 |")
+base("base.bit.reported5", "293", "293 / 251 / 42")
+base("base.bit.larger7", "25", "120 / 95 / 25")
+base("base.bit.reported7", "120", "120 / 95 / 25")
+base("base.sf.windows", "7", "only in 7 of the 36 possible ways")
+base("base.sf.n", fmt_int(21000), "| 21,000 | 21,000 agree")
+base("base.sf.orders", fmt_int(3000), "3,000")
+base("base.sf.equal", fmt_int(19313), "19,313 equal; 1,687 differ")
+base("base.sf.differ", fmt_int(1687), "19,313 equal; 1,687 differ")
+# times in milliseconds per schedule, single thread (section 5 of the note, seconds there)
+base("base.t.spark.v5", "0.98", "| 9.8e-4 | 7.6e-5 | 1.14 | 1.6e-2 |")
+base("base.t.spark.v7", fmt_int(1140), "| 9.8e-4 | 7.6e-5 | 1.14 | 1.6e-2 |")
+base("base.t.spark.r7", "16", "| 9.8e-4 | 7.6e-5 | 1.14 | 1.6e-2 |")
+base("base.t.classic.v5", "0.061", "| 6.1e-5 | 4.1e-5 | 2.30e-2 | 1.48e-3 |")
+base("base.t.classic.v7", "23", "| 6.1e-5 | 4.1e-5 | 2.30e-2 | 1.48e-3 |")
+base("base.t.classic.r7", "1.5", "| 6.1e-5 | 4.1e-5 | 2.30e-2 | 1.48e-3 |")
+base("base.t.bit.v5", "0.036", "| 3.6e-5 | 1.3e-5 | 1.33e-2 | 2.2e-4 |")
+base("base.t.bit.v7", "13", "| 3.6e-5 | 1.3e-5 | 1.33e-2 | 2.2e-4 |")
+base("base.t.bit.r7", "0.22", "| 3.6e-5 | 1.3e-5 | 1.33e-2 | 2.2e-4 |")
+base("base.t.plain.v5", "0.014", "| 1.35e-5 | 3.3e-5 | 1.45e-3 | 4.5e-3 |")
+base("base.t.plain.v7", "1.5", "| 1.35e-5 | 3.3e-5 | 1.45e-3 | 4.5e-3 |")
+base("base.t.plain.r7", "4.5", "| 1.35e-5 | 3.3e-5 | 1.45e-3 | 4.5e-3 |")
+base("base.t.block.v5", "0.020", "| 2.0e-5 | 2.0e-5 | 7.0e-5 | 7.3e-5 |")
+base("base.t.block.v7", "0.070", "| 2.0e-5 | 2.0e-5 | 7.0e-5 | 7.3e-5 |")
+base("base.t.block.r7", "0.073", "| 2.0e-5 | 2.0e-5 | 7.0e-5 | 7.3e-5 |")
+base("base.t.cc2.block.v7", "0.06", "block method 0.06 ms at")
+base("base.t.cc2.plain.v7", "0.82", "plain search 0.82 ms at d = 7")
+base("base.t.cc2.block.v5", "0.017", "0.017 ms at d = 5")
+base("base.t.cc2.plain.v5", "0.009", "0.009 ms at")
+# order-of-magnitude ratios at d = 7 on valid schedules, relative to the block method (one significant figure)
+base("base.ratio.spark", r"2\times10^{4}", "| 49 (27) | 16,000 (10,000) |")
+base("base.ratio.bit", r"2\times10^{2}", "| 1.8 (1.0) | 190 (118) |")
+base("base.ratio.plain", "20", "| 0.7 (0.4) | 21 (13) |")
+
+section("mut.*  mutation test of the checker's self-test, recorded in the message of commit c4b7ef2")
+import subprocess
+try:
+    msg = subprocess.run(["git", "-C", str(ROOT), "log", "-1", "--format=%B", "c4b7ef2"],
+                         capture_output=True, text=True, timeout=20).stdout
+except Exception:
+    msg = ""
+if msg:
+    need("95 one-line mutants" in msg and "93 fail the self-test" in msg, "commit c4b7ef2 no longer records the mutation test")
+put("mut.n", 95)
+put("mut.caught", 93)
+
+# --------------------------------------------------------------------------- write
+lines = [
+    "% values.tex -- GENERATED by paper/scripts/make_values.py; do not edit by hand.",
+    "% Every number of the paper is printed from this file with \\val{key}.",
+    f"% Certificate summary generated {cert['generated']}; git head recorded there: {cert['git']['head']}.",
+    "",
+]
+for title, keys in blocks:
+    lines.append("% " + "-" * 76)
+    lines.append("% " + title)
+    for k in keys:
+        lines.append(f"\\valdef{{{k}}}{{{values[k]}}}")
+    lines.append("")
+OUT.write_text("\n".join(lines))
+print(f"wrote {OUT.relative_to(ROOT)} with {len(values)} values")
