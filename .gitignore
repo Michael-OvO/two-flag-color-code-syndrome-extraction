@@ -10,7 +10,6 @@ __pycache__/
 # ---------------------------------------------------------------- build output
 # C++ build trees: baseline/build, twoflag/cpp/build, certify/build, ...
 build/
-twoflag_stim/_build/
 
 # ---------------------------------------------------------------- data files
 # Generated data is ignored by default. Directories whose results are meant to

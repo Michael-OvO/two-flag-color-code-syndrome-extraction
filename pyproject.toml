@@ -12,7 +12,7 @@ authors = [{ name = "Michael Wang" }]
 dependencies = [
     "numpy",
     "scipy",
-    "stim",
+    "stim==1.16.0",  # the version the stored twoflag_stim results were produced with
     "matplotlib",
 ]
 
@@ -29,7 +29,7 @@ twoflag_stim = ["*.cpp", "results/*"]
 certify = ["*.cpp", "README.md", "results/*", "results/shards/*"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests", "certify/tests"]
+testpaths = ["tests", "certify/tests", "proof/tests"]
 markers = [
     "slow: long-running checks (deselect with -m 'not slow')",
 ]
