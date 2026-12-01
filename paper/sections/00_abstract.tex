@@ -22,6 +22,8 @@ that uses every flag bit.  In short memory experiments a minimum-weight
 lookup decoder, which does not scale, shows the expected leading order of
 the logical error rate and standard BP+OSD does not, and with idle errors
 the valid representatives do worse at $p=10^{-3}$ because of their extra
+% PROVISIONAL (2026-12-01): the 4.8.8 numbers here used a time decoder that
+% overcounted two-flag faults (fixed in 7cb9ad6); rewrite from the rerun.
 fault locations.  In simulations
 without idle errors, the best valid schedules at $d=9$ match the
 pseudothreshold of the concatenated Steane code but fall behind it at lower
