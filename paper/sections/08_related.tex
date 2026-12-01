@@ -67,6 +67,39 @@ differ from our standalone checker.  Appendix~\ref{app:baseline} documents
 the comparison, timings, and two minimum-weight reporting differences that
 do not change verdicts.
 
+\subsection{Comparison with the concatenated Steane code}\label{sec:steane}
+
+Reference~\cite[Sec.~VI]{Pato2024ConcatenatedSteane} leaves open whether
+the $[[49,1,9]]$ 4.8.8 code, given enough flags, could perform better than
+the $[[49,1,9]]$ concatenated Steane code, and suspects it would perform
+worse because the extra flags add fault locations.  With two flags per
+octagon a round has $\val{s8.loc.z}$ ($Z$ checks) and $\val{s8.loc.x}$ ($X$
+checks) gate locations and $\val{s8.loc.pm}$ preparations and measurements,
+against $\val{s8.loc.steane}$ and $\val{s8.loc.steane.pm}$ for the
+concatenated Steane code.  We ran both codes through the release's
+simulation pipeline~\cite{PatoZenodo2024} with its protocol, adaptive time
+decoder, lookup-table space decoder ($t=4$ plus MIM), and circuit-level
+noise without idle errors, at least $\val{s8.minerrors}$ logical errors per
+point for $10^{-3}\le p\le\val{s8.pmax}\times10^{-3}$.  The two-flag
+schedules were fixed before any curve was run: the best, median, and worst
+of $\val{s8.sample}$ schedules drawn uniformly from $V_9$, ranked by how
+often five random faults in one round defeat the decoder, plus an invalid
+control with $\wst=8$.  Pseudothresholds ($p_L=2p/3$) are
+$\val{s8.best.pstar}$, $\val{s8.median.pstar}$, and
+$\val{s8.worst.pstar}\times10^{-3}$ for the three valid schedules,
+$\val{s8.control.pstar}\times10^{-3}$ for the control, and
+$\val{s8.steane.pstar}\times10^{-3}$ for the concatenated Steane code, so
+near threshold the best two-flag schedules are statistically tied with it.
+At $p=10^{-3}$ their logical error rates are $\val{s8.best.ratio}$,
+$\val{s8.median.ratio}$, $\val{s8.worst.ratio}$, and
+$\val{s8.control.ratio}$ times that of the concatenated Steane code, in the
+order predicted by the ranking.  This range of $p$ cannot separate
+leading orders $p^4$ and $p^5$, so it shows neither an advantage of
+distance preservation nor its absence at low $p$, and idle errors, which
+penalized valid schedules in Sec.~\ref{sec:memory}, were not included.
+These Monte Carlo results are corroboration only; no statement of this
+paper rests on them.
+
 \subsection{Resources}\label{sec:resources}
 
 Table~\ref{tab:resources} compares qubit counts, CNOT counts, ancilla

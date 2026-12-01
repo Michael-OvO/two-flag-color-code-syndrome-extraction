@@ -47,7 +47,7 @@ Rules:
 | R11 | Paper finishing: Fig. 4(b) and the architecture figure updated with Result 3 (V5∖V7); trim the abstract; final hostile read | todo |
 | R12 | d = 11 failing schedules: the generator cannot produce a d = 11 witness stream (dense M table); needs a scalable generator before a full d = 11 certificate | todo |
 | R13 | Optional, owner to choose: blind second checker from the written definitions (proposed by the "Lean for proof verification" session, which also offered DRAT/LRAT lower-bound proofs and Lean for the reduction lemmas); near-MLE decoder for the memory experiment (physics referee) | todo (owner) |
-| R10 | 4.8.8-vs-Steane result landed (S8, cd081be): claim C33 added to RESEARCH_LOG.md, status `supported` (Monte Carlo). Whether it goes in the paper (and where: a short paragraph in Sec. baseline, citing PTB Sec. VI) is the owner's call | blocked (owner: paper or not) |
+| R10 | 4.8.8-vs-Steane result (S8, cd081be) recorded as claim C33 (`supported`, Monte Carlo) and, on the owner's yes, added to the paper as Sec. `sec:steane` (one paragraph in 08_related.tex, values `s8.*` generated from the S8 result files) plus one sentence in the conclusion. If S9 runs, revisit the paragraph | done (2026-11-30) |
 
 ## Ops lane
 
