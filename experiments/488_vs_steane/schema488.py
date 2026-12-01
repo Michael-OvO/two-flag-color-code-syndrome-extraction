@@ -23,6 +23,13 @@ Noise (iti, as in the baseline's Noise.ITI): DEPOLARIZE1(p) after every H,
 DEPOLARIZE2(p) after every CX, X_ERROR(p) after every reset and before every
 measurement. No idle noise, no input noise.
 
+Idle noise (S9, --noise sd | wi2 | wi5 | wi10 | wi100 | wi1000, as in the baseline's
+NOISE_MAP): the same gate noise, plus DEPOLARIZE1(p_idle) on every system qubit that is
+idle in a moment, with p_idle = p (sd) or p / factor (wiN). This copies cirq's
+with_noise on the baseline circuit, which is fully serial: every gate, reset and
+measurement is its own moment, and the system qubits are all data, ancilla and flag
+qubits of the circuit (here 103; the PAD qubit is not a system qubit and gets no noise).
+
 The per-check CNOT order and flag positions come from twoflag_stim.circuits.make_layout
 (the same convention as the certificate: the i-th data CNOT of an octagon acts on
 support[pi[i]]; squares use "d f1s d d f1e d"). The same (placement, pi) runs on every
@@ -88,9 +95,22 @@ def check_gadgets(placement: str, pi) -> list[dict]:
     return gadgets
 
 
+IDLE_FACTOR = {"iti": None, "sd": 1, "wi2": 2, "wi5": 5, "wi10": 10, "wi100": 100, "wi1000": 1000}
+SYSTEM_QUBITS = list(range(PAD_QUBIT))          # data, ancillas, flags
+
+
 class _Text:
-    def __init__(self, p: float | None):
+    def __init__(self, p: float | None, noise: str = "iti"):
         self.p, self.lines = p, []
+        f = IDLE_FACTOR[noise]
+        self.p_idle = None if (p is None or f is None) else p / f
+
+    def idle(self, *busy: int):
+        """One moment: idle depolarizing on every other system qubit."""
+        if self.p_idle is None:
+            return
+        rest = [q for q in SYSTEM_QUBITS if q not in busy]
+        self.lines.append(f"DEPOLARIZE1({self.p_idle}) " + " ".join(map(str, rest)))
 
     def op(self, gate: str, *qubits: int):
         self.lines.append(f"{gate} " + " ".join(map(str, qubits)))
@@ -102,16 +122,19 @@ class _Text:
             self.lines.append(f"DEPOLARIZE2({self.p}) " + " ".join(map(str, qubits)))
         elif gate == "R":
             self.lines.append(f"X_ERROR({self.p}) " + " ".join(map(str, qubits)))
+        self.idle(*qubits)
 
     def measure(self, q: int):
         if self.p is not None:
             self.lines.append(f"X_ERROR({self.p}) {q}")
+            self.idle(q)
         self.lines.append(f"M {q}")
 
 
-def measurement_circuit(gadgets: list[dict], check_type: str, p: float | None) -> str:
+def measurement_circuit(gadgets: list[dict], check_type: str, p: float | None,
+                        noise: str = "iti") -> str:
     """All checks of one type, one after another, in baseline gate order."""
-    t = _Text(p)
+    t = _Text(p, noise)
     for g in gadgets:
         a, flags = g["ancilla"], g["flags"]
         for f in flags:
@@ -173,7 +196,7 @@ def face_colors() -> dict[str, list[int]]:
     return {names[c]: [i for i in range(N_CHECKS) if color[i] == c] for c in range(3)}
 
 
-def schema(placement: str, pi, p: float) -> dict:
+def schema(placement: str, pi, p: float, noise: str = "iti") -> dict:
     gadgets = check_gadgets(placement, pi)
     layout = record_layout(gadgets)
     flag_number = {f: n for n, f in enumerate(f for g in gadgets for f in g["flags"])}
@@ -186,8 +209,8 @@ def schema(placement: str, pi, p: float) -> dict:
         "lut_generator_index": [layout[pos][1] if layout[pos][0] == "syn" else -1 for pos in lut],
         "checks": [[q for kind, q in g["events"] if kind == "d"] for g in gadgets],
         "indices": face_colors(),
-        "noisy_measure_x": measurement_circuit(gadgets, "X", p),
-        "noisy_measure_z": measurement_circuit(gadgets, "Z", p),
+        "noisy_measure_x": measurement_circuit(gadgets, "X", p, noise),
+        "noisy_measure_z": measurement_circuit(gadgets, "Z", p, noise),
         "ideal_measure_x": measurement_circuit(gadgets, "X", None),
         "ideal_measure_z": measurement_circuit(gadgets, "Z", None),
         "input_noise": "",
@@ -195,7 +218,7 @@ def schema(placement: str, pi, p: float) -> dict:
         "check_events": [["d" if kind == "d" else f"f{g['flags'].index(q) + 1}"
                           for kind, q in g["events"]] for g in gadgets],
         "schedule": {"code": "488_d9", "placement": placement, "pi": parse_pi(pi),
-                     "noise": "iti", "p": p},
+                     "noise": noise, "p": p},
     }
 
 
@@ -204,8 +227,9 @@ def main(argv=None) -> int:
     ap.add_argument("--placement", required=True, help="e.g. 12DDD1DDDD2D (certificate format)")
     ap.add_argument("--pi", required=True, help="e.g. 06723145")
     ap.add_argument("-p", type=float, required=True)
+    ap.add_argument("--noise", default="iti", choices=sorted(IDLE_FACTOR))
     args = ap.parse_args(argv)
-    json.dump(schema(args.placement, args.pi, args.p), sys.stdout, indent=1)
+    json.dump(schema(args.placement, args.pi, args.p, args.noise), sys.stdout, indent=1)
     sys.stdout.write("\n")
     return 0
 
