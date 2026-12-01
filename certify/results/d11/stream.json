@@ -1,0 +1,97 @@
+{
+ "distance": 11,
+ "statement": "every schedule of the 38465280 outside the reference list has a verified bad set of fewer than 11 faults at d = 11",
+ "wall_time_s": 160.3,
+ "threads": 16,
+ "host": "dcc-mism-ferc-u-ab25-4-3",
+ "generator": {
+  "source": "twoflag/cpp/kdp11.cpp",
+  "source_sha256": "df74e770cfd92fe19865b26d6091b17f66756ac47197deb745c608f881f536ae",
+  "trusted": false,
+  "rc": 0,
+  "reports": [
+   {
+    "tool": "kdp11",
+    "distance": 11,
+    "n": 71,
+    "r": 35,
+    "blocks": 10,
+    "leader_entries": 8536474,
+    "mu_lambda": 99,
+    "time_model_s": 0.64
+   },
+   {
+    "mode": "witness-stream",
+    "internal_errors": 0,
+    "witness_size_histogram": {
+     "8": 4677120,
+     "9": 23633152,
+     "10": 10140416
+    }
+   },
+   {
+    "mode": "sweep",
+    "distance": 11,
+    "n_schedules": 38465280,
+    "single_block_min_histogram": {
+     "8": 4677120,
+     "9": 23633152,
+     "10": 10140416,
+     "11": 14592
+    },
+    "single_block_survivors": 14592,
+    "survivor_distinct_tables": 10048,
+    "survivor_min_weight_histogram": {
+     "11": 14592
+    },
+    "n_valid": 14592,
+    "dfs_nodes": 25056924897,
+    "dfs_nodes_max": 12336287,
+    "threads": 16,
+    "time_single_block_s": 1.63,
+    "time_dfs_s": 123.95
+   }
+  ]
+ },
+ "certcheck_source_sha256": "ca206baa37c3078a1c65d58cf53124e7159ace32df7dcf175a6afc492e131257",
+ "certcheck_rc": 0,
+ "certcheck": {
+  "tool": "certcheck 2.1",
+  "distance": 11,
+  "method": "block",
+  "ok": true,
+  "placements": 954,
+  "space": 38465280,
+  "lines": 38465280,
+  "witnesses_verified": 38450688,
+  "valid_claims": 14592,
+  "exhaustive_deferred": true,
+  "valid_exhaustively_verified": 0,
+  "valid_refuted": 0,
+  "malformed_or_bad_lines": 0,
+  "missing": 0,
+  "duplicated": 0,
+  "witness_size_histogram": {
+   "8": 4677120,
+   "9": 23633152,
+   "10": 10140416
+  },
+  "max_distinct_nonzero_columns": 0,
+  "stream_bytes": 2353119862,
+  "stream_sha256": "20fb88b377b8ed1ae3a5fe19b91b3c03faa906c399e8d9d4bf5b745f2cb8bd7c",
+  "valid_list_sha256": "d9a6ef0a3221dd72217eb639e76be7b3dc563ba9f2e4d62df92c5c9955323aef",
+  "threads": 16,
+  "time_stream_s": 160.22,
+  "time_exhaustive_s": 0.0,
+  "time_total_s": 160.26,
+  "errors": []
+ },
+ "valid_list_sha256_hashlib": "d9a6ef0a3221dd72217eb639e76be7b3dc563ba9f2e4d62df92c5c9955323aef",
+ "valid_list_lines": 14592,
+ "reference": {
+  "source": "/hpc/home/jw927/twoflag-d11/certify/results/d9_valid.txt.gz",
+  "sha256": "d9a6ef0a3221dd72217eb639e76be7b3dc563ba9f2e4d62df92c5c9955323aef",
+  "lines": 14592
+ },
+ "accepted": true
+}

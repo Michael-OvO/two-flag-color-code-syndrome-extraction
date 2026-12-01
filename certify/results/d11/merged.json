@@ -1,0 +1,63 @@
+{
+ "statement": "every schedule of the list (/hpc/home/jw927/twoflag-d11/certify/results/d9_valid.txt.gz, 14592 schedules) has no bad set of at most 10 faults at d = 11, by block and by mitm",
+ "run_info": {
+  "distance": 11,
+  "max_weight": 10,
+  "list_source": "/hpc/home/jw927/twoflag-d11/certify/results/d9_valid.txt.gz",
+  "list_lines": 14592,
+  "list_sha256": "d9a6ef0a3221dd72217eb639e76be7b3dc563ba9f2e4d62df92c5c9955323aef",
+  "certcheck_source_sha256": "ca206baa37c3078a1c65d58cf53124e7159ace32df7dcf175a6afc492e131257",
+  "certcheck_self_test": {
+   "self_test": true,
+   "tool": "certcheck 2.1"
+  }
+ },
+ "methods": {
+  "block": {
+   "complete": true,
+   "nshards": 16,
+   "n_valid": 14592,
+   "n_bad": 0,
+   "bad_set_size_histogram": {},
+   "verdicts_sha256": "2149094547f688863230f64f755e9275eacd54d37401aba275d6889f78a485d7",
+   "tool": [
+    "certcheck 2.1"
+   ],
+   "sum_wall_time_s": 2852.4,
+   "core_hours": 6.34,
+   "problems": []
+  },
+  "mitm": {
+   "complete": true,
+   "nshards": 912,
+   "n_valid": 14592,
+   "n_bad": 0,
+   "bad_set_size_histogram": {},
+   "verdicts_sha256": "2149094547f688863230f64f755e9275eacd54d37401aba275d6889f78a485d7",
+   "tool": [
+    "certcheck 2.1"
+   ],
+   "sum_wall_time_s": 1705311.9,
+   "core_hours": 3789.58,
+   "problems": []
+  }
+ },
+ "methods_agree_on_every_schedule": true,
+ "all_valid": true,
+ "certified": true,
+ "stream": {
+  "accepted": true,
+  "wall_time_s": 160.3,
+  "valid_list_sha256_hashlib": "d9a6ef0a3221dd72217eb639e76be7b3dc563ba9f2e4d62df92c5c9955323aef",
+  "certcheck_source_sha256": "ca206baa37c3078a1c65d58cf53124e7159ace32df7dcf175a6afc492e131257",
+  "generator_source_sha256": "df74e770cfd92fe19865b26d6091b17f66756ac47197deb745c608f881f536ae",
+  "witnesses_verified": 38450688,
+  "witness_size_histogram": {
+   "8": 4677120,
+   "9": 23633152,
+   "10": 10140416
+  },
+  "consistent_with_run_info": true
+ },
+ "v11_equals_v9_certified": true
+}

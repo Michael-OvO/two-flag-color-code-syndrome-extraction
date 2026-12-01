@@ -1,0 +1,12 @@
+{
+ "distance": 11,
+ "max_weight": 10,
+ "list_source": "/hpc/home/jw927/twoflag-d11/certify/results/d9_valid.txt.gz",
+ "list_lines": 14592,
+ "list_sha256": "d9a6ef0a3221dd72217eb639e76be7b3dc563ba9f2e4d62df92c5c9955323aef",
+ "certcheck_source_sha256": "ca206baa37c3078a1c65d58cf53124e7159ace32df7dcf175a6afc492e131257",
+ "certcheck_self_test": {
+  "self_test": true,
+  "tool": "certcheck 2.1"
+ }
+}
