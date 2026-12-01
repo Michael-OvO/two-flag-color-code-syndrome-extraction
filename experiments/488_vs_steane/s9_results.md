@@ -1,5 +1,7 @@
 # S9: low-p tail and idle noise, 4.8.8 d = 9 two-flag against concatenated Steane
 
+> **Superseded in part by S10 (`s10_results.md`):** every 4.8.8 curve here used a time decoder that overcounted faults on two-flag gadgets (fixed in 7cb9ad6). Steane numbers stand.
+
 Result (2026-12-01, Monte Carlo, not yet a RESEARCH_LOG claim): **below
 threshold the concatenated Steane code pulls ahead.** At p = 5e-4 (no idle
 noise), Steane has p_L = 5.6e-6 and the best two-flag schedule 7.4e-6, a

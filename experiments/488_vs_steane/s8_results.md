@@ -1,5 +1,7 @@
 # S8: 4.8.8 d = 9 two-flag against the concatenated Steane code
 
+> **Superseded in part by S10 (`s10_results.md`):** every 4.8.8 curve here used a time decoder that overcounted faults on two-flag gadgets (fixed in 7cb9ad6). Steane numbers stand.
+
 Result (2026-11-30, Monte Carlo, not yet a RESEARCH_LOG claim): **at d = 9,
 near threshold, the two codes perform about the same.** The best ranked
 two-flag schedule has pseudothreshold 1.60e-3; concatenated Steane has
