@@ -93,12 +93,27 @@ near threshold the best two-flag schedules are statistically tied with it.
 At $p=10^{-3}$ their logical error rates are $\val{s8.best.ratio}$,
 $\val{s8.median.ratio}$, $\val{s8.worst.ratio}$, and
 $\val{s8.control.ratio}$ times that of the concatenated Steane code, in the
-order predicted by the ranking.  This range of $p$ cannot separate
-leading orders $p^4$ and $p^5$, so it shows neither an advantage of
-distance preservation nor its absence at low $p$, and idle errors, which
-penalized valid schedules in Sec.~\ref{sec:memory}, were not included.
-These Monte Carlo results are corroboration only; no statement of this
-paper rests on them.
+order predicted by the ranking.  Below threshold the concatenated Steane
+code pulls ahead.  At $p=5\times10^{-4}$ (at least
+$\val{s9.tail.minerrors}$ logical errors per point) the best schedule has
+$p_L=\val{s9.best.pl5}\times10^{-6}$ against
+$\val{s9.steane.pl5}\times10^{-6}$, a ratio of
+$\val{s9.ratio5}\pm\val{s9.ratio5.err}$, and between $5\times10^{-4}$ and
+$7\times10^{-4}$ its local slope is $\val{s9.best.slope}\pm\val{s9.best.slope.err}$,
+against $\val{s9.steane.slope}\pm\val{s9.steane.slope.err}$ for the
+concatenated Steane code.  The $\wst=8$ control
+($p_L=\val{s9.control.pl5}\times10^{-6}$, slope
+$\val{s9.control.slope}\pm\val{s9.control.slope.err}$) is not shallower than
+the valid schedule, so in this protocol the circuit distance of one
+extraction round is not what limits the tail; weight-4 failures of the
+multi-round adaptive protocol and its time decoder, or the more numerous
+five-fault terms of the 4.8.8 circuit, are the likely causes, and these data
+do not separate them.  With idle errors of strength $p/100$ on every idle
+qubit in each step of the release's fully serial circuits, the
+pseudothresholds remain tied ($\val{s9.idle.best.pstar}$ and
+$\val{s9.idle.steane.pstar}\times10^{-4}$), and at $p=3.2\times10^{-4}$ the
+4.8.8 code is $\val{s9.idle.ratio32}$ times worse.  These Monte Carlo results
+are corroboration only; no statement of this paper rests on them.
 
 \subsection{Resources}\label{sec:resources}
 
