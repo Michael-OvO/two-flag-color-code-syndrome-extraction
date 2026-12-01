@@ -4,6 +4,7 @@
 //
 
 #include "../error_correction/lut_decoder.h"
+#include "../error_correction/single_flag_time_decoder.h"
 #include "../error_correction/two_flag_488.h"
 #include "../lib/config.h"
 #include "../lib/errors.h"
@@ -134,6 +135,11 @@ int main(int argc, char *argv[]) {
                              true, 100000, "long", cmd);
   TCLAP::SwitchArg meetInTheMiddleArg("m", "mim", "enable meet in the middle",
                                       cmd, false);
+  TCLAP::SwitchArg noFlagGroupsArg(
+      "", "no_flag_groups",
+      "488_d9 only: count every raised flag bit as one fault in the time "
+      "decoder (the original single-flag rule; S8/S9 behaviour)",
+      cmd, false);
   TCLAP::ValueArg<int> lutTArg(
       "", "lut_t",
       "488_d9 only: max fault size of the lookup table (an invalid control "
@@ -237,6 +243,10 @@ int main(int argc, char *argv[]) {
     SyndromeMeasurerWithSchema schema(inputFileArg.getValue());
     Matrix<GF2, 24, 49> h = schema.dense_parity_check_matrix();
     auto info = TwoFlagSchemaInfo::read(inputFileArg.getValue());
+    // one fault can raise both flags of an octagon gadget
+    if (!noFlagGroupsArg.getValue()) {
+      TwoTailedSFATimeDecoder::flag_pair_group = info.flag_pair_groups();
+    }
     auto h_eff = effective_parity_events<24, 49, 30, 180>(h, info);
     std::string lut_file =
         file_exists(info.lut_filename()) ? info.lut_filename() : "";

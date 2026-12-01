@@ -36,6 +36,7 @@ struct TwoFlagSchemaInfo {
   std::vector<int> lut_record_index;    // lut bit -> position in one record half
   std::vector<int> lut_generator_index; // lut bit -> check index, -1 for a flag
   int record_half_size = 0;             // bits per check type, padding included
+  std::vector<std::vector<std::string>> record_layout; // entries as strings
   std::string placement;
   std::string pi;
 
@@ -50,11 +51,35 @@ struct TwoFlagSchemaInfo {
     info.lut_record_index = j["lut_record_index"].get<std::vector<int>>();
     info.lut_generator_index = j["lut_generator_index"].get<std::vector<int>>();
     info.record_half_size = (int)j["record_layout"].size();
+    for (auto &e : j["record_layout"]) {
+      std::vector<std::string> row;
+      for (auto &x : e) {
+        row.push_back(x.is_string() ? x.get<std::string>() : x.dump());
+      }
+      info.record_layout.push_back(row);
+    }
     info.placement = j["schedule"]["placement"].get<std::string>();
     for (int d : j["schedule"]["pi"].get<std::vector<int>>()) {
       info.pi += std::to_string(d);
     }
     return info;
+  }
+
+  // Per (syndrome bit, flag bit) pair of the full [X | Z] padded record, the
+  // gadget it belongs to (half * 1000 + check), for the time decoder's fault
+  // count. Octagons: (anc, flag1) and (PAD, flag2) map to the same gadget.
+  std::vector<int> flag_pair_groups() const {
+    std::vector<int> out;
+    for (int half = 0; half < 2; half++) {
+      for (int j = 0; 2 * j + 1 < record_half_size; j++) {
+        const auto &e = record_layout[2 * j + 1];
+        if (e.size() < 2 || e[0] != "flag") {
+          throw std::logic_error("record layout: odd position is not a flag");
+        }
+        out.push_back(half * 1000 + std::stoi(e[1]));
+      }
+    }
+    return out;
   }
 
   std::string lut_filename() const {

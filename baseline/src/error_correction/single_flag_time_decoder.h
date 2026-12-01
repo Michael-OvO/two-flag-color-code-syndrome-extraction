@@ -1,6 +1,7 @@
 #if !defined(CODEZ_SINGLE_FLAG_TIME_DECODER_H)
 #define CODEZ_SINGLE_FLAG_TIME_DECODER_H
 
+#include <algorithm>
 #include "time_decoder.h"
 
 namespace codez {
@@ -79,6 +80,11 @@ public:
         weak(weak), delta_bits(delta_bits), trivial_first_syndrome(true),
         exit_type(exit_type) {}
   virtual ~TwoTailedSFATimeDecoder() {}
+  // Pair index (syndrome bit, flag bit) of the padded record -> gadget id, or
+  // -1 for an ungrouped flag. Empty (the default) keeps the original
+  // one-fault-per-flag-bit count. Set once, before decoding, for two-flag
+  // schemas (two_flag_488.h, flag_pair_groups).
+  inline static std::vector<int> flag_pair_group{};
   string decoderId() override {
     stringstream ss;
     ss << "twotail." << (weak ? "wfa" : "sfa") << "." << Conf::str(delta_bits)
@@ -175,9 +181,30 @@ public:
     int n_flag_bits = 0;
     int n_syndrome_bits = 0;
 
-    for (size_t i = 0; i < syn_diff.size(); i += 2) {
-      n_syndrome_bits += syn_diff[i];
-      n_flag_bits += syn_diff[i + 1];
+    if (flag_pair_group.empty()) {
+      for (size_t i = 0; i < syn_diff.size(); i += 2) {
+        n_syndrome_bits += syn_diff[i];
+        n_flag_bits += syn_diff[i + 1];
+      }
+    } else {
+      // Two-flag gadgets (two-flag project): one fault can raise both flags
+      // of a gadget, so count gadgets with a raised flag, not flag bits.
+      if (syn_diff.size() != 2 * flag_pair_group.size()) {
+        throw logic_error("flag_pair_group does not match the record size");
+      }
+      std::vector<int> seen;
+      for (size_t i = 0; i < syn_diff.size(); i += 2) {
+        n_syndrome_bits += syn_diff[i];
+        if (syn_diff[i + 1]) {
+          int g = flag_pair_group[i / 2];
+          if (g < 0 || std::find(seen.begin(), seen.end(), g) == seen.end()) {
+            n_flag_bits++;
+            if (g >= 0) {
+              seen.push_back(g);
+            }
+          }
+        }
+      }
     }
     if (empty()) {
       int max_rounds = (n_faults + 1) * (n_faults + 1);
