@@ -20,12 +20,10 @@ does not scale, but not under standard BP+OSD; with idle errors at
 $p=10^{-3}$ and $d=5$, the valid representative has a
 $\val{mem.idle.worse.lo}$ to $\val{mem.idle.worse.hi}$ times higher logical
 error rate than representatives with $D=3$ or $4$ because of its extra
-% PROVISIONAL (2026-12-01): the 4.8.8 numbers here used a time decoder that
-% overcounted two-flag faults (fixed in 7cb9ad6); rewrite from the rerun.
 fault locations.  In the simulation pipeline of
 Ref.~\cite{Pato2024ConcatenatedSteane}, without idle errors, the best valid
 schedules at $d=9$ match the pseudothreshold of the concatenated Steane
-code to within statistics, but fall behind it below threshold
+code and stay within statistics of it down to $p=5\times10^{-4}$
 (Sec.~\ref{sec:steane}).  Whether these schedules remain valid at larger distances,
 whether one flag suffices on interior octagons, and whether a scalable
 decoder can exploit their distance at practical error rates remain open.

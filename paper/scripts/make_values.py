@@ -1017,10 +1017,9 @@ def pl_at(rows, p):
 
 put("s8.steane.pstar", fixed(pstar(steane) * 1e3, 2))
 need(abs(pstar(steane) - 1.619e-3) < 2e-6, "Steane pseudothreshold differs from baseline_repro.md")
-for role, sch in ROLES.items():
-    rows = curves[sch]
-    put(f"s8.{role}.pstar", fixed(pstar(rows) * 1e3, 2))
-    put(f"s8.{role}.ratio", fixed(pl_at(rows, 1e-3) / pl_at(steane, 1e-3), 2))
+# the S8 4.8.8 curves used a time decoder that overcounted two-flag faults (S10); the paper
+# prints the 4.8.8 curves of S10 (section s10.* below), and S8 supplies the ranking, the
+# Steane curve and the location counts
 all_err = [r[1] for rows in curves.values() for r in rows] + [r[1] for r in steane]
 need(min(all_err) >= 1000, "S8: a point has fewer than 1,000 logical errors")
 put("s8.minerrors", fmt_int(min(all_err)))
@@ -1042,50 +1041,62 @@ put("s8.loc.pm", mx)
 put("s8.loc.steane", 216)
 put("s8.loc.steane.pm", 96)
 
-# --------------------------------------------------------------------------- S9: low-p tail and idle noise
-section("s9.*  experiments/488_vs_steane S9 (low-p tail without idle noise; wi100 idle curve; supported, C33)")
+# --------------------------------------------------------------------------- S10: fixed decoder
+section("s10.*  experiments/488_vs_steane S10 (4.8.8 curves with the corrected time decoder, 7cb9ad6; Steane tail from S9; supported, C33)")
 from collections import defaultdict
 from math import sqrt
-s9_md = (S8 / "s9_results.md").read_text()
-need("Jobs 63044730\n  (4.8.8) and 63044731 (Steane)" in s9_md, "s9_results.md: idle job ids")
-tail, idle, job = defaultdict(lambda: [0, 0]), {}, None
+s10_md = (S8 / "s10_results.md").read_text()
+need("Fix (commit 7cb9ad6)" in s10_md, "s10_results.md: decoder fix commit")
+# Steane tail (unaffected by the fix) from S9
+stail = defaultdict(lambda: [0, 0])
 for line in (S8 / "results/s9_raw.log").read_text().splitlines():
-    m = re.match(r"\s*/work/\S+/tail/(\S+) \S+ p=([\d.]+) .*\| errors (\d+) shots (\d+)", line)
+    m = re.match(r"\s*/work/\S+/tail/steane \S+ p=([\d.]+) .*\| errors (\d+) shots (\d+)", line)
     if m:
-        t = tail[(m[1], float(m[2]))]
-        t[0] += int(m[3]); t[1] += int(m[4])
+        stail[float(m[1])][0] += int(m[2]); stail[float(m[1])][1] += int(m[3])
+need(stail[5e-4] == [446, 80_000_000] and stail[7e-4][0] == 1150, "S9 Steane tail totals")
+# 4.8.8 best and control from S10
+s10 = {}
+role = None
+for line in (S8 / "results/s10_raw.log").read_text().splitlines():
+    m = re.match(r"# (best|control) (\S+) ", line)
+    if m:
+        role = m[1]; s10[role] = {"sched": m[2], "curve": [], "tail": defaultdict(lambda: [0, 0])}
         continue
-    m = re.match(r"== (630447[0-9]+)$", line)
+    if role is None:
+        continue
+    m = re.match(r"p=([\d.]+) \| errors (\d+) shots (\d+)", line)
     if m:
-        job = m[1]; idle[job] = []
-    elif job and len(line.split()) == 5 and line[:1].isdigit():
+        t = s10[role]["tail"][float(m[1])]; t[0] += int(m[2]); t[1] += int(m[3])
+    elif len(line.split()) == 5 and line[:2] == "0.":
         p_, e_, n_, pl_, _ = line.split()
-        idle[job].append((float(p_), int(e_), float(pl_)))
-NAMES = {"steane": "steane", "best": "1DDD2DD1DDD2_25043167", "control": "D1D2DDDD1DD2_47312506"}
-need(NAMES["best"] == ROLES["best"], "S9 best schedule is not the S8 best")
-need(all((n, p) in tail for n in NAMES.values() for p in (5e-4, 7e-4)), "s9_raw.log: tail points")
-T = {k: {p: tail[(n, p)] for p in (5e-4, 7e-4)} for k, n in NAMES.items()}
-pl9 = lambda k, p: T[k][p][0] / T[k][p][1]
-need(T["steane"][5e-4] == [446, 80_000_000] and T["best"][5e-4] == [594, 80_000_000],
-     "S9 tail totals differ from s9_results.md")
-put("s9.steane.pl5", fixed(pl9("steane", 5e-4) * 1e6, 1))
-put("s9.best.pl5", fixed(pl9("best", 5e-4) * 1e6, 1))
-put("s9.control.pl5", fixed(pl9("control", 5e-4) * 1e6, 1))
-r5 = pl9("best", 5e-4) / pl9("steane", 5e-4)
-put("s9.ratio5", fixed(r5, 2))
-put("s9.ratio5.err", fixed(r5 * sqrt(1 / T["best"][5e-4][0] + 1 / T["steane"][5e-4][0]), 2))
-put("s9.ratio7", fixed(pl9("best", 7e-4) / pl9("steane", 7e-4), 2))
-for k in NAMES:
-    sl = log(pl9(k, 7e-4) / pl9(k, 5e-4)) / log(7 / 5)
+        s10[role]["curve"].append((float(p_), int(e_), float(pl_)))
+need(set(s10) == {"best", "control"}, "s10_raw.log: best and control sections")
+need(s10["best"]["sched"] == ROLES["best"] and s10["control"]["sched"] == ROLES["control"], "S10 schedules")
+need([r[0] for r in s10["best"]["curve"]] == [r[0] for r in steane], "S10 curve grid differs from the Steane grid")
+need(s10["best"]["tail"][5e-4] == [484, 80_000_000], "S10 best tail total differs from s10_results.md")
+T = {"steane": stail, "best": s10["best"]["tail"], "control": s10["control"]["tail"]}
+pl10 = lambda k, p: T[k][p][0] / T[k][p][1]
+for k in ("best", "control"):
+    rows = s10[k]["curve"]
+    put(f"s10.{k}.pstar", fixed(pstar(rows) * 1e3, 2))
+    put(f"s10.{k}.ratio", fixed(pl_at(rows, 1e-3) / pl_at(steane, 1e-3), 2))
+    put(f"s10.{k}.pl5", fixed(pl10(k, 5e-4) * 1e6, 1))
+rat = [pl_at(s10["best"]["curve"], p) / pl_at(steane, p) for p, _, _ in steane]
+put("s10.best.ratio.min", fixed(min(rat), 2))
+put("s10.best.ratio.max", fixed(max(rat), 2))
+put("s10.steane.pl5", fixed(pl10("steane", 5e-4) * 1e6, 1))
+r5 = pl10("best", 5e-4) / pl10("steane", 5e-4)
+put("s10.ratio5", fixed(r5, 2))
+put("s10.ratio5.err", fixed(r5 * sqrt(1 / T["best"][5e-4][0] + 1 / T["steane"][5e-4][0]), 2))
+put("s10.ratio7", fixed(pl10("best", 7e-4) / pl10("steane", 7e-4), 2))
+put("s10.control.over.best5", fixed(pl10("control", 5e-4) / pl10("best", 5e-4), 2))
+for k in T:
+    sl = log(pl10(k, 7e-4) / pl10(k, 5e-4)) / log(7 / 5)
     err = sqrt(1 / T[k][5e-4][0] + 1 / T[k][7e-4][0]) / log(7 / 5)
-    put(f"s9.{k}.slope", fixed(sl, 1))
-    put(f"s9.{k}.slope.err", fixed(err, 1))
-put("s9.tail.minerrors", min(v[0] for d in T.values() for v in d.values()))
-need(set(idle) == {"63044730", "63044731"}, "s9_raw.log: idle summaries")
-i488, iste = idle["63044730"], idle["63044731"]
-put("s9.idle.steane.pstar", fixed(pstar(iste) * 1e4, 1))
-put("s9.idle.best.pstar", fixed(pstar(i488) * 1e4, 1))
-put("s9.idle.ratio32", fixed(pl_at(i488, 3.2e-4) / pl_at(iste, 3.2e-4), 2))
+    put(f"s10.{k}.slope", fixed(sl, 1))
+    put(f"s10.{k}.slope.err", fixed(err, 1))
+put("s10.tail.minerrors", min(v[0] for d in T.values() for p, v in d.items() if p in (5e-4, 7e-4)))
+need(min(r[1] for k in s10 for r in s10[k]["curve"]) >= 1000, "S10: a curve point has fewer than 1,000 errors")
 
 # --------------------------------------------------------------------------- write
 lines = [
