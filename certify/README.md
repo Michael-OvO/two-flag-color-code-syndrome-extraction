@@ -578,18 +578,31 @@ stream (`experiments/d11/src/kdp11.cpp --sweep --stream`) went into certcheck
 2.1, and all 300,000 witnesses were verified (sizes 8: 64,512 · 9: 198,796 ·
 10: 36,692), with no malformed lines. The full stream was not built here.
 
-What the generator side still needs:
-1. A d = 11 witness stream in the repository. `twoflag/cpp/twoflag.cpp
-   --witness-stream` stops at d = 9. Either port `kdp11` (its leader hash
-   table and DFS; the research run took 350 s of DFS on 3 threads and
-   reported 4,677,120 / 23,633,152 / 10,140,416 witnesses of sizes 8 / 9 / 10
-   and 14,592 `V`), or extend `twoflag.cpp`. Either way it is untrusted code.
-2. A d = 11 stream stage in `run_certification.py` (its `DISTANCES` is
-   (5, 7, 9)). It would pipe the generator into `certcheck --distance 11
-   --defer-exhaustive`, record the stream and valid-list hashes, and let
-   `summarize` combine them with `merged.json` from `certify/d11_shards.py`.
-   The stream is about 2.3 GB (18,014,128 bytes for the first 300,000 lines)
-   and is piped, never stored.
+The generator side (task R12, 2026-12-01):
+1. **Generator.** `twoflag/cpp/kdp11.cpp` is the research program of
+   `experiments/d11/src/kdp11.cpp`, copied unchanged under a header. Its
+   `--sweep --stream` mode writes the d = 11 witness stream. It is untrusted:
+   every `W` line is verified by certcheck.
+2. **Stage.** `python -m certify.d11_shards stream --work-dir DIR` pipes
+   `kdp11 --distance 11 --sweep --stream` into `certcheck --distance 11
+   --defer-exhaustive --valid-out` and writes `DIR/d11/stream.json`. The stream
+   is accepted only if all of these hold:
+   - both programs exit 0, certcheck reports `ok`, and the exhaustive step was
+     deferred at d = 11;
+   - coverage: 38,465,280 lines, none missing, duplicated or malformed;
+   - verified witnesses + `V` claims = 38,465,280;
+   - the `V` list is byte for byte the prepared D9-valid list (`run_info.json`).
+
+   `merge` then reports `v11_equals_v9_certified`. It is true only when the valid
+   side is certified by both methods and an accepted stream from the same
+   certcheck source is present. `--distance 5|7|9` runs the same stage against
+   the certified list of that distance, which cross-checks the generator.
+3. **Job.** `hpc/certify_d11_stream.sbatch` (16 threads, 3 h on scavenger).
+
+It lives in `d11_shards.py`, not in `run_certification.py`, because the d = 11
+records sit in the DCC work directory next to the shard runs. Folding d = 11
+into `certificate_summary.json` is part of the re-certification with 2.1 that
+comes before this branch merges.
 
 ## Reproduce
 
