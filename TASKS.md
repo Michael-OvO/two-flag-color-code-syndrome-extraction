@@ -45,7 +45,7 @@ Rules:
 | R8 | Supplemental Material file (does not exist yet) | todo |
 | R9 | Fill in TODO-AUTHOR items and the author block | blocked (O4, O5) |
 | R11 | Paper finishing: Fig. 4(b) and the architecture figure show Result 3 (V5∖V7, w* in {5,6}) and Fig. 4's caption cites it; abstract trimmed to about 255 words with the Steane comparison (2026-12-01). Left: final hostile read (Fable, with R3/R4 after 2026-12-04) | doing |
-| R12 | d = 11 failing schedules: the generator cannot produce a d = 11 witness stream (dense M table); needs a scalable generator before a full d = 11 certificate | todo |
+| R12 | d = 11 witness stream (other inclusion, V11 ⊆ V9): on branch `certcheck-d11` (0f8a871, b189267) kdp11 adopted as the untrusted generator (`twoflag/cpp/kdp11.cpp`), `d11_shards stream` stage, `hpc/certify_d11_stream.sbatch`. DCC: cross-check against the certified d = 5, 7, 9 lists (job 63053898), then the d = 11 stream (job 63053903, after the cross-check passes); `merge` then reports `v11_equals_v9_certified` | doing |
 | R13 | Optional, owner to choose: blind second checker from the written definitions (proposed by the "Lean for proof verification" session, which also offered DRAT/LRAT lower-bound proofs and Lean for the reduction lemmas); near-MLE decoder for the memory experiment (physics referee) | todo (owner) |
 | R10 | 4.8.8-vs-Steane result (S8, cd081be) recorded as claim C33 (`supported`, Monte Carlo) and, on the owner's yes, added to the paper as Sec. `sec:steane` (one paragraph in 08_related.tex, values `s8.*` generated from the S8 result files) plus one sentence in the conclusion. If S9 runs, revisit the paragraph | done (2026-11-30) |
 
