@@ -36,7 +36,7 @@ Rules:
 | # | Task | Status |
 |---|---|---|
 | R1 | certcheck 2.1 for d = 11 on branch `certcheck-d11` (pushed, 01453d5): d <= 9 regression on DCC 135/135 fields identical; d = 11 smoke test passes | done (2026-11-30) |
-| R2 | d = 11, V9 ⊆ V11 by both methods: SLURM arrays 63030539 (block, 16 shards) and 63030540 (mitm, 912 shards, %25) on scavenger, outputs /work/jw927/twoflag-d11/run; 11 shards timed out on one slow node and were resubmitted with 2 h as job 63053607 (that node excluded); then `d11_shards merge`. The other inclusion needs R12 | doing |
+| R2 | d = 11, V9 ⊆ V11 by both methods: SLURM arrays 63030539 (block, 16 shards) and 63030540 (mitm, 912 shards, %25) on scavenger, outputs /work/jw927/twoflag-d11/run; 16 shards timed out on two slow nodes and were resubmitted with 2 h and NSHARDS=912 as job 63058235 (both nodes excluded; an earlier resubmission, 63053607, lacked NSHARDS and was cancelled before doing any work); then `d11_shards merge`. The other inclusion needs R12 | doing |
 | R3 | Fable audit of the certcheck 2.1 extension before calling d = 11 certified (owner chose: Opus writes now, Fable audits), planned for 2026-12-04 | todo |
 | R4 | Independent referee (Fable, after 2026-12-04) of C31 (`experiments/beyond_d9`) and C32 (`experiments/d11`): port the scripts to the current tree and re-run d = 5 to 17 on DCC | todo |
 | R5 | All-d proof of V_d = V9 for odd d >= 9 (Fable): missing pieces are the subadditivity lemma SUB for d >= 19 and a typeset proof of the ladder Lemma L; candidate route is a fixed point of the frontier DP under adding one lattice period | todo (after R4) |
