@@ -16,9 +16,10 @@
 #SBATCH --mem=12G
 #SBATCH --time=04:00:00
 #SBATCH --output=/work/jw927/s9-tail-%A_%a.log
+# TASKS overrides the task list (S10 reruns: TASKS=/work/jw927/s10/tail/tasks.txt).
 
 set -uo pipefail
-read -r DIR CODE P N LUT_T < <(sed -n "${SLURM_ARRAY_TASK_ID}p" /work/jw927/s9/tail/tasks.txt)
+read -r DIR CODE P N LUT_T < <(sed -n "${SLURM_ARRAY_TASK_ID}p" "${TASKS:-/work/jw927/s9/tail/tasks.txt}")
 B="$HOME/proj/tf/baseline/build/online_decode"
 cd "$DIR"
 echo "== $(date) on $(hostname): $DIR $CODE p=$P shots/thread=$N lut_t=$LUT_T"

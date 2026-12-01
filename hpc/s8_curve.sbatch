@@ -8,6 +8,7 @@
 #   experiments/488_vs_steane/schema488.py --placement .. --pi .. -p <P>
 # Submit from ~/proj/tf:  sbatch --export=ALL,NAME=<placement>_<pi> hpc/s8_curve.sbatch
 # An invalid control has no conflict-free t = 4 table: add LUT_T=3.
+# ROOT overrides the parent directory (S10 reruns: ROOT=/work/jw927/s10/curve).
 #SBATCH --job-name=s8-curve
 #SBATCH --account=brownlab
 #SBATCH --partition=common
@@ -21,7 +22,7 @@ set -uo pipefail
 T=$SLURM_CPUS_PER_TASK
 LUT_T=${LUT_T:-4}
 B="$HOME/proj/tf/baseline/build"
-DIR=/work/jw927/s8/curve/$NAME
+DIR=${ROOT:-/work/jw927/s8/curve}/$NAME
 cd "$DIR"
 echo "== $(date) on $(hostname), $NAME, $T threads, lut t=$LUT_T"
 # the table, once (online_decode reads 488d9_<placement>_<pi>.dat from cwd)
