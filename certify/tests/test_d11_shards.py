@@ -127,3 +127,39 @@ def test_d11_block_shards_certify_a_valid_list(tmp_path):
         assert ds.run_shard(work, "block", shard, 2, THREADS) == 0
     result = ds.merge(work, ("block",))
     assert result["all_valid"] and not result["certified"]  # one method alone is not certified
+
+
+# ------------------------------------------------------------------ stream (the other inclusion)
+
+def fake_stream(work, **override):
+    info = json.loads((work / "d11" / "run_info.json").read_text())
+    rec = {"accepted": True, "distance": info["distance"], "wall_time_s": 1.0,
+           "valid_list_sha256_hashlib": info["list_sha256"],
+           "certcheck_source_sha256": info["certcheck_source_sha256"],
+           "generator": {"source_sha256": "x"}, "certcheck": {"witnesses_verified": 1},
+           "reference": {"sha256": info["list_sha256"]}} | override
+    (work / "d11" / "stream.json").write_text(json.dumps(rec))
+
+
+def test_merge_without_stream_says_nothing_about_equality(d7_run):
+    work, _ = d7_run
+    assert "v11_equals_v9_certified" not in ds.merge(work)
+
+
+@pytest.mark.parametrize("override", ({}, {"accepted": False}, {"reference": {"sha256": "0" * 64}},
+                                      {"certcheck_source_sha256": "0" * 64}))
+def test_equality_needs_an_accepted_consistent_stream_and_a_certified_valid_side(d7_run, override):
+    work, _ = d7_run
+    fake_stream(work, **override)
+    result = ds.merge(work)
+    # the d7_run list contains random (bad) schedules, so the valid side is not certified
+    assert result["v11_equals_v9_certified"] is False
+    assert result["stream"]["consistent_with_run_info"] is (override == {})
+
+
+@pytest.mark.skipif(not shutil.os.environ.get("CERTIFY_HEAVY"), reason="seconds of multithreaded work; set CERTIFY_HEAVY=1 (run on DCC)")
+@pytest.mark.parametrize("d", (5, 7))
+def test_generator_stream_reproduces_the_certified_list(tmp_path, d):
+    rec = ds.stream(tmp_path, threads=8, distance=d)
+    assert rec["accepted"], rec
+    assert rec["certcheck"]["witnesses_verified"] + rec["certcheck"]["valid_claims"] == rc.SPACE

@@ -9,6 +9,7 @@ methods (block method and plain search), each run as an array of shards
     python -m certify.d11_shards prepare --work-dir DIR
     python -m certify.d11_shards run   --work-dir DIR --method mitm --shard I --nshards N
     python -m certify.d11_shards merge --work-dir DIR
+    python -m certify.d11_shards stream --work-dir DIR      (the other inclusion; see below)
 
 * ``prepare`` builds certcheck, writes the list as plain text to
   ``DIR/d11/list.txt`` and records in ``DIR/d11/run_info.json`` the list's
@@ -37,9 +38,22 @@ methods (block method and plain search), each run as an array of shards
 
 What this certifies when ``merge`` exits 0: every schedule of the D9-valid list
 has no bad set of at most 10 faults at d = 11, by both methods (V9 is contained
-in V11).  The other inclusion (every schedule outside the D9-valid list has a
-bad set of fewer than 11 faults at d = 11) needs the d = 11 witness stream; see
-certify/README.md, "d = 11".
+in V11).
+
+``stream`` covers the other inclusion.  It pipes the untrusted generator
+``twoflag/cpp/kdp11.cpp --distance 11 --sweep --stream`` (one line per schedule
+of the 954 x 8! space: ``V`` or ``W`` and a bad set) into ``certcheck
+--distance 11 --defer-exhaustive``, which verifies every witness by XOR, requires
+fewer than 11 faults, checks that every schedule occurs exactly once and writes
+the list of ``V`` claims.  It records ``DIR/d<d>/stream.json``.  The stream is
+accepted when certcheck reports ok, coverage is complete, witnesses plus ``V``
+claims fill the space, and the ``V`` list is byte for byte the reference list:
+at d = 11 the prepared D9-valid list (so every schedule outside it has a
+verified bad set of at most 10 faults: V11 is contained in V9); at d = 5, 7, 9
+(a cross-check of the generator only) the certified list of that distance.  When
+``DIR/d11/stream.json`` is accepted and ``merge`` certifies the valid side,
+``merge`` also reports ``v11_equals_v9_certified``.  The stream (about 2.3 GB)
+is piped, never stored.
 
 Like the rest of ``certify``, this imports nothing from ``twoflag``.
 """
@@ -230,6 +244,67 @@ def verify_method(work_dir: Path, method: str, info: dict, lines: list[str]) -> 
             "sum_wall_time_s": round(wall, 1), "core_hours": round(core_s / 3600, 2), "problems": problems[:20]}
 
 
+KDP11_SRC = rc.ROOT / "twoflag" / "cpp" / "kdp11.cpp"
+KDP11_BIN = rc.BUILD / "kdp11"
+STREAM_TIMEOUT_S = 6 * 3600
+
+
+def stream_reference(work_dir: Path, distance: int) -> tuple[str, int, str]:
+    """(SHA-256, line count, source) of the list the V claims must equal."""
+    if distance == DISTANCE:
+        info = json.loads((run_dir(work_dir) / "run_info.json").read_text())
+        return info["list_sha256"], info["list_lines"], info["list_source"]
+    path = rc.DEFAULT_RESULTS / f"d{distance}_valid.txt.gz"
+    text = "".join(line + "\n" for line in read_list(path))
+    return sha256_text(text), text.count("\n"), str(path)
+
+
+def stream(work_dir: Path, threads: int, distance: int = DISTANCE) -> dict:
+    """kdp11 | certcheck --defer-exhaustive over the whole space; writes DIR/d<d>/stream.json."""
+    rc.ensure_built()
+    rc.compile_atomic(KDP11_SRC, KDP11_BIN)
+    ref_sha, ref_lines, ref_source = stream_reference(work_dir, distance)
+    out = work_dir / f"d{distance}"
+    out.mkdir(parents=True, exist_ok=True)
+    valid_txt = out / f"stream_valid.txt.tmp{os.getpid()}"
+    producer = [str(KDP11_BIN), "--distance", str(distance), "--sweep", "--stream", "--threads", str(threads)]
+    consumer = [str(rc.CERTCHECK_BIN), "--distance", str(distance), "--threads", str(threads),
+                "--defer-exhaustive", "--valid-out", str(valid_txt)]
+    t0 = time.time()
+    gen_run, check_run = rc.run_pipeline([producer, consumer], STREAM_TIMEOUT_S)
+    wall = time.time() - t0
+    check = rc.last_json(check_run.stdout)
+    data = valid_txt.read_bytes()
+    valid_txt.unlink()
+    gen_json = [json.loads(ln) for ln in gen_run.stderr.splitlines() if ln.startswith("{")]
+    cov_ok = (check.get("lines") == rc.SPACE and check.get("missing") == 0 and check.get("duplicated") == 0
+              and check.get("malformed_or_bad_lines") == 0)
+    rec = {
+        "distance": distance,
+        "statement": (f"every schedule of the {rc.SPACE} outside the reference list has a verified bad set of "
+                      f"fewer than {distance} faults at d = {distance}"),
+        "wall_time_s": round(wall, 1),
+        "threads": threads,
+        "host": socket.gethostname(),
+        "generator": {"source": "twoflag/cpp/kdp11.cpp", "source_sha256": rc.sha256_file(KDP11_SRC),
+                      "trusted": False, "rc": gen_run.returncode, "reports": gen_json},
+        "certcheck_source_sha256": rc.sha256_file(rc.CERTCHECK_SRC),
+        "certcheck_rc": check_run.returncode,
+        "certcheck": check,
+        "valid_list_sha256_hashlib": hashlib.sha256(data).hexdigest(),
+        "valid_list_lines": data.count(b"\n"),
+        "reference": {"source": ref_source, "sha256": ref_sha, "lines": ref_lines},
+    }
+    rec["accepted"] = bool(
+        gen_run.returncode == 0 and check_run.returncode == 0 and check.get("ok") is True
+        and check.get("distance") == distance and check.get("exhaustive_deferred") is True and cov_ok
+        and check.get("witnesses_verified", -1) + check.get("valid_claims", -1) == rc.SPACE
+        and rec["valid_list_sha256_hashlib"] == check.get("valid_list_sha256") == ref_sha
+        and rec["valid_list_lines"] == ref_lines == check.get("valid_claims"))
+    write_atomic(out / "stream.json", json.dumps(rec, indent=1) + "\n")
+    return rec
+
+
 def merge(work_dir: Path, methods=METHODS) -> dict:
     info = json.loads((run_dir(work_dir) / "run_info.json").read_text())
     lines = (run_dir(work_dir) / "list.txt").read_text().splitlines()
@@ -250,6 +325,19 @@ def merge(work_dir: Path, methods=METHODS) -> dict:
         "all_valid": all_valid,
         "certified": all_valid and set(methods) == set(METHODS),
     }
+    stream_path = run_dir(work_dir) / "stream.json"
+    if stream_path.exists():
+        st = json.loads(stream_path.read_text())
+        stream_ok = (st.get("accepted") is True and st.get("distance") == info["distance"]
+                     and st.get("reference", {}).get("sha256") == info["list_sha256"]
+                     and st.get("certcheck_source_sha256") == info["certcheck_source_sha256"])
+        result["stream"] = {k: st.get(k) for k in ("accepted", "wall_time_s", "valid_list_sha256_hashlib",
+                                                    "certcheck_source_sha256")} | {
+            "generator_source_sha256": st.get("generator", {}).get("source_sha256"),
+            "witnesses_verified": st.get("certcheck", {}).get("witnesses_verified"),
+            "witness_size_histogram": st.get("certcheck", {}).get("witness_size_histogram"),
+            "consistent_with_run_info": stream_ok}
+        result["v11_equals_v9_certified"] = bool(result["certified"] and stream_ok)
     write_atomic(run_dir(work_dir) / "merged.json", json.dumps(result, indent=1) + "\n")
     return result
 
@@ -257,7 +345,7 @@ def merge(work_dir: Path, methods=METHODS) -> dict:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = parser.add_subparsers(dest="command", required=True)
-    for name in ("prepare", "run", "merge"):
+    for name in ("prepare", "run", "merge", "stream"):
         p = sub.add_parser(name)
         p.add_argument("--work-dir", type=Path, required=True)
         if name == "prepare":
@@ -268,6 +356,10 @@ def main() -> int:
             p.add_argument("--shard", type=int, required=True)
             p.add_argument("--nshards", type=int, required=True)
             p.add_argument("--threads", type=int, default=rc.threads_default())
+        if name == "stream":
+            p.add_argument("--threads", type=int, default=rc.threads_default())
+            p.add_argument("--distance", type=int, choices=(5, 7, 9, 11), default=DISTANCE,
+                           help="5, 7, 9: cross-check the generator against the certified list of that distance")
         if name == "merge":
             p.add_argument("--methods", default=",".join(METHODS), help="comma-separated (default: both)")
     args = parser.parse_args()
@@ -278,6 +370,11 @@ def main() -> int:
         if not 0 <= args.shard < args.nshards:
             parser.error("need 0 <= shard < nshards")
         return run_shard(args.work_dir, args.method, args.shard, args.nshards, args.threads)
+    if args.command == "stream":
+        rec = stream(args.work_dir, args.threads, args.distance)
+        print(json.dumps({k: rec[k] for k in ("distance", "accepted", "wall_time_s", "valid_list_lines",
+                                              "certcheck_rc")} | {"generator_rc": rec["generator"]["rc"]}))
+        return 0 if rec["accepted"] else 1
     result = merge(args.work_dir, tuple(args.methods.split(",")))
     print(json.dumps({k: v for k, v in result.items() if k != "run_info"}, indent=1))
     return 0 if result["certified"] else 1
