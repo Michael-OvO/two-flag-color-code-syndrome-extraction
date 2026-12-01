@@ -1,0 +1,20 @@
+sd_1DDD2DD1DDD2_25043167 p=0.0001 errors 200 shots 531 p_L 3.766e-01 rounds 10.79 wall=13s
+sd_1DDD2DD1DDD2_25043167 p=0.0003 errors 200 shots 388 p_L 5.155e-01 rounds 10.05 wall=19s
+sd_1DDD2DD1DDD2_25043167 p=0.0005 errors 200 shots 388 p_L 5.155e-01 rounds 10.00 wall=23s
+sd_1DDD2DD1DDD2_25043167 p=0.001 errors 200 shots 417 p_L 4.796e-01 rounds 10.00 wall=27s
+sd_steane p=0.0001 errors 200 shots 548 p_L 3.650e-01 rounds 10.75 wall=5s
+sd_steane p=0.0003 errors 200 shots 378 p_L 5.291e-01 rounds 10.05 wall=7s
+sd_steane p=0.0005 errors 200 shots 396 p_L 5.051e-01 rounds 10.01 wall=7s
+sd_steane p=0.001 errors 200 shots 450 p_L 4.444e-01 rounds 10.00 wall=10s
+wi10_1DDD2DD1DDD2_25043167 p=0.0001 errors 135 shots 400000 p_L 3.375e-04 rounds 11.12 wall=96s
+wi10_1DDD2DD1DDD2_25043167 p=0.0003 errors 200 shots 7191 p_L 2.781e-02 rounds 11.37 wall=12s
+wi10_1DDD2DD1DDD2_25043167 p=0.0005 errors 200 shots 1876 p_L 1.066e-01 rounds 10.98 wall=13s
+wi10_1DDD2DD1DDD2_25043167 p=0.001 errors 200 shots 582 p_L 3.436e-01 rounds 10.31 wall=18s
+wi10_steane p=0.0001 errors 118 shots 400000 p_L 2.950e-04 rounds 11.06 wall=77s
+wi10_steane p=0.0003 errors 200 shots 8596 p_L 2.327e-02 rounds 11.45 wall=7s
+wi10_steane p=0.0005 errors 200 shots 2181 p_L 9.170e-02 rounds 11.16 wall=6s
+wi10_steane p=0.001 errors 200 shots 576 p_L 3.472e-01 rounds 10.41 wall=6s
+== Mon Nov 30 19:49:49 EST 2026 done
+63044426_[1-17] PENDING (AssocGrpCpuLimit)
+
+[exited with code 0]

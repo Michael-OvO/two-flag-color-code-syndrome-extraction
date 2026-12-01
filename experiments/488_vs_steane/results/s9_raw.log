@@ -1,0 +1,58 @@
+63044426_1    COMPLETED   00:54:56 
+63044426_2    COMPLETED   01:47:59 
+63044426_3    COMPLETED   00:40:34 
+63044426_4    COMPLETED   00:50:26 
+63044426_5    COMPLETED   00:40:58 
+63044426_6    COMPLETED   01:21:18 
+63044426_7    COMPLETED   01:22:04 
+63044426_8    COMPLETED   01:51:35 
+63044426_9    COMPLETED   00:44:12 
+63044426_10   COMPLETED   00:48:05 
+63044426_11   COMPLETED   01:19:05 
+63044426_12   COMPLETED   01:09:14 
+63044426_13   COMPLETED   00:43:12 
+63044426_14   COMPLETED   00:39:22 
+63044426_15   COMPLETED   00:39:40 
+63044426_16   COMPLETED   01:37:45 
+63044426_17   COMPLETED   01:08:24 
+63044730      COMPLETED   04:35:43 
+63044731      COMPLETED   02:12:10 
+== 63044730
+== summary (p, errors, shots, p_L, avg rounds)
+0.0002 61 20000000 3.0500e-06 10.424
+0.00032 462 20000000 2.3100e-05 10.555
+0.0005 1000 6721820 1.4877e-04 10.628
+0.0007 1000 1615089 6.1916e-04 10.596
+0.001 1000 368360 2.7147e-03 10.406
+0.00126 1000 166461 6.0074e-03 10.178
+0.0016 1000 76048 1.3150e-02 9.845
+== Tue Dec  1 07:00:08 AM EST 2026 done
+== 63044731
+== summary (p, errors, shots, p_L, avg rounds)
+0.0002 30 20000000 1.5000e-06 10.463
+0.00032 330 20000000 1.6500e-05 10.635
+0.0005 1000 7374130 1.3561e-04 10.780
+0.0007 1000 1751648 5.7089e-04 10.827
+0.001 1000 423973 2.3586e-03 10.763
+0.00126 1000 169421 5.9025e-03 10.631
+0.0016 1000 72667 1.3761e-02 10.387
+== Tue Dec  1 04:37:50 AM EST 2026 done
+ /work/jw927/s9/tail/1DDD2DD1DDD2_25043167 488_d9 p=0.0007 shots/thread=5000000 lut_t=4 | errors 572 shots 20000000 p_L 2.8600e-05
+ /work/jw927/s9/tail/D1D2DDDD1DD2_47312506 488_d9 p=0.0005 shots/thread=5000000 lut_t=3 | errors 155 shots 20000000 p_L 7.7500e-06
+ /work/jw927/s9/tail/D1D2DDDD1DD2_47312506 488_d9 p=0.0005 shots/thread=5000000 lut_t=3 | errors 150 shots 20000000 p_L 7.5000e-06
+ /work/jw927/s9/tail/steane steane_l2 p=0.0007 shots/thread=5000000 lut_t=4 | errors 562 shots 20000000 p_L 2.8100e-05
+ /work/jw927/s9/tail/steane steane_l2 p=0.0007 shots/thread=5000000 lut_t=4 | errors 588 shots 20000000 p_L 2.9400e-05
+ /work/jw927/s9/tail/steane steane_l2 p=0.0005 shots/thread=5000000 lut_t=4 | errors 116 shots 20000000 p_L 5.8000e-06
+ /work/jw927/s9/tail/steane steane_l2 p=0.0005 shots/thread=5000000 lut_t=4 | errors 103 shots 20000000 p_L 5.1500e-06
+ /work/jw927/s9/tail/steane steane_l2 p=0.0005 shots/thread=5000000 lut_t=4 | errors 120 shots 20000000 p_L 6.0000e-06
+ /work/jw927/s9/tail/steane steane_l2 p=0.0005 shots/thread=5000000 lut_t=4 | errors 107 shots 20000000 p_L 5.3500e-06
+ /work/jw927/s9/tail/1DDD2DD1DDD2_25043167 488_d9 p=0.0007 shots/thread=5000000 lut_t=4 | errors 573 shots 20000000 p_L 2.8650e-05
+ /work/jw927/s9/tail/1DDD2DD1DDD2_25043167 488_d9 p=0.0005 shots/thread=5000000 lut_t=4 | errors 152 shots 20000000 p_L 7.6000e-06
+ /work/jw927/s9/tail/1DDD2DD1DDD2_25043167 488_d9 p=0.0005 shots/thread=5000000 lut_t=4 | errors 152 shots 20000000 p_L 7.6000e-06
+ /work/jw927/s9/tail/1DDD2DD1DDD2_25043167 488_d9 p=0.0005 shots/thread=5000000 lut_t=4 | errors 148 shots 20000000 p_L 7.4000e-06
+ /work/jw927/s9/tail/1DDD2DD1DDD2_25043167 488_d9 p=0.0005 shots/thread=5000000 lut_t=4 | errors 142 shots 20000000 p_L 7.1000e-06
+ /work/jw927/s9/tail/D1D2DDDD1DD2_47312506 488_d9 p=0.0007 shots/thread=5000000 lut_t=3 | errors 715 shots 20000000 p_L 3.5750e-05
+ /work/jw927/s9/tail/D1D2DDDD1DD2_47312506 488_d9 p=0.0007 shots/thread=5000000 lut_t=3 | errors 725 shots 20000000 p_L 3.6250e-05
+ /work/jw927/s9/tail/D1D2DDDD1DD2_47312506 488_d9 p=0.0005 shots/thread=5000000 lut_t=3 | errors 184 shots 20000000 p_L 9.2000e-06
+
+[exited with code 0]
