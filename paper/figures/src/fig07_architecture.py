@@ -60,7 +60,7 @@ TEMPLATE = r"""\pdfobjcompresslevel=0 % keeps the MediaBox readable for the widt
 \node[trusted,fit=(cctitle)(w)(v)(cov),inner sep=4pt] (cc) {};
 \end{scope}
 \node[trusted,text width=2.95cm] (out) at (16.02,0 |- cc.center)
-  {\textbf{Certified}\\[2pt]{\scriptsize $|V_5|=@V5@$\\ $|V_7|=@V7@$\\ $|V_9|=@V9@$\\[2pt] $w^{*}=8$ on all @GAP@ schedules of $V_7\setminus V_9$\par}};
+  {\textbf{Certified}\\[2pt]{\scriptsize $|V_5|=@V5@$\\ $|V_7|=@V7@$\\ $|V_9|=@V9@$\\[2pt] $w^{*}=8$ on all @GAP@ schedules of $V_7\setminus V_9$\\ $w^{*}\in\{5,6\}$ on all @DIFF@ of $V_5\setminus V_7$\par}};
 \draw[data] (stmt.east |- gen.west) -- (gen.west);
 \coordinate (s1) at ($(stmt.east)+(0,-0.8)$);
 \draw[data] (s1) -- node[lab,below,pos=0.5] {rebuilt independently by the checker} (s1 -| cc.west);
@@ -93,6 +93,8 @@ def main() -> dict:
     space = summary["distances"]["9"]["space"]
     gap = summary["distances"]["9"]["gap_exact_weight"]
     assert gap["certified"] and gap["lower_bound_confirmed"] == gap["n"]
+    diff = summary["distances"]["7"]["difference_min_weight"]
+    assert sorted(diff["min_weight_histogram"]) == ["5", "6"] and sum(diff["min_weight_histogram"].values()) == diff["n"]
     checker = summary["tools"]["certcheck"]["version"]
     assert summary["tools"]["witness_generator"]["trusted"] is False
     # Stim campaign: every experiment on every schedule equals the predicted value
@@ -114,7 +116,7 @@ def main() -> dict:
     for key, value in {
         "@PLACEMENTS@": "954", "@CHECKER@": checker.replace("certcheck ", "certcheck~"), "@SPACE@": tex_number(space),
         "@V5@": tex_number(counts["5"]), "@V7@": tex_number(counts["7"]), "@V9@": tex_number(counts["9"]),
-        "@GAP@": tex_number(gap["n"]), "@STIMN@": tex_number(stim_n), "@EXPS@": "A, AX, B2, B3",
+        "@GAP@": tex_number(gap["n"]), "@DIFF@": tex_number(diff["n"]), "@STIMN@": tex_number(stim_n), "@EXPS@": "A, AX, B2, B3",
     }.items():
         source = source.replace(key, value)
     assert space == 954 * 40320
@@ -122,7 +124,7 @@ def main() -> dict:
     width, height = texbuild.page_size_inches(pdf)
     assert abs(width - ps.DBL) < 0.02, f"figure width {width:.3f} in, expected {ps.DBL}"
     numbers = {"figure": NAME, "width_in": round(width, 3), "height_in": round(height, 3), "checker": checker,
-               "space": space, "counts": counts, "gap": gap["n"], "stim_schedules": stim_n,
+               "space": space, "counts": counts, "gap": gap["n"], "diff": diff["n"], "diff_hist": diff["min_weight_histogram"], "stim_schedules": stim_n,
                "stim_experiments": experiments,
                "sources": ["certify/results/certificate_summary.json",
                            "twoflag_stim/results/d7valid_at7__A+AX+B2+B3.json",

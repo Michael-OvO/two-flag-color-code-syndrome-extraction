@@ -2,6 +2,10 @@
  "V5_minus_V7": 777216,
  "V7_minus_V9": 3072,
  "V9": 14592,
+ "diff_min_weight_histogram": {
+  "5": 269760,
+  "6": 507456
+ },
  "figure": "fig04_counts",
  "gap_certified": true,
  "gap_minimum_bad_weight": 8,

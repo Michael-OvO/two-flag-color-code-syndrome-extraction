@@ -40,7 +40,7 @@
 \node[trusted,fit=(cctitle)(w)(v)(cov),inner sep=4pt] (cc) {};
 \end{scope}
 \node[trusted,text width=2.95cm] (out) at (16.02,0 |- cc.center)
-  {\textbf{Certified}\\[2pt]{\scriptsize $|V_5|=794{,}880$\\ $|V_7|=17{,}664$\\ $|V_9|=14{,}592$\\[2pt] $w^{*}=8$ on all 3{,}072 schedules of $V_7\setminus V_9$\par}};
+  {\textbf{Certified}\\[2pt]{\scriptsize $|V_5|=794{,}880$\\ $|V_7|=17{,}664$\\ $|V_9|=14{,}592$\\[2pt] $w^{*}=8$ on all 3{,}072 schedules of $V_7\setminus V_9$\\ $w^{*}\in\{5,6\}$ on all 777{,}216 of $V_5\setminus V_7$\par}};
 \draw[data] (stmt.east |- gen.west) -- (gen.west);
 \coordinate (s1) at ($(stmt.east)+(0,-0.8)$);
 \draw[data] (s1) -- node[lab,below,pos=0.5] {rebuilt independently by the checker} (s1 -| cc.west);

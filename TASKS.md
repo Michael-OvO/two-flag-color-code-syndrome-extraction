@@ -36,7 +36,7 @@ Rules:
 | # | Task | Status |
 |---|---|---|
 | R1 | certcheck 2.1 for d = 11 on branch `certcheck-d11` (pushed, 01453d5): d <= 9 regression on DCC 135/135 fields identical; d = 11 smoke test passes | done (2026-11-30) |
-| R2 | d = 11, V9 ⊆ V11 by both methods: SLURM arrays 63030539 (block, 16 shards) and 63030540 (mitm, 912 shards, %25) on scavenger, outputs /work/jw927/twoflag-d11/run; then `d11_shards merge`. The other inclusion needs R12 | doing |
+| R2 | d = 11, V9 ⊆ V11 by both methods: SLURM arrays 63030539 (block, 16 shards) and 63030540 (mitm, 912 shards, %25) on scavenger, outputs /work/jw927/twoflag-d11/run; 11 shards timed out on one slow node and were resubmitted with 2 h as job 63053607 (that node excluded); then `d11_shards merge`. The other inclusion needs R12 | doing |
 | R3 | Fable audit of the certcheck 2.1 extension before calling d = 11 certified (owner chose: Opus writes now, Fable audits), planned for 2026-12-04 | todo |
 | R4 | Independent referee (Fable, after 2026-12-04) of C31 (`experiments/beyond_d9`) and C32 (`experiments/d11`): port the scripts to the current tree and re-run d = 5 to 17 on DCC | todo |
 | R5 | All-d proof of V_d = V9 for odd d >= 9 (Fable): missing pieces are the subadditivity lemma SUB for d >= 19 and a typeset proof of the ladder Lemma L; candidate route is a fixed point of the frontier DP under adding one lattice period | todo (after R4) |
@@ -44,7 +44,7 @@ Rules:
 | R7 | Open items from earlier: structural proof of D9 ⊆ D7; d_circ = w* for arbitrary crossing-valid interleavings | todo |
 | R8 | Supplemental Material file (does not exist yet) | todo |
 | R9 | Fill in TODO-AUTHOR items and the author block | blocked (O4, O5) |
-| R11 | Paper finishing: Fig. 4(b) and the architecture figure updated with Result 3 (V5∖V7); trim the abstract; final hostile read | todo |
+| R11 | Paper finishing: Fig. 4(b) and the architecture figure show Result 3 (V5∖V7, w* in {5,6}) and Fig. 4's caption cites it; abstract trimmed to about 255 words with the Steane comparison (2026-12-01). Left: final hostile read (Fable, with R3/R4 after 2026-12-04) | doing |
 | R12 | d = 11 failing schedules: the generator cannot produce a d = 11 witness stream (dense M table); needs a scalable generator before a full d = 11 certificate | todo |
 | R13 | Optional, owner to choose: blind second checker from the written definitions (proposed by the "Lean for proof verification" session, which also offered DRAT/LRAT lower-bound proofs and Lean for the reduction lemmas); near-MLE decoder for the memory experiment (physics referee) | todo (owner) |
 | R10 | 4.8.8-vs-Steane result (S8, cd081be) recorded as claim C33 (`supported`, Monte Carlo) and, on the owner's yes, added to the paper as Sec. `sec:steane` (one paragraph in 08_related.tex, values `s8.*` generated from the S8 result files) plus one sentence in the conclusion. If S9 runs, revisit the paragraph | done (2026-11-30) |

@@ -38,6 +38,8 @@ def main() -> dict:
     assert gap["certified"] and gap["n"] == len(sets[7] - sets[9]) == gap["lower_bound_confirmed"]
     assert gap["plain_search_cross_check"]["lower_bound_confirmed"] == gap["n"]
     only5 = len(sets[5] - sets[7])
+    diff = summary["distances"]["7"]["difference_min_weight"]
+    assert diff["n"] == only5 and sorted(diff["min_weight_histogram"]) == ["5", "6"]
 
     fig = plt.figure(figsize=(ps.COL, HEIGHT))
     # ---------------------------------------------------------------- (a) counts
@@ -85,7 +87,7 @@ def main() -> dict:
         for line, dy in zip(lines, offsets):
             bx.text(x, mid + dy, line, ha="center", va="center", fontsize=ps.FS_SMALL)
 
-    entry(0.5 * (20.0 + 88.0), r"$V_5\setminus V_7$", only5)
+    entry(0.5 * (20.0 + 88.0), r"$V_5\setminus V_7$", only5, r"$w^{*}\in\{5,6\}$")
     entry(0.5 * (88.0 + 176.0), r"$V_7\setminus V_9$", gap["n"], r"$w^{*}=8$ at $d=9$")
     mid += 3.5
     entry(176.0 + 0.5 * (w - 188.0), r"$V_9$", len(sets[9]))
@@ -94,7 +96,7 @@ def main() -> dict:
         "figure": NAME, "space": space, "placements": n_placements, "orders": N_ORDERS,
         "per_distance": {str(d): {k: v for k, v in derived[d].items() if k != "placements"} for d in distances},
         "nested": True, "V5_minus_V7": only5, "V7_minus_V9": gap["n"], "V9": len(sets[9]),
-        "gap_minimum_bad_weight": 8, "gap_certified": bool(gap["certified"]),
+        "gap_minimum_bad_weight": 8, "diff_min_weight_histogram": diff["min_weight_histogram"], "gap_certified": bool(gap["certified"]),
         "sources": ["certify/results/certificate_summary.json"] + [f"certify/results/d{d}_valid.txt.gz" for d in distances],
     }
     ps.write_numbers(NAME, numbers)
