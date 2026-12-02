@@ -69,12 +69,12 @@ decoders, deeper memory experiments, circuit-depth optimization, and
 hardware connectivity remain open.
 
 \paragraph*{Larger distances and statements without structural proofs.}
-We decided $d=5$, $7$, and $9$ only; although the reduction of
-Sec.~\ref{sec:reduction} makes $d=11$ accessible, neither the generator nor
-the certificate (which caps $W\le8$) has been run there.
+The certificate covers $d=5$, $7$, and $9$ only.  For $11\le d\le19$ we
+have an uncertified computation, which finds the same valid set $V_9$
+(Observation~\ref{obs:larger}); it is not a proof for larger $d$.
 Conjecture~\ref{conj:types} suggests distance-independent octagon
 requirements, but does not imply that schedules of $V_9$ remain valid at
-$d\ge11$.  In addition, several statements established by computation
+$d\ge21$.  In addition, several statements established by computation
 without a structural proof remain unexplained: the nesting
 $V_9\subseteq V_7$ (Result~\ref{res:nest97}), single-octagon locality
 (Observation~\ref{obs:local}), and the contrasting gaps ($\wst=8$ on
@@ -102,7 +102,8 @@ with rough timings.
 
 \paragraph*{Open problems.}
 (1)~Do the schedules of $V_9$, or a subset of them, preserve distance for
-all odd $d\ge11$?  A proof requires establishing Conjecture~\ref{conj:types}
+all odd $d\ge21$?  (For $11\le d\le19$ see Observation~\ref{obs:larger}.)
+A proof requires establishing Conjecture~\ref{conj:types}
 and single-octagon locality for all $d$.
 (2)~Does allowing distinct schedules on boundary and interior octagons
 yield larger or simpler valid sets?

@@ -139,7 +139,9 @@ decided octagon by octagon, and every valid placement has a flag window
 opening before the second data CNOT and one closing after the
 second-to-last (\kwassist{}; Sec.~\ref{sec:structure}).  Across the
 octagons of $D_5$, $D_7$, and $D_9$, only two distance-independent octagon
-profiles occur up to relabeling (Conjecture~\ref{conj:types}).
+profiles occur up to relabeling (Conjecture~\ref{conj:types}).  An
+uncertified computation finds the same profiles and the same valid set
+$V_9$ at $d=11,13,15,17,19$ (Observation~\ref{obs:larger}).
 \end{enumerate}
 
 Together with the no-go theorem of
@@ -159,7 +161,7 @@ reports circuits of a different kind there.
 The scope should be stated at the outset.  The classification concerns one
 noisy round followed by a perfect syndrome readout; repeated rounds are
 covered by a theorem, not by the certificate.  The same schedule is used on
-every octagon, and the distances are $d\le9$.  Logical error rates are
+every octagon, and the certified distances are $d\le9$.  Logical error rates are
 treated only by a short $Z$-basis memory experiment ($\val{mem.5.rounds}$
 noisy rounds at $d=5$, $\val{mem.7.rounds}$ at $d=7$; Sec.~\ref{sec:memory}),
 which is a consistency check: the minimum-weight decoder that realizes the
@@ -213,6 +215,7 @@ Lower bound for $R$ rounds; equality for sub-rounds & proved; corroborated on St
 Exact circuit distances agree on all of $V_7$ at $d=7,9$ and on samples & numerical corroboration & Sec.~\ref{sec:stim}\\
 Validity is decided octagon by octagon & computer-assisted & Observation~\ref{obs:local}\\
 Flag-window signature of valid placements & computer-assisted & Observation~\ref{obs:windows}\\
+$V_d=V_9$ for $d=11,13,15,17,19$ & computer-assisted; not certified, not independently reviewed & Observation~\ref{obs:larger}\\
 Two octagon types with distance-independent requirements & conjectured & Conjecture~\ref{conj:types}\\
 One flag per octagon fails at $d=5,7,9$ (theorem of Ref.~\cite{Pato2024ConcatenatedSteane}) & reproduced, computer-assisted & Observation~\ref{obs:nogo}\\
 \end{tabular}

@@ -99,8 +99,8 @@ conditions of $D_9$.
 These statements come from exhaustive computations by a single program and
 have not been recomputed independently; in particular, the last one---that
 the interior conditions imply the boundary conditions at $d=9$---has no
-other support.  Whether the two profiles persist at larger distances is
-open.
+other support.  For the profiles at larger distances see
+Observation~\ref{obs:larger} and Conjecture~\ref{conj:types}.
 
 \begin{figure*}
 \centering
@@ -114,9 +114,9 @@ $\{0,1,2,4,6\}$ and $\{3,5,7\}$.  (c)~Reduced completion weight
 $\mu_{\mathrm{in}}(E)$ for interior octagons, depending only on the
 weights on $\{0,1,2,4\}$, $\{3,5\}$, and $\{6,7\}$.  (d)~Pattern-count
 histograms by $\mu$.  At $d=5,7,9$, every octagon requires toll
-$\kappa_S(E)\ge5-\mu(E)$ independently of $d$.  That the same two profiles
-occur at larger distances is conjectured, not established
-(Conjecture~\ref{conj:types}).}
+$\kappa_S(E)\ge5-\mu(E)$ independently of $d$.  The same two profiles were
+computed for $d\le\val{dp.dmax}$ (Observation~\ref{obs:larger}); that they
+occur at every distance is conjectured (Conjecture~\ref{conj:types}).}
 \end{figure*}
 
 \begin{conjecture}[two octagon types]\label{conj:types}
@@ -125,13 +125,39 @@ $D_d$ satisfies Eq.~\eqref{eq:types} with one of the two profiles
 $\mu_{\mathrm{bd}}$ and $\mu_{\mathrm{in}}$ found for $d\le9$.
 \end{conjecture}
 
-If the conjecture holds and validity remains local at larger distances,
+\begin{observation}[distances 11 to $\val{dp.dmax}$; computer-assisted, not certified]\label{obs:larger}
+For $d=11,13,15,17,19$, every octagon of $D_d$ has one of the two profiles
+of Eq.~\eqref{eq:types}, and the schedules of $\cS$ valid on $D_d$ are
+exactly the $\val{cert.9.valid}$ schedules of $V_9$.
+\end{observation}
+
+The computation has two parts.  First, $m_d^b$ was computed for all $256$
+patterns on every octagon.  The resulting requirements are those of $D_9$,
+with both orientations of the interior type present, so
+Eq.~\eqref{eq:single} on $D_d$ selects the same schedules as on $D_9$,
+namely $V_9$ (Observation~\ref{obs:local}); hence $V_d\subseteq V_9$.
+Second, the minimum in Theorem~\ref{thm:reduction} was evaluated with the
+toll on each octagon lowered to the smallest value that
+Eq.~\eqref{eq:single} allows, $d-m_d^b(E)$.  An exact dynamic program over
+the checks on a moving frontier returned $d$ in every case.  Since the
+minimum cannot decrease when tolls increase, every schedule that satisfies
+Eq.~\eqref{eq:single} is valid, and $V_9\subseteq V_d$.  As a control, one
+toll was lowered by one at each of these distances except $d=17$, and the
+program returned $d-1$.  At $d=19$ it used $2^{\val{dp.19.bits}}$ states.
+
+This evidence is weaker than that for $d\le9$.  The programs lie outside
+the checker of Sec.~\ref{sec:cert}, no fault sets or schedules were checked
+one by one, and the computation has not been reviewed independently.  For
+$d\ge15$ the second part rests on a single program; at $d\le13$ it agrees
+with a separate implementation.
+
+If the conjecture holds and validity remains local at every distance,
 then the valid set at every distance is an intersection of a few oriented
-type conditions, and whether schedules in $V_9$ remain valid for $d\ge11$
+type conditions, and whether schedules in $V_9$ remain valid for $d\ge21$
 depends only on which relabelings $\rho_b$ occur there.  Both premises are
 unproved: the boundary of a larger patch could create new profiles, new
 orientations, or bad sets on several octagons that matter.  We make no
-claim for $d\ge11$ (Sec.~\ref{sec:discussion}).
+claim for $d\ge21$ (Sec.~\ref{sec:discussion}).
 
 \subsection{Roles of data ordering and flag placement}
 
