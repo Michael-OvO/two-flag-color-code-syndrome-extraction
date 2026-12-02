@@ -106,8 +106,15 @@ $\val{s10.steane.slope}\pm\val{s10.steane.slope.err}$ (concatenated Steane),
 so at these error rates the control's lower distance shows only as a
 constant factor ($\val{s10.control.over.best5}$ at $5\times10^{-4}$), and
 neither the leading order $p^5$ nor a small advantage of the concatenated
-Steane code at lower $p$ can be resolved.  Idle errors, which penalized
-valid schedules in Sec.~\ref{sec:memory}, were not included.  These Monte
+Steane code at lower $p$ can be resolved.  With idle errors added (each
+idle qubit depolarized with probability $p/100$ per moment of the serial
+circuits), the pseudothresholds stay tied
+($\val{s11.best.pstar}\times10^{-4}$ for the best schedule,
+$\val{s11.steane.pstar}\times10^{-4}$ for the concatenated Steane code),
+but below threshold the concatenated Steane code is ahead, by a factor
+$\val{s11.ratio32}\pm\val{s11.ratio32.err}$ at $p=3.2\times10^{-4}$,
+consistent with the idle penalty on valid schedules in
+Sec.~\ref{sec:memory}.  These Monte
 Carlo results are corroboration only; no statement of this paper rests on
 them.
 
