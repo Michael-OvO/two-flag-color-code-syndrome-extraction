@@ -85,8 +85,34 @@ and 63074152 (tail, 6 chunks); w* = 8 control 63081098 (curve) and 63081099
   rare enough that they don't dominate at p >= 5e-4. These p values therefore
   cannot show the p^4 vs p^5 difference directly. The distance gap shows up
   only as a constant factor.
-- The idle-noise curves in S9 (wi100) also used the old decoder. They were not
-  rerun. Their pseudothreshold tie probably holds, as it did here without idle
-  noise, but the 1.4× gap at 3.2e-4 may shrink as the tail gap did.
+- The idle-noise curve (wi100) was rerun with the fixed decoder as S11; see
+  "S11: idle noise" below. Unlike the no-idle tail, the gap did not close.
 - These are Monte Carlo results. The fault-counting smoke supports, but does
   not prove, that the fixed protocol corrects every set of at most 4 faults.
+
+## S11: idle noise (wi100) with the fixed decoder
+
+DCC job 63090194 (`hpc/s9_idle_curve.sbatch`, 2026-12-01/02, 6.5 h on 4 CPUs),
+best schedule `1DDD2DD1DDD2 25043167`, same idle model and stopping rule as S9
+(1,000 errors or 2e7 shots). Raw log: `results/s11_idle_raw.log`. Steane was
+not rerun (its decoder path is unchanged); Steane numbers are S9 job 63044731.
+
+| p | Steane (S9) | 4.8.8 best, fixed | 4.8.8 best, old (S9) | ratio fixed/Steane |
+|---|---|---|---|---|
+| 2.0e-4 | 1.50e-6 (30 err) | 2.60e-6 (52 err) | 3.05e-6 (61 err) | 1.73 ± 0.40 |
+| 3.2e-4 | 1.65e-5 (330) | 2.23e-5 (445) | 2.31e-5 (462) | 1.35 ± 0.10 |
+| 5.0e-4 | 1.36e-4 | 1.52e-4 | 1.49e-4 | 1.12 ± 0.05 |
+| 7.0e-4 | 5.71e-4 | 6.16e-4 | 6.19e-4 | 1.08 ± 0.05 |
+| 1.0e-3 | 2.36e-3 | 2.56e-3 | 2.71e-3 | 1.09 ± 0.05 |
+| 1.26e-3 | 5.90e-3 | 6.00e-3 | 6.01e-3 | 1.02 ± 0.05 |
+| 1.6e-3 | 1.38e-2 | 1.45e-2 | 1.32e-2 | 1.05 ± 0.05 |
+
+Pseudothreshold (log-log against 2p/3): Steane 6.58e-4, 4.8.8 best 6.41e-4
+(old decoder 6.42e-4). Slope 2e-4 to 3.2e-4: Steane 5.1 ± 0.4, 4.8.8 4.6 ± 0.3.
+
+Reading: with idle noise the decoder fix changes almost nothing (new/old 0.85
+to 1.10, within statistics). The pseudothresholds stay tied, but below
+threshold the concatenated Steane code is ahead: 1.35 ± 0.10 at 3.2e-4
+(about 3.5 sigma) and 1.7 ± 0.4 at 2e-4. This matches Sec. sec:memory, where
+idle errors penalize valid schedules. Corroboration only; not cited in the
+paper unless the owner decides to add it.
