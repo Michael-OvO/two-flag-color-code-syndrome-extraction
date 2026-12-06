@@ -1,0 +1,103 @@
+{
+ "distance": 7,
+ "method": "mitm",
+ "n_difference": 777216,
+ "difference_sha256": "e7b09777f31a572002cc8910e516aa6cc93a7ccc6b27dd8568b138fb111c7a9a",
+ "bounds": [
+  4,
+  5
+ ],
+ "runs": {
+  "4": {
+   "max_weight": 4,
+   "n_valid": 777216,
+   "n_bad": 0,
+   "answered_in_order": true,
+   "verdicts_sha256": "be9556db40b6ab4590cc2580e6c34276e1e9821fb3faa32d051a7dfbe186b0af",
+   "bad_set_size_histogram": {},
+   "examples_not_valid": [],
+   "certcheck_rc": 0,
+   "certcheck": {
+    "tool": "certcheck 2.1",
+    "distance": 7,
+    "method": "mitm",
+    "max_weight": 4,
+    "n": 777216,
+    "shard": 0,
+    "nshards": 1,
+    "list_lines": 777216,
+    "first_line": 0,
+    "end_line": 777216,
+    "list_sha256": "e7b09777f31a572002cc8910e516aa6cc93a7ccc6b27dd8568b138fb111c7a9a",
+    "slice_sha256": "e7b09777f31a572002cc8910e516aa6cc93a7ccc6b27dd8568b138fb111c7a9a",
+    "max_distinct_nonzero_columns": 112,
+    "time_s": 7.462,
+    "threads": 16
+   },
+   "wall_time_s": 7.732
+  },
+  "5": {
+   "max_weight": 5,
+   "n_valid": 507456,
+   "n_bad": 269760,
+   "answered_in_order": true,
+   "verdicts_sha256": "c426e17d9418f8f6fac3e3d348a58c4340cd0477dc1c20f1388cf22bed43fe1f",
+   "bad_set_size_histogram": {
+    "5": 269760
+   },
+   "examples_not_valid": [
+    "12DD1DDDDD2D 03152476 BAD q30 f3.0 g3.3 f6.1 g6.7",
+    "12DD1DDDDD2D 03152674 BAD q30 f3.0 g3.3 f6.1 g6.7",
+    "12DD1DDDDD2D 03154276 BAD q30 f3.0 g3.3 f6.1 g6.7",
+    "12DD1DDDDD2D 03154672 BAD q30 f3.0 g3.3 f6.1 g6.7",
+    "12DD1DDDDD2D 03156274 BAD q30 f3.0 g3.3 f6.1 g6.7",
+    "12DD1DDDDD2D 03156472 BAD q30 f3.0 g3.3 f6.1 g6.7",
+    "12DD1DDDDD2D 03172456 BAD q23 f3.0 g3.3 f6.1 g6.7",
+    "12DD1DDDDD2D 03172654 BAD q23 f3.0 g3.3 f6.1 g6.7",
+    "12DD1DDDDD2D 03174256 BAD q23 f3.0 g3.3 f6.1 g6.7",
+    "12DD1DDDDD2D 03174652 BAD q23 f3.0 g3.3 f6.1 g6.7",
+    "12DD1DDDDD2D 03176254 BAD q23 f3.0 g3.3 f6.1 g6.7",
+    "12DD1DDDDD2D 03176452 BAD q23 f3.0 g3.3 f6.1 g6.7",
+    "12DD1DDDDD2D 03254671 BAD q7 q11 q21 g4.5 g4.9",
+    "12DD1DDDDD2D 03256471 BAD q7 q11 q21 g4.5 g4.9",
+    "12DD1DDDDD2D 03271456 BAD q0 q20 q28 g2.5 g2.9",
+    "12DD1DDDDD2D 03274156 BAD q0 q20 q28 g2.5 g2.9",
+    "12DD1DDDDD2D 03274651 BAD q22 q23 q28 g4.5 g4.9",
+    "12DD1DDDDD2D 03276451 BAD q22 q23 q28 g4.5 g4.9",
+    "12DD1DDDDD2D 03452671 BAD q7 q11 q21 g4.5 g4.9",
+    "12DD1DDDDD2D 03456271 BAD q7 q11 q21 g4.5 g4.9"
+   ],
+   "certcheck_rc": 0,
+   "certcheck": {
+    "tool": "certcheck 2.1",
+    "distance": 7,
+    "method": "mitm",
+    "max_weight": 5,
+    "n": 777216,
+    "shard": 0,
+    "nshards": 1,
+    "list_lines": 777216,
+    "first_line": 0,
+    "end_line": 777216,
+    "list_sha256": "e7b09777f31a572002cc8910e516aa6cc93a7ccc6b27dd8568b138fb111c7a9a",
+    "slice_sha256": "e7b09777f31a572002cc8910e516aa6cc93a7ccc6b27dd8568b138fb111c7a9a",
+    "max_distinct_nonzero_columns": 112,
+    "time_s": 197.258,
+    "threads": 16
+   },
+   "wall_time_s": 197.535
+  }
+ },
+ "every_schedule_answered": true,
+ "lower_bound_holds": true,
+ "min_weight_histogram": {
+  "5": 269760,
+  "6": 507456
+ },
+ "wall_time_s": 205.267,
+ "threads": 16,
+ "sources": {
+  "certcheck_sha256": "ca206baa37c3078a1c65d58cf53124e7159ace32df7dcf175a6afc492e131257",
+  "generator_sha256": "850bc13271897bc21864e6675918b29206212d0874da45629f2789986b01d877"
+ }
+}

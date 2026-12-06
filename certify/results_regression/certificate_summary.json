@@ -1,0 +1,302 @@
+{
+ "statement": "For each d in {5, 7, 9}, the schedules (placement, pi) of the 954 x 8! two-flag space that admit no bad fault set of fewer than d faults in the one-round column model are exactly the listed valid sets; every other schedule has a verified explicit bad set.",
+ "certified": true,
+ "counts": {
+  "5": 794880,
+  "7": 17664,
+  "9": 14592
+ },
+ "distances": {
+  "5": {
+   "space": 38465280,
+   "valid": 794880,
+   "invalid": 37670400,
+   "witnesses_verified": 37670400,
+   "coverage": {
+    "lines": 38465280,
+    "missing": 0,
+    "duplicated": 0,
+    "malformed_or_bad_lines": 0
+   },
+   "witness_size_histogram": {
+    "2": 740328,
+    "3": 5423640,
+    "4": 31506432
+   },
+   "stream_bytes": 1577558424,
+   "stream_sha256": "56474374492a4d8f68570f7c1add8eb4058b9c2db839fad59d2908eeb541e2d7",
+   "valid_list_file": "/work/jw927/twoflag-d11/results_regression/d5_valid.txt.gz",
+   "valid_list_sha256": "418f3cd9fcf53c9399ff5251e2b8134e9e8aa23f29bcd776b13c366637254f1b",
+   "valid_list_sha256_matches_hashlib": true,
+   "matches_twoflag_results": true,
+   "timings_s": {
+    "pipeline_wall": 17.17,
+    "generator": 13.941,
+    "certcheck_stream": 14.145,
+    "block_method": 2.675,
+    "exhaustive_total_wall": 2.449
+   },
+   "valid_proved_by_block_method": 794880,
+   "block_method": {
+    "method": "block",
+    "mode": "inline",
+    "ran": true,
+    "proof_time_s": 2.675,
+    "max_distinct_nonzero_columns": 56
+   },
+   "valid_exhaustively_verified": 794880,
+   "exhaustive": {
+    "method": "mitm",
+    "mode": "sharded",
+    "nshards": 1,
+    "shards_complete_and_match_list": true,
+    "shard_wall_times_s": [
+     2.449
+    ],
+    "threads": [
+     16
+    ],
+    "max_distinct_nonzero_columns": 56
+   },
+   "methods_agree_on_every_valid_schedule": true,
+   "stages_ran_on_current_sources": true,
+   "certified": true
+  },
+  "7": {
+   "space": 38465280,
+   "valid": 17664,
+   "invalid": 38447616,
+   "witnesses_verified": 38447616,
+   "coverage": {
+    "lines": 38465280,
+    "missing": 0,
+    "duplicated": 0,
+    "malformed_or_bad_lines": 0
+   },
+   "witness_size_histogram": {
+    "4": 196312,
+    "5": 2297672,
+    "6": 35953632
+   },
+   "stream_bytes": 2007237699,
+   "stream_sha256": "61ca9828e2e699752e9e896a7c58000a11ad9610b6f022b9d9023a26bd7996b6",
+   "valid_list_file": "/work/jw927/twoflag-d11/results_regression/d7_valid.txt.gz",
+   "valid_list_sha256": "f28b3a49af42391ed734f110870bd8e2b6c030699c17e67391dadffc7ac6cd44",
+   "valid_list_sha256_matches_hashlib": true,
+   "matches_twoflag_results": true,
+   "timings_s": {
+    "pipeline_wall": 17.767,
+    "generator": 17.222,
+    "certcheck_stream": 17.542,
+    "block_method": 0.187,
+    "exhaustive_total_wall": 5.235
+   },
+   "valid_proved_by_block_method": 17664,
+   "block_method": {
+    "method": "block",
+    "mode": "inline",
+    "ran": true,
+    "proof_time_s": 0.187,
+    "max_distinct_nonzero_columns": 112
+   },
+   "valid_exhaustively_verified": 17664,
+   "exhaustive": {
+    "method": "mitm",
+    "mode": "sharded",
+    "nshards": 1,
+    "shards_complete_and_match_list": true,
+    "shard_wall_times_s": [
+     5.235
+    ],
+    "threads": [
+     16
+    ],
+    "max_distinct_nonzero_columns": 112
+   },
+   "methods_agree_on_every_valid_schedule": true,
+   "stages_ran_on_current_sources": true,
+   "certified": true,
+   "difference_min_weight": {
+    "statement": "every schedule valid at d=5 but not at d=7 has minimum bad-set weight 5 or 6; min_weight_histogram gives the number of schedules of each",
+    "n": 777216,
+    "list_sha256": "e7b09777f31a572002cc8910e516aa6cc93a7ccc6b27dd8568b138fb111c7a9a",
+    "max_weights": [
+     4,
+     5
+    ],
+    "min_weight_histogram": {
+     "5": 269760,
+     "6": 507456
+    },
+    "block_method": {
+     "ran_on_current_sources": true,
+     "list_matches_valid_lists": true,
+     "valid_at_max_weight_4": 777216,
+     "bad_at_max_weight_4": 0,
+     "valid_at_max_weight_5": 507456,
+     "bad_at_max_weight_5": 269760,
+     "holds": true,
+     "min_weight_histogram": {
+      "5": 269760,
+      "6": 507456
+     },
+     "verdicts_sha256": {
+      "max_weight_4": "be9556db40b6ab4590cc2580e6c34276e1e9821fb3faa32d051a7dfbe186b0af",
+      "max_weight_5": "c426e17d9418f8f6fac3e3d348a58c4340cd0477dc1c20f1388cf22bed43fe1f"
+     },
+     "wall_times_s": {
+      "max_weight_4": 7.166,
+      "max_weight_5": 7.62
+     },
+     "wall_time_s": 14.786,
+     "threads": 16,
+     "stage_file": "/work/jw927/twoflag-d11/results_regression/d7_difference_min_weight_block.json"
+    },
+    "plain_search": {
+     "ran_on_current_sources": true,
+     "list_matches_valid_lists": true,
+     "valid_at_max_weight_4": 777216,
+     "bad_at_max_weight_4": 0,
+     "valid_at_max_weight_5": 507456,
+     "bad_at_max_weight_5": 269760,
+     "holds": true,
+     "min_weight_histogram": {
+      "5": 269760,
+      "6": 507456
+     },
+     "verdicts_sha256": {
+      "max_weight_4": "be9556db40b6ab4590cc2580e6c34276e1e9821fb3faa32d051a7dfbe186b0af",
+      "max_weight_5": "c426e17d9418f8f6fac3e3d348a58c4340cd0477dc1c20f1388cf22bed43fe1f"
+     },
+     "wall_times_s": {
+      "max_weight_4": 7.732,
+      "max_weight_5": 197.535
+     },
+     "wall_time_s": 205.267,
+     "threads": 16,
+     "stage_file": "/work/jw927/twoflag-d11/results_regression/d7_difference_min_weight_mitm.json"
+    },
+    "methods_agree_on_every_schedule": true,
+    "valid_lists_certified": true,
+    "methods_required": "block method and plain search; both are required",
+    "certified": true
+   }
+  },
+  "9": {
+   "space": 38465280,
+   "valid": 14592,
+   "invalid": 38450688,
+   "witnesses_verified": 38450688,
+   "coverage": {
+    "lines": 38465280,
+    "missing": 0,
+    "duplicated": 0,
+    "malformed_or_bad_lines": 0
+   },
+   "witness_size_histogram": {
+    "6": 196312,
+    "7": 2297672,
+    "8": 35956704
+   },
+   "stream_bytes": 2417934975,
+   "stream_sha256": "3daafde4235c08dab010b8f389eac3a35e3bea15de6b1437ded22403d229f35a",
+   "valid_list_file": "/work/jw927/twoflag-d11/results_regression/d9_valid.txt.gz",
+   "valid_list_sha256": "d9a6ef0a3221dd72217eb639e76be7b3dc563ba9f2e4d62df92c5c9955323aef",
+   "valid_list_sha256_matches_hashlib": true,
+   "matches_twoflag_results": true,
+   "timings_s": {
+    "pipeline_wall": 34.023,
+    "generator": 29.224,
+    "certcheck_stream": 29.265,
+    "block_method": 4.716,
+    "exhaustive_total_wall": 1117.275
+   },
+   "valid_proved_by_block_method": 14592,
+   "block_method": {
+    "method": "block",
+    "mode": "inline",
+    "ran": true,
+    "proof_time_s": 4.716,
+    "max_distinct_nonzero_columns": 187
+   },
+   "valid_exhaustively_verified": 14592,
+   "exhaustive": {
+    "method": "mitm",
+    "mode": "sharded",
+    "nshards": 3,
+    "shards_complete_and_match_list": true,
+    "shard_wall_times_s": [
+     376.449,
+     363.158,
+     377.668
+    ],
+    "threads": [
+     16
+    ],
+    "max_distinct_nonzero_columns": 187
+   },
+   "methods_agree_on_every_valid_schedule": true,
+   "stages_ran_on_current_sources": true,
+   "certified": true,
+   "gap_exact_weight": {
+    "statement": "every schedule valid at d=7 but not at d=9 has minimum bad-set weight exactly 8",
+    "n": 3072,
+    "gap_sha256": "62dc239128c795c9349ceac1ae8eee6c4dba207cb3a2bcee00c35020f72acefb",
+    "max_weight": 7,
+    "lower_bound_confirmed": 3072,
+    "holds": true,
+    "ran_on_current_sources": true,
+    "gap_list_matches_valid_lists": true,
+    "method": "block",
+    "wall_time_s": 0.25,
+    "threads": 16,
+    "stage_file": "/work/jw927/twoflag-d11/results_regression/d9_gap_lower_bound.json",
+    "plain_search_cross_check": {
+     "lower_bound_confirmed": 3072,
+     "holds": true,
+     "ran_on_current_sources": true,
+     "gap_list_matches_valid_lists": true,
+     "wall_time_s": 237.502,
+     "threads": 16,
+     "stage_file": "/work/jw927/twoflag-d11/results_regression/d9_gap_lower_bound_mitm.json"
+    },
+    "valid_lists_certified": true,
+    "methods_required": "block method and plain search; both are required",
+    "certified": true
+   }
+  }
+ },
+ "tools": {
+  "certcheck": {
+   "version": "certcheck 2.1",
+   "source": "certify/certcheck.cpp",
+   "source_sha256": "ca206baa37c3078a1c65d58cf53124e7159ace32df7dcf175a6afc492e131257",
+   "self_test_ok": true,
+   "valid_claims_proved_by": "block method (stream stage) and plain search (exhaustive stage); both are required"
+  },
+  "witness_generator": {
+   "source": "twoflag/cpp/twoflag.cpp",
+   "mode": "--witness-stream",
+   "source_sha256": "850bc13271897bc21864e6675918b29206212d0874da45629f2789986b01d877",
+   "trusted": false
+  },
+  "driver": {
+   "source": "certify/run_certification.py",
+   "source_sha256": "ad10780fcb572e7809cca06d3411cc3aca5be8eb536a19a036bbd33ba805e6df"
+  },
+  "compiler": "g++ (GCC) 11.5.0 20240719 (Red Hat 11.5.0-14)",
+  "compile_flags": "-std=c++20 -O3",
+  "python": "3.9.25"
+ },
+ "git": {
+  "head": "",
+  "branch": "",
+  "uncommitted_source_changes": false
+ },
+ "machine": {
+  "platform": "Linux-5.14.0-687.29.1.el9_8.x86_64-x86_64-with-glibc2.34",
+  "machine": "x86_64",
+  "cpus": 128
+ },
+ "generated": "2026-11-30T15:27:02-0500"
+}
