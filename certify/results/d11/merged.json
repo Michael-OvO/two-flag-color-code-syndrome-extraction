@@ -59,5 +59,10 @@
   },
   "consistent_with_run_info": true
  },
+ "equality_preconditions": {
+  "distance_is_11": true,
+  "max_weight_is_10": true,
+  "list_is_certified_d9_list": true
+ },
  "v11_equals_v9_certified": true
 }

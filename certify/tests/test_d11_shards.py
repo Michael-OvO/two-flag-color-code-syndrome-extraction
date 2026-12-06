@@ -163,3 +163,19 @@ def test_generator_stream_reproduces_the_certified_list(tmp_path, d):
     rec = ds.stream(tmp_path, threads=8, distance=d)
     assert rec["accepted"], rec
     assert rec["certcheck"]["witnesses_verified"] + rec["certcheck"]["valid_claims"] == rc.SPACE
+
+
+def test_equality_preconditions_follow_the_run_info():
+    good = {"distance": 11, "max_weight": 10,
+            "list_sha256": "d9a6ef0a3221dd72217eb639e76be7b3dc563ba9f2e4d62df92c5c9955323aef"}
+    assert all(ds.equality_preconditions(good).values())
+    for bad in ({"distance": 9}, {"max_weight": 9}, {"list_sha256": "0" * 64}):
+        assert not all(ds.equality_preconditions(good | bad).values())
+
+
+def test_d7_run_never_certifies_equality(d7_run):
+    work, _ = d7_run
+    fake_stream(work)
+    result = ds.merge(work)
+    assert result["equality_preconditions"]["distance_is_11"] is False
+    assert result["v11_equals_v9_certified"] is False

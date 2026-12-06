@@ -305,6 +305,16 @@ def stream(work_dir: Path, threads: int, distance: int = DISTANCE) -> dict:
     return rec
 
 
+def equality_preconditions(info: dict) -> dict:
+    """What "V11 = V9 certified" needs of the run itself, beyond complete and agreeing shards and an
+    accepted stream: the run is at d = 11 with bound 10, and its list is the certified D9 list (hash
+    taken from certify/results/certificate_summary.json, not from the run)."""
+    summary = json.loads((rc.DEFAULT_RESULTS / "certificate_summary.json").read_text())
+    return {"distance_is_11": info.get("distance") == 11,
+            "max_weight_is_10": info.get("max_weight") == 10,
+            "list_is_certified_d9_list": info.get("list_sha256") == summary["distances"]["9"]["valid_list_sha256"]}
+
+
 def merge(work_dir: Path, methods=METHODS) -> dict:
     info = json.loads((run_dir(work_dir) / "run_info.json").read_text())
     lines = (run_dir(work_dir) / "list.txt").read_text().splitlines()
@@ -314,7 +324,7 @@ def merge(work_dir: Path, methods=METHODS) -> dict:
     complete = all(r["complete"] for r in by_method.values())
     hashes = {r.get("verdicts_sha256") for r in by_method.values()}
     agree = complete and len(hashes) == 1
-    all_valid = agree and all(r.get("n_valid") == len(lines) for r in by_method.values())
+    all_valid = bool(lines) and agree and all(r.get("n_valid") == len(lines) for r in by_method.values())
     result = {
         "statement": (f"every schedule of the list ({info['list_source']}, {len(lines)} schedules) has no bad set "
                       f"of at most {info['max_weight']} faults at d = {info['distance']}, by "
@@ -337,7 +347,9 @@ def merge(work_dir: Path, methods=METHODS) -> dict:
             "witnesses_verified": st.get("certcheck", {}).get("witnesses_verified"),
             "witness_size_histogram": st.get("certcheck", {}).get("witness_size_histogram"),
             "consistent_with_run_info": stream_ok}
-        result["v11_equals_v9_certified"] = bool(result["certified"] and stream_ok)
+        result["equality_preconditions"] = equality_preconditions(info)
+        result["v11_equals_v9_certified"] = bool(result["certified"] and stream_ok
+                                                 and all(result["equality_preconditions"].values()))
     write_atomic(run_dir(work_dir) / "merged.json", json.dumps(result, indent=1) + "\n")
     return result
 
