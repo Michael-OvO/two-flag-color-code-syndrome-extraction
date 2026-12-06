@@ -1,0 +1,181 @@
+d=3->5 H mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2)]; path faces cx; S5 n/a
+d=3->5 H mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2)]; path faces xc; S5 n/a
+d=3->5 T mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2)]; path faces cx; S5 n/a
+d=3->5 T mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2)]; path faces cx; S5 n/a
+d=3->5 R mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(3, 5)]; path faces cc; S5 n/a
+d=3->5 R mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(3, 5)]; path faces cc; S5 n/a
+d=5->7 H mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2), (2, 2)]; path faces xcxc; S5 True
+d=5->7 H mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2), (2, 2)]; path faces cxcx; S5 True
+d=5->7 T mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(2, 2), (3, 5)]; path faces cxcc; S5 True
+d=5->7 T mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(2, 2), (3, 5)]; path faces cxcc; S5 True
+d=5->7 R mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (4, 4)]; path faces cccx; S5 True
+d=5->7 R mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (4, 4)]; path faces cccx; S5 True
+d=7->9 H mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2), (2, 2), (2, 2)]; path faces cxcxcx; S5 True
+d=7->9 H mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2), (2, 2), (2, 2)]; path faces xcxcxc; S5 True
+d=7->9 T mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2), (4, 4)]; path faces cxcccx; S5 True
+d=7->9 T mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2), (4, 4)]; path faces cxcccx; S5 True
+d=7->9 R mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(3, 5), (4, 4)]; path faces cccxcc; S5 True
+d=7->9 R mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(3, 5), (4, 4)]; path faces cccxcc; S5 True
+d=9->11 H mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2), (2, 2), (2, 2), (2, 2)]; path faces xcxcxcxc; S5 True
+d=9->11 H mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2), (2, 2), (2, 2), (2, 2)]; path faces cxcxcxcx; S5 True
+d=9->11 T mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(2, 2), (3, 5), (4, 4)]; path faces cxcccxcc; S5 True
+d=9->11 T mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(2, 2), (3, 5), (4, 4)]; path faces cxcccxcc; S5 True
+d=9->11 R mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (4, 4), (4, 4)]; path faces cccxcccx; S5 True
+d=9->11 R mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (4, 4), (4, 4)]; path faces cccxcccx; S5 True
+d=11->13 H mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2)]; path faces cxcxcxcxcx; S5 True
+d=11->13 H mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2)]; path faces xcxcxcxcxc; S5 True
+d=11->13 T mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2), (4, 4), (4, 4)]; path faces cxcccxcccx; S5 True
+d=11->13 T mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2), (4, 4), (4, 4)]; path faces cxcccxcccx; S5 True
+d=11->13 R mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(3, 5), (4, 4), (4, 4)]; path faces cccxcccxcc; S5 True
+d=11->13 R mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(3, 5), (4, 4), (4, 4)]; path faces cccxcccxcc; S5 True
+d=13->15 H mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2)]; path faces xcxcxcxcxcxc; S5 True
+d=13->15 H mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2)]; path faces cxcxcxcxcxcx; S5 True
+d=13->15 T mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(2, 2), (3, 5), (4, 4), (4, 4)]; path faces cxcccxcccxcc; S5 True
+d=13->15 T mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(2, 2), (3, 5), (4, 4), (4, 4)]; path faces cxcccxcccxcc; S5 True
+d=13->15 R mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (4, 4), (4, 4), (4, 4)]; path faces cccxcccxcccx; S5 True
+d=13->15 R mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (4, 4), (4, 4), (4, 4)]; path faces cccxcccxcccx; S5 True
+d=15->17 H mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2)]; path faces cxcxcxcxcxcxcx; S5 True
+d=15->17 H mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2)]; path faces xcxcxcxcxcxcxc; S5 True
+d=15->17 T mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2), (4, 4), (4, 4), (4, 4)]; path faces cxcccxcccxcccx; S5 True
+d=15->17 T mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2), (4, 4), (4, 4), (4, 4)]; path faces cxcccxcccxcccx; S5 True
+d=15->17 R mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(3, 5), (4, 4), (4, 4), (4, 4)]; path faces cccxcccxcccxcc; S5 True
+d=15->17 R mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(3, 5), (4, 4), (4, 4), (4, 4)]; path faces cccxcccxcccxcc; S5 True
+d=17->19 H mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2)]; path faces xcxcxcxcxcxcxcxc; S5 True
+d=17->19 H mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2)]; path faces cxcxcxcxcxcxcxcx; S5 True
+d=17->19 T mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(2, 2), (3, 5), (4, 4), (4, 4), (4, 4)]; path faces cxcccxcccxcccxcc; S5 True
+d=17->19 T mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(2, 2), (3, 5), (4, 4), (4, 4), (4, 4)]; path faces cxcccxcccxcccxcc; S5 True
+d=17->19 R mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cccxcccxcccxcccx; S5 True
+d=17->19 R mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cccxcccxcccxcccx; S5 True
+d=19->21 H mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2)]; path faces cxcxcxcxcxcxcxcxcx; S5 True
+d=19->21 H mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2)]; path faces xcxcxcxcxcxcxcxcxc; S5 True
+d=19->21 T mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cxcccxcccxcccxcccx; S5 True
+d=19->21 T mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cxcccxcccxcccxcccx; S5 True
+d=19->21 R mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(3, 5), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cccxcccxcccxcccxcc; S5 True
+d=19->21 R mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(3, 5), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cccxcccxcccxcccxcc; S5 True
+d=21->23 H mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2)]; path faces xcxcxcxcxcxcxcxcxcxc; S5 True
+d=21->23 H mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2)]; path faces cxcxcxcxcxcxcxcxcxcx; S5 True
+d=21->23 T mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(2, 2), (3, 5), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cxcccxcccxcccxcccxcc; S5 True
+d=21->23 T mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(2, 2), (3, 5), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cxcccxcccxcccxcccxcc; S5 True
+d=21->23 R mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cccxcccxcccxcccxcccx; S5 True
+d=21->23 R mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cccxcccxcccxcccxcccx; S5 True
+d=23->25 H mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2)]; path faces cxcxcxcxcxcxcxcxcxcxcx; S5 True
+d=23->25 H mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2)]; path faces xcxcxcxcxcxcxcxcxcxcxc; S5 True
+d=23->25 T mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cxcccxcccxcccxcccxcccx; S5 True
+d=23->25 T mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cxcccxcccxcccxcccxcccx; S5 True
+d=23->25 R mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(3, 5), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cccxcccxcccxcccxcccxcc; S5 True
+d=23->25 R mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(3, 5), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cccxcccxcccxcccxcccxcc; S5 True
+d=25->27 H mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2)]; path faces xcxcxcxcxcxcxcxcxcxcxcxc; S5 True
+d=25->27 H mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2)]; path faces cxcxcxcxcxcxcxcxcxcxcxcx; S5 True
+d=25->27 T mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(2, 2), (3, 5), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cxcccxcccxcccxcccxcccxcc; S5 True
+d=25->27 T mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(2, 2), (3, 5), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cxcccxcccxcccxcccxcccxcc; S5 True
+d=25->27 R mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cccxcccxcccxcccxcccxcccx; S5 True
+d=25->27 R mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cccxcccxcccxcccxcccxcccx; S5 True
+d=27->29 H mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2)]; path faces cxcxcxcxcxcxcxcxcxcxcxcxcx; S5 True
+d=27->29 H mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2)]; path faces xcxcxcxcxcxcxcxcxcxcxcxcxc; S5 True
+d=27->29 T mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cxcccxcccxcccxcccxcccxcccx; S5 True
+d=27->29 T mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cxcccxcccxcccxcccxcccxcccx; S5 True
+d=27->29 R mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(3, 5), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cccxcccxcccxcccxcccxcccxcc; S5 True
+d=27->29 R mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(3, 5), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cccxcccxcccxcccxcccxcccxcc; S5 True
+d=29->31 H mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2)]; path faces xcxcxcxcxcxcxcxcxcxcxcxcxcxc; S5 True
+d=29->31 H mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2)]; path faces cxcxcxcxcxcxcxcxcxcxcxcxcxcx; S5 True
+d=29->31 T mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(2, 2), (3, 5), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cxcccxcccxcccxcccxcccxcccxcc; S5 True
+d=29->31 T mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(2, 2), (3, 5), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cxcccxcccxcccxcccxcccxcccxcc; S5 True
+d=29->31 R mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cccxcccxcccxcccxcccxcccxcccx; S5 True
+d=29->31 R mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cccxcccxcccxcccxcccxcccxcccx; S5 True
+d=31->33 H mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2)]; path faces cxcxcxcxcxcxcxcxcxcxcxcxcxcxcx; S5 True
+d=31->33 H mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2)]; path faces xcxcxcxcxcxcxcxcxcxcxcxcxcxcxc; S5 True
+d=31->33 T mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cxcccxcccxcccxcccxcccxcccxcccx; S5 True
+d=31->33 T mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cxcccxcccxcccxcccxcccxcccxcccx; S5 True
+d=31->33 R mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(3, 5), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cccxcccxcccxcccxcccxcccxcccxcc; S5 True
+d=31->33 R mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(3, 5), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cccxcccxcccxcccxcccxcccxcccxcc; S5 True
+d=33->35 H mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2)]; path faces xcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxc; S5 True
+d=33->35 H mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2)]; path faces cxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcx; S5 True
+d=33->35 T mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(2, 2), (3, 5), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cxcccxcccxcccxcccxcccxcccxcccxcc; S5 True
+d=33->35 T mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(2, 2), (3, 5), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cxcccxcccxcccxcccxcccxcccxcccxcc; S5 True
+d=33->35 R mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cccxcccxcccxcccxcccxcccxcccxcccx; S5 True
+d=33->35 R mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cccxcccxcccxcccxcccxcccxcccxcccx; S5 True
+d=35->37 H mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2)]; path faces cxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcx; S5 True
+d=35->37 H mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2)]; path faces xcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxc; S5 True
+d=35->37 T mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cxcccxcccxcccxcccxcccxcccxcccxcccx; S5 True
+d=35->37 T mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cxcccxcccxcccxcccxcccxcccxcccxcccx; S5 True
+d=35->37 R mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(3, 5), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cccxcccxcccxcccxcccxcccxcccxcccxcc; S5 True
+d=35->37 R mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(3, 5), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cccxcccxcccxcccxcccxcccxcccxcccxcc; S5 True
+d=37->39 H mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2)]; path faces xcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxc; S5 True
+d=37->39 H mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2)]; path faces cxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcx; S5 True
+d=37->39 T mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(2, 2), (3, 5), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cxcccxcccxcccxcccxcccxcccxcccxcccxcc; S5 True
+d=37->39 T mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(2, 2), (3, 5), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cxcccxcccxcccxcccxcccxcccxcccxcccxcc; S5 True
+d=37->39 R mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cccxcccxcccxcccxcccxcccxcccxcccxcccx; S5 True
+d=37->39 R mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cccxcccxcccxcccxcccxcccxcccxcccxcccx; S5 True
+d=39->41 H mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2)]; path faces cxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcx; S5 True
+d=39->41 H mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2)]; path faces xcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxc; S5 True
+d=39->41 T mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cxcccxcccxcccxcccxcccxcccxcccxcccxcccx; S5 True
+d=39->41 T mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cxcccxcccxcccxcccxcccxcccxcccxcccxcccx; S5 True
+d=39->41 R mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(3, 5), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cccxcccxcccxcccxcccxcccxcccxcccxcccxcc; S5 True
+d=39->41 R mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(3, 5), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cccxcccxcccxcccxcccxcccxcccxcccxcccxcc; S5 True
+d=41->43 H mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2)]; path faces xcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxc; S5 True
+d=41->43 H mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2)]; path faces cxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcx; S5 True
+d=41->43 T mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(2, 2), (3, 5), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cxcccxcccxcccxcccxcccxcccxcccxcccxcccxcc; S5 True
+d=41->43 T mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(2, 2), (3, 5), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cxcccxcccxcccxcccxcccxcccxcccxcccxcccxcc; S5 True
+d=41->43 R mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cccxcccxcccxcccxcccxcccxcccxcccxcccxcccx; S5 True
+d=41->43 R mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cccxcccxcccxcccxcccxcccxcccxcccxcccxcccx; S5 True
+d=43->45 H mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2)]; path faces cxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcx; S5 True
+d=43->45 H mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2)]; path faces xcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxc; S5 True
+d=43->45 T mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccx; S5 True
+d=43->45 T mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccx; S5 True
+d=43->45 R mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(3, 5), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcc; S5 True
+d=43->45 R mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(3, 5), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcc; S5 True
+d=45->47 H mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2)]; path faces xcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxc; S5 True
+d=45->47 H mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2)]; path faces cxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcx; S5 True
+d=45->47 T mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(2, 2), (3, 5), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcc; S5 True
+d=45->47 T mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(2, 2), (3, 5), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcc; S5 True
+d=45->47 R mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccx; S5 True
+d=45->47 R mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccx; S5 True
+d=47->49 H mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2)]; path faces cxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcx; S5 True
+d=47->49 H mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2)]; path faces xcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxc; S5 True
+d=47->49 T mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccx; S5 True
+d=47->49 T mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccx; S5 True
+d=47->49 R mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(3, 5), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcc; S5 True
+d=47->49 R mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(3, 5), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcc; S5 True
+d=49->51 H mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2)]; path faces xcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxc; S5 True
+d=49->51 H mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2)]; path faces cxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcx; S5 True
+d=49->51 T mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(2, 2), (3, 5), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcc; S5 True
+d=49->51 T mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(2, 2), (3, 5), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcc; S5 True
+d=49->51 R mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccx; S5 True
+d=49->51 R mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccx; S5 True
+d=51->53 H mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2)]; path faces cxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcx; S5 True
+d=51->53 H mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2)]; path faces xcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxc; S5 True
+d=51->53 T mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccx; S5 True
+d=51->53 T mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccx; S5 True
+d=51->53 R mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(3, 5), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcc; S5 True
+d=51->53 R mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(3, 5), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcc; S5 True
+d=53->55 H mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2)]; path faces xcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxc; S5 True
+d=53->55 H mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2)]; path faces cxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcx; S5 True
+d=53->55 T mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(2, 2), (3, 5), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcc; S5 True
+d=53->55 T mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(2, 2), (3, 5), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcc; S5 True
+d=53->55 R mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccx; S5 True
+d=53->55 R mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccx; S5 True
+d=55->57 H mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2)]; path faces cxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcx; S5 True
+d=55->57 H mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2)]; path faces xcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxc; S5 True
+d=55->57 T mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccx; S5 True
+d=55->57 T mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccx; S5 True
+d=55->57 R mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(3, 5), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcc; S5 True
+d=55->57 R mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(3, 5), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcc; S5 True
+d=57->59 H mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2)]; path faces xcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxc; S5 True
+d=57->59 H mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2)]; path faces cxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcx; S5 True
+d=57->59 T mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(2, 2), (3, 5), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcc; S5 True
+d=57->59 T mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(2, 2), (3, 5), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcc; S5 True
+d=57->59 R mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccx; S5 True
+d=57->59 R mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccx; S5 True
+d=59->61 H mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2)]; path faces cxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcx; S5 True
+d=59->61 H mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2)]; path faces xcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxc; S5 True
+d=59->61 T mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccx; S5 True
+d=59->61 T mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccx; S5 True
+d=59->61 R mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(3, 5), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcc; S5 True
+d=59->61 R mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(3, 5), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcc; S5 True
+d=61->63 H mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2)]; path faces xcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxc; S5 True
+d=61->63 H mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2)]; path faces cxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcxcx; S5 True
+d=61->63 T mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(2, 2), (3, 5), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcc; S5 True
+d=61->63 T mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(2, 2), (3, 5), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcc; S5 True
+d=61->63 R mirror=0: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccx; S5 True
+d=61->63 R mirror=1: S1-S4 ok; (|G_k|,|U_k|)=[(1, 3), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4), (4, 4)]; path faces cccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccxcccx; S5 True
+ALL STRUCTURE CHECKS PASSED

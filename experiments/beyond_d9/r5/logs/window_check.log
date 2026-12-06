@@ -1,0 +1,7 @@
+H mirror 0 window lemma holds for all tested d >= 15 (tested 3 .. 41 ) fails at [3, 5, 7, 9, 11, 13]
+H mirror 1 window lemma holds for all tested d >= 15 (tested 3 .. 41 ) fails at [3, 5, 7, 9, 11, 13]
+T mirror 0 window lemma holds for all tested d >= 15 (tested 3 .. 41 ) fails at [3, 5, 7, 9, 11, 13]
+T mirror 1 window lemma holds for all tested d >= 15 (tested 3 .. 41 ) fails at [3, 5, 7, 9, 11, 13]
+R mirror 0 window lemma holds for all tested d >= 15 (tested 3 .. 41 ) fails at [3, 5, 7, 9, 11, 13]
+R mirror 1 window lemma holds for all tested d >= 15 (tested 3 .. 41 ) fails at [3, 5, 7, 9, 11, 13]
+PYTHONPATH=.  window_check.py 3 41  2.45s user 0.03s system 99% cpu 2.498 total

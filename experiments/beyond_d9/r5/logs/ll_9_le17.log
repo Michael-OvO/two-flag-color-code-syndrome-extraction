@@ -1,0 +1,7 @@
+logicals 809980
+Phi_big min 9 hist {np.int16(9): np.int64(149682), np.int16(11): np.int64(396426), np.int16(13): np.int64(227203), np.int16(15): np.int64(34117), np.int16(17): np.int64(2552)}
+H small mirror False Phi_small min 7 diff hist {np.int16(-2): np.int64(8340), np.int16(0): np.int64(89873), np.int16(2): np.int64(353743), np.int16(4): np.int64(254041), np.int16(6): np.int64(96833), np.int16(8): np.int64(6766), np.int16(10): np.int64(384)}
+T small mirror True Phi_small min 7 diff hist {np.int16(-4): np.int64(864), np.int16(-2): np.int64(16902), np.int16(0): np.int64(126606), np.int16(2): np.int64(323717), np.int16(4): np.int64(253514), np.int16(6): np.int64(75450), np.int16(8): np.int64(12171), np.int16(10): np.int64(756)}
+R small mirror True Phi_small min 7 diff hist {np.int16(-2): np.int64(8216), np.int16(0): np.int64(94849), np.int16(2): np.int64(396943), np.int16(4): np.int64(244272), np.int16(6): np.int64(59897), np.int16(8): np.int64(5380), np.int16(10): np.int64(423)}
+LL (some strip with diff>=2): False failures 1721
+PYTHONPATH=.  ll1.py 9 17  351.02s user 2.78s system 96% cpu 6:08.01 total

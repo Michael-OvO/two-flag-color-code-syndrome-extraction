@@ -276,3 +276,12 @@ The ops lane reran the best schedule and the w* = 8 control with the corrected t
 Owner: "Yes, run d = 19". The frontier DP ft1 (experiments/beyond_d9/scripts/ft1.cpp, sha256 b6523d77…dadb) on plans exported with closed-form type tables (equal to the computed-profile tables) returned 19 for SUB(D_19), 18 for the control with one toll lowered, and 17 for the d = 17 regression (DCC 63116371, 2^36 states, 128 GB peak, 50 min per d = 19 run on 16 threads). So C31(b) now covers d = 5..19: V_9 = V_11 = ... = V_19. Untrusted code outside certcheck; Correction: the d = 19 profiles in the plan came from Theorem 2, which is only proved in unrefereed notes; they have since been computed directly on all 36 octagons (0 mismatches; also all 28 at d = 17), `experiments/beyond_d9/scripts/profiles_check.py`, log `profiles_check_17_19.log`. d = 21 would need 2^38+ states (hundreds of GB); this route ends here. Conjecture SUB remains open for d >= 21.
 
 Paper (owner: "add the d = 19 result to the paper"): Observation obs:larger, V_d = V9 for d = 11, 13, 15, 17, 19, labelled computer-assisted, not certified, not independently reviewed. Abstract unchanged. The d = 11 certificate (C34) is not cited. R4 should still run before submission.
+
+## 2026-12-06: R5 all-d proof attempt (Fable), partial
+
+Notes and scripts: `experiments/beyond_d9/r5/` (unrefereed).
+- Lemma L (L1–L5) now has a written proof for all odd d: machine base 3 ≤ d ≤ 61, plus an induction d → d+4 by period insertion. So the Strip Theorem and Theorems 2 and 3 of C31 no longer rest on the d ≤ 21 machine check.
+- SUB is equivalent to a form with one bad triple per block (proved).
+- Two candidate inductions are false: strip induction at the level of logicals, and "tight configurations descend" (counterexamples at d = 7, 9).
+- No computation was found that would certify all d. Conjecture SUB stays open for d ≥ 21.
+- New: sweeping the frontier DP along the hypotenuse needs 2^(d+3) states instead of about 2^(2d−2). Regression-tested for d = 5..17. It would make d = 21..27 laptop-sized and d = 33 a single DCC node; not run yet.

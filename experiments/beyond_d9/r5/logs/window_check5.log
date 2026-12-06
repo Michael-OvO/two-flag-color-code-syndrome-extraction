@@ -1,0 +1,7 @@
+H mirror 0 fails at [5, 7, 9, 11, 13] tested 5 .. 37
+H mirror 1 fails at [5, 7, 9, 11, 13] tested 5 .. 37
+T mirror 0 fails at [5, 7, 9, 11, 13] tested 5 .. 37
+T mirror 1 fails at [5, 7, 9, 11, 13] tested 5 .. 37
+R mirror 0 fails at [5, 7, 9, 11, 13] tested 5 .. 37
+R mirror 1 fails at [5, 7, 9, 11, 13] tested 5 .. 37
+PYTHONPATH=.  window_check5.py 5 37  8.06s user 0.06s system 99% cpu 8.145 total

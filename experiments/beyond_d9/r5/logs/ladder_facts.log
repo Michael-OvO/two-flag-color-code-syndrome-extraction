@@ -1,0 +1,3 @@
+H facts (a)-(d) fail at [] tested 9 .. 61
+T facts (a)-(d) fail at [(9, 'c1')] tested 9 .. 61
+R facts (a)-(d) fail at [(9, 'c1'), (11, "('d', [50, 51, 61, 73, 85, 62, 74, 86])")] tested 9 .. 61

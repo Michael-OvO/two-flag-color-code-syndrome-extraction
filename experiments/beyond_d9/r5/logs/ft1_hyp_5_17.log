@@ -1,0 +1,42 @@
+d=5 order=hyp place=4 mode=sub: state bits 8
+items 18 max_states 256 result 5
+d=5 order=hyp place=4 mode=ctrl: state bits 8
+items 18 max_states 256 result 4
+d=7 order=hyp place=4 mode=sub: state bits 10
+items 34 max_states 1024 result 7
+d=7 order=hyp place=4 mode=ctrl: state bits 10
+items 34 max_states 1024 result 6
+d=9 order=hyp place=4 mode=sub: state bits 12
+items 55 max_states 4096 result 9
+d=9 order=hyp place=4 mode=ctrl: state bits 12
+items 55 max_states 4096 result 8
+d=11 order=hyp place=4 mode=sub: state bits 14
+items 81 max_states 16384 result 11
+d=11 order=hyp place=4 mode=ctrl: state bits 14
+items 81 max_states 16384 result 10
+d=13 order=hyp place=4 mode=sub: state bits 16
+items 112 max_states 65536 result 13
+d=13 order=hyp place=4 mode=ctrl: state bits 16
+items 112 max_states 65536 result 12
+d=15 order=hyp place=4 mode=sub: state bits 18
+items 148 max_states 262144 result 15
+d=15 order=hyp place=4 mode=ctrl: state bits 18
+items 148 max_states 262144 result 14
+d=17 order=hyp place=4 mode=sub: state bits 20
+items 189 max_states 1048576 result 17
+d=17 order=hyp place=4 mode=ctrl: state bits 20
+items 189 max_states 1048576 result 16
+d=7 all-mode hyp: items 34 max_states 1024 result 7  row: items 34 max_states 8192 result 7
+d=9 all-mode hyp: items 55 max_states 4096 result 9  row: items 55 max_states 32768 result 9
+d=11 all-mode hyp: items 81 max_states 16384 result 11  row: items 81 max_states 1048576 result 11
+d=13 all-mode hyp: items 112 max_states 65536 result 13  row: items 112 max_states 8388608 result 13
+d=15 order=hyp place=4 mode=all: state bits 18
+items 148 max_states 262144 result 15
+d=17 order=hyp place=4 mode=all: state bits 20
+items 189 max_states 1048576 result 17
+d=13 order=hyp place=3 mode=sub: state bits 16
+items 112 max_states 65536 result 13
+d=13 order=hyp place=5 mode=sub: state bits 16
+items 112 max_states 65536 result 13
+d=13 order=hyp place=6 mode=sub: state bits 16
+items 112 max_states 65536 result 13
