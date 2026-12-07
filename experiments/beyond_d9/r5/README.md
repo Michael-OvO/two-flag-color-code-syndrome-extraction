@@ -8,7 +8,7 @@ PARTIAL. Conjecture SUB is not proved for all d, and no bounded collar computati
 
 - **(A) Lemma L (L1–L5) for all odd d.** Machine base for 3 ≤ d ≤ 61, plus an induction step d → d+4 by period insertion (Lemma W and gluing). The proof was written and checked by the agent; it has not been refereed.
 - **(B) SUB in a one-triple form.** SUB is equivalent to a cleaner statement that uses one bad triple per block (Proposition B, proved).
-- **(C) Faster frontier DP.** Sweeping the DP along the hypotenuse (cuts perpendicular to it) instead of by anti-diagonal rows cuts the state space from about 2^(2d-2) to 2^(d+3). This was regression-tested for d = 5..17: results d, controls d−1, and the same results as the old order. Under the new order, d = 21 needs 2^24 states and d = 33 needs 2^36. No d ≥ 19 run with the new order has been made yet.
+- **(C) Faster frontier DP.** Sweeping the DP along the hypotenuse (cuts perpendicular to it) instead of by anti-diagonal rows cuts the state space from about 2^(2d-2) to 2^(d+3). This was regression-tested for d = 5..17: results d, controls d−1, and the same results as the old order. Under the new order, d = 21 needs 2^24 states and d = 33 needs 2^36. Run on DCC 2026-12-06 for d = 17..33 (see below): result d and control d − 1 at every distance.
 - **(D) Negative results.** The natural strip induction at the level of logicals is false, even for tight configurations (Failed approaches 1–2).
 
 ## Statements and proofs
@@ -94,7 +94,25 @@ Regression (`logs/ft1_hyp_5_17.log`):
 
 ## Finite computation still needed
 
-No computation is known that would cover all d, so SUB for d ≥ 21 stays a conjecture. The verified range can be extended as follows (not yet run):
+No computation is known that would cover all d, so SUB for d ≥ 35 stays a conjecture.
+
+**Runs, 2026-12-06** (DCC 63387225 for d = 17..31 and 63387226 for d = 33; ft1.cpp sha256 b6523d77…dadb; 16 threads; logs `logs/hypdp-small-63387225.log`, `logs/hypdp-33-63387226.log`):
+
+| d | items | states | result | control | time per run |
+|---|---|---|---|---|---|
+| 17 | 189 | 2^20 | 17 | 16 | 0.1 s |
+| 19 | 235 | 2^22 | 19 | 18 | 0.5 s |
+| 21 | 286 | 2^24 | 21 | 20 | 1.7 s |
+| 23 | 342 | 2^26 | 23 | 22 | 7 s |
+| 25 | 403 | 2^28 | 25 | 24 | 29 s |
+| 27 | 469 | 2^30 | 27 | 26 | 2.2 min |
+| 29 | 540 | 2^32 | 29 | 28 | 8.5 min |
+| 31 | 616 | 2^34 | 31 | 30 | 37 min |
+| 33 | 697 | 2^36 | 33 | 32 | 2.0 h |
+
+d = 17 and 19 reproduce the old-order results (17; 19 and control 18, DCC 63116371); the old order had no d = 17 control, which this run supplies. So SUB(D_d) holds for every odd d ≤ 33, by untrusted code outside certcheck. Read with the sufficiency argument of `../README.md`, this gives V_9 ⊆ V_d for d ≤ 33. The reverse inclusion V_d ⊆ V_9 needs the block profiles at d: computed directly up to d = 19, beyond that from Theorem 3 (unrefereed). d = 35 needs 2^38 states (256 GB per copy), beyond one DCC node.
+
+Commands:
 
 ```
 PYTHONPATH=. $PY frontier2.py plan <d> hyp 4 sub  plan_hyp_<d>_sub.txt  ; ./ft1 plan_hyp_<d>_sub.txt <threads>   # expect d

@@ -1,0 +1,98 @@
+b6523d775364ecf9072b69e73d7fd080937cd801f0585da6117d2616d879dadb  ft1.cpp
+== d=17 sub 3506356b381d9bd5 18:36:37
+items 189 max_states 1048576 result 17
+
+real	0m0.134s
+user	0m0.496s
+sys	0m0.051s
+== d=17 ctrl 385cf799a96dc483 18:36:38
+items 189 max_states 1048576 result 16
+
+real	0m0.133s
+user	0m0.490s
+sys	0m0.047s
+== d=19 sub 43166a31e0e5e090 18:36:38
+items 235 max_states 4194304 result 19
+
+real	0m0.480s
+user	0m2.467s
+sys	0m0.104s
+== d=19 ctrl b257ba50e802414d 18:36:38
+items 235 max_states 4194304 result 18
+
+real	0m0.442s
+user	0m2.436s
+sys	0m0.094s
+== d=21 sub e65b294686b1e4fc 18:36:39
+items 286 max_states 16777216 result 21
+
+real	0m1.656s
+user	0m10.871s
+sys	0m0.144s
+== d=21 ctrl b3302592e243d23f 18:36:40
+items 286 max_states 16777216 result 20
+
+real	0m1.678s
+user	0m10.941s
+sys	0m0.150s
+== d=23 sub 309deb4dddf52f53 18:36:42
+items 342 max_states 67108864 result 23
+
+real	0m6.597s
+user	0m50.416s
+sys	0m0.211s
+== d=23 ctrl 8f38067c6cbaca7c 18:36:49
+items 342 max_states 67108864 result 22
+
+real	0m6.853s
+user	0m51.554s
+sys	0m0.215s
+== d=25 sub 8fddb8eb715c947b 18:36:55
+items 403 max_states 268435456 result 25
+
+real	0m28.174s
+user	3m43.167s
+sys	0m0.396s
+== d=25 ctrl 909a3b6147cc88bd 18:37:24
+items 403 max_states 268435456 result 24
+
+real	0m29.149s
+user	3m50.522s
+sys	0m0.524s
+== d=27 sub 929141565eccf535 18:37:53
+items 469 max_states 1073741824 result 27
+
+real	2m12.371s
+user	17m23.272s
+sys	0m0.798s
+== d=27 ctrl 53558abd3ef69819 18:40:05
+items 469 max_states 1073741824 result 26
+
+real	2m11.241s
+user	17m0.487s
+sys	0m0.858s
+== d=29 sub 9fb04a2cd2e51793 18:42:16
+items 540 max_states 4294967296 result 29
+
+real	8m20.006s
+user	68m4.663s
+sys	0m3.746s
+== d=29 ctrl 5197292e6fe141ac 18:50:36
+items 540 max_states 4294967296 result 28
+
+real	8m38.878s
+user	69m27.376s
+sys	0m3.678s
+== d=31 sub ca0a9f9d6bda5882 18:59:15
+items 616 max_states 17179869184 result 31
+
+real	36m54.774s
+user	316m14.029s
+sys	2m23.824s
+== d=31 ctrl a7bc44803efa6a92 19:36:10
+items 616 max_states 17179869184 result 30
+
+real	37m28.807s
+user	319m32.962s
+sys	2m47.288s
+== done Sun Dec  6 20:13:39 EST 2026

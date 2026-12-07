@@ -1,0 +1,14 @@
+b6523d775364ecf9072b69e73d7fd080937cd801f0585da6117d2616d879dadb  ft1.cpp
+== d=33 sub 4889f9c1edb62c4a 18:36:38
+items 697 max_states 68719476736 result 33
+
+real	125m6.966s
+user	1717m54.421s
+sys	33m26.324s
+== d=33 ctrl 65f03e1a76fdcddd 20:41:45
+items 697 max_states 68719476736 result 32
+
+real	118m36.304s
+user	1649m45.003s
+sys	19m35.401s
+== done Sun Dec  6 22:40:21 EST 2026
