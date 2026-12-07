@@ -496,6 +496,22 @@ documentation. The per-shard records are committed as
 d = 11 are upper bounds only. The research notes (`experiments/d11/`,
 unrefereed) reached the same statement by other means.
 
+**Negative control (R3 item, DCC job 63387249, 2026-12-06).** A fresh build
+of certcheck 2.1 (source sha256 ca206baa…1257) was run at d = 11 on the 3,072
+schedules of V7∖V9 (list sha256 62dc2391…acefb, same order as the certified
+lists). Results are in `certify/results/d11/negctl/`:
+
+| run | verdicts | time (16 threads) | output sha256 |
+|---|---|---|---|
+| block, bound 10 | 3,072 BAD, each with a verified set of 10 faults | 196 s | b670ca27…53c9 |
+| block, bound 9 | 3,072 VALID | 27 s | 24bf502c…a181 |
+| plain search, bound 10 | 3,072 BAD, each with a verified set of 10 faults | 215 s | b4dfc9b6…1ab7 |
+
+So both methods do reject schedules at d = 11, and the bound is used: these
+schedules have no bad set of at most 9 faults but do have one of 10. The tally line in
+`hpc/certify_d11_negctl.sbatch` printed field 2 (the schedule) instead of field 3
+(the verdict); it is fixed, and the counts above come from field 3.
+
 Actual cost on DCC: block 6.3 core-hours, plain search 3,790 core-hours
 (the projection below said 2,440).
 

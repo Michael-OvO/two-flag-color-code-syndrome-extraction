@@ -19,7 +19,7 @@ run() { # method weight tag
   echo "== $3 $(date +%T)"
   /usr/bin/env bash -c "time $OUT/certcheck --distance 11 --threads 16 --method $1 --max-weight $2 --check-list $OUT/v7_minus_v9.txt > $OUT/$3.txt 2> $OUT/$3.err"
   echo "rc=$? lines=$(wc -l < $OUT/$3.txt)"; tail -1 $OUT/$3.err
-  cut -d' ' -f2 $OUT/$3.txt | sort | uniq -c
+  awk '{print $3, NF-3}' $OUT/$3.txt | sort | uniq -c
 }
 run block 10 block_w10
 run block 9 block_w9
