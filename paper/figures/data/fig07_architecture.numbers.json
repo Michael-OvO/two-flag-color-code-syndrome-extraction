@@ -1,5 +1,5 @@
 {
- "checker": "certcheck 2.0",
+ "checker": "certcheck 2.1",
  "counts": {
   "5": 794880,
   "7": 17664,
