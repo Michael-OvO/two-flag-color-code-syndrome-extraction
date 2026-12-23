@@ -6,14 +6,15 @@ errors on the weight-8 (octagon) checks.  We resolve the two-flag case at
 $d=5$, $7$, $9$, and $11$: each octagon is measured with one syndrome ancilla and
 two private flag qubits, using the same circuit on every octagon.  Of the
 $\val{cert.space}$ admissible schedules (no other circuit of this type can
-preserve these distances), exactly $\val{cert.5.valid}$,
+preserve these distances, and one flag on even a single octagon loses
+them), exactly $\val{cert.5.valid}$,
 $\val{cert.7.valid}$, and $\val{cert.9.valid}$ preserve $d=5$, $7$, and
 $9$ in the one-round fault model of the earlier work, forming a nested
 hierarchy $V_9\subset V_7\subset V_5$, and the schedules that preserve
 $d=11$ are exactly those of $V_9$.  The classification is
 computer-certified schedule by schedule: every failing schedule carries an
 explicit fault set checked by propagation, and every valid schedule is
-proved valid by two independent exact searches in a standalone checker that
+proved valid by two different exact search methods in a standalone checker that
 shares no code with the schedule generator.  We prove that the one-round
 fault distance lower-bounds the circuit distance of a memory experiment
 with any number of rounds under a parity condition on the interleaving of
@@ -23,8 +24,9 @@ that uses every flag bit.  In short memory experiments a minimum-weight
 lookup decoder, which does not scale, shows the expected leading order of
 the logical error rate and standard BP+OSD does not, and with idle errors
 the valid representatives do worse at $p=10^{-3}$ because of their extra
-fault locations.  In simulations
-without idle errors, the best valid schedules at $d=9$ match the
-pseudothreshold of the concatenated Steane code and stay within statistics
-of it below threshold.
+fault locations.  In the simulation pipeline of the earlier work, without
+idle errors, one valid schedule at $d=9$, selected from $\val{s8.sample}$
+sampled ones, has the pseudothreshold of the concatenated Steane code and a
+logical error rate within statistics of it down to $p=5\times10^{-4}$; with
+weak idle noise the concatenated Steane code is ahead below threshold.
 \end{abstract}

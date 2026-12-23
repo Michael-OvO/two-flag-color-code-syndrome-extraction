@@ -12,19 +12,27 @@ two-flag schedule space (Table~\ref{tab:hist}).}
 \end{figure}
 
 \begin{observation}[one flag; computer-assisted]\label{obs:nogo}
-Let $d\in\{5,7,9\}$.  For every weight-8 gadget with one syndrome ancilla
-and at most one private flag coupled by two CNOTs, applied uniformly across
-all octagons with any data-CNOT order, $\wst\le d-1$.
+Let $d\in\{5,7,9,11\}$, and let every octagon of $D_d$ be measured with a
+single-ancilla gadget with private flags, possibly a different one on each
+octagon.  If at least one octagon has at most one flag, coupled by two
+CNOTs, then $\wst\le d-1$, for any data-CNOT order on that octagon.
 \end{observation}
 
-This reproduces, in our model and at these three distances, the all-$d$
-theorem of Pato, Tansuwannont, and
+When all octagons have at most one flag, this is, in our model, the
+all-$d$ theorem of Pato, Tansuwannont, and
 Brown~\cite[Appendix~B]{Pato2024ConcatenatedSteane} (our setting fixes the
-weight-4 circuit to \plw{DFDDFD}); the theorem is theirs, and our
-computation is a regression check.  Evaluating the single-octagon
-bound~\eqref{eq:single} over all $46\times8!$ single-flag and flag-free
-gadgets yields $\wst\le4$, $6$, and $8$ at $d=5$, $7$, and $9$ (two
-implementations agree).  Over the $36$ admissible single-flag windows
+weight-4 circuit to \plw{DFDDFD}); that theorem is theirs.  The observation
+adds that two flags are needed on each octagon separately.  The reason is
+that the single-octagon condition~\eqref{eq:single} is necessary on every
+octagon, whatever gadgets the others use: put $E_{b'}=0$ on the others in
+Theorem~\ref{thm:reduction}, whose proof treats each octagon's toll table
+separately.  Evaluating the condition on each octagon alone, over all
+$46\times8!$ single-flag and flag-free gadgets, yields $\wst\le4$, $6$, and
+$8$ at $d=5$, $7$, and $9$.  Since all data orders are covered, the outcome
+depends only on the profile~\eqref{eq:types} of the octagon up to
+relabeling.  The octagons of $D_{11}$, and of $D_d$ for odd
+$13\le d\le\val{dp.dmax}$, have the same two profiles
+(Observation~\ref{obs:larger}), so $\wst\le d-1$ there as well.  Over the $36$ admissible single-flag windows
 parametrized in Ref.~\cite{Pato2024ConcatenatedSteane} ($\val{ana.sf.n}$
 gadgets), $\wst$ equals $2$, $3$, and $4$ in $\val{ana.sf.5.hist.2}$,
 $\val{ana.sf.5.hist.3}$, and $\val{ana.sf.5.hist.4}$ cases at $d=5$, with
@@ -82,7 +90,7 @@ decoder, lookup-table space decoder ($t=4$ plus MIM), and circuit-level
 noise without idle errors.  The time decoder bounds the number of faults
 seen from the raised flags; since one fault can raise both flags of an
 octagon gadget, we adapted it to count flagged gadgets rather than flag
-bits.  The
+bits; the space decoder's table uses every flag bit.  The
 two-flag schedule was fixed before any curve was run: the best of
 $\val{s8.sample}$ schedules drawn uniformly from $V_9$, ranked by how often
 five random faults in one round defeat the decoder, together with an
@@ -108,9 +116,10 @@ constant factor ($\val{s10.control.over.best5}$ at $5\times10^{-4}$), and
 neither the leading order $p^5$ nor a small advantage of the concatenated
 Steane code at lower $p$ can be resolved.  With idle errors added (each
 idle qubit depolarized with probability $p/100$ per moment of the serial
-circuits), the pseudothresholds stay tied
+circuits), the pseudothresholds remain close
 ($\val{s11.best.pstar}\times10^{-4}$ for the best schedule,
-$\val{s11.steane.pstar}\times10^{-4}$ for the concatenated Steane code),
+$\val{s11.steane.pstar}\times10^{-4}$ for the concatenated Steane code;
+we did not estimate their uncertainties),
 but below threshold the concatenated Steane code is ahead, by a factor
 $\val{s11.ratio32}\pm\val{s11.ratio32.err}$ at $p=3.2\times10^{-4}$,
 consistent with the idle penalty on valid schedules in

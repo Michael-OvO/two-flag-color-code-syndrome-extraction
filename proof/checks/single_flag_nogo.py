@@ -2,12 +2,16 @@
 Tansuwannont and Brown, App. B): for d = 5, 7, 9, no weight-8 gadget with
 one flag (36 admissible placements; the 9 inadmissible ones reduce to the
 bare gadget by Lemma A) or no flag, with any of the 8! CNOT orders, run on
-every weight-8 check, preserves distance d.
+every weight-8 check, preserves distance d.  Stronger: no schedule that uses
+such a gadget on at least one octagon preserves distance d, whatever
+private-flag gadgets the other octagons use.
 
-Method: w*(S) <= min over blocks b of min_E kappa_S(E) + mu_d(key_b(E) + (0,1))
-(put E_b' = 0 on the other blocks); this single-block bound is computed for
-every (placement, pi) and every block, vectorised over S_8.  For D5 (one
-block) the bound is exact, and its histogram is reported."""
+Method: w* <= min_E kappa_b(E) + mu_d(key_b(E) + (0,1)) for every single block b,
+where kappa_b is the toll table of the gadget on b (put E_b' = 0 on the other
+blocks; this holds for non-uniform gadgets too).  The bound is computed for
+every (placement, pi) and every block, vectorised over S_8, and must be at
+most d - 1 for EVERY block, not only for the best one.  For D5 (one block)
+the bound is exact, and its histogram is reported."""
 import numpy as np
 
 from common import (IDENTITY, LOGICAL_KEY, Code, Report, all_perms, events, kappa_from_columns, mu_table,
@@ -32,14 +36,15 @@ def main() -> int:
         histogram = {}
         for base in base_tables:
             base = np.minimum(base, cap)
-            bound = np.minimum.reduce([(base[None, :] + eta).min(axis=1) for eta in eta_of_time_pattern])
-            largest_bound = max(largest_bound, int(bound.max()))
+            for eta in eta_of_time_pattern:             # one block at a time
+                bound = (base[None, :] + eta).min(axis=1)
+                largest_bound = max(largest_bound, int(bound.max()))
             if d == 5:
                 values, counts = np.unique(bound, return_counts=True)
                 for value, count in zip(values.tolist(), counts.tolist()):
                     histogram[value] = histogram.get(value, 0) + count
-        report.check(f"D{d}: every single-flag / bare schedule has w* <= d - 1", largest_bound <= d - 1,
-                     f"{len(gadgets)} gadgets x 40320 orders, max single-block bound {largest_bound}")
+        report.check(f"D{d}: a single-flag / bare gadget on any one octagon gives w* <= d - 1", largest_bound <= d - 1,
+                     f"{len(gadgets)} gadgets x 40320 orders, {len(code.w8)} octagons, max single-octagon bound {largest_bound}")
         if d == 5:
             report.note("D5 exact w* histogram over 46 x 8! single/zero-flag schedules",
                         dict(sorted(histogram.items())))

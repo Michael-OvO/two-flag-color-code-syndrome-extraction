@@ -22,22 +22,11 @@ Each weight-8 check has one syndrome ancilla and two private flags coupled
 by two CNOTs each, with the weight-4 circuit fixed to \plw{DFDDFD} (which
 is distance-neutral by Lemma~\ref{lem:w4}).  Flags coupled more than twice,
 flag-to-flag CNOTs, shared flags or ancillas, and multiple syndrome
-ancillas lie outside $\cS$.  ``Two flags suffice'' and, with
-Ref.~\cite{Pato2024ConcatenatedSteane}, ``two flags are necessary'' apply
-to this family, and necessity is established only for uniform gadgets:
-Observation~\ref{obs:nogo} uses the same single-flag gadget on every
-octagon, and we have not checked whether the theorem of
-Ref.~\cite{Pato2024ConcatenatedSteane} covers heterogeneous gadgets (at
-$d=5$, with one octagon, this is no restriction).  At $d=7$ and $d=9$, a
-mixed scheme with one flag on some octagons and two on others is not
-excluded.  Part of the answer follows from our results: the single-octagon
-conditions~\eqref{eq:single} remain necessary for heterogeneous private-flag
-gadgets (Theorem~\ref{thm:reduction}), and by Eq.~\eqref{eq:types} a
-boundary-type octagon imposes, up to relabeling, the $d=5$ condition, which
-no single-flag gadget satisfies (Observation~\ref{obs:nogo}).  A mixed
-scheme therefore needs two flags on every boundary-type octagon
-(\kwassist{}, resting on the computation behind Eq.~\eqref{eq:types});
-whether one flag can suffice on interior octagons has not been computed.
+ancillas lie outside $\cS$.  ``Two flags suffice'' and ``two flags are
+necessary'' apply to this family.  Necessity holds octagon by octagon: a
+mixed scheme with one flag on some octagons and two on others also fails
+(Observation~\ref{obs:nogo}).  It is \kwassist{}, and it does not exclude a
+flag that is coupled more than twice.
 
 \paragraph*{Fault model, distance, and finite-$p$ performance.}
 Faults are adversarial single-location Pauli faults and measurement flips,
@@ -64,8 +53,8 @@ times higher logical error rate than the representatives with $D=3$ or $4$,
 because the extra flag CNOTs and $12$-CNOT octagon sequence add fault
 locations (crossing below only at $p\approx\val{mem.5.cross.lo}$ to
 $\val{mem.5.cross.hi}$ at $d=5$, and $\val{mem.7.cross.lo}$ to
-$\val{mem.7.cross.hi}$ at $d=7$).  Thresholds, scalable flag-aware
-decoders, deeper memory experiments, circuit-depth optimization, and
+$\val{mem.7.cross.hi}$ at $d=7$).  Thresholds of the code
+family, scalable flag-aware decoders, deeper memory experiments, circuit-depth optimization, and
 hardware connectivity remain open.
 
 \paragraph*{Larger distances and statements without structural proofs.}
@@ -107,9 +96,8 @@ A proof requires establishing Conjecture~\ref{conj:types}
 and single-octagon locality for all $d$.
 (2)~Does allowing distinct schedules on boundary and interior octagons
 yield larger or simpler valid sets?
-(3)~Can one flag suffice on interior octagons at $d\ge7$ when
-boundary octagons use two, and does the no-go theorem of
-Ref.~\cite{Pato2024ConcatenatedSteane} extend to heterogeneous gadgets?
+(3)~Can a single flag coupled more than twice, or a flag shared between
+octagons, replace two private flags on some octagons?
 (4)~Does $\dcirc=\wst$ hold for invalid schedules under general
 crossing-valid interleavings?
 (5)~Is there a scalable decoder that realizes order $\lceil D/2\rceil$ on

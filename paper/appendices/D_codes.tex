@@ -1,5 +1,27 @@
 \section{The codes}\label{app:codes}
 
+\paragraph*{Construction for every odd $d$.}
+Place the octagons of the square-octagon tiling at the points $10(i,j)$,
+$i,j\in\mathbb Z$.  Local index $k$ of octagon $(i,j)$ is the vertex
+$10(i,j)+o_k$ with $o_0,\dots,o_7=(5,2)$, $(2,5)$, $(5,-2)$, $(-2,5)$,
+$(2,-5)$, $(-5,2)$, $(-2,-5)$, $(-5,-2)$.  Let $L=(d-3)/2$.  The faces of
+$D_d$ are, for integers $i,j\le0$ except where stated:
+\begin{itemize}
+\item the octagons $(i,j)$ with $i+j\ge-(L-1)$;
+\item the squares $10(i,j)+\{(2,5),(5,2),(8,5),(5,8)\}$ with $i+j\ge-L$;
+\item the half-octagons on the diagonal side: vertices $0,1,2,3$ of octagon
+$(i,j)$ with $i+j=-L$;
+\item on the right side: vertices $3,5,7,6$ of octagon $(1,j)$, $j$ even,
+$-L\le j\le0$;
+\item on the top side: vertices $2,4,6,7$ of octagon $(i,1)$, $i$ odd,
+$-L\le i<0$.
+\end{itemize}
+The qubits are the vertices of these faces.  For $d=5$, $7$, $9$, and $11$ a
+relabeling of the qubits turns this construction into
+Table~\ref{tab:supports}, with the same order on every octagon (checked by
+computation).  Statements about $d\ge13$ refer to this construction.
+
+\paragraph*{Supports.}
 Table~\ref{tab:supports} lists the supports of the faces of $D_5$, $D_7$,
 $D_9$, and $D_{11}$ as they are written in the checker; they are printed here from
 its source.  The Steane code $D_3$ has the faces $(0,1,2,3)$,

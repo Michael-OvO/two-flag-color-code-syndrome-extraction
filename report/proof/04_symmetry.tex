@@ -264,16 +264,21 @@ flag.
 For $d\in\{5,7,9\}$, no weight-8 gadget with at most one flag (one syndrome
 ancilla, the flag coupled by two CNOTs anywhere among the eight data CNOTs,
 or no flag at all), with any data order $\pi$ and used on every weight-8
-check, preserves distance $d$: $\wst\le d-1$.
+check, preserves distance $d$: $\wst\le d-1$.  More generally, $\wst\le d-1$
+whenever at least one block uses such a gadget, whatever single-ancilla
+gadgets with private flags the other blocks use.
 \end{proposition}
 \begin{proof}
 Theorem~T1 holds verbatim for single-flag and flag-free gadgets (the
-decomposition does not depend on the number of private flags).  Taking
-$E_{b'}=0$ for all blocks but one gives the single-block bound
-$\wst(S)\le\min_b\min_E\bigl(\kappa_S(E)+\mu_d(\key_b(E)+\lgc)\bigr)$.  This
-bound is evaluated for all $45$ single-flag placements and the flag-free
-gadget and all $8!$ orders, using Theorem~T2(a): its maximum is $4,6,8$ for
-$d=5,7,9$.  (For $D_5$, $B=1$ and the bound is exact; the histogram of
+decomposition does not depend on the number of private flags), and also for
+gadgets that differ from block to block, with $\kappa_S(E_b)$ replaced by the
+toll table $\kappa_b(E_b)$ of the gadget on $b$, because the decomposition
+treats the private flags of each block separately.  Taking $E_{b'}=0$ for
+all blocks but one gives, for every block $b$, the single-block bound
+$\wst\le\min_E\bigl(\kappa_b(E)+\mu_d(\key_b(E)+\lgc)\bigr)$.  This bound is
+evaluated on every block separately for all $45$ single-flag placements and
+the flag-free gadget and all $8!$ orders, using Theorem~T2(a): its maximum
+over blocks and gadgets is $4,6,8$ for $d=5,7,9$.  (For $D_5$, $B=1$ and the bound is exact; the histogram of
 $\wst$ over these $46\cdot8!$ schedules is
 $\{2:172{,}800,\ 3:918{,}720,\ 4:763{,}200\}$.)  This reproduces, within our
 model, the no-go of Pato, Tansuwannont and

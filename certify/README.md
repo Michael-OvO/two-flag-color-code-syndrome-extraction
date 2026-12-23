@@ -528,7 +528,7 @@ CLAIM/WHY items are there):
   `V` claims refuted by both methods.
 
 **d ≤ 9 is unchanged.** All 135 result fields of a full re-run equal the
-recorded certificate ("certcheck 2.1 and the regression check" above). On the
+recorded certificate of certcheck 2.0 (see "Status" above; comparison script in the git history). On the
 same DCC node with the same g++, 400 D9-valid schedules at d = 9 on 16
 threads gave byte-identical output from 2.0 and 2.1. The plain search took
 26.977 s with 2.0 and 30.783 s with 2.1 (1.14× slower). The block method took

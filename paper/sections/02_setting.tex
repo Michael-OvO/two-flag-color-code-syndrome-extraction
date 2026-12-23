@@ -8,8 +8,9 @@ with proof sketches in Appendix~\ref{app:proofs}.
 
 \subsection{Triangular 4.8.8 color codes}\label{sec:codes}
 
-For $d\in\{3,5,7,9\}$, let $D_d$ denote the triangular 4.8.8 color code of
-distance $d$ (Fig.~\ref{fig:patches}).  Data qubits reside on the vertices
+For odd $d\ge3$, let $D_d$ denote the triangular 4.8.8 color code of
+distance $d$ (Fig.~\ref{fig:patches}); Appendix~\ref{app:codes} gives its
+construction for every $d$ and lists the faces for $5\le d\le11$.  Data qubits reside on the vertices
 of a triangular patch of the square-octagon lattice.  Its faces consist of
 octagons, squares, and boundary half-octagons (weight-4 faces); each face
 $f$ supports both an $X$-type and a $Z$-type stabilizer generator, $X(f)$
@@ -21,8 +22,7 @@ $(\val{code.5.n},\val{code.5.r})$, $(\val{code.7.n},\val{code.7.r})$, and
 $(\val{code.9.n},\val{code.9.r})$ for $d=3,5,7,9$, with
 $B=\val{code.3.B}$, $\val{code.5.B}$, $\val{code.7.B}$, and
 $\val{code.9.B}$ weight-8 (octagon) faces; all remaining faces have weight
-four.  Explicit face supports are tabulated in Appendix~\ref{app:codes}
-and form part of the problem specification.
+four.  The face supports in Appendix~\ref{app:codes} form part of the problem specification.
 
 \begin{figure*}
 \centering
@@ -42,7 +42,7 @@ shared by every octagon.}
 \end{figure*}
 
 \begin{lemma}[code properties and logical parity]\label{lem:parity}
-For each $d\in\{3,5,7,9\}$: (a)~every row of $H$ has weight $4$ or $8$ and
+For each $d\in\{3,5,7,9,11\}$: (a)~every row of $H$ has weight $4$ or $8$ and
 any two rows have even overlap; (b)~$n$ is odd and
 $\operatorname{rank}H=r=(n-1)/2$, so $D_d$ encodes one logical qubit; and
 (c)~the minimum weight of an odd-weight vector in $\ker H$ is $d$.
@@ -52,7 +52,12 @@ $\bar X=X(\one_n)$ if $\wt{x}$ is odd, and analogously for $Z$.
 \end{lemma}
 
 Parts (a)--(c) are finite computations on the explicit check matrices
-(\kwassist{}; part~(c) by enumerating $\ker H$).  The consequence follows
+(\kwassist{}; part~(c) by enumerating $\ker H$ for $d\le9$; for $d=11$, a
+side of the triangle is an odd vector of weight $11$ in $\ker H$, and a
+lighter one would be a bad set of data errors for every schedule, against
+Result~\ref{res:eleven}).  Parts (a) and (b), on which
+Theorem~\ref{thm:reduction} rests, were checked in the same way for every
+odd $d\le\val{dp.dmax}$.  The consequence follows
 from the weight-parity argument of
 Refs.~\cite{TansuwannontLeung2021WeightParity,Pato2024ConcatenatedSteane}:
 by (a), $\rowsp(H)\subseteq\ker H$ and every vector in $\rowsp(H)$ has even
@@ -310,7 +315,7 @@ same octagon).
 \begin{proposition}[completeness]\label{prop:complete}
 Consider all weight-8 gadgets with one syndrome ancilla and two private
 flags, each coupled to the ancilla by two CNOTs, i.e., all pairs $(\pi,P)$
-over the $\val{lists.placements.labelled}$ placements.  For $d\in\{5,7,9\}$:
+over the $\val{lists.placements.labelled}$ placements.  For $d\in\{5,7,9,11\}$:
 (a)~if $P$ is not admissible, $(\pi,P)$ is not $d$-valid; and (b)~swapping
 the two flag labels leaves $\wst$ invariant.  Hence the $d$-valid gadgets
 in this family are precisely the two flag-label copies of $V_d$.
@@ -320,9 +325,9 @@ Part (b) is immediate.  Part (a) is \kwproved{} with one exhaustive
 computation (Appendix~\ref{app:proofs}): any flag whose window encloses no
 data CNOT leaves the gadget's toll table (Sec.~\ref{sec:reduction}; \SM{})
 identical to that of a gadget with at most one flag, and no such gadget is
-$d$-valid for any data order (Observation~\ref{obs:nogo}, a \kwassist{}
-reproduction of the theorem of Ref.~\cite{Pato2024ConcatenatedSteane} at
-these three distances).  Circuits using more than two CNOTs per flag,
+$d$-valid for any data order (Observation~\ref{obs:nogo}, \kwassist{}; for
+uniform gadgets this is the theorem of
+Ref.~\cite{Pato2024ConcatenatedSteane}).  Circuits using more than two CNOTs per flag,
 flag-to-flag CNOTs, shared ancillas/flags, or multiple syndrome ancillas
 lie outside this family.
 

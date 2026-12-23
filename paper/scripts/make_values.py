@@ -703,7 +703,7 @@ for k, v in sorted(nogo.items()):
     put(f"chk.nogo.5.hist.{k}", v)
 need(sum(nogo.values()) == 46 * 40320, "single-flag histogram total")
 for d, b in ((5, 4), (7, 6), (9, 8)):
-    need(detail("single_flag_nogo", f"D{d}:") == f"46 gadgets x 40320 orders, max single-block bound {b}", f"no-go D{d}")
+    need(detail("single_flag_nogo", f"D{d}:") == f"46 gadgets x 40320 orders, {(d - 3) * (d - 1) // 8} octagons, max single-octagon bound {b}", f"no-go D{d}")
 need(detail("cb_contrast", "no two-flag gadget") ==
      "2970 labelled strings: 2358 fail with one fault, 612 with two, 0 satisfy CB Def. 6", "CB contrast")
 put("chk.cb.one", 2358)
@@ -1180,6 +1180,12 @@ for d_, f in [*prof.items(), *((d_, "profiles-hyp-63398445.log") for d_ in range
     nb = (d_ - 3) // 2 * ((d_ - 1) // 2) // 2  # octagons of D_d
     need(re.search(rf"d={d_} n=\d+ checks=\d+ blocks={nb}[^\n]*\n(block [^\n]* equal\n){{{nb}}}blocks {nb} mismatches 0 ",
                    (BD / f).read_text()) is not None, f"{f}: d = {d_}")
+p15 = (BD / "profiles_15.log").read_text()
+for d_ in (11, 13, 15):  # the profile table of profiles.py: one of the four oriented types on every octagon
+    row = re.search(rf"^d={d_}: (.*)$", p15, re.M)
+    need(row is not None and len(re.findall(r"\(-?\d+, -?\d+\):T[0-3]\b", row[1])) == (d_ - 3) * (d_ - 1) // 8,
+         f"profiles_15.log: d = {d_}")
+need("[exited with code 0]" in p15, "profiles_15.log: complete")
 put("dp.dmax", DMAX)
 put("dp.dnext", DMAX + 2)
 put("dp.dmax.bits", hyp_runs[DMAX, "sub"][0].bit_length() - 1)

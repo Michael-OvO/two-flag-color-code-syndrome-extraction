@@ -208,8 +208,9 @@ Neither checker method shares code with the generator, and the plain search
 shares no algorithmic idea with it.  The block method shares the decoupling
 idea of Theorem~\ref{thm:reduction} while deriving it purely from
 runtime-tested bit masks (H0--H2) without Lemma~\ref{lem:w4}, relabeling,
-or orbits; requiring both methods answers any doubt about decoupling.  Both
-methods live in one program and share its key construction; the independent
+or orbits; requiring both methods answers any doubt about decoupling.  The two
+methods are thus different searches but not independent programs: both live
+in one program and share its key construction; the independent
 evidence for that part is the agreement with the Stim circuits of
 Sec.~\ref{sec:stim}.  At $d=9$, the block method is roughly
 $\val{cert.9.speedup}\times$ faster than the plain search
