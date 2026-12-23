@@ -830,11 +830,10 @@ every stage file records, and that of the driver that wrote the summary,
 driver on disk).  They can be compared with
 \texttt{git show <commit>:certify/certcheck.cpp | shasum -a 256}.
 
-\paragraph{Cost.}  The times of the recorded run are wall times on a shared
-laptop (\certref{machine.cpus} cores; the stream, exhaustive and gap stages
-ran with \certref{distances.9.exhaustive.threads} threads and the difference
-stage with \certref{distances.7.difference_min_weight.block_method.threads},
-as the stage files in \fpath{certify/results/} record) and are reported only
+\paragraph{Cost.}  The times of the recorded run are wall times on
+\certref{distances.9.exhaustive.threads} threads of a cluster node (the
+summary itself was written on a laptop, whose compiler and platform it
+records) and are reported only
 to show the order of magnitude.  Inside the stream stage the block method proved the valid claims
 in \certref{distances.5.timings_s.block_method}~s,
 \certref{distances.7.timings_s.block_method}~s and

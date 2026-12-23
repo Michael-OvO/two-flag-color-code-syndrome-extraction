@@ -624,7 +624,7 @@ plain search only); the present ones are printed from the current summary.
 \centering\small
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.2cm}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{5.3cm}@{}}
 \toprule
-& certcheck 1.0 (plain search) & certcheck 2.0 (both methods)\\
+& certcheck 1.0 (plain search) & certcheck 2.1 (both methods)\\
 \midrule
 all \certref{counts.9} $D_9$-valid claims & $407.4$\,s, $3$ shards on $18$ threads & block: \certref{distances.9.block_method.proof_time_s}\,s; plain: \certref{distances.9.timings_s.exhaustive_total_wall}\,s, \certref{distances.9.exhaustive.nshards} shards on \certref{distances.9.exhaustive.threads} threads\\
 all \certref{counts.7} $D_7$-valid claims & $1.5$\,s & block: \certref{distances.7.block_method.proof_time_s}\,s; plain: \certref{distances.7.timings_s.exhaustive_total_wall}\,s\\
@@ -640,28 +640,28 @@ pytest suites & $157$ tests & $479$ tests\\
 \caption{Recorded wall times before and after this iteration
 (\fpath{certify/results/certificate_summary.json} and
 \fpath{proof/results/checks_summary.json}, at commit \texttt{53e15ea} and
-now), on the same $18$-core machine, shared with other jobs.  The
-certcheck~2.0 stages ran on $10$ threads, except the \texttt{difference}
-stage, which ran later on $6$ threads.  The earlier stream stages
+now).  The earlier times are from an $18$-core laptop shared with other
+jobs; the certcheck~2.1 stages ran on $16$ threads of a cluster node, so
+the two columns do not compare the programs on equal hardware.  The earlier stream stages
 included the plain search at $d=5,7$; the present ones include the block
 method at all three distances.}
 \label{m:tab:cost}
 \end{table}
 
 On the same number of threads the block method proves the $D_9$-valid
-claims about $350$ times faster than the plain search (the first row), and
-the weight-$7$ exclusion on $V_7\setminus V_9$ about $900$ times faster.
+claims about $240$ times faster than the plain search (the first row), and
+the weight-$7$ exclusion on $V_7\setminus V_9$ about $950$ times faster.
 On one thread, for $64$ $D_9$-valid schedules, \fpath{certify/README.md}
-records $0.06$\,s against $11.0$\,s.  At $d=7$ the factor is about $15$, and
+records $0.06$\,s against $11.0$\,s.  At $d=7$ the factor is about $28$, and
 at $d=5$ the plain search is the faster method.
 
 The gain is not a shorter certification.  The certificate still runs the
 plain search on every valid schedule, as the second method, so the three
-$d=9$ shards (about two to two and a half minutes each on $10$ threads)
-remain the long part and the total is what it was.  What the block method
+$d=9$ shards (about six minutes each on $16$ threads)
+remain the long part.  What the block method
 adds is a second exact proof of every valid claim by a different algorithm,
 and statements that the plain search makes expensive: the exact weight on
-$V_7\setminus V_9$ takes a tenth of a second, and exact minimum weights of
+$V_7\setminus V_9$ takes a quarter of a second, and exact minimum weights of
 long lists (\verb|--max-weight|) become a matter of seconds: the
 \texttt{difference} stage on the $777{,}216$ schedules of $V_5\setminus V_7$
 took \certref{distances.7.difference_min_weight.block_method.wall_time_s}\,s

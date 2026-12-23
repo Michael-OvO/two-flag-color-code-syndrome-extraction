@@ -1,10 +1,10 @@
 {
  "distance": 7,
- "wall_time_s": 9.578,
+ "wall_time_s": 17.767,
  "generator_rc": 0,
  "certcheck_rc": 0,
  "certcheck": {
-  "tool": "certcheck 2.0",
+  "tool": "certcheck 2.1",
   "distance": 7,
   "method": "block",
   "ok": true,
@@ -28,10 +28,10 @@
   "stream_bytes": 2007237699,
   "stream_sha256": "61ca9828e2e699752e9e896a7c58000a11ad9610b6f022b9d9023a26bd7996b6",
   "valid_list_sha256": "f28b3a49af42391ed734f110870bd8e2b6c030699c17e67391dadffc7ac6cd44",
-  "threads": 10,
-  "time_stream_s": 9.446,
-  "time_exhaustive_s": 0.111,
-  "time_total_s": 9.572,
+  "threads": 16,
+  "time_stream_s": 17.542,
+  "time_exhaustive_s": 0.187,
+  "time_total_s": 17.756,
   "errors": []
  },
  "generator": {
@@ -43,8 +43,8 @@
   "distinct_tables_per_placement_sum": 33717600,
   "multiblock_pattern_witnesses": 0,
   "internal_errors": 0,
-  "threads": 10,
-  "time_s": 9.261,
+  "threads": 16,
+  "time_s": 17.222,
   "witness_size_histogram": {
    "4": 196312,
    "5": 2297672,
@@ -56,7 +56,7 @@
  "matches_twoflag_results": true,
  "certcheck_stderr": "",
  "sources": {
-  "certcheck_sha256": "90119e8de0d735623459c4b726718888af41f4020d615bcfdb3f5b2fa480e220",
+  "certcheck_sha256": "ca206baa37c3078a1c65d58cf53124e7159ace32df7dcf175a6afc492e131257",
   "generator_sha256": "850bc13271897bc21864e6675918b29206212d0874da45629f2789986b01d877"
  }
 }

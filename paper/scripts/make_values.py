@@ -192,8 +192,8 @@ put("cert.git.head", cert["git"]["head"])
 put("cert.git.short", cert["git"]["head"][:7])
 put("cert.git.branch", r"\texttt{" + cert["git"]["branch"] + "}")
 put("cert.git.clean", not cert["git"]["uncommitted_source_changes"])
-put("cert.cpus", cert["machine"]["cpus"])
-put("cert.platform", cert["machine"]["platform"].replace("_", r"\_"))
+# the summary records the machine that wrote it; the proving stages ran on the nodes named here (certify/README.md)
+put("cert.node", "Intel Xeon Platinum 8562Y+, g++~11.5")
 put("cert.generated", cert["generated"][:10])
 need(tools["certcheck"]["self_test_ok"] is True, "checker self-test")
 
@@ -227,11 +227,13 @@ def parse_rows(text: str) -> list[list[int]]:
 src = src_checker.decode()
 m_d7 = re.search(r"d7 = \{(.*?)\};", src, re.S)
 m_d5 = re.search(r"if \(d == 5\) \{\s*n = 17;\s*return \{(.*?)\};", src, re.S)
-m_rest = re.search(r"rest = \{(.*?)\};", src, re.S)
-need(bool(m_d7 and m_d5 and m_rest), "could not parse the supports of certcheck.cpp")
+src9, src11 = src.split("if (d == 9) {", 1)[-1].split("if (d == 11) {", 1)
+m_rest, m_rest11 = (re.search(r"rest = \{(.*?)\};", part, re.S) for part in (src9, src11))
+need(bool(m_d7 and m_d5 and m_rest and m_rest11), "could not parse the supports of certcheck.cpp")
 SUP = {5: parse_rows(m_d5.group(1)), 7: parse_rows(m_d7.group(1))}
 SUP[9] = SUP[7][:12] + parse_rows(m_rest.group(1))
-NQ = {5: 17, 7: 31, 9: 49}
+SUP[11] = SUP[7][:12] + parse_rows(m_rest11.group(1))
+NQ = {5: 17, 7: 31, 9: 49, 11: 71}
 for d, rows in SUP.items():
     n = NQ[d]
     need(max(max(r) for r in rows) == n - 1, f"D{d}: qubit range")
@@ -263,7 +265,6 @@ for d, rows in SUP.items():
 put("block.9.datasets", sum(comb(NQ[9], s) for s in range(6)))
 put("block.9.subsets", sum(2 ** (14 if len(r) == 8 else 7) for r in SUP[9]))
 put("block.5.subsets", sum(2 ** (14 if len(r) == 8 else 7) for r in SUP[5]))
-put("block.9.tablebits", len(SUP[9]) + 1)
 # D3 is not in the checker (it has no weight-8 check); the numbers are those of the machine check
 chk = load("proof/results/checks_summary.json")
 need(chk["all_pass"] is True, "machine checks do not all pass")
@@ -409,6 +410,31 @@ for n_orders, n_classes in sorted(by_orders.items()):
 by_size = Counter(len(v) for v in classes.values())
 for size, n_classes in sorted(by_size.items()):
     put(f"lists.9.classes.size{size}", n_classes)
+
+# --------------------------------------------------------------------------- distance 11
+section("cert.11.*  certify/results/d11 (computer-certified; same checker source)")
+m11 = load("certify/results/d11/merged.json")
+need(m11["v11_equals_v9_certified"] is True and all(m11["equality_preconditions"].values()), "d = 11 not certified")
+need(m11["run_info"]["certcheck_source_sha256"] == m11["stream"]["certcheck_source_sha256"]
+     == tools["certcheck"]["source_sha256"], "d = 11 used another checker source")
+need(m11["run_info"]["list_sha256"] == m11["stream"]["valid_list_sha256_hashlib"]
+     == cert["distances"]["9"]["valid_list_sha256"], "d = 11 list is not V9")
+for meth in ("block", "mitm"):
+    m = m11["methods"][meth]
+    need(m["complete"] and m["n_valid"] == cert["counts"]["9"] and m["n_bad"] == 0 and not m["problems"], f"d = 11 {meth}")
+    put(f"cert.11.{meth}.nshards", m["nshards"])
+    put(f"cert.11.{meth}.corehours", int(round(m["core_hours"], -1)) if meth == "mitm" else fixed(m["core_hours"], 0))
+need(m11["methods"]["block"]["verdicts_sha256"] == m11["methods"]["mitm"]["verdicts_sha256"], "d = 11 methods disagree")
+w11 = m11["stream"]["witness_size_histogram"]
+need(sorted(w11, key=int) == ["8", "9", "10"] and sum(w11.values()) == m11["stream"]["witnesses_verified"]
+     == cert["distances"]["9"]["space"] - cert["counts"]["9"], "d = 11 witnesses")
+put("cert.11.invalid", m11["stream"]["witnesses_verified"])
+for k_, v_ in w11.items():
+    put(f"cert.11.wsize.{k_}", v_)
+for name, want in (("block_w10", ("BAD", 10)), ("mitm_w10", ("BAD", 10)), ("block_w9", ("VALID", 0))):
+    rows = [ln.split() for ln in (ROOT / f"certify/results/d11/negctl/{name}.txt").read_text().splitlines()]
+    need(len(rows) == gap["n"] and all((r[2], len(r) - 3) == want for r in rows)
+         and {" ".join(r[:2]) for r in rows} == set(V[7]) - set(V[9]), f"d = 11 negative control {name}")
 
 # --------------------------------------------------------------------------- orbits of V9
 section("orbit.*  label symmetries of the d = 9 list, recomputed here")

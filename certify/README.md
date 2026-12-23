@@ -399,49 +399,30 @@ on the number of threads:
 | 7 | 2,007,237,699 | 4: 196,312 · 5: 2,297,672 · 6: 35,953,632 |
 | 9 | 2,417,934,975 | 6: 196,312 · 7: 2,297,672 · 8: 35,956,704 |
 
-**Status of `results/`.** Every stage file in `results/` was written by
-certcheck 2.0 (source SHA-256 `90119e8d…e220`, generator `850bc132…d877`) on
-2026-11-30, and the summary says `certified` for the counts and for both
-statements about minimum weights. The stream, exhaustive, gap and minimum
-stage files were written on 10 threads and committed in 18a6cfb; the two
-difference stage files were written later the same day on 6 threads, with the
-same sources. The summary is rewritten by every `summarize`; it records the
-git head and whether `certify/` or `twoflag/` had uncommitted source changes
-at that moment. Those two entries are a note. What ties a stage file to the
-sources is the pair of SHA-256 values in it.
+**Status of `results/`.** One checker, certcheck 2.1 (source SHA-256
+`ca206baa…1257`, generator `850bc132…d877`), wrote every file in `results/`,
+for d = 5, 7, 9 and for d = 11 (`results/d11/`). The stream, exhaustive, gap
+and difference stages ran on 2026-11-30 on a Duke DCC node (Xeon Platinum
+8562Y+, 16 threads, g++ 11.5; log `results/rerun_2.1_dcc.log`). The
+supplementary `minimum` stage and `summarize` ran on 2026-12-23 on an Apple
+laptop (6 threads), so the compiler and machine in the summary are those of the
+laptop, not of the proving stages. What ties a stage file to the sources is the
+pair of SHA-256 values in it.
 
-**certcheck 2.1 and the regression check.** certcheck 2.1 adds d = 11 (see
-"d = 11" below). Its source differs from the one recorded in `results/`, so
-`summarize` would no longer accept the committed stage files as current, and
-`tests/test_run_certification.py` marks the test that rebuilds the recorded
-summary as an expected failure while the sources differ. The committed files
-are left as they are. Instead, every d = 5, 7, 9 stage (stream, exhaustive with
-the 3 D9 shards, gap and difference by both methods, summarize) was re-run
-with certcheck 2.1 (source SHA-256 `ca206baa…1257`) into a scratch directory.
-That ran on a Duke DCC compute node (Xeon Platinum 8562Y+, 16 threads, g++
-11.5). Then
+certcheck 2.0 (source `90119e8d…e220`) had certified d = 5, 7, 9 before, on
+2026-11-30. All 135 result fields (counts, coverage, witness histograms, stream
+and list hashes, verdict hashes by both methods, `certified` flags) are
+identical in the two runs. The 2.0 files and the comparison script are in the
+git history: `git show 0c81a41:certify/results/certificate_summary.json`,
+`git show 0c81a41:certify/compare_regression.py`.
 
-```
-python -m certify.compare_regression certify/results_regression
-```
-
-compared 135 result fields with `results/`: counts, coverage, witness
-histograms, stream bytes and SHA-256, valid-list SHA-256, the SHA-256 of each
-shard slice, the verdict hashes of the difference stage by both methods, the
-gap list hash and confirmed counts by both methods, and every `certified`
-flag. All 135 were identical, and the re-run summary says `certified`.
-Timings, thread counts, tool versions and source hashes are not compared.
-`tests/test_regression.py` tests the comparison and, when
-`certify/results_regression/certificate_summary.json` exists, repeats it. The
-directory is ignored by git. To redo the check after a change to certcheck,
-run the commands of "Reproduce" with `--results-dir certify/results_regression`
-and then the command above.
 `proof/checks/certificate_summary.py` re-checks the summary and the gap and
 difference stage files.
 
-Cost of the two methods in the recorded runs (Apple M5 Pro, machine shared
-with other jobs): wall-clock time of each run on the stated number of threads.
-Every figure is in `results/certificate_summary.json` and in the stage files.
+Cost of the two methods, measured in the certcheck 2.0 run (Apple M5 Pro,
+machine shared with other jobs): wall-clock time of each run on the stated
+number of threads. The times of the recorded 2.1 run are in
+`results/certificate_summary.json` and in the stage files.
 
 | list | schedules | d | bound W | block method | plain search | threads |
 |---|---:|---:|---:|---:|---:|---:|
@@ -719,8 +700,6 @@ clang++ -std=c++20 -O3 -o twoflag_witness twoflag/cpp/twoflag.cpp
   - `results/d{5,7}_minimum_witnesses.json` (minimum stage).
 - `results/d{d}_valid.txt.gz`: the certified valid lists.
 - `d11_shards.py`: prepare / run one shard / merge for the d = 11 runs on the
-  D9-valid list (section "d = 11"); `compare_regression.py`: the regression
-  check against `results/`.
+  D9-valid list (section "d = 11").
 - `tests/test_certcheck.py`, `tests/test_run_certification.py`,
-  `tests/test_certcheck_d11.py`, `tests/test_d11_shards.py`,
-  `tests/test_regression.py`: the tests.
+  `tests/test_certcheck_d11.py`, `tests/test_d11_shards.py`: the tests.

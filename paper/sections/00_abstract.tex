@@ -3,13 +3,14 @@ Pato, Tansuwannont, and Brown [Phys.\ Rev.\ A \textbf{110}, 032411 (2024)]
 proved that one flag qubit per stabilizer generator cannot preserve the
 distance of the triangular 4.8.8 color codes for $d\ge5$, because of hook
 errors on the weight-8 (octagon) checks.  We resolve the two-flag case at
-$d=5$, $7$, and $9$: each octagon is measured with one syndrome ancilla and
+$d=5$, $7$, $9$, and $11$: each octagon is measured with one syndrome ancilla and
 two private flag qubits, using the same circuit on every octagon.  Of the
 $\val{cert.space}$ admissible schedules (no other circuit of this type can
 preserve these distances), exactly $\val{cert.5.valid}$,
 $\val{cert.7.valid}$, and $\val{cert.9.valid}$ preserve $d=5$, $7$, and
 $9$ in the one-round fault model of the earlier work, forming a nested
-hierarchy $V_9\subset V_7\subset V_5$.  The classification is
+hierarchy $V_9\subset V_7\subset V_5$, and the schedules that preserve
+$d=11$ are exactly those of $V_9$.  The classification is
 computer-certified schedule by schedule: every failing schedule carries an
 explicit fault set checked by propagation, and every valid schedule is
 proved valid by two independent exact searches in a standalone checker that

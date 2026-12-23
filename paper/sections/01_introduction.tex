@@ -81,8 +81,8 @@ Ref.~\cite{ChamberlandBeverland2018} buys a local, code-independent
 guarantee required by their generic protocol, the two-flag gadgets offer no
 such local guarantee.
 
-We answer the question affirmatively at all three distances and classify
-the entire schedule space.  Our contributions, each with its kind of
+We answer the question affirmatively at all three distances, and also at
+$d=11$, and classify the entire schedule space.  Our contributions, each with its kind of
 evidence, are:
 
 \begin{enumerate}
@@ -97,7 +97,8 @@ $\val{cert.9.valid}$ schedules preserve $d=5$, $7$, and $9$
 $V_7\setminus V_9$ ($\val{cert.gap.n}$ schedules) fails at $d=9$ by exactly
 one fault (Result~\ref{res:gap}), and schedules in $V_5\setminus V_7$
 ($\val{cert.diff.n}$ schedules) fail at $d=7$ by one or two faults
-(Result~\ref{res:diff}).  These statements are \kwcert{}
+(Result~\ref{res:diff}).  At $d=11$ nothing further is lost: $V_{11}=V_9$
+(Result~\ref{res:eleven}).  These statements are \kwcert{}
 (Sec.~\ref{sec:cert}): a standalone checker verifies an explicit fault set
 for every failing schedule and proves every valid schedule by two
 independent exact methods.
@@ -141,16 +142,16 @@ second-to-last (\kwassist{}; Sec.~\ref{sec:structure}).  Across the
 octagons of $D_5$, $D_7$, and $D_9$, only two distance-independent octagon
 profiles occur up to relabeling (Conjecture~\ref{conj:types}).  An
 uncertified computation finds the same profiles and the same valid set
-$V_9$ at every odd distance $11\le d\le\val{dp.dmax}$ (Observation~\ref{obs:larger}).
+$V_9$ at every odd distance $13\le d\le\val{dp.dmax}$ (Observation~\ref{obs:larger}).
 \end{enumerate}
 
 Together with the no-go theorem of
 Ref.~\cite{Pato2024ConcatenatedSteane}, these results show that within the
 family of single-ancilla gadgets with two CNOTs per private flag, two flag
-qubits per octagon suffice at $d=5$, $7$, and $9$, and are necessary when
+qubits per octagon suffice at $d=5$, $7$, $9$, and $11$, and are necessary when
 the same circuit is used on every octagon (at $d=5$, which has a single
 octagon, this is no restriction).  Whether one flag can suffice on some
-octagons of $D_7$ and $D_9$ when the others have two is not settled here
+octagons at $d\ge7$ when the others have two is not settled here
 (Sec.~\ref{sec:discussion}).  We are not aware of earlier work showing that
 two flags suffice at any of these distances or counting such circuits; this
 statement rests on a literature search and carries the caveats noted in
@@ -161,7 +162,7 @@ reports circuits of a different kind there.
 The scope should be stated at the outset.  The classification concerns one
 noisy round followed by a perfect syndrome readout; repeated rounds are
 covered by a theorem, not by the certificate.  The same schedule is used on
-every octagon, and the certified distances are $d\le9$.  Logical error rates are
+every octagon, and the certified distances are $d\le11$.  Logical error rates are
 treated only by a short $Z$-basis memory experiment ($\val{mem.5.rounds}$
 noisy rounds at $d=5$, $\val{mem.7.rounds}$ at $d=7$; Sec.~\ref{sec:memory}),
 which is a consistency check: the minimum-weight decoder that realizes the
@@ -210,12 +211,13 @@ $V_7\subseteq V_5$ and $V_9\subseteq V_5$ & proved; exhaustive check of 256 patt
 $V_9\subseteq V_7$ & computer-certified (comparison of the certified lists) & Result~\ref{res:nest97}\\
 The $\val{cert.gap.n}$ schedules of $V_7\setminus V_9$ fail at $d=9$ by exactly one fault & computer-certified & Result~\ref{res:gap}\\
 Of the $\val{cert.diff.n}$ schedules of $V_5\setminus V_7$, $\val{cert.diff.five}$ fail at $d=7$ by two faults and $\val{cert.diff.six}$ by one & computer-certified & Result~\ref{res:diff}\\
+$V_{11}=V_9$ & computer-certified & Result~\ref{res:eleven}\\
 Reduction to toll tables; relabeling by the data order & proved; corroborated on Stim circuits & Theorems~\ref{thm:reduction},~\ref{thm:relabel}\\
 Lower bound for $R$ rounds; equality for sub-rounds & proved; corroborated on Stim circuits & Theorem~\ref{thm:rounds}\\
 Exact circuit distances agree on all of $V_7$ at $d=7,9$ and on samples & numerical corroboration & Sec.~\ref{sec:stim}\\
 Validity is decided octagon by octagon & computer-assisted & Observation~\ref{obs:local}\\
 Flag-window signature of valid placements & computer-assisted & Observation~\ref{obs:windows}\\
-$V_d=V_9$ for odd $11\le d\le\val{dp.dmax}$ & computer-assisted; not certified, not independently reviewed & Observation~\ref{obs:larger}\\
+$V_d=V_9$ for odd $13\le d\le\val{dp.dmax}$ & computer-assisted; not certified, not independently reviewed & Observation~\ref{obs:larger}\\
 Two octagon types with distance-independent requirements & conjectured & Conjecture~\ref{conj:types}\\
 One flag per octagon fails at $d=5,7,9$ (theorem of Ref.~\cite{Pato2024ConcatenatedSteane}) & reproduced, computer-assisted & Observation~\ref{obs:nogo}\\
 \end{tabular}

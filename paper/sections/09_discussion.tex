@@ -69,8 +69,8 @@ decoders, deeper memory experiments, circuit-depth optimization, and
 hardware connectivity remain open.
 
 \paragraph*{Larger distances and statements without structural proofs.}
-The certificate covers $d=5$, $7$, and $9$ only.  For odd
-$11\le d\le\val{dp.dmax}$ we have an uncertified computation, which finds the same valid set $V_9$
+The certificate covers $d=5$, $7$, $9$, and $11$ only.  For odd
+$13\le d\le\val{dp.dmax}$ we have an uncertified computation, which finds the same valid set $V_9$
 (Observation~\ref{obs:larger}); it is not a proof for larger $d$.
 Conjecture~\ref{conj:types} suggests distance-independent octagon
 requirements, but does not imply that schedules of $V_9$ remain valid at
@@ -102,12 +102,12 @@ with rough timings.
 
 \paragraph*{Open problems.}
 (1)~Do the schedules of $V_9$, or a subset of them, preserve distance for
-all odd $d\ge\val{dp.dnext}$?  (For $11\le d\le\val{dp.dmax}$ see Observation~\ref{obs:larger}.)
+all odd $d\ge\val{dp.dnext}$?  (For $13\le d\le\val{dp.dmax}$ see Observation~\ref{obs:larger}.)
 A proof requires establishing Conjecture~\ref{conj:types}
 and single-octagon locality for all $d$.
 (2)~Does allowing distinct schedules on boundary and interior octagons
 yield larger or simpler valid sets?
-(3)~Can one flag suffice on interior octagons of $D_7$ and $D_9$ when
+(3)~Can one flag suffice on interior octagons at $d\ge7$ when
 boundary octagons use two, and does the no-go theorem of
 Ref.~\cite{Pato2024ConcatenatedSteane} extend to heterogeneous gadgets?
 (4)~Does $\dcirc=\wst$ hold for invalid schedules under general

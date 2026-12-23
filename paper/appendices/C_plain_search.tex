@@ -16,7 +16,7 @@ faults.  \hfill$\square$
 
 \paragraph*{Implementation.}
 The plain search lists the distinct nonzero keys of the schedule,
-enumerates every set $A$ of at most $W_1\le4$ of them as an increasing tuple
+enumerates every set $A$ of at most $W_1\le5$ of them as an increasing tuple
 of indices, and files the sum of $A$ under its value without the parity
 bit, together with its parity and a mark that says whether $\wt A\le W_2$.
 Since $W_2\le W_1$, sets $A$ and $B$ as in the lemma exist if and only if two
@@ -26,6 +26,16 @@ value and merged bucket by bucket; the hash selects only the bucket and
 the probe position, and values are compared as full machine words, so
 entries with equal values always meet and entries with different values
 are never identified.
+
+To bound the memory at $d=11$, the sets are divided into $2^t$ \emph{passes}
+by $t$ fixed linear functions $\ell_1,\dots,\ell_t$ of the key that ignore
+the parity bit, and the passes are searched one after another.  No pair is
+lost: if the sums of $A$ and $B$ differ only in the parity bit, then
+$\ell_j$ takes the same value on both sums for every $j$, so $A$ and $B$ lie
+in the same pass.  Every set of at most $W_1$ keys lies in exactly one pass;
+the program enumerates a pass by completing prefixes with precomputed pairs
+of keys and counts the sets visited, and the total must equal the number of
+sets of at most $W_1$ keys.
 
 \paragraph*{Acceptance of a bad set.}
 A line of the stream names a placement, a data order, and either the claim

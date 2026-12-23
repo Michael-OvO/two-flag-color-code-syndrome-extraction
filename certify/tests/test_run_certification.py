@@ -704,13 +704,6 @@ def test_recorded_certificate_is_what_summarize_writes_from_its_stage_files():
         pytest.skip("no recorded certificate")
     summary = rc.read_json(files.summary())
     current = rc.source_hashes()
-    recorded = rc.read_json(files.stream(9))["sources"]
-    if recorded != current:
-        # certcheck 2.1 (d = 11) changed certcheck.cpp after the recorded certificate was written by 2.0.
-        # The recorded stage files then no longer count, by the driver's own rule, until the certification
-        # is run again on the committed tree; certify/tests/test_regression.py and
-        # certify/compare_regression.py show that the new certcheck reproduces every recorded hash.
-        pytest.xfail("certify/results was written by other C++ sources: re-run the certification (certify/README.md)")
     records = {d: rc.distance_record(files, d, current) for d in rc.DISTANCES}
     assert all(records[d]["certified"] for d in rc.DISTANCES) and summary["certified"]
     records[9]["gap_exact_weight"] = rc.gap_record(files, 9, current, True)

@@ -125,8 +125,8 @@ $D_d$ satisfies Eq.~\eqref{eq:types} with one of the two profiles
 $\mu_{\mathrm{bd}}$ and $\mu_{\mathrm{in}}$ found for $d\le9$.
 \end{conjecture}
 
-\begin{observation}[distances 11 to $\val{dp.dmax}$; computer-assisted, not certified]\label{obs:larger}
-For every odd $d$ with $11\le d\le\val{dp.dmax}$, every octagon of $D_d$ has one of the two profiles
+\begin{observation}[distances 13 to $\val{dp.dmax}$; computer-assisted, not certified]\label{obs:larger}
+For every odd $d$ with $13\le d\le\val{dp.dmax}$, every octagon of $D_d$ has one of the two profiles
 of Eq.~\eqref{eq:types}, and the schedules of $\cS$ valid on $D_d$ are
 exactly the $\val{cert.9.valid}$ schedules of $V_9$.
 \end{observation}
@@ -141,11 +141,12 @@ toll on each octagon lowered to the smallest value that
 Eq.~\eqref{eq:single} allows, $d-m_d^b(E)$.  An exact dynamic program over
 the checks on a moving frontier returned $d$ in every case.  Since the
 minimum cannot decrease when tolls increase, every schedule that satisfies
-Eq.~\eqref{eq:single} is valid, and $V_9\subseteq V_d$.  As a control, one
+Eq.~\eqref{eq:single} is valid, and $V_9\subseteq V_d$.  The same
+computation at $d=11$ reproduces Result~\ref{res:eleven}.  As a control, one
 toll was lowered by one at each of these distances, and the program
 returned $d-1$.  At $d=\val{dp.dmax}$ it used $2^{\val{dp.dmax.bits}}$ states.
 
-This evidence is weaker than that for $d\le9$.  The programs lie outside
+This evidence is weaker than that for $d\le11$.  The programs lie outside
 the checker of Sec.~\ref{sec:cert}, no fault sets or schedules were checked
 one by one, and the computation has not been reviewed independently.  For
 $d\ge15$ the second part rests on a single program; at $d\le13$ it agrees

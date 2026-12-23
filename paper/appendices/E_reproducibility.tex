@@ -12,10 +12,10 @@ sources.
 A C++20 compiler for the checker and the generator; Python~3.11 with
 NumPy for the driver and the scripts that accompany the proofs; Stim
 \val{stim.version} for the circuit-level computations.  The recorded
-certification used \val{cert.compiler} with the options \val{cert.flags}
-and Python~\val{cert.python} on a \val{cert.cpus}-core machine
-(\val{cert.platform}), with $\val{cert.9.threads}$ threads
-($\val{cert.diff.threads}$ for the difference stage).  The memory
+proofs were run on nodes of the Duke Compute Cluster (\val{cert.node}),
+with the compiler options \val{cert.flags} and $\val{cert.9.threads}$ threads
+for $d\le9$; the supplementary minimum-weight stage and the summary were
+written with \val{cert.compiler} on a workstation.  The memory
 experiment of Sec.~\ref{sec:memory} also needs the package
 \code{ldpc}; its commands and run times are listed in
 \code{experiments/memory/README.md}.
@@ -43,6 +43,8 @@ python -m certify.run_certification difference --distance 7    # exact minimum w
 python -m certify.run_certification difference --distance 7 --method mitm             # the same by the plain search
 python -m certify.run_certification minimum --distance 5       # also 7: supplementary minimum bad sets
 python -m certify.run_certification summarize                  # writes certify/results/certificate_summary.json
+
+python -m certify.d11_shards prepare|run|merge|stream           # d = 11; job scripts in hpc/certify_d11*.sbatch
 
 certify/build/certcheck --self-test
 certify/build/certcheck --distance 9 --check-list LIST         # LIST: lines "<placement> <pi>"; block method
@@ -84,7 +86,7 @@ Certification summary & \texttt{\val{cert.sha.summary}}\\
 \end{table*}
 
 \paragraph*{Run times.}
-On the machine above, which was shared with other jobs, the stream stage
+On these nodes the stream stage
 (generator, verification of all bad sets, coverage, and the block-method
 proofs) took $\val{cert.5.t.stream}$, $\val{cert.7.t.stream}$, and
 $\val{cert.9.t.stream}$~s at $d=5$, $7$, and $9$; the plain search on the
@@ -108,15 +110,15 @@ $\val{stim.workers}$ worker processes.
 These tests were run with our own tooling; they are not an external audit,
 and they do not replace reading the source.  The built-in self-test
 compares both methods with a brute-force enumeration on hand-made and
-random lists of keys for every bound from $1$ to $8$, tests that each
+random lists of keys for every bound from $1$ to $10$, tests that each
 clause of H0--H2, violated alone, makes the block method refuse a verdict,
 and tests that the plain search finds a single planted pair wherever it
 lies.  The test suite checks that the checker rejects truncated bad sets,
 repeated faults, faults that do not exist, placements that are not
 canonical, false claims of validity (which it refutes with an explicit bad
 set by either method), and streams with missing or duplicated schedules.
-In the mutation test, which is recorded in the history of the repository,
-the self-test failed on $\val{mut.caught}$ of $\val{mut.n}$ one-line
+In the mutation test, which is recorded in the history of the repository
+and was made on the preceding version of the checker, the self-test failed on $\val{mut.caught}$ of $\val{mut.n}$ one-line
 alterations of the two searches and of the verification of bad sets; the
 other two remove a line that stops the program, which a test inside the
 same process cannot exercise.
@@ -141,6 +143,7 @@ Column model $=$ one-round circuit distance (Proposition~\ref{prop:column}) & Wr
 Distinguishability (Proposition~\ref{prop:TL}) & Written proof & Machine check on sampled schedules\\
 Completeness of $\cS$ (Proposition~\ref{prop:complete}) & Written proof + single-flag check & Four independent placement enumerations; exhaustive empty-window check\\
 Exact valid counts (Result~\ref{res:counts}) & Certificate (block + plain) & Untrusted generator; independent exhaustive recount ($d=5$); per-octagon check ($d=7,9$); Stim pipeline on all of $V_7$\\
+$V_{11}=V_9$ (Result~\ref{res:eleven}) & Certificate (block + plain; stream) & Frontier dynamic program (Sec.~\ref{sec:structure}); separate per-octagon computation\\
 Nesting $V_9\subseteq V_7$ (Result~\ref{res:nest97}) & Certified list comparison & Single-octagon lifting derivation\\
 $\wst=8$ on $V_7\setminus V_9$ (Result~\ref{res:gap}) & Certificate (block + plain) & Eq.~\eqref{eq:reduction} and Stim pipeline on all $\val{cert.gap.n}$ schedules\\
 $\wst\in\{5,6\}$ on $V_5\setminus V_7$ (Result~\ref{res:diff}) & Certificate (block + plain) & Eq.~\eqref{eq:reduction} via generator\\

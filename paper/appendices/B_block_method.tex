@@ -17,7 +17,7 @@ $\xi(X)=\mathbf p$.  A vector \emph{lies in} a set of bits if its support
 is contained in it.  For a schedule $S$ the fault list of the checker
 consists of the keys of all columns of Definition~\ref{def:columns}, so
 that the bad sets are the bad sets of that definition.  The question is:
-given a bound $W$ with $0\le W\le8$, is there a bad set of at most $W$
+given a bound $W$ with $0\le W\le10$, is there a bad set of at most $W$
 faults?
 
 \paragraph*{Layout and hypotheses.}
@@ -192,8 +192,8 @@ favor of data faults only when the table shows that these are not more
 numerous.  When the search finds a bad set, the set is assembled and
 verified by adding up its keys before it is reported, so a wrong
 reconstruction could not produce a wrong verdict.  For $D_9$, step (1)
-enumerates $\val{block.9.datasets}$ sets of data faults into a table with
-$2^{\val{block.9.tablebits}}$ entries, and step (2) enumerates
+enumerates $\val{block.9.datasets}$ sets of data faults into a hash table
+that compares full keys, and step (2) enumerates
 $\val{block.9.subsets}$ subsets per schedule.
 
 The relation to Sec.~\ref{sec:reduction} is as follows.  B3 is the

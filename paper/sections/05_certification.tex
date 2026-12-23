@@ -36,7 +36,7 @@ its own source: it verifies that the supports of Appendix~\ref{app:codes}
 define a self-dual CSS code with odd $n$, even-weight checks, and one
 encoded qubit [Lemma~\ref{lem:parity}(a)--(b)]; obtains the $954$ canonical
 admissible placements by filtering all $3^{12}$ ternary words; propagates
-each single fault CNOT by CNOT; and packs its effect into one 64-bit word
+each single fault CNOT by CNOT; and packs its effect into one 128-bit word
 (bit~0 for data-error parity, followed by syndrome bits and flag bits).  A
 fault set is bad if and only if the bitwise XOR of its keys equals $1$
 (only the parity bit set).  The checker performs three checks:
@@ -93,7 +93,7 @@ only if no bad set of weight at most $W$ exists.
 \end{lemma}
 
 Appendix~\ref{app:block} gives the complete proof of Lemma~\ref{lem:block},
-which does not depend on a bound on $W$ (the checker restricts $W\le8$ as
+which does not depend on a bound on $W$ (the checker restricts $W\le10$ as
 an implementation limit).
 
 \paragraph*{(iii) Coverage.}
@@ -118,10 +118,8 @@ coincidences (we have not traced them schedule by schedule).
 \caption{\label{tab:cert}Outcome of the certification (\val{cert.version};
 summary generated \val{cert.generated}).  Bad sets emitted by the generator
 need not be minimal, so their sizes differ from Table~\ref{tab:hist}.
-Wall-clock times on a shared $\val{cert.cpus}$-core machine with
-$\val{cert.9.threads}$ threads ($\val{cert.diff.threads}$ for the
-difference stage of Result~\ref{res:diff}) indicate orders of magnitude
-only.}
+Wall-clock times on $\val{cert.9.threads}$ threads of a cluster node
+indicate orders of magnitude only.}
 \begin{ruledtabular}
 \begin{tabular}{lrrr}
  & $d=5$ & $d=7$ & $d=9$\\
@@ -146,7 +144,7 @@ Time: plain search on valid list (s) & \val{cert.5.t.plain} & \val{cert.7.t.plai
 \end{table*}
 
 \paragraph*{Gap and difference stages.}
-Both checker methods accept arbitrary bounds $W\le8$.  For
+Both checker methods accept arbitrary bounds $W\le10$.  For
 Result~\ref{res:gap}, the driver forms $V_7\setminus V_9$
 ($\val{cert.gap.n}$ schedules) from the certified lists and checks $W=7$ in
 $D_9$: both the block method ($\val{cert.gap.t.block}$~s) and the plain
@@ -158,6 +156,27 @@ and $W=5$ ($\val{cert.diff.t.block}$~s block, $\val{cert.diff.t.plain}$~s
 plain search on $\val{cert.diff.threads}$ threads): both agree on every
 schedule (checked by hashes of verdict lists) that none has a bad set of
 weight $\le4$ and exactly $\val{cert.diff.five}$ have one of weight $5$.
+
+\subsection{Distance 11}\label{sec:eleven}
+
+Result~\ref{res:eleven} uses the same checker source and the same three
+checks with $W=10$ on $D_{11}$ ($n=\val{code.11.n}$,
+$\val{code.11.B}$ octagons).  A second untrusted generator, written for
+$d=11$, streams all $\val{cert.space}$ schedules; the checker verifies a bad
+set of $8$, $9$, or $10$ faults for $\val{cert.11.wsize.8}$,
+$\val{cert.11.wsize.9}$, and $\val{cert.11.wsize.10}$ schedules, and the
+list of the remaining \plw{V} lines is identical to the certified list of
+$V_9$.  Both exact methods then find no bad set of at most $10$ faults for
+any schedule of that list.  The plain search was cut into
+$\val{cert.11.mitm.nshards}$ parts and took about
+$\val{cert.11.mitm.corehours}$ core-hours, the block method
+$\val{cert.11.block.corehours}$.
+
+A list on which every verdict is ``valid'' does not show that the methods
+can fail at $d=11$, so both were also run on the $\val{cert.gap.n}$
+schedules of $V_7\setminus V_9$.  With $W=10$ each method reports a verified
+bad set of $10$ faults for every one of them; with $W=9$ the block method
+reports none.
 
 \subsection{What has to be trusted}\label{sec:trust}
 
@@ -174,7 +193,8 @@ Lemma~\ref{lem:parity}(a)--(b) at startup, while the distance
 [Lemma~\ref{lem:parity}(c)], label uniformity, and 4.8.8 lattice embedding
 are verified by separate \kwassist{} checks (Appendix~\ref{app:codes});
 (3)~\emph{the bookkeeping of the driver}, verifying slice hashes, verdict
-counts, and source consistency; and
+counts, and source consistency (at $d=11$ a second script, which also
+merges the $\val{cert.11.mitm.nshards}$ parts); and
 (4)~\emph{Proposition~\ref{prop:column}}, connecting columns to circuits
 (proved on paper and corroborated on Stim circuits in Sec.~\ref{sec:stim}).
 
@@ -197,10 +217,11 @@ $\val{cert.9.speedup}\times$ faster than the plain search
 running time; the plain search ($\approx\val{cert.9.plainminutes}$~min in
 $\val{cert.9.plain.nshards}$ parts) remains the long part of certification.
 A built-in self-test compares both methods against brute-force enumeration
-for every $W\in\{1,\dots,8\}$ on hand-made and random key lists, checks
+for every $W\in\{1,\dots,10\}$ on hand-made and random key lists, checks
 that violating any single clause of H0--H2 stops the block method, and
-caught $\val{mut.caught}$ of $\val{mut.n}$ one-line mutations of the search
-and witness routines; these tests are our own and not an external audit
+caught, in the preceding version of the checker (without $d=11$),
+$\val{mut.caught}$ of $\val{mut.n}$ one-line mutations of the search and
+witness routines; these tests are our own and not an external audit
 (Appendix~\ref{app:repro}).
 
 \paragraph*{Use of AI tools.}

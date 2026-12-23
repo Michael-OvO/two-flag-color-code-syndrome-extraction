@@ -9,19 +9,26 @@
  "not_confirmed": [],
  "certcheck_rc": 0,
  "certcheck": {
-  "tool": "certcheck 2.0",
+  "tool": "certcheck 2.1",
   "distance": 7,
   "method": "mitm",
   "max_weight": 6,
   "n": 17664,
+  "shard": 0,
+  "nshards": 1,
+  "list_lines": 17664,
+  "first_line": 0,
+  "end_line": 17664,
+  "list_sha256": "f28b3a49af42391ed734f110870bd8e2b6c030699c17e67391dadffc7ac6cd44",
+  "slice_sha256": "f28b3a49af42391ed734f110870bd8e2b6c030699c17e67391dadffc7ac6cd44",
   "max_distinct_nonzero_columns": 112,
-  "time_s": 1.733,
-  "threads": 10
+  "time_s": 5.209,
+  "threads": 16
  },
- "wall_time_s": 1.745,
- "threads": 10,
+ "wall_time_s": 5.235,
+ "threads": 16,
  "sources": {
-  "certcheck_sha256": "90119e8de0d735623459c4b726718888af41f4020d615bcfdb3f5b2fa480e220",
+  "certcheck_sha256": "ca206baa37c3078a1c65d58cf53124e7159ace32df7dcf175a6afc492e131257",
   "generator_sha256": "850bc13271897bc21864e6675918b29206212d0874da45629f2789986b01d877"
  }
 }

@@ -2,11 +2,11 @@
 One flag qubit per weight-8 check cannot preserve the distance of the
 triangular 4.8.8 color codes for $d\ge5$~\cite{Pato2024ConcatenatedSteane}.
 We have shown that two private flag qubits per octagon suffice at $d=5$,
-$7$, and $9$ in the one-round model of that work, and we have classified
+$7$, $9$, and $11$ in the one-round model of that work, and we have classified
 the complete uniform space of $\val{cert.space}$ schedules: exactly
 $\val{cert.5.valid}$, $\val{cert.7.valid}$, and $\val{cert.9.valid}$
 schedules preserve $d=5$, $7$, and $9$, forming nested sets
-$V_9\subset V_7\subset V_5$, with an explicit example in
+$V_9\subset V_7\subset V_5$, and $V_{11}=V_9$, with an explicit example in
 Eq.~\eqref{eq:example} and all of $V_9$ listed via symmetries in
 Appendix~\ref{app:schedules}.  The classification is computer-certified
 with an explicit trust base, and the model is connected to physical
@@ -26,7 +26,7 @@ schedules at $d=9$ match the pseudothreshold of the concatenated Steane
 code and stay within statistics of it down to $p=5\times10^{-4}$; with
 idle errors the pseudothresholds still match, but the concatenated Steane
 code is ahead below threshold (Sec.~\ref{sec:steane}).  An uncertified
-computation finds the same valid set $V_9$ for odd $11\le d\le\val{dp.dmax}$
+computation finds the same valid set $V_9$ for odd $13\le d\le\val{dp.dmax}$
 (Observation~\ref{obs:larger}).  Whether these schedules remain valid at
 all larger distances,
 whether one flag suffices on interior octagons, and whether a scalable
@@ -51,7 +51,7 @@ The data that support the findings of this article are openly available at
 DOI cited here) on acceptance.  The repository contains the sources of the
 checker and generator, the certified valid-schedule lists at $d=5$, $7$,
 and $9$ with SHA-256 digests, the certification summary and stage records
-(Table~\ref{tab:cert}), the circuit-level result tables
+(Table~\ref{tab:cert}), the records of the $d=11$ runs, the circuit-level result tables
 (Table~\ref{tab:stim}), the memory-experiment scripts and outputs
 (Sec.~\ref{sec:memory}), the scripts accompanying the proofs, and the
 figure and manuscript sources.  The baseline release is archived
