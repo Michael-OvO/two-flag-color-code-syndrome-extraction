@@ -18,9 +18,9 @@ distance d?) four times, with code that is kept apart on purpose.
 | **proof and its machine checks** | `report/proof/`, `proof/` | The written proof, and one script per statement that checks it on the computer. | LaTeX, Python | the proof is read, not trusted; the scripts are checks of it |
 
 Other directories: `report/` (the report), `figures/`, `tests/`, `hpc/`
-(SLURM templates), `docs/`, and `baseline/` (the original release of Pato,
-Tansuwannont and Brown, unrelated to the four stacks except as the source of
-the question).
+(SLURM templates), `docs/`, `paper/` and `experiments/`. The original release of
+Pato, Tansuwannont and Brown is not in the tree (tag `archive/with-baseline`);
+none of the four stacks uses it.
 
 ### Who imports whom
 

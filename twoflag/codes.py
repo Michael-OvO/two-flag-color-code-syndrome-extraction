@@ -10,8 +10,7 @@ here; a data order ``pi`` of a schedule refers to this order.  The supports,
 the row order and the order inside each weight-8 check are those of the
 earlier C++ search (``src/lib/flags.h`` and
 ``src/experiments/fingerprint_config_check.cpp`` at git tag
-``archive/pre-cleanup``).  The ``baseline/`` release in this tree does not
-contain them.
+``archive/pre-cleanup``).  The release of Pato et al. does not contain them.
 
 Distance 3 is the Steane code written as the d = 3 triangle of the family:
 the D5 patch truncated to qubits 0..6, i.e. rows 0 and 1 of D5 plus the first

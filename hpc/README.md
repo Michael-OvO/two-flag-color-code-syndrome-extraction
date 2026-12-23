@@ -1,5 +1,8 @@
 # hpc/: SLURM scripts
 
+The scripts `baseline_*` and `s7_*` to `s10_*` need the patched release of Pato et al. at
+`baseline/`: `git archive archive/with-baseline baseline | tar x` (see the top-level README).
+
 Batch scripts for the jobs that are too long for a laptop. Nothing in this
 directory is needed for the quickstart. The full `twoflag` sweeps take seconds
 and run locally.

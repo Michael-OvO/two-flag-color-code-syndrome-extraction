@@ -119,9 +119,8 @@ red in the PDF, `TODO-AUTHOR` is a comment):
 3. The author's personal reading of the trusted core (problem statement and witness check of
    `certify/certcheck.cpp`, Appendices B and C, the statements of the propositions and
    theorems). Two `\todo` markers ask for this confirmation.
-4. Repository: the URL in `\repoURL` is the `origin` remote; the branch and the tag are not
-   pushed, there is no LICENSE file, the licence of `baseline/` is not recorded, and there is
-   no archive DOI. The Data Availability statement must cite the DOI.
+4. Repository: `LICENSE` is MIT (code and data). No archive DOI yet; the Data Availability
+   statement must cite it once it exists.
 5. Supplemental Material: done (`two_flag_supplement.pdf`). The authors still have to read it.
 6. Novelty (Sec. VIII, last paragraph, with a `\todo`): Du et al., Adv. Quantum Technol. 7,
    2300291 (2024) has not been read; the flag count of the Takada-Fujii octagon gadget is not

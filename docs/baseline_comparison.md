@@ -9,6 +9,9 @@ Measured on 2026-11-29 at d = 5 and d = 7 (d = 9 was left out by the owner's
 scope decision), then re-checked against certcheck 2.0 on commit `18a6cfb` on
 2026-11-30 (section 6).
 
+Paths under `baseline/` below refer to the tag `archive/with-baseline`; restore the
+directory with `git archive archive/with-baseline baseline | tar x`.
+
 **Status of this document.** The comparison was run from scratch space. Its
 scripts, sample lists and raw outputs are **not in the repository**, and
 nothing in `baseline/` or in the tag was modified. The numbers below are

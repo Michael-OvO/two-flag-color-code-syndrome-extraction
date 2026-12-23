@@ -8,7 +8,7 @@ __pycache__/
 .ipynb_checkpoints/
 
 # ---------------------------------------------------------------- build output
-# C++ build trees: baseline/build, twoflag/cpp/build, certify/build,
+# C++ build trees: twoflag/cpp/build, certify/build,
 # twoflag_stim/build. Every program is compiled on first use into a build/
 # directory next to its source.
 build/
@@ -27,9 +27,8 @@ build/
 !proof/results/*.json
 
 
-# Baseline (Balint Pato et al.) reproduction outputs
-baseline/data/
-baseline/coverage/
+# Release of Pato et al., not part of this repository; a local copy goes here (README.md)
+/baseline/
 
 # ---------------------------------------------------------------- LaTeX
 report/**/*.aux

@@ -319,3 +319,7 @@ Owner: "let's keep pushing until we have everything solid" (validation, checks, 
 - **Added to the proof.** Fact on d = 11 (V_11 = V_9, certified, with the negative control; values read from `certify/results/d11/merged.json`), and the corollary that a d-valid schedule has circuit distance exactly d for every admissible interleaving.
 - **Check repaired.** `certificate_summary.py` could not parse the supports of certcheck 2.1 (58 rows instead of 35), so its comparison of the supports had been failing since the switch of checker version; the recorded summary predated it. The certificate is not affected. `all_distances.py` now also compares D_11 of the checker with the tiling.
 - `proof/run_all.py`: 37/37 scripts, 327 sub-checks.
+
+## 2026-12-24: the release of Pato et al. leaves the tree
+
+Owner: the project is to stand on its own, in this repository. `baseline/` was removed from the tree. The last tree with it is tagged `archive/with-baseline`; history was not rewritten. The changes to the release are in `experiments/488_vs_steane/baseline_changes.patch` (checked: original import plus patch equals the tagged C++ sources). The Zenodo record of the release gives its licence as CC BY 4.0, which settles the open licence question. `LICENSE` (MIT) covers the code and data of this repository. Paths under `baseline/` in older entries refer to the tag.

@@ -90,8 +90,7 @@ the table is claim C25, recomputed from the certified lists.
 ├── report/               report (main.tex, sections/), proof (proof/), literature review, bibliography
 ├── figures/              analysis figures + analysis_summary.json
 ├── tests/                pytest suites for twoflag, twoflag_stim, analysis (certify/ and proof/ have their own tests/)
-├── hpc/                  SLURM templates (d = 9 plain-search shards, Stim campaigns)
-└── baseline/             original release of Pato, Tansuwannont & Brown (C++ + Python), still builds
+└── hpc/                  SLURM templates (d = 9 plain-search shards, Stim campaigns)
 ```
 
 `docs/ARCHITECTURE.md` explains how the four stacks (`twoflag`, `certify`,
@@ -260,25 +259,22 @@ it is not older than the last change under `report/`, or build it as above.
 
 ## Baseline: the single-flag concatenated Steane release
 
-`baseline/` holds the original code and data release for *Concatenated Steane
-code with single-flag syndrome checks*. It includes the C++ simulator and
-decoders and the `concatenated_steane` Python package. Its build and tests
-still work:
+The project started from the code and data release for *Concatenated Steane
+code with single-flag syndrome checks* (Pato, Tansuwannont and Brown,
+[Zenodo](https://doi.org/10.5281/zenodo.13312437), CC BY 4.0). It is **not part
+of this repository**, and no verifier, certificate or proof needs it. Only two
+comparisons use it: 4.8.8 against the concatenated Steane code
+(`experiments/488_vs_steane/`) and `docs/baseline_comparison.md`.
+
+The changes made for them are in
+`experiments/488_vs_steane/baseline_changes.patch`. The patched release, with
+its build instructions, is kept in the history at the tag
+`archive/with-baseline`. To put it at `baseline/`, where the job scripts expect
+it (the directory is ignored by git):
 
 ```bash
-cd baseline
-cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5
-cmake --build build -j 8 --target steane_test
-hack/tests -f                              # C++ unit tests (5 need conf/*.json files that are not in the repo)
-pytest concatenated_steane -q              # needs baseline/requirements.txt (cirq-core, stimcirq, galois, ...)
+git archive archive/with-baseline baseline | tar x
 ```
-
-`baseline/README.md` has the original setup, sampling, decoding, plotting and
-data-reproduction guide. The files are the original import, with only
-platform build fixes; `baseline/README.md` lists each change. The later
-two-flag edits to these files are not included, and they remain in the tag
-`archive/pre-cleanup`. `docs/baseline_comparison.md` compares this code, and
-the earlier two-flag checker, with the checkers of this repository.
 
 ## History
 
@@ -298,9 +294,14 @@ The tag is pushed separately from the branch: `git push origin archive/pre-clean
 
 ## Credits and citation
 
-The baseline release, and the infrastructure this project grew from, is by
-**Balint Pato, Theerapat Tansuwannont and Kenneth R. Brown**. The two-flag
-4.8.8 work is by **Michael Wang**. See [CREDITS.md](CREDITS.md).
+The two-flag 4.8.8 work is by **Michael Wang**. The question, and the baseline
+release that the project started from, are by **Balint Pato, Theerapat
+Tansuwannont and Kenneth R. Brown**. See [CREDITS.md](CREDITS.md).
+
+Code and data are under the MIT licence ([LICENSE](LICENSE)). It does not cover
+the text and figures of the article and the report (`paper/`, `report/`), nor
+the parts of the baseline release (CC BY 4.0) that appear as context in
+`experiments/488_vs_steane/baseline_changes.patch`.
 
 If you use the baseline code or data, cite the Zenodo dataset (BibTeX in
 `CREDITS.md`, doi:[10.5281/zenodo.13312437](https://doi.org/10.5281/zenodo.13312437))

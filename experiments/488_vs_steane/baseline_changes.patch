@@ -1,0 +1,589 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index eddde67..9c465cf 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -1,8 +1,8 @@
+ cmake_minimum_required(VERSION 3.20)
+ set(CMAKE_MAKE_PROGRAM, "../hack/ninja")
+ set(CXX, "/usr/bin/g++-11")
+-set(CMAKE_C_COMPILER "gcc-11")
+-set(CMAKE_CXX_COMPILER "g++-11")
++# set(CMAKE_C_COMPILER "gcc-11")
++# set(CMAKE_CXX_COMPILER "g++-11")
+ project(steane)
+ 
+ SET(CMAKE_SHARED_LIBRARY_LINK_C_FLAGS "-rdynamic")
+@@ -211,6 +211,7 @@ entrypoint(online_decode src/experiments/online_decode.cpp)
+ entrypoint(offline_decode src/experiments/offline_decode.cpp)
+ entrypoint(find_488_d5_logicals src/experiments/find_488_d5_logicals.cpp)
+ entrypoint(lookup_tables src/experiments/lookup_tables.cpp)
++entrypoint(lut488 src/experiments/lut488.cpp)
+ 
+ # ###################### Test ##############################
+ 
+@@ -253,7 +254,12 @@ enable_testing()
+ 
+ add_executable(steane_test ${TEST} ${SRC})
+ 
+-target_link_libraries(steane_test gmock_main gtest_main ${LIBS} gcov)
++# gcov only available on Linux, skip on Apple
++if(APPLE)
++    target_link_libraries(steane_test gmock_main gtest_main ${LIBS})
++else()
++    target_link_libraries(steane_test gmock_main gtest_main ${LIBS} gcov)
++endif()
+ target_compile_definitions(steane_test PUBLIC ${COMPILE_DEFS})
+ 
+ set_compile_opts(steane_test)
+diff --git a/src/error_correction/single_flag_time_decoder.h b/src/error_correction/single_flag_time_decoder.h
+index 38f861a..851a395 100644
+--- a/src/error_correction/single_flag_time_decoder.h
++++ b/src/error_correction/single_flag_time_decoder.h
+@@ -1,6 +1,7 @@
+ #if !defined(CODEZ_SINGLE_FLAG_TIME_DECODER_H)
+ #define CODEZ_SINGLE_FLAG_TIME_DECODER_H
+ 
++#include <algorithm>
+ #include "time_decoder.h"
+ 
+ namespace codez {
+@@ -79,6 +80,11 @@ public:
+         weak(weak), delta_bits(delta_bits), trivial_first_syndrome(true),
+         exit_type(exit_type) {}
+   virtual ~TwoTailedSFATimeDecoder() {}
++  // Pair index (syndrome bit, flag bit) of the padded record -> gadget id, or
++  // -1 for an ungrouped flag. Empty (the default) keeps the original
++  // one-fault-per-flag-bit count. Set once, before decoding, for two-flag
++  // schemas (two_flag_488.h, flag_pair_groups).
++  inline static std::vector<int> flag_pair_group{};
+   string decoderId() override {
+     stringstream ss;
+     ss << "twotail." << (weak ? "wfa" : "sfa") << "." << Conf::str(delta_bits)
+@@ -175,9 +181,30 @@ public:
+     int n_flag_bits = 0;
+     int n_syndrome_bits = 0;
+ 
+-    for (size_t i = 0; i < syn_diff.size(); i += 2) {
+-      n_syndrome_bits += syn_diff[i];
+-      n_flag_bits += syn_diff[i + 1];
++    if (flag_pair_group.empty()) {
++      for (size_t i = 0; i < syn_diff.size(); i += 2) {
++        n_syndrome_bits += syn_diff[i];
++        n_flag_bits += syn_diff[i + 1];
++      }
++    } else {
++      // Two-flag gadgets (two-flag project): one fault can raise both flags
++      // of a gadget, so count gadgets with a raised flag, not flag bits.
++      if (syn_diff.size() != 2 * flag_pair_group.size()) {
++        throw logic_error("flag_pair_group does not match the record size");
++      }
++      std::vector<int> seen;
++      for (size_t i = 0; i < syn_diff.size(); i += 2) {
++        n_syndrome_bits += syn_diff[i];
++        if (syn_diff[i + 1]) {
++          int g = flag_pair_group[i / 2];
++          if (g < 0 || std::find(seen.begin(), seen.end(), g) == seen.end()) {
++            n_flag_bits++;
++            if (g >= 0) {
++              seen.push_back(g);
++            }
++          }
++        }
++      }
+     }
+     if (empty()) {
+       int max_rounds = (n_faults + 1) * (n_faults + 1);
+diff --git a/src/error_correction/two_flag_488.h b/src/error_correction/two_flag_488.h
+new file mode 100644
+index 0000000..24625ab
+--- /dev/null
++++ b/src/error_correction/two_flag_488.h
+@@ -0,0 +1,208 @@
++///////////////////////////////////////////////////////////////////////////////
++// Two-flag support for the d = 9 4.8.8 color code (two-flag project, 2026).
++// Not part of the original release: see baseline/README.md, "Changes".
++//
++// The schema comes from experiments/488_vs_steane/schema488.py. Its measurement
++// record per check type alternates syndrome bit / flag bit (squares: anc, flag;
++// octagons: anc, flag1, PAD, flag2, with PAD a noiseless constant 0), so the
++// baseline's time decoders run unchanged. The space decoder uses the 54 real
++// bits (24 syndrome bits, 30 flag bits), mapped by PaddedFlagSyndromeBitLayout.
++//
++// effective_parity_events generalises effective_parity_single_flag (flags.h)
++// from the fixed "d f d ... f d" gadget to any time-ordered event list: an
++// ancilla fault just before event k propagates to every later partner (data
++// qubits and flag CNOTs) of the same gadget. Columns, in order: data errors
++// (N_QUBITS), flag measurement errors (N_FLAGS), ancilla faults (N_LOCATIONS,
++// one per event). Rows: the 54 lookup bits in lut order, then the logical bit.
++///////////////////////////////////////////////////////////////////////////////
++#ifndef CODEZ_TWO_FLAG_488_H
++#define CODEZ_TWO_FLAG_488_H
++
++#include "../lib/gf2.h"
++#include "../lib/linalg.h"
++#include "./lut_decoder.h"
++#include <Eigen/Dense>
++#include <fstream>
++#include <nlohmann/json.hpp>
++#include <stdexcept>
++#include <string>
++#include <vector>
++
++namespace codez {
++
++struct TwoFlagSchemaInfo {
++  // per check, time-ordered partners: q >= 0 data qubit, -(g+1) flag number g
++  std::vector<std::vector<int>> events;
++  std::vector<int> lut_record_index;    // lut bit -> position in one record half
++  std::vector<int> lut_generator_index; // lut bit -> check index, -1 for a flag
++  int record_half_size = 0;             // bits per check type, padding included
++  std::vector<std::vector<std::string>> record_layout; // entries as strings
++  std::string placement;
++  std::string pi;
++
++  static TwoFlagSchemaInfo read(const std::string &filename) {
++    std::ifstream f(filename);
++    if (!f.is_open()) {
++      throw std::logic_error("File not found " + filename);
++    }
++    nlohmann::json j = nlohmann::json::parse(f);
++    TwoFlagSchemaInfo info;
++    info.events = j["events_global"].get<std::vector<std::vector<int>>>();
++    info.lut_record_index = j["lut_record_index"].get<std::vector<int>>();
++    info.lut_generator_index = j["lut_generator_index"].get<std::vector<int>>();
++    info.record_half_size = (int)j["record_layout"].size();
++    for (auto &e : j["record_layout"]) {
++      std::vector<std::string> row;
++      for (auto &x : e) {
++        row.push_back(x.is_string() ? x.get<std::string>() : x.dump());
++      }
++      info.record_layout.push_back(row);
++    }
++    info.placement = j["schedule"]["placement"].get<std::string>();
++    for (int d : j["schedule"]["pi"].get<std::vector<int>>()) {
++      info.pi += std::to_string(d);
++    }
++    return info;
++  }
++
++  // Per (syndrome bit, flag bit) pair of the full [X | Z] padded record, the
++  // gadget it belongs to (half * 1000 + check), for the time decoder's fault
++  // count. Octagons: (anc, flag1) and (PAD, flag2) map to the same gadget.
++  std::vector<int> flag_pair_groups() const {
++    std::vector<int> out;
++    for (int half = 0; half < 2; half++) {
++      for (int j = 0; 2 * j + 1 < record_half_size; j++) {
++        const auto &e = record_layout[2 * j + 1];
++        if (e.size() < 2 || e[0] != "flag") {
++          throw std::logic_error("record layout: odd position is not a flag");
++        }
++        out.push_back(half * 1000 + std::stoi(e[1]));
++      }
++    }
++    return out;
++  }
++
++  std::string lut_filename() const {
++    return "488d9_" + placement + "_" + pi + ".dat";
++  }
++};
++
++template <int N_GENS, int N_QUBITS, int N_FLAGS, int N_LOCATIONS>
++Matrix<GF2, N_GENS + N_FLAGS + 1, N_QUBITS + N_FLAGS + N_LOCATIONS>
++effective_parity_events(Matrix<GF2, N_GENS, N_QUBITS> h,
++                        const TwoFlagSchemaInfo &info) {
++  constexpr int R = N_GENS + N_FLAGS + 1;
++  constexpr int C = N_QUBITS + N_FLAGS + N_LOCATIONS;
++  if ((int)info.events.size() != N_GENS) {
++    throw std::logic_error("events: expected one list per check");
++  }
++  int n_locations = 0;
++  for (auto &ev : info.events) {
++    n_locations += (int)ev.size();
++  }
++  if (n_locations != N_LOCATIONS) {
++    throw std::logic_error("N_LOCATIONS template parameter (" +
++                           std::to_string(N_LOCATIONS) +
++                           ") does not match the schema (" +
++                           std::to_string(n_locations) + ")");
++  }
++  if ((int)info.lut_record_index.size() != N_GENS + N_FLAGS) {
++    throw std::logic_error("lut_record_index has the wrong length");
++  }
++
++  Matrix<GF2, Dynamic, Dynamic> hd = h;
++  Matrix<GF2, Dynamic, Dynamic> pinv = pseudoinverse(hd); // N_QUBITS x N_GENS
++
++  // internal rows: syndrome 0..N_GENS-1, flag N_GENS + g, logical last
++  Matrix<GF2, Dynamic, Dynamic> internal(R, C);
++  internal.setZero();
++
++  // a column from a data frame and a set of flipped flags
++  auto fill = [&](int col, const Matrix<GF2, Dynamic, 1> &frame,
++                  const std::vector<int> &flags) {
++    Matrix<GF2, Dynamic, 1> syn = hd * frame;
++    Matrix<GF2, Dynamic, 1> residual = pinv * syn + frame;
++    GF2 logical(0);
++    for (int q = 0; q < N_QUBITS; q++) {
++      logical += residual[q];
++    }
++    for (int i = 0; i < N_GENS; i++) {
++      internal(i, col) = syn[i];
++    }
++    for (int g : flags) {
++      internal(N_GENS + g, col) += GF2(1);
++    }
++    internal(R - 1, col) = logical;
++  };
++
++  int col = 0;
++  for (int q = 0; q < N_QUBITS; q++) { // data errors
++    Matrix<GF2, Dynamic, 1> frame(N_QUBITS);
++    frame.setZero();
++    frame[q] = 1;
++    fill(col++, frame, {});
++  }
++  for (int g = 0; g < N_FLAGS; g++) { // flag measurement errors
++    Matrix<GF2, Dynamic, 1> frame(N_QUBITS);
++    frame.setZero();
++    fill(col++, frame, {g});
++  }
++  for (auto &ev : info.events) { // ancilla fault just before event k
++    for (size_t k = 0; k < ev.size(); k++) {
++      Matrix<GF2, Dynamic, 1> frame(N_QUBITS);
++      frame.setZero();
++      std::vector<int> flags;
++      for (size_t l = k; l < ev.size(); l++) {
++        if (ev[l] >= 0) {
++          frame[ev[l]] += GF2(1);
++        } else {
++          flags.push_back(-ev[l] - 1);
++        }
++      }
++      fill(col++, frame, flags);
++    }
++  }
++
++  // reorder rows into lut order: per check its syndrome bit, then its flags
++  Matrix<GF2, R, C> result;
++  result.setZero();
++  int flag_seen = 0;
++  for (int b = 0; b < N_GENS + N_FLAGS; b++) {
++    int gen = info.lut_generator_index[b];
++    int row = gen >= 0 ? gen : N_GENS + flag_seen++;
++    result.row(b) = internal.row(row);
++  }
++  if (flag_seen != N_FLAGS) {
++    throw std::logic_error("lut_generator_index does not list every flag");
++  }
++  result.row(R - 1) = internal.row(R - 1);
++  return result;
++}
++
++// Maps lut bit i to the padded measurement record. Offsets follow
++// SingleFlagSyndromeBitLayout: generator bits come from one half of the
++// [X-type record | Z-type record] vector, flag bits from the other.
++class PaddedFlagSyndromeBitLayout : public StrongCSSSyndromeBitLayout {
++public:
++  PaddedFlagSyndromeBitLayout(std::vector<int> record_index,
++                              std::vector<int> generator_index)
++      : record_index(record_index), generator_index(generator_index) {}
++  bool is_generator_bit(int i) override { return generator_index[i] >= 0; }
++  int generator_bit_index(int i) override {
++    assert(is_generator_bit(i));
++    return generator_index[i];
++  }
++  bool single_axis_syn_bit(int i, vector<bool> syn, bool x) override {
++    int half = (int)syn.size() / 2;
++    int offset = is_generator_bit(i) ? (x ? 0 : half) : (x ? half : 0);
++    return syn[offset + record_index[i]];
++  }
++
++private:
++  std::vector<int> record_index;
++  std::vector<int> generator_index;
++};
++
++} // namespace codez
++
++#endif // CODEZ_TWO_FLAG_488_H
+diff --git a/src/experiments/lut488.cpp b/src/experiments/lut488.cpp
+new file mode 100644
+index 0000000..ac7d012
+--- /dev/null
++++ b/src/experiments/lut488.cpp
+@@ -0,0 +1,133 @@
++///////////////////////////////////////////////////////////////////////////////
++// lut488: lookup table for one two-flag schedule of the d = 9 4.8.8 code
++// (two-flag project, 2026; not part of the original release).
++//
++//   lut488 --in schema.json [--t 4] [--no-write] [--sample5 N [--seed S]]
++//
++// Builds the effective parity matrix from the schema's event lists and the
++// lookup table of every fault combination of size <= t. generate_lookup_table
++// throws if two such combinations share a syndrome-and-flag pattern but differ
++// in logical class, so a run that finishes with t = 4 shows that every
++// combination of at most 4 faults (in the one-round model) is decoded
++// correctly. An invalid schedule must make it throw.
++//
++// --sample5 N (S8 schedule ranking): draws N random sets of 5 distinct fault
++// columns (all 259 columns, so each fault location counts once), decodes each
++// key exactly as StrongCSSLutDecoder::syndrome_recovery does (t = 4 table,
++// then the MIM radius-3 search in the same order), and reports the fraction
++// whose predicted logical is wrong. This estimates the one-round 5-fault
++// failure fraction of the schedule; it is a ranking proxy, not a logical
++// error rate.
++///////////////////////////////////////////////////////////////////////////////
++#include "../error_correction/two_flag_488.h"
++#include "../schema/schema.h"
++#include <algorithm>
++#include <cmath>
++#include <random>
++#include <tclap/CmdLine.h>
++
++using namespace codez;
++
++constexpr int KEY_BITS = 54;
++using Key = std::bitset<KEY_BITS>;
++
++template <int R, int C>
++void sample5(const Matrix<GF2, R, C> &h_eff,
++             tsl::sparse_map<Key, uint8_t> &lut, long n, int seed,
++             const TwoFlagSchemaInfo &info) {
++  static_assert(R == KEY_BITS + 1, "key size");
++  std::vector<Key> cols(C);
++  std::vector<bool> logicals(C);
++  for (int c = 0; c < C; c++) {
++    for (int r = 0; r < KEY_BITS; r++) {
++      if (h_eff.coeff(r, c)) cols[c].set(r);
++    }
++    logicals[c] = (bool)h_eff.coeff(R - 1, c);
++  }
++  // MIM search space, sorted exactly as in StrongCSSLutDecoder
++  auto mim_lookup = generate_lookup_table(h_eff, 3, false);
++  std::vector<std::pair<Key, uint8_t>> mim(mim_lookup.begin(), mim_lookup.end());
++  std::sort(mim.begin(), mim.end(),
++            [](const std::pair<Key, uint8_t> &a, const std::pair<Key, uint8_t> &b) {
++              return (a.second & 127) < (b.second & 127);
++            });
++
++  std::mt19937_64 rng(seed);
++  std::uniform_int_distribution<int> pick(0, C - 1);
++  long fail = 0, unresolved = 0;
++  for (long s = 0; s < n; s++) {
++    int idx[5];
++    for (int i = 0; i < 5; i++) {
++      bool dup;
++      do {
++        idx[i] = pick(rng);
++        dup = false;
++        for (int j = 0; j < i; j++) dup |= idx[j] == idx[i];
++      } while (dup);
++    }
++    Key key;
++    bool logical = false;
++    for (int i = 0; i < 5; i++) {
++      key ^= cols[idx[i]];
++      logical ^= logicals[idx[i]];
++    }
++    bool pred = false;
++    if (key.any()) {
++      auto it = lut.find(key);
++      if (it != lut.end()) {
++        pred = it->second >> 7 & 1;
++      } else {
++        bool found = false;
++        for (auto &m : mim) {
++          auto jt = lut.find(key ^ m.first);
++          if (jt != lut.end()) {
++            pred = ((jt->second >> 7) ^ (m.second >> 7)) & 1;
++            found = true;
++            break;
++          }
++        }
++        if (!found) unresolved++;
++      }
++    }
++    if (pred != logical) fail++;
++  }
++  double f = (double)fail / n;
++  std::cout << "SAMPLE5 " << info.placement << " " << info.pi << " n=" << n
++            << " seed=" << seed << " fail=" << fail << " frac=" << f
++            << " se=" << std::sqrt(f * (1 - f) / n)
++            << " unresolved=" << unresolved << "\n";
++}
++
++int main(int argc, char **argv) {
++  TCLAP::CmdLine cmd("Two-flag 4.8.8 d = 9 lookup table", ' ', "0.1");
++  TCLAP::ValueArg<std::string> inArg("i", "in", "schema JSON", true, "", "string", cmd);
++  TCLAP::ValueArg<int> tArg("t", "t", "max faults", false, 4, "int", cmd);
++  TCLAP::SwitchArg noWrite("w", "no-write", "do not write the table", cmd, false);
++  TCLAP::ValueArg<long> sampleArg("s", "sample5", "random 5-fault sets to decode", false, 0, "long", cmd);
++  TCLAP::ValueArg<int> seedArg("y", "seed", "sampling seed", false, 1, "int", cmd);
++  cmd.parse(argc, argv);
++
++  SyndromeMeasurerWithSchema schema(inArg.getValue());
++  Matrix<GF2, 24, 49> h = schema.dense_parity_check_matrix();
++  auto info = TwoFlagSchemaInfo::read(inArg.getValue());
++  auto h_eff = effective_parity_events<24, 49, 30, 180>(h, info);
++  std::cout << "schedule " << info.placement << " " << info.pi << ", t = "
++            << tArg.getValue() << "\n";
++  try {
++    auto lut = generate_lookup_table(h_eff, tArg.getValue());
++    std::cout << "entries: " << lut.size() << "\n";
++    if (!noWrite.getValue()) {
++      write_to_file<54>(info.lut_filename(), lut);
++      std::cout << "wrote " << info.lut_filename() << "\n";
++    }
++    std::cout << "RESULT distinguishable t=" << tArg.getValue() << "\n";
++    if (sampleArg.getValue() > 0) {
++      sample5(h_eff, lut, sampleArg.getValue(), seedArg.getValue(), info);
++    }
++  } catch (std::logic_error &e) {
++    std::cout << "RESULT NOT distinguishable t=" << tArg.getValue() << ": "
++              << e.what() << "\n";
++    return 2;
++  }
++  return 0;
++}
+diff --git a/src/experiments/online_decode.cpp b/src/experiments/online_decode.cpp
+index 0fe1140..e92dda0 100644
+--- a/src/experiments/online_decode.cpp
++++ b/src/experiments/online_decode.cpp
+@@ -4,6 +4,8 @@
+ //
+ 
+ #include "../error_correction/lut_decoder.h"
++#include "../error_correction/single_flag_time_decoder.h"
++#include "../error_correction/two_flag_488.h"
+ #include "../lib/config.h"
+ #include "../lib/errors.h"
+ #include "../lib/flags.h"
+@@ -133,6 +135,16 @@ int main(int argc, char *argv[]) {
+                              true, 100000, "long", cmd);
+   TCLAP::SwitchArg meetInTheMiddleArg("m", "mim", "enable meet in the middle",
+                                       cmd, false);
++  TCLAP::SwitchArg noFlagGroupsArg(
++      "", "no_flag_groups",
++      "488_d9 only: count every raised flag bit as one fault in the time "
++      "decoder (the original single-flag rule; S8/S9 behaviour)",
++      cmd, false);
++  TCLAP::ValueArg<int> lutTArg(
++      "", "lut_t",
++      "488_d9 only: max fault size of the lookup table (an invalid control "
++      "schedule needs 3)",
++      false, 4, "int", cmd);
+   TCLAP::SwitchArg overcountingProtection(
+       "v", "no_overcount", "enable overcount protection (slow)", cmd, false);
+ 
+@@ -224,6 +236,39 @@ int main(int argc, char *argv[]) {
+       th.join();
+     }
+ 
++  } else if (codeArg.getValue() == "488_d9") {
++    // Two-flag 4.8.8 d = 9 (two-flag project; not in the original release).
++    // Schema from experiments/488_vs_steane/schema488.py; the table is read
++    // from 488d9_<placement>_<pi>.dat (written by lut488) if it exists.
++    SyndromeMeasurerWithSchema schema(inputFileArg.getValue());
++    Matrix<GF2, 24, 49> h = schema.dense_parity_check_matrix();
++    auto info = TwoFlagSchemaInfo::read(inputFileArg.getValue());
++    // one fault can raise both flags of an octagon gadget
++    if (!noFlagGroupsArg.getValue()) {
++      TwoTailedSFATimeDecoder::flag_pair_group = info.flag_pair_groups();
++    }
++    auto h_eff = effective_parity_events<24, 49, 30, 180>(h, info);
++    std::string lut_file =
++        file_exists(info.lut_filename()) ? info.lut_filename() : "";
++    SpaceDecoder<49> *space_decoder = new StrongCSSLutDecoder<24, 49, 55, 259>(
++        h, h_eff, lutTArg.getValue(), meetInTheMiddleArg.getValue() ? 3 : 0,
++        lut_file,
++        new PaddedFlagSyndromeBitLayout(info.lut_record_index,
++                                        info.lut_generator_index));
++
++    vector<thread> threads;
++    for (int t = 0; t < n_threads; t++) {
++      threads.emplace_back(
++          experiment<49>, t, filename, inputFileArg.getValue(), experiment_type,
++          params, space_decoder, timeDecoderArg.getValue(), 4, pArg.getValue(),
++          nArg.getValue(), maxErrorsArg.getValue(), seedArg.getValue(),
++          overcountingProtection.getValue());
++      this_thread::sleep_for(100ms);
++    }
++    for (auto &th : threads) {
++      th.join();
++    }
++
+   } else {
+     throw logic_error("Unsupported task: " + codeArg.getValue());
+   }
+diff --git a/src/lib/linalg.h b/src/lib/linalg.h
+index bf828fe..5047e98 100644
+--- a/src/lib/linalg.h
++++ b/src/lib/linalg.h
+@@ -77,7 +77,7 @@ pseudoinverse(Matrix<GF2, Dynamic, Dynamic> m) {
+ // The code is from `hash_combine` function of the Boost library. See
+ // http://www.boost.org/doc/libs/1_55_0/doc/html/hash/reference.html#boost.hash_combine
+ // .
+-template <typename T> struct gf2_matrix_hash : std::unary_function<T, size_t> {
++template <typename T> struct gf2_matrix_hash {
+   std::size_t operator()(T const &matrix) const {
+     // Note that it is oblivious to the storage order of Eigen matrix (column-
+     // or row-major). It will give you the same hash value for two different
+diff --git a/src/lib/mem.h b/src/lib/mem.h
+index 32ef5e8..ac5e6bb 100644
+--- a/src/lib/mem.h
++++ b/src/lib/mem.h
+@@ -6,6 +6,10 @@
+ #include <cstdlib>
+ #include <cstring>
+ 
++#ifdef __APPLE__
++#include <mach/mach.h>
++#endif
++
+ using namespace std;
+ 
+ static inline int parseLine(char *line) {
+@@ -20,6 +24,18 @@ static inline int parseLine(char *line) {
+ }
+ 
+ static inline int getMemoryUsed() { // Note: this value is in KB!
++#ifdef __APPLE__
++  struct mach_task_basic_info info;
++  mach_msg_type_number_t size = MACH_TASK_BASIC_INFO_COUNT;
++  kern_return_t kerr = task_info(mach_task_self(),
++                                 MACH_TASK_BASIC_INFO,
++                                 (task_info_t)&info,
++                                 &size);
++  if (kerr == KERN_SUCCESS) {
++    return info.resident_size / 1024; // Convert bytes to KB
++  }
++  return 0;
++#else
+   FILE *file = fopen("/proc/self/status", "r");
+   int result = -1;
+   char line[128];
+@@ -32,6 +48,7 @@ static inline int getMemoryUsed() { // Note: this value is in KB!
+   }
+   fclose(file);
+   return result;
++#endif
+ }
+ 
+ #endif // STEANE_MEM_H
+\ No newline at end of file
+diff --git a/src/lib/progress.h b/src/lib/progress.h
+index c17547f..d0263b4 100644
+--- a/src/lib/progress.h
++++ b/src/lib/progress.h
+@@ -22,8 +22,8 @@ public:
+   long long total = 0;
+   std::function<void()> fun;
+   bool verbose;
+-  chrono::time_point<std::chrono::_V2::system_clock> start_time;
+-  chrono::time_point<std::chrono::_V2::system_clock> last_print_time;
++  chrono::time_point<std::chrono::high_resolution_clock> start_time;
++  chrono::time_point<std::chrono::high_resolution_clock> last_print_time;
+ 
+   void start();
+   void done();

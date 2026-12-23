@@ -7,6 +7,10 @@ trusted for the 4.8.8 comparison.
 
 ## Setup
 
+`baseline/` is not in the tree any more. Restore it with
+`git archive archive/with-baseline baseline | tar x`, or apply
+`baseline_changes.patch` to the C++ part of the Zenodo release.
+
 - Code: `baseline/` at commit f8af401, with the Zenodo configs
   (doi 10.5281/zenodo.13312437). Lookup table `stl2.dat` comes from
   `hack/genconf`.

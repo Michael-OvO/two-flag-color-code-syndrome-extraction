@@ -7,6 +7,7 @@ name = "twoflag"
 version = "0.1.0"
 description = "Exact verification of two-flag syndrome-extraction schedules for 4.8.8 color codes"
 readme = "README.md"
+license = { file = "LICENSE" }
 requires-python = ">=3.11"
 authors = [{ name = "Michael Wang" }]
 dependencies = [

@@ -27,9 +27,9 @@ Rules:
 | O2 | Send the WhatsApp message to Balint | S2, S3 | todo (owner; O1 done 2026-12-02) |
 | O3 | Approve the d = 11 certcheck DCC run (measured: about 2,440 core-hours plain search + 6 block) | R2 | done (2026-11-30, owner: "Yes, submit both") |
 | O4 | Author block: Balint Pato and Kenneth R. Brown added (2026-11-30, commit 6907902); confirm author order (Wang, Pato, Brown) and all three affiliations | R9 | doing (names done; order and affiliations open) |
-| O5 | Supply TODO-AUTHOR facts: affiliation, e-mail, funding, licence, Zenodo DOI, AI-tool versions, author contributions | R9 | todo |
+| O5 | Supply TODO-AUTHOR facts: affiliation, e-mail, funding, conflict of interest, Zenodo DOI (licence: MIT, 2026-12-24), AI-tool versions, author contributions | R9 | todo |
 | O6 | Commit the untracked ops files (`TASKS.md`, `experiments/488_vs_steane/`, `hpc/baseline_*.sbatch`) | none | done (2026-11-30, committed to `two-flag-proof` under the standing commit-and-push instruction) |
-| O7 | Resolve "UCC papers" (read as QEC so far) | none | todo |
+| O7 | "UCC papers" (read as QEC) | none | dropped 2026-12-24: does not affect the article |
 
 ## Research lane
 

@@ -38,7 +38,7 @@ those of `report/proof`; identifiers are those of the current tree.
 | **block of the block method** | The faults of one gadget in certcheck's fault list: its flag faults and its ancilla faults. Weight-4 gadgets are blocks too (7 faults; a weight-8 gadget has 14). | – | `certcheck.cpp` §8 (`BlockLayout`) |
 | **option** | In the block method: a smallest flag-neutral subset of one block for a given XOR value, kept unless as few data faults give the same value. | – | `certcheck.cpp` §8 (`Option`) |
 | **certified** | Decided by `certcheck` under the rules of `certify/README.md`: for the counts, a verified witness for every invalid schedule, both methods on every valid one, full coverage; for the gap and difference statements, both methods on every schedule of the list, each recorded in its own stage file. | – | `certify/results/certificate_summary.json` |
-| **baseline** | The original code and data release of Pato, Tansuwannont and Brown, in `baseline/`. | – | `baseline/README.md` |
+| **baseline** | The original code and data release of Pato, Tansuwannont and Brown, at the git tag `archive/with-baseline`. | – | `README.md`, section Baseline |
 | **earlier code** | The owner's two-flag code of 2025-06 to 2026-04, removed from the tree and kept at the git tag `archive/pre-cleanup`. | – | `README.md`, "History" |
 
 ## Naming collisions found by the readability audit
