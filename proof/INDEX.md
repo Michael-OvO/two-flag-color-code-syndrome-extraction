@@ -7,7 +7,7 @@ script here: they are tested by the checker's self-test and by `certify/tests`, 
 by their proofs only (second table). This file is the map in both directions.
 
 ```
-.venv/bin/python proof/run_all.py                      # all 36 scripts -> proof/results/checks_summary.json
+.venv/bin/python proof/run_all.py                      # all 37 scripts -> proof/results/checks_summary.json
 .venv/bin/python proof/run_all.py --out FILE name ...  # some scripts, summary written elsewhere
 .venv/bin/python proof/checks/<name>.py                # one script (run it from any directory)
 .venv/bin/python -m pytest proof/tests                 # tests of the helpers and of the driver
@@ -62,6 +62,8 @@ Labels are the `\label`s of `report/proof/*.tex`.
 | Theorem T8 (boundary-kernel formula); Corollary (toll decomposition) | `thm:T8`, `cor:toll` | `boundary_kernel` |
 | Corollary (local criterion for D5) | `cor:d5local` | `d5_local` |
 | Computational fact (single-block sufficiency) | `fact:singleblock` | `single_block` |
+| Theorem T9 (octagon requirements, all odd d >= 5); Lemma (strips); Lemma (charts); Corollary (one flag on one octagon) | `thm:T9`, `lem:strips`, `lem:charts`, `cor:oneflagall` | `all_distances` |
+| Corollary (d-valid implies 9-valid, computer-assisted) | `cor:contain` | `all_distances`, `single_block` |
 | Lemma (lifting); Corollary (nesting into D5) | `lem:lifting`, `cor:nest` | `lifting` |
 | Corollary (nesting D9 in D7, computer-assisted) | `cor:nest97` | `lifting`, `single_block` |
 | Computational fact, certified (the difference D7 minus D9: 3,072 schedules, minimum bad weight exactly 8 at d = 9) | `fact:nest97` | `certificate_summary` (the summary entry and the stage files of both methods); as corroboration `counts_d9`, `reduction_d9` |
@@ -90,6 +92,7 @@ of `results/checks_summary.json`.
 
 | script | compares | with | cases | s |
 |---|---|---|---|---:|
+| `all_distances` | strip structure, charts and octagon profiles computed from the tiling | closed formulas of Section 8; tables T_0..T_3 | six strips, odd d = 3..47; profiles over all 2^r logicals at d = 5, 7, 9; 46 gadgets x 8! orders | 9 |
 | `boundary_kernel` | toll table kappa | boundary size of the time pattern; minimum over the 16 flag assignments | exhaustive: 954 placements, 256 patterns | 0.2 |
 | `cb_contrast` | Chamberland-Beverland 2-flag condition | explicit violating sets of one or two faults | exhaustive: 2970 strings | 0.1 |
 | `certificate_summary` | `certify/results/certificate_summary.json`; the four stage files of the gap and difference statements | sweep results, source hashes, `certvalues.tex`, checker supports; the differences of the valid lists, formed again | the whole certificate | 2.2 |

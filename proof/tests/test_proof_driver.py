@@ -20,7 +20,7 @@ def run_driver(*args) -> subprocess.CompletedProcess:
 
 def test_every_check_script_is_found():
     names = run_all.check_names()
-    assert len(names) == 36
+    assert len(names) == 37
     assert "common" not in names and "stimlib" not in names
     assert all((PROOF / "checks" / f"{name}.py").exists() for name in names)
 

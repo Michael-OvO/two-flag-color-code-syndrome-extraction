@@ -1,0 +1,12 @@
+d=25 block (0, 0) E=00100110 toll 1->0: result 24 OK
+d=25 block (-10, 0) E=10110100 toll 2->1: result 24 OK
+d=25 block (0, -10) E=11001000 toll 3->2: result 24 OK
+d=25 block (-4, -1) E=01101010 toll 4->3: result 24 OK
+d=25 block (-7, -2) E=10000000 toll 1->0: result 24 OK
+d=25 block (-8, 0) E=11100001 toll 2->1: result 24 OK
+d=25 five tolls raised by 1: result 25 (expect 25)
+ALL_OK True 6
+d=27 block (0, 0) E=00001101 toll 1->0: result 26 OK
+d=27 block (-11, 0) E=10011001 toll 2->1: result 26 OK
+d=27 five tolls raised by 1: result 27 (expect 27)
+ALL_OK True 2

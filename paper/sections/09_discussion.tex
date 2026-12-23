@@ -24,9 +24,9 @@ is distance-neutral by Lemma~\ref{lem:w4}).  Flags coupled more than twice,
 flag-to-flag CNOTs, shared flags or ancillas, and multiple syndrome
 ancillas lie outside $\cS$.  ``Two flags suffice'' and ``two flags are
 necessary'' apply to this family.  Necessity holds octagon by octagon: a
-mixed scheme with one flag on some octagons and two on others also fails
-(Observation~\ref{obs:nogo}).  It is \kwassist{}, and it does not exclude a
-flag that is coupled more than twice.
+mixed scheme with one flag on some octagons and two on others also fails, at
+every $d$ (Theorem~\ref{thm:oneflag}).  This does not exclude a flag that is
+coupled more than twice.
 
 \paragraph*{Fault model, distance, and finite-$p$ performance.}
 Faults are adversarial single-location Pauli faults and measurement flips,
@@ -61,8 +61,8 @@ hardware connectivity remain open.
 The certificate covers $d=5$, $7$, $9$, and $11$ only.  For odd
 $13\le d\le\val{dp.dmax}$ we have an uncertified computation, which finds the same valid set $V_9$
 (Observation~\ref{obs:larger}); it is not a proof for larger $d$.
-Conjecture~\ref{conj:types} suggests distance-independent octagon
-requirements, but does not imply that schedules of $V_9$ remain valid at
+Theorem~\ref{thm:types} shows that the octagon requirements do not change with
+$d$, so $V_d\subseteq V_9$, but it does not imply that the schedules of $V_9$ remain valid at
 $d\ge\val{dp.dnext}$.  In addition, several statements established by computation
 without a structural proof remain unexplained: the nesting
 $V_9\subseteq V_7$ (Result~\ref{res:nest97}), single-octagon locality
@@ -92,8 +92,8 @@ with rough timings.
 \paragraph*{Open problems.}
 (1)~Do the schedules of $V_9$, or a subset of them, preserve distance for
 all odd $d\ge\val{dp.dnext}$?  (For $13\le d\le\val{dp.dmax}$ see Observation~\ref{obs:larger}.)
-A proof requires establishing Conjecture~\ref{conj:types}
-and single-octagon locality for all $d$.
+By Theorem~\ref{thm:types} this is the question of
+single-octagon locality for all $d$.
 (2)~Does allowing distinct schedules on boundary and interior octagons
 yield larger or simpler valid sets?
 (3)~Can a single flag coupled more than twice, or a flag shared between

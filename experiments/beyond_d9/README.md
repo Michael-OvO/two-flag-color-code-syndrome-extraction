@@ -1,22 +1,28 @@
-# Beyond d = 9: block types, the Strip Theorem, and V9 = V11 = … = V17
+# Beyond d = 9: octagon requirements at every distance, and V_d = V_9 for d ≤ 33
 
-**Status: unrefereed research notes.** Produced on 2026-11-30 by one research agent; the planned independent referee did not run (model usage limit). Nothing here is certified by certcheck, and the report, proof and paper cite it only as conjecture or as computation pending review. See RESEARCH_LOG.md, claim C31.
+**Status (2026-12-24).**
 
-Scripts are in `scripts/`, logs in `logs/`. They were written against a `git archive` of commit 7b9b4ef placed on `PYTHONPATH` (the `tree/` mentioned below); run them from `scripts/` with the repository root on `PYTHONPATH`. They have not been integrated or tested against the current tree.
+- *Octagon requirements for all odd d ≥ 5* (four oriented tables T0..T3), and hence V_d ⊆ V_9 for odd d ≥ 9: proved. The proof to read is `report/proof/08_alldistances.tex` (Theorem T9), with the finite checks in `proof/checks/all_distances.py`. It replaces the notes below and in `r5/README.md`, whose argument for Lemma L had a gap.
+- *V_9 ⊆ V_d for odd d ≤ 33* (SUB below): exact frontier dynamic program, `scripts/ft1.cpp` with the plans of `r5/frontier2.py`. Not certified by certcheck. Reviewed on 2026-12-23 with separately written programs, see `review/README.md`.
+- *V_9 ⊆ V_d for d ≥ 35*: open (Conjecture SUB).
+
+Run the scripts from their directory with `PYTHONPATH=../scripts:../../..:.` and the project `.venv` Python; the scripts in `r5/` import the shared modules from `scripts/`. `make_types.py` writes `T.npy`, which several scripts read (not tracked). Logs are in `logs/` and `r5/logs/`; they were made with an archive of commit 7b9b4ef (the `tree/` mentioned in some of them).
+
+The sections after "Key numbers" are the original research notes of 2026-11-30, kept for the record.
 
 ## Key numbers
 
-Block types: exactly 4 oriented savings profiles T0..T3 for all blocks of D_d (proved all d; computed directly d<=17): (colour) x (touching hypotenuse or not); T2=T0∘rho, T3=T1∘rho, rho=(01)(23)(45)(67); T1=max(T0,T0∘(67)). Histograms: T0,T2 {0:2,1:76,2:116,3:52,4:10}; T1,T3 {0:2,1:48,2:108,3:80,4:18}. Types present: D5 {T0}; D7 {T1,T2}; d>=9 {T1,T3,+dominated}.
+Block types: exactly 4 oriented savings profiles T0..T3 for all blocks of D_d (proved all d; computed directly d<=33): (colour) x (touching hypotenuse or not); T2=T0∘rho, T3=T1∘rho, rho=(01)(23)(45)(67); T1=max(T0,T0∘(67)). Histograms: T0,T2 {0:2,1:76,2:116,3:52,4:10}; T1,T3 {0:2,1:48,2:108,3:80,4:18}. Types present: D5 {T0}; D7 {T1,T2}; d>=9 {T1,T3,+dominated}.
 Criterion: hat kappa(Y) >= 4 on 10 shapes (d=5), 24 (d=7), 28 (every d>=9; 14 complement pairs). New at d>=9: {0,1,3,6},{0,1,5,6},{2,3,4,7},{2,4,5,7}. Counts reproduced exactly: 794,880 / 17,664 / 14,592.
-SUB (single-block sufficiency for arbitrary gadgets): exhaustive for d=5,7,9,11,13,15,17, and d=19 (added 2026-12-02: DCC 63116371, 2^36 states, 50 min on 16 threads, control 18; logs/sub_ft1_19.log), and d=21,23,...,33 (added 2026-12-06 with the hypotenuse order of r5/frontier2.py: DCC 63387225 and 63387226, results d and controls d-1 at every d = 17..33, d = 33 with 2^36 states in 125 min on 16 threads; logs r5/logs/hypdp-*.log); block profiles computed directly for d = 17..33 with 0 mismatches (2026-12-07, DCC 63398445, logs/profiles-hyp-63398445.log) (d=17: 2^31 DP states, 115 s; d=15: 2^28, 9 s). Hence V_9=V_11=V_13=V_15=V_17 (14,592 schedules); V_d ⊆ V_9 ⊆ V_7 ⊆ V_5 for all odd d>=9 (proved given base computations).
+SUB (single-block sufficiency for arbitrary gadgets): exhaustive for d=5,7,9,11,13,15,17, and d=19 (added 2026-12-02: DCC 63116371, 2^36 states, 50 min on 16 threads, control 18; logs/sub_ft1_19.log), and d=21,23,...,33 (added 2026-12-06 with the hypotenuse order of r5/frontier2.py: DCC 63387225 and 63387226, results d and controls d-1 at every d = 17..33, d = 33 with 2^36 states in 125 min on 16 threads; logs r5/logs/hypdp-*.log); block profiles computed directly for d = 17..33 with 0 mismatches (2026-12-07, DCC 63398445, logs/profiles-hyp-63398445.log) (d=17: 2^31 DP states, 115 s; d=15: 2^28, 9 s). Hence V_d=V_9 (14,592 schedules) for every odd d = 9..33; V_d ⊆ V_9 ⊆ V_7 ⊆ V_5 for all odd d>=9 (proved given base computations).
 Gap: |V7\V9| = 3,072 = 1,536 + 1,536 (per pattern 768, 768, 624, 624, plus 144+144 with a complementary pair); kappa = 3 where 4 is required; 48 placements, 560 orders. V9 = V7 ∩ rho V7; |rho V7| = 17,664; rho V7 != V7; |V5 ∩ rho V5| = 157,248. Gap schedules have w* = d-1 at d = 11, 13 (samples of 80 and 10); V9 samples w* = d (160 and 20).
 Strip Theorem: wt(y') >= wt(Ry') + 2 v(Ry'), v odd; checked on all 2^8, 2^15, 2^24 logicals for each of 6 embeddings; equality 3,440,640 times for D7 in D9 (hypotenuse). Groups per side: hypotenuse (d+1)/2; legs ceil((d+1)/4) and ceil((d+3)/4); a two-group leg exists only for d<=7.
 Hypotenuse lifting D7->D9 fails (defect 4) for 16 / 976 / 75,776 tuples; leg lifting into the mirror patch never fails at d=7 (defect <= 2 on all 2^24 tuples).
 Other: Lemma L machine-checked for 3<=d<=21; tripod property for all blocks x 256 patterns at d=5,7,9,11 (both orientations); induction step complete from d=9 on (uncovered blocks only at D7: (0,0),(-1,0); D9: (-1,0)); logical weights are d mod 4 (D7: 337 of weight 7, 4,506 of weight 11; D9: 2,035 of weight 9); label groups 720 / 8 / 32 follow from the criterion. Independent SUB checks at d=11: 108,540 pairs + 14,139,360 triples exhaustive, 400,384 random tuples; d=13: 120,320 random tuples.
 
-## Statements and proofs (LaTeX-ready, unrefereed)
+## Original notes: statements and proofs (superseded by report/proof/08_alldistances.tex for sections 1 to 3)
 
-LaTeX-ready statements and proofs. Notation as in report/proof (keys, mu_d, kappa_S, iota_b, lgc, Theorem T1). Scripts/logs: /private/tmp/claude-501/-Users-michael--claude-spares-spare-lFDNxC/77eb55f4-ba99-49a6-bd34-777660ee8e1b/scratchpad/research_theory/work
+LaTeX-ready statements and proofs. Notation as in report/proof (keys, mu_d, kappa_S, iota_b, lgc, Theorem T1).
 
 === 1. SETTING ===
 Family. Octagons of the 4.8.8 tiling are centred at $(i,j)\in\mathbb Z^2$; vertex $k$ of octagon $(i,j)$ is $10(i,j)+o_k$, $o_0=(5,2),o_1=(2,5),o_2=(5,-2),o_3=(-2,5),o_4=(2,-5),o_5=(-5,2),o_6=(-2,-5),o_7=(-5,-2)$. For odd $d\ge3$, $L:=(d-3)/2$, the patch $D_d$ has faces: oct$(i,j)$, $i,j\le0$, $i+j\ge-(L-1)$ (all 8 vertices in order $0..7$; the blocks; row $\ell:=-(i+j)$); hyp$(i,j)$, $i+j=-L$ (vertices 0,1,2,3); sq$(i,j)$, $i+j\ge-L$ (square centred $10(i,j)+(5,5)$); rgt$(1,j)$, $j$ even, $-L\le j\le0$ (vertices 3,5,7,6 of octagon $(1,j)$); top$(i,1)$, $i$ odd, $-L\le i<0$ (vertices 2,4,6,7). This is the repo code for d=5,7,9 with identical listed octagon order (computed). Sides: hypotenuse h, right leg r, top leg t. The mirror patch $\bar D_d$ is the image under $(x,y)\mapsto(y,x)$, with the same geometric local labelling; the reflection acts on local indices by $\rho=(0\,1)(2\,3)(4\,5)(6\,7)$. $D_d$ has no reflection symmetry ($\bar D_d\ne D_d$).

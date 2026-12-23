@@ -1,12 +1,14 @@
 # R5: all-d proof attempt (Fable, 2026-12-06)
 
-**Status: unrefereed research notes.** These are the final report of one Fable research agent (task R5 in TASKS.md), lightly edited. Nothing here is certified, and the paper does not cite it. Scripts and logs are in this directory and `logs/`. Run them from this directory with `PYTHONPATH=.` and the project `.venv` Python. `ft1.cpp` is `../scripts/ft1.cpp` (sha256 b6523d77…dadb).
+**Status: research notes of one agent, reviewed on 2026-12-23.** Part (A) has a gap: Proposition I uses a finite machine range for all d, and (L5) has no argument for all d. The complete proof is `report/proof/08_alldistances.tex`. Part (B) was checked and is correct. The runs of part (C) were reviewed with separate programs (`../review/`).
+
+Run the scripts from this directory with `PYTHONPATH=../scripts:../../..:.` and the project `.venv` Python; shared modules are in `../scripts/`. `ft1.cpp` is `../scripts/ft1.cpp` (sha256 b6523d77…dadb).
 
 ## Verdict
 
 PARTIAL. Conjecture SUB is not proved for all d, and no bounded collar computation that would certify all d was found. New results:
 
-- **(A) Lemma L (L1–L5) for all odd d.** Machine base for 3 ≤ d ≤ 61, plus an induction step d → d+4 by period insertion (Lemma W and gluing). The proof was written and checked by the agent; it has not been refereed.
+- **(A) Lemma L (L1–L5) for all odd d.** Machine base for 3 ≤ d ≤ 61, plus an induction step d → d+4 by period insertion (Lemma W and gluing). See the status note: this proof has a gap and is superseded.
 - **(B) SUB in a one-triple form.** SUB is equivalent to a cleaner statement that uses one bad triple per block (Proposition B, proved).
 - **(C) Faster frontier DP.** Sweeping the DP along the hypotenuse (cuts perpendicular to it) instead of by anti-diagonal rows cuts the state space from about 2^(2d-2) to 2^(d+3). This was regression-tested for d = 5..17: results d, controls d−1, and the same results as the old order. Under the new order, d = 21 needs 2^24 states and d = 33 needs 2^36. Run on DCC 2026-12-06 for d = 17..33 (see below): result d and control d − 1 at every distance.
 - **(D) Negative results.** The natural strip induction at the level of logicals is false, even for tight configurations (Failed approaches 1–2).
@@ -62,7 +64,7 @@ Proof: apply Lemma W to P' and P, after checking that the face centres near the 
   - (a)–(d) themselves propagate to d+4.
 - **(L5):** the same argument on the structure of four patches. Window existence for it is machine-checked only for 15 ≤ d ≤ 37 (`window_check5.py`), and this is the least detailed part of the proof.
 
-Consequence: the Strip Theorem, Cor. 1.1, Cor. 1.2 and Theorems 2 and 3 in `../README.md` no longer depend on the machine range d ≤ 21. They are still unrefereed.
+Consequence: the Strip Theorem, Cor. 1.1, Cor. 1.2 and Theorems 2 and 3 in `../README.md` no longer depend on the machine range d ≤ 21. (Superseded, see the status note.)
 
 ### SUB with one bad triple per block (proved)
 
@@ -115,8 +117,8 @@ d = 17 and 19 reproduce the old-order results (17; 19 and control 18, DCC 631163
 Commands:
 
 ```
-PYTHONPATH=. $PY frontier2.py plan <d> hyp 4 sub  plan_hyp_<d>_sub.txt  ; ./ft1 plan_hyp_<d>_sub.txt <threads>   # expect d
-PYTHONPATH=. $PY frontier2.py plan <d> hyp 4 ctrl plan_hyp_<d>_ctrl.txt ; ./ft1 plan_hyp_<d>_ctrl.txt <threads>  # expect d-1
+PYTHONPATH=../scripts:../../..:. $PY frontier2.py plan <d> hyp 4 sub  plan_hyp_<d>_sub.txt  ; ./ft1 plan_hyp_<d>_sub.txt <threads>   # expect d
+PYTHONPATH=../scripts:../../..:. $PY frontier2.py plan <d> hyp 4 ctrl plan_hyp_<d>_ctrl.txt ; ./ft1 plan_hyp_<d>_ctrl.txt <threads>  # expect d-1
 ```
 
 Each state takes one byte, and ft1 holds two copies of the state array. Run d = 19 first: it must reproduce DCC job 63116371 (19, control 18).

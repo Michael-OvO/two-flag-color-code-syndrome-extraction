@@ -1,0 +1,43 @@
+-n repo ft1 d=25 sub: 
+items 403 max_states 268435456 result 25        20.77 real        72.16 user         1.11 sys 
+-n repo ft1 d=25 ctrl: 
+items 403 max_states 268435456 result 24        18.68 real        70.68 user         0.76 sys 
+d=17 tests=12 disagreements=0 result histogram={0: 3, 4: 1, 5: 4, 6: 2, 9: 2} methods=['mine_p0', 'mine_p1', 'mine_p8', 'repo_all', 'repo_sub']
+d=19 block (0, 0) E=10000000 toll 1->0: result 18 OK
+d=19 block (-7, 0) E=01101100 toll 2->1: result 18 OK
+d=19 block (0, -7) E=01011101 toll 3->2: result 18 OK
+d=19 block (-6, 0) E=01111000 toll 4->3: result 18 OK
+d=19 block (-1, -6) E=01100001 toll 1->0: result 18 OK
+d=19 block (-3, -1) E=01001000 toll 2->1: result 18 OK
+d=19 block (-4, -3) E=00101010 toll 3->2: result 18 OK
+d=19 block (-2, -5) E=10001011 toll 4->3: result 18 OK
+d=19 block (-3, 0) E=11000001 toll 1->0: result 18 OK
+d=19 block (-2, -1) E=00001111 toll 2->1: result 18 OK
+d=19 block (-2, -3) E=01011101 toll 3->2: result 18 OK
+d=19 block (0, -1) E=10101001 toll 4->3: result 18 OK
+d=19 five tolls raised by 1: result 19 (expect 19)
+ALL_OK True 12
+d=21 block (0, 0) E=00001110 toll 1->0: result 20 OK
+d=21 block (-8, 0) E=11100010 toll 2->1: result 20 OK
+d=21 block (0, -8) E=10010111 toll 3->2: result 20 OK
+d=21 block (-1, -2) E=01110100 toll 4->3: result 20 OK
+d=21 block (-1, -3) E=00100000 toll 1->0: result 20 OK
+d=21 block (-4, -3) E=10000001 toll 2->1: result 20 OK
+d=21 block (-3, -5) E=11010101 toll 3->2: result 20 OK
+d=21 block (-3, -4) E=00101011 toll 4->3: result 20 OK
+d=21 block (-1, -1) E=00111101 toll 1->0: result 20 OK
+d=21 block (-2, -1) E=11001001 toll 2->1: result 20 OK
+d=21 block (-2, 0) E=00000111 toll 3->2: result 20 OK
+d=21 block (0, -7) E=01101010 toll 4->3: result 20 OK
+d=21 five tolls raised by 1: result 21 (expect 21)
+ALL_OK True 12
+d=23 block (0, 0) E=11110001 toll 1->0: result 22 OK
+d=23 block (-9, 0) E=11101011 toll 2->1: result 22 OK
+d=23 block (0, -9) E=10000011 toll 3->2: result 22 OK
+d=23 block (-2, -4) E=10010101 toll 4->3: result 22 OK
+d=23 block (-2, -7) E=10011101 toll 1->0: result 22 OK
+d=23 block (-2, -5) E=01110001 toll 2->1: result 22 OK
+d=23 block (-6, -1) E=10010111 toll 3->2: result 22 OK
+d=23 block (-3, 0) E=10100011 toll 4->3: result 22 OK
+d=23 five tolls raised by 1: result 23 (expect 23)
+ALL_OK True 8

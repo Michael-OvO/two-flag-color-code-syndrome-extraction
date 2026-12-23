@@ -51,7 +51,7 @@ No number is typed in the `.tex` files. `scripts/make_values.py` reads:
 | `code.*`, `block.*` | the supports parsed from `certify/certcheck.cpp` (the certified source, SHA-256 checked) | problem statement |
 | `stim.*` | `twoflag_stim/results/*.json` | numerical corroboration |
 | `ana.*` | `figures/analysis_summary.json`, `figures/report/report_numbers.json` | computer-assisted |
-| `chk.*` | `proof/results/checks_summary.json` (36 scripts, 319 checks) | computer-assisted / corroboration |
+| `chk.*` | `proof/results/checks_summary.json` (37 scripts, 327 checks) | computer-assisted / corroboration |
 | `sweep.*` | `twoflag/results/d{5,7,9}_summary.json` | untrusted generator |
 | `base.*` | `docs/baseline_comparison.md` (transcribed in the script, each value checked to be present in the note) | record of one measurement |
 | `mem.*` | `experiments/memory/results/` (census CSV files, their meta files, `summary.json`) | numerical corroboration |

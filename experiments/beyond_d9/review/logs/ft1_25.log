@@ -1,0 +1,19 @@
+d=25 qubit_items=337 block_items=66 opened=168 closed=168 place=3 state_bits=28 result=25 even_class=0
+      122.46 real       307.54 user         9.57 sys
+           539377664  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               37677  page reclaims
+                   1  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   3  voluntary context switches
+             2477860  involuntary context switches
+       7760529413490  instructions retired
+       1296331724708  cycles elapsed
+           539165464  peak memory footprint

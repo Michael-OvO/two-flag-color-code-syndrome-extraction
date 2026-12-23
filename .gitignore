@@ -51,3 +51,7 @@ docs/**/*.out
 .idea/
 CLAUDE.md
 .claude/
+
+# scratch of the independent review of the d <= 33 computation
+experiments/beyond_d9/review/work/
+experiments/beyond_d9/**/T.npy

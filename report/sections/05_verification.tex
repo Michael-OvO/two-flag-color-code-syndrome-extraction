@@ -633,7 +633,7 @@ no bad set of $\le7$ faults on the \certref{distances.9.gap_exact_weight.n} of $
 bounds $4$ and $5$ at $d=7$ on the \certref{distances.7.difference_min_weight.n} of $V_5\setminus V_7$ & not run & block: \certref{distances.7.difference_min_weight.block_method.wall_time_s}\,s; plain: \certref{distances.7.difference_min_weight.plain_search.wall_time_s}\,s, on \certref{distances.7.difference_min_weight.block_method.threads} threads\\
 stream stage at $d=5,7,9$ (generator, bad sets, coverage) & $9.3$, $12.4$, $15.7$\,s & \certref{distances.5.timings_s.pipeline_wall}, \certref{distances.7.timings_s.pipeline_wall}, \certref{distances.9.timings_s.pipeline_wall}\,s\\
 \midrule
-machine checks of Part~II ($36$ scripts; $314$, now $319$ sub-checks) & $137.8$\,s & $23.8$\,s\\
+machine checks of Part~II ($36$ scripts, $314$ sub-checks at the time; now $37$ and $327$) & $137.8$\,s & $23.8$\,s\\
 pytest suites & $157$ tests & $479$ tests\\
 \bottomrule
 \end{tabular}
@@ -714,8 +714,8 @@ method is exact) have none and
 are tested by \texttt{certcheck -{}-self-test} and \fpath{certify/tests/}
 instead.  \fpath{proof/INDEX.md} maps statements to scripts,
 \fpath{proof/run_all.py} runs them and writes
-\fpath{proof/results/checks_summary.json}.  The recorded run has $36$ of $36$
-scripts passing with $319$ sub-checks in total.  Finite facts that a proof
+\fpath{proof/results/checks_summary.json}.  The recorded run has $37$ of $37$
+scripts passing with $327$ sub-checks in total.  Finite facts that a proof
 uses (a $16$-entry table, a statement about the $256$ patterns, the census of
 the $2970$ placements) are proved by the corresponding exhaustive check;
 sampled checks only corroborate statements proved in the text.  The pytest

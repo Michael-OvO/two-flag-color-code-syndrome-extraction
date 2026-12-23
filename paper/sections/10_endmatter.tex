@@ -3,7 +3,7 @@ One flag qubit per weight-8 check cannot preserve the distance of the
 triangular 4.8.8 color codes for $d\ge5$~\cite{Pato2024ConcatenatedSteane}.
 We have shown that two private flag qubits per octagon suffice at $d=5$,
 $7$, $9$, and $11$ in the one-round model of that work, that no single
-octagon can do with one, and we have classified
+octagon can do with one at any $d\ge5$, and we have classified
 the complete uniform space of $\val{cert.space}$ schedules: exactly
 $\val{cert.5.valid}$, $\val{cert.7.valid}$, and $\val{cert.9.valid}$
 schedules preserve $d=5$, $7$, and $9$, forming nested sets
@@ -26,9 +26,9 @@ Ref.~\cite{Pato2024ConcatenatedSteane}, without idle errors, a schedule
 selected from $\val{s8.sample}$ sampled valid ones at $d=9$ has the
 pseudothreshold of the concatenated Steane code and stays within statistics
 of it down to $p=5\times10^{-4}$; with weak idle noise the concatenated
-Steane code is ahead below threshold (Sec.~\ref{sec:steane}).  An uncertified
-computation finds the same valid set $V_9$ for odd $13\le d\le\val{dp.dmax}$
-(Observation~\ref{obs:larger}).  Whether these schedules remain valid at
+Steane code is ahead below threshold (Sec.~\ref{sec:steane}).  At larger distances no further schedule becomes
+valid (Corollary~\ref{cor:contain}), and an uncertified computation gives $V_d=V_9$ for odd
+$13\le d\le\val{dp.dmax}$ (Observation~\ref{obs:larger}).  Whether these schedules remain valid at
 all larger distances,
 whether flags can be shared between octagons, and whether a scalable
 decoder can exploit their distance at practical error rates remain open.

@@ -17,7 +17,7 @@ RECORDED = json.loads((Path(__file__).resolve().parents[1] / "results" / "checks
 NOT_PINNED = {"certificate_summary"}
 SLOW = {"certificates", "coarse_flags", "counts_crosscheck", "counts_d9", "d5_local", "dominance", "duality",
         "lifting", "minplus_dp", "multiround", "orbit_expansion", "reduction", "reduction_d9", "reversal",
-        "sector_reduction", "single_block", "single_flag_nogo", "subadditivity", "tl_equivalence", "w4_neutral"}
+        "all_distances", "sector_reduction", "single_block", "single_flag_nogo", "subadditivity", "tl_equivalence", "w4_neutral"}
 TIMEOUT_S = 170
 COMPARED = ("name", "pass", "n_checks", "checks", "info")
 

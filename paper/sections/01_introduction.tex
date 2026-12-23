@@ -138,11 +138,11 @@ $p\approx10^{-3}$.
 \item[(v)] \emph{Structural properties.}  At $d=7$ and $9$, validity is
 decided octagon by octagon, and every valid placement has a flag window
 opening before the second data CNOT and one closing after the
-second-to-last (\kwassist{}; Sec.~\ref{sec:structure}).  Across the
-octagons of $D_5$, $D_7$, and $D_9$, only two distance-independent octagon
-profiles occur up to relabeling (Conjecture~\ref{conj:types}).  An
-uncertified computation finds the same profiles and the same valid set
-$V_9$ at every odd distance $13\le d\le\val{dp.dmax}$ (Observation~\ref{obs:larger}).
+second-to-last (\kwassist{}; Sec.~\ref{sec:structure}).  At every odd
+$d\ge5$ only two octagon profiles occur up to relabeling, and they do not
+depend on $d$ (\kwproved{}; Theorem~\ref{thm:types}).  Hence $V_d\subseteq V_9$ for every odd
+$d\ge9$ (Corollary~\ref{cor:contain}), and an uncertified computation gives
+$V_d=V_9$ for $13\le d\le\val{dp.dmax}$ (Observation~\ref{obs:larger}).
 \end{enumerate}
 
 Together with the no-go theorem of
@@ -151,7 +151,8 @@ family of single-ancilla gadgets with two CNOTs per private flag, two flag
 qubits per octagon suffice at $d=5$, $7$, $9$, and $11$.  They are also
 necessary, on every octagon separately: a gadget with at most one flag on a
 single octagon already loses the distance, whatever private-flag gadgets
-the other octagons use (Observation~\ref{obs:nogo}).  We are not aware of earlier work showing that
+the other octagons use, and this holds at every odd $d\ge5$
+(Theorem~\ref{thm:oneflag}).  We are not aware of earlier work showing that
 two flags suffice at any of these distances or counting such circuits; this
 statement rests on a literature search and carries the caveats noted in
 Sec.~\ref{sec:related}.  At $d=7$, our circuits are not the first 4.8.8
@@ -174,7 +175,7 @@ corroboration only.  Thresholds of the code family and scalable decoders are
 not studied (Sec.~\ref{sec:discussion}).
 
 \paragraph*{Status of the claims.}
-Every claim in this paper has one of five kinds of support, and we use the
+Every claim in this paper has one of four kinds of support, and we use the
 same labels throughout.  A statement is \kwproved{} if a complete written
 proof appears in the \SM{}, with the statement and argument in the article;
 these are called Theorem, Proposition, Lemma, or Corollary.
@@ -186,11 +187,9 @@ uses a finite exhaustive computation, we say so explicitly.  A statement is
 Sec.~\ref{sec:cert} and recorded in the certificate; these are called
 Result, and the programs that must be trusted are named in each statement.
 A statement is \kwassist{} if it is the outcome of an exhaustive
-computation outside that checker (called Observation).  A statement is
+computation outside that checker (called Observation).  Finally, a statement is
 \kwcorr{} if independent computations on circuits agree with it on the
-cases run; nothing is deduced from such agreement.  Finally, a statement is
-\kwconj{} if the evidence is neither exhaustive nor independent (called
-Conjecture).  Table~\ref{tab:glance} summarizes all main claims and their
+cases run; nothing is deduced from such agreement.  Table~\ref{tab:glance} summarizes all main claims and their
 status.
 
 \begin{table*}
@@ -219,9 +218,10 @@ Lower bound for $R$ rounds; equality for sub-rounds & proved; corroborated on St
 Exact circuit distances agree on all of $V_7$ at $d=7,9$ and on samples & numerical corroboration & Sec.~\ref{sec:stim}\\
 Validity is decided octagon by octagon & computer-assisted & Observation~\ref{obs:local}\\
 Flag-window signature of valid placements & computer-assisted & Observation~\ref{obs:windows}\\
-$V_d=V_9$ for odd $13\le d\le\val{dp.dmax}$ & computer-assisted; not certified, not independently reviewed & Observation~\ref{obs:larger}\\
-Two octagon types with distance-independent requirements & conjectured & Conjecture~\ref{conj:types}\\
-One flag on every octagon fails (theorem of Ref.~\cite{Pato2024ConcatenatedSteane}); one flag on any single octagon fails at $d=5,7,9,11$ & computer-assisted & Observation~\ref{obs:nogo}\\
+$V_d=V_9$ for odd $13\le d\le\val{dp.dmax}$ & computer-assisted; not certified & Observation~\ref{obs:larger}\\
+Two octagon types with distance-independent requirements, all odd $d\ge5$ & proved; finite computations inside the proof & Theorem~\ref{thm:types}\\
+$V_d\subseteq V_9$ for all odd $d\ge9$ & computer-assisted & Corollary~\ref{cor:contain}\\
+One flag on every octagon fails (theorem of Ref.~\cite{Pato2024ConcatenatedSteane}); one flag on any single octagon fails, all odd $d\ge5$ & proved; one exhaustive computation at $d=5$ & Theorem~\ref{thm:oneflag}\\
 $d=9$ logical error rates against the concatenated Steane code & numerical (Monte Carlo) & Sec.~\ref{sec:steane}\\
 \end{tabular}
 \end{ruledtabular}

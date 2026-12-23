@@ -98,8 +98,8 @@ conditions of $D_9$.
 
 The last statement follows from the pointwise inequality
 $\mu_{\mathrm{in}}\le\mu_{\mathrm{bd}}$ in the same labeling ($256$
-patterns).  The profiles were computed by two independent programs.  For the profiles at larger distances see
-Observation~\ref{obs:larger} and Conjecture~\ref{conj:types}.
+patterns).  The profiles were computed by two independent programs.  The same two
+profiles occur at every distance (Theorem~\ref{thm:types}).
 
 \begin{figure*}
 \centering
@@ -113,29 +113,40 @@ $\{0,1,2,4,6\}$ and $\{3,5,7\}$.  (c)~Reduced completion weight
 $\mu_{\mathrm{in}}(E)$ for interior octagons, depending only on the
 weights on $\{0,1,2,4\}$, $\{3,5\}$, and $\{6,7\}$.  (d)~Pattern-count
 histograms by $\mu$.  At $d=5,7,9$, every octagon requires toll
-$\kappa_S(E)\ge5-\mu(E)$ independently of $d$.  The same two profiles were
-computed for $d\le\val{dp.dmax}$ (Observation~\ref{obs:larger}); that they
-occur at every distance is conjectured (Conjecture~\ref{conj:types}).}
+$\kappa_S(E)\ge5-\mu(E)$ independently of $d$.  The same two profiles occur
+at every larger $d$ (Theorem~\ref{thm:types}).}
 \end{figure*}
 
-\begin{conjecture}[two octagon types]\label{conj:types}
-For every odd $d\ge5$, every octagon of the triangular 4.8.8 color code
-$D_d$ satisfies Eq.~\eqref{eq:types} with one of the two profiles
-$\mu_{\mathrm{bd}}$ and $\mu_{\mathrm{in}}$ found for $d\le9$.
-\end{conjecture}
+\begin{theorem}[octagon requirements at every distance]\label{thm:types}
+For every odd $d\ge5$, every octagon $b$ of $D_d$ satisfies
+Eq.~\eqref{eq:types}.  The type is $\mathrm{bd}$ for the octagons next to the
+diagonal side and $\mathrm{in}$ for all others.  With the octagon at $(i,j)$
+in the construction of Appendix~\ref{app:codes}, $\rho_b$ is the identity if
+$i+j$ is even and $(0\,1)(2\,3)(4\,5)(6\,7)$ if $i+j$ is odd.
+\end{theorem}
+
+The theorem is \kwproved{} (Appendix~\ref{app:proofs}) by induction on $d$,
+with a finite computation at $d=5$, $7$, $9$ and for the shape of the strip that is added
+from $D_d$ to $D_{d+2}$ ($d\le43$; larger $d$ follow by periodicity).  No new single-octagon
+requirement therefore appears beyond $d=9$, which has one direction as a
+consequence.
+
+\begin{corollary}[one direction; computer-assisted]\label{cor:contain}
+$V_d\subseteq V_9$ for every odd $d\ge9$.
+\end{corollary}
+
+Indeed, for $d\ge9$ both orientations of the interior type occur, and they imply the
+boundary conditions, so Eq.~\eqref{eq:single} on $D_d$ selects the same schedules as on
+$D_9$, namely $V_9$ (Observation~\ref{obs:local}).
 
 \begin{observation}[distances 13 to $\val{dp.dmax}$; computer-assisted, not certified]\label{obs:larger}
-For every odd $d$ with $13\le d\le\val{dp.dmax}$, every octagon of $D_d$ has one of the two profiles
-of Eq.~\eqref{eq:types}, and the schedules of $\cS$ valid on $D_d$ are
+For every odd $d$ with $13\le d\le\val{dp.dmax}$, the schedules of $\cS$ valid on $D_d$ are
 exactly the $\val{cert.9.valid}$ schedules of $V_9$.
 \end{observation}
 
-The computation has two parts.  First, $m_d^b$ was computed for all $256$
-patterns on every octagon.  The resulting requirements are those of $D_9$,
-with both orientations of the interior type present, so
-Eq.~\eqref{eq:single} on $D_d$ selects the same schedules as on $D_9$,
-namely $V_9$ (Observation~\ref{obs:local}); hence $V_d\subseteq V_9$.
-Second, the minimum in Theorem~\ref{thm:reduction} was evaluated with the
+By Corollary~\ref{cor:contain} only $V_9\subseteq V_d$ is left.  (As a check of
+Theorem~\ref{thm:types}, $m_d^b$ was also computed directly for all $256$
+patterns on every octagon at these distances.)  The minimum in Theorem~\ref{thm:reduction} was evaluated with the
 toll on each octagon lowered to the smallest value that
 Eq.~\eqref{eq:single} allows, $d-m_d^b(E)$.  An exact dynamic program over
 the checks on a moving frontier returned $d$ in every case.  Since the
@@ -147,17 +158,17 @@ returned $d-1$.  At $d=\val{dp.dmax}$ it used $2^{\val{dp.dmax.bits}}$ states.
 
 This evidence is weaker than that for $d\le11$.  The programs lie outside
 the checker of Sec.~\ref{sec:cert}, no fault sets or schedules were checked
-one by one, and the computation has not been reviewed independently.  For
-$d\ge15$ the second part rests on a single program; at $d\le13$ it agrees
-with a separate implementation.
+one by one, and no control can show that a program which returns the
+expected value $d$ has read its input correctly.  For this reason a second
+program was written from the definitions.  It recomputed $m_d^b$ for every
+$d\le\val{dp.dmax}$, reproduced the minimum for $d\le27$, and confirmed
+item by item, for every $d\le\val{dp.dmax}$, the input of the first program.  For
+$d=29$, $31$, and $33$ the minimum itself rests on the first program.
 
-If the conjecture holds and validity remains local at every distance,
-then the valid set at every distance is an intersection of a few oriented
-type conditions, and whether schedules in $V_9$ remain valid for
-$d\ge\val{dp.dnext}$ depends only on which relabelings $\rho_b$ occur there.  Both premises are
-unproved: the boundary of a larger patch could create new profiles, new
-orientations, or bad sets on several octagons that matter.  We make no
-claim for $d\ge\val{dp.dnext}$ (Sec.~\ref{sec:discussion}).
+For $d\ge\val{dp.dnext}$ the question whether the schedules of $V_9$ remain valid is
+open.  By Theorem~\ref{thm:types} it is the question whether single-octagon
+conditions still suffice, that is, whether bad sets on several octagons never
+decide validity (Sec.~\ref{sec:discussion}).
 
 \subsection{Roles of data ordering and flag placement}
 

@@ -55,9 +55,8 @@ Parts (a)--(c) are finite computations on the explicit check matrices
 (\kwassist{}; part~(c) by enumerating $\ker H$ for $d\le9$; for $d=11$, a
 side of the triangle is an odd vector of weight $11$ in $\ker H$, and a
 lighter one would be a bad set of data errors for every schedule, against
-Result~\ref{res:eleven}).  Parts (a) and (b), on which
-Theorem~\ref{thm:reduction} rests, were checked in the same way for every
-odd $d\le\val{dp.dmax}$.  The consequence follows
+Result~\ref{res:eleven}).  All three parts hold for every odd $d$; the proof is by
+induction on $d$ (Appendix~\ref{app:proofs}).  The consequence follows
 from the weight-parity argument of
 Refs.~\cite{TansuwannontLeung2021WeightParity,Pato2024ConcatenatedSteane}:
 by (a), $\rowsp(H)\subseteq\ker H$ and every vector in $\rowsp(H)$ has even
@@ -315,7 +314,7 @@ same octagon).
 \begin{proposition}[completeness]\label{prop:complete}
 Consider all weight-8 gadgets with one syndrome ancilla and two private
 flags, each coupled to the ancilla by two CNOTs, i.e., all pairs $(\pi,P)$
-over the $\val{lists.placements.labelled}$ placements.  For $d\in\{5,7,9,11\}$:
+over the $\val{lists.placements.labelled}$ placements.  For every odd $d\ge5$:
 (a)~if $P$ is not admissible, $(\pi,P)$ is not $d$-valid; and (b)~swapping
 the two flag labels leaves $\wst$ invariant.  Hence the $d$-valid gadgets
 in this family are precisely the two flag-label copies of $V_d$.
@@ -325,7 +324,7 @@ Part (b) is immediate.  Part (a) is \kwproved{} with one exhaustive
 computation (Appendix~\ref{app:proofs}): any flag whose window encloses no
 data CNOT leaves the gadget's toll table (Sec.~\ref{sec:reduction}; \SM{})
 identical to that of a gadget with at most one flag, and no such gadget is
-$d$-valid for any data order (Observation~\ref{obs:nogo}, \kwassist{}; for
+$d$-valid for any data order (Theorem~\ref{thm:oneflag}; for
 uniform gadgets this is the theorem of
 Ref.~\cite{Pato2024ConcatenatedSteane}).  Circuits using more than two CNOTs per flag,
 flag-to-flag CNOTs, shared ancillas/flags, or multiple syndrome ancillas

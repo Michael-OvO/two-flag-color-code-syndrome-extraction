@@ -6,8 +6,7 @@ errors on the weight-8 (octagon) checks.  We resolve the two-flag case at
 $d=5$, $7$, $9$, and $11$: each octagon is measured with one syndrome ancilla and
 two private flag qubits, using the same circuit on every octagon.  Of the
 $\val{cert.space}$ admissible schedules (no other circuit of this type can
-preserve these distances, and one flag on even a single octagon loses
-them), exactly $\val{cert.5.valid}$,
+preserve these distances), exactly $\val{cert.5.valid}$,
 $\val{cert.7.valid}$, and $\val{cert.9.valid}$ preserve $d=5$, $7$, and
 $9$ in the one-round fault model of the earlier work, forming a nested
 hierarchy $V_9\subset V_7\subset V_5$, and the schedules that preserve
@@ -15,7 +14,10 @@ $d=11$ are exactly those of $V_9$.  The classification is
 computer-certified schedule by schedule: every failing schedule carries an
 explicit fault set checked by propagation, and every valid schedule is
 proved valid by two different exact search methods in a standalone checker that
-shares no code with the schedule generator.  We prove that the one-round
+shares no code with the schedule generator.  We prove that the requirement on
+each octagon is the same at every larger distance, so that no further schedule
+becomes valid beyond $d=9$, and that a single octagon with only one flag
+loses the distance at every $d\ge5$.  We also prove that the one-round
 fault distance lower-bounds the circuit distance of a memory experiment
 with any number of rounds under a parity condition on the interleaving of
 $X$ and $Z$ gadgets, with equality for separate sub-rounds.  These circuits

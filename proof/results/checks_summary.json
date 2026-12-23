@@ -1,12 +1,12 @@
 {
- "generated_utc": "2026-12-23T16:01:20+00:00",
+ "generated_utc": "2026-12-23T16:22:58+00:00",
  "python": "3.11.15",
  "platform": "macOS-27.0.1-arm64-arm-64bit",
- "n_scripts": 36,
- "n_pass": 36,
- "n_subchecks": 319,
+ "n_scripts": 37,
+ "n_pass": 37,
+ "n_subchecks": 327,
  "all_pass": true,
- "wall_s": 4.54,
+ "wall_s": 8.55,
  "checks": {
   "boundary_kernel": {
    "name": "boundary_kernel",
@@ -2177,6 +2177,57 @@
    "elapsed_s": 2.44,
    "returncode": 0,
    "wall_s": 2.55
+  },
+  "all_distances": {
+   "name": "all_distances",
+   "pass": true,
+   "n_checks": 8,
+   "checks": [
+    {
+     "label": "strips: explicit labels, (L1)-(L6), even overlaps",
+     "pass": true,
+     "detail": "six strips, odd d = 3..47"
+    },
+    {
+     "label": "patches are the listed codes, octagons in listed order",
+     "pass": true,
+     "detail": "d = 5, 7, 9"
+    },
+    {
+     "label": "charts for every patch used",
+     "pass": true,
+     "detail": "124 patches, d = 3..9, 41, 43"
+    },
+    {
+     "label": "labels and straddling faces at d and d + 4 match under the charts",
+     "pass": true,
+     "detail": "odd d = 9..47"
+    },
+    {
+     "label": "index diameter of a local assertion <= 6",
+     "pass": true,
+     "detail": "diameter 6"
+    },
+    {
+     "label": "tables T_0..T_3: identities",
+     "pass": true,
+     "detail": "256 patterns"
+    },
+    {
+     "label": "octagon profiles and tripod minimisers",
+     "pass": true,
+     "detail": "every octagon and pattern, all 2^r logicals, d = 5, 7, 9"
+    },
+    {
+     "label": "no toll table of a gadget with at most one flag is >= T_0",
+     "pass": true,
+     "detail": "46 gadgets x 40320 orders"
+    }
+   ],
+   "info": {},
+   "elapsed_s": 8.48,
+   "returncode": 0,
+   "wall_s": 8.54
   }
  }
 }

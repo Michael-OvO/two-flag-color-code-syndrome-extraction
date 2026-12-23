@@ -18,7 +18,7 @@ argument of this appendix is complete.}
 \begin{tabular}{lp{0.55\columnwidth}}
 Article & Proof document\\
 \colrule
-Lemma~\ref{lem:parity} & Sec.~1, Lemmas ``code properties'', ``logical parity''\\
+Lemma~\ref{lem:parity} & Sec.~1, Lemmas ``code properties'', ``logical parity''; for all $d$: Sec.~8\\
 Proposition~\ref{prop:column} & Sec.~1, Lemmas ``single-fault mapping'', ``one-round realisability'', Proposition ``column model''; Sec.~5, Propositions ``sector reduction'', ``duality''\\
 Proposition~\ref{prop:TL} & Sec.~2, Theorem T7\\
 Proposition~\ref{prop:complete} & Sec.~4, Lemma A, Theorem T4; the three cases are also given here\\
@@ -30,6 +30,9 @@ Theorem~\ref{thm:relabel} & Sec.~3, Theorem T2\\
 Proposition~\ref{prop:sym} & Sec.~4, Lemma ``reversed columns'', Theorem T3\\
 Proposition~\ref{prop:kernel} & Sec.~7, Theorem T8, Corollary ``toll decomposition''\\
 Lemma~\ref{lem:noiseless} & Sec.~1, Lemma ``noiseless round''; general input: here\\
+Theorem~\ref{thm:types} & Sec.~8, Theorem T9; sketch here\\
+Corollary~\ref{cor:contain} & Sec.~8, Corollary ``one direction for all $d$''\\
+Theorem~\ref{thm:oneflag} & Sec.~8, Corollary ``one flag on one octagon''; the $D_5$ computation: Sec.~4\\
 Theorem~\ref{thm:rounds} & Sec.~5, Lemma ``propagation in the memory experiment'', Theorem T6; extra detectors and exact value on $V_d$: here and Sec.~\ref{sec:thmrounds}\\
 Lemmas~\ref{lem:mitm},~\ref{lem:block} & Sec.~6, Lemma ``plain search'', Proposition ``the block method is exact''; complete in Appendices~\ref{app:block} and~\ref{app:plain}\\
 \end{tabular}
@@ -190,7 +193,7 @@ which by the first case is also that of the gadget without $f$.
 The single-octagon bound of Eq.~\eqref{eq:single} depends on the schedule
 only through its toll table, so a gadget with an empty window inherits the
 bound of a gadget with at most one flag, which is at most $d-1$ on every
-octagon by the computation of Observation~\ref{obs:nogo}.
+octagon by Theorem~\ref{thm:oneflag}.
 
 \subsection{Proposition~\ref{prop:nesting} (nesting) and
 Proposition~\ref{prop:d3}}
@@ -211,6 +214,40 @@ the second data CNOT of the face $(0,1,2,3)$ leaves $X$ on qubits $2$ and
 $3$; with a data error on qubit $4$ this is $X$ on $\{2,3,4\}$, which
 meets each of the faces $(0,1,2,3)$, $(0,2,4,5)$, and $(2,3,5,6)$ in two
 qubits.  No single column is bad, so $\wst=2$.
+
+\subsection{Theorem~\ref{thm:types} (octagon requirements at every distance)}
+
+Sketch; the complete proof is in Sec.~8 of the proof document.  Let $\mathcal{L}(P)$ be the set of
+odd vectors of $\ker H$ of a patch $P$, so that
+$m_d^b(E)=\min\{\wt{y+\iota_bE}:y\in\mathcal{L}(D_d)\}$.
+
+\emph{Strips.}  $D_{d+2}$ contains three patches of distance $d$: $D_d$, with
+the added strip along the diagonal side, and two translates of the mirror
+image of $D_d$, with the strip along the top or the right side.  In each
+case the $d$ qubits $r_0$ of the small patch $P$ next to the strip form a side of $P$, and
+the strip consists of $d+2$ pairs $\{u_i,w_i\}$.  The faces of $D_{d+2}$ that contain
+qubits of both $r_0$ and the strip divide $r_0$ into consecutive groups and the pairs into
+consecutive runs; a group and its run have the same even size, except for one group
+of odd size whose run has two more.  This structure is written down with
+explicit coordinates.  It was computed for $d\le43$, and it
+follows for all $d$ because the faces near any point at distance $d+4$ are a translate of those near a
+point at distance $d$.
+
+\emph{Weights.}  For $y\in\mathcal{L}(P)$ let $v(y)$ be the number of groups that $y$ meets in an
+odd number of qubits.  It is odd, because $r_0$ is itself in $\mathcal{L}(P)$ and any two elements of
+$\mathcal{L}(P)$ overlap oddly.  Every element of $\mathcal{L}(D_{d+2})$ restricts, after complementing it on some
+groups, to an element of $\mathcal{L}(P)$, and counting weights group by group gives, for a pattern $E$ that does not touch $r_0$,
+\begin{equation}\label{eq:strip}
+m_{d+2}^b(E)=\min_{y\in\mathcal{L}(P)}\bigl(\wt{y+\iota_bE}+2v(y)\bigr)\ge m_P^b(E)+2 .
+\end{equation}
+
+\emph{Induction.}  Each octagon of $D_{d+2}$, $d\ge9$, lies in one of the three small patches with
+the same predicted type and orientation and does not touch $r_0$; this gives $m_{d+2}^b\ge m_d^b+2$ for the
+corresponding octagons.  For the reverse inequality the induction carries a stronger
+statement: some minimizer $y$ has $v(y)=1$ on all three sides.  Adding one pair
+$\{u_i,w_i\}$ away from the ends of the strip to such a $y$ gives an element of $\mathcal{L}(D_{d+2})$ of
+weight larger by $2$ with the same property.  The base $d=5,7,9$ is a computation over all $2^r$ elements of
+$\mathcal{L}(D_d)$.
 
 \subsection{Lemma~\ref{lem:noiseless} (noiseless round)}
 
