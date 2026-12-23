@@ -1125,7 +1125,7 @@ put("s11.ratio32", fixed(r32, 2))
 put("s11.ratio32.err", fixed(r32 * sqrt(1 / eb[1] + 1 / es[1]), 2))
 
 # --------------------------------------------------------------------------- larger distances
-section("dp.*  experiments/beyond_d9 (frontier DP and octagon profiles, d = 11..19; unrefereed, C31; not certified)")
+section("dp.*  experiments/beyond_d9 (frontier DP and octagon profiles, d = 11..33; unrefereed, C31; not certified)")
 BD = ROOT / "experiments/beyond_d9/logs"
 dp_all = (BD / "sub_ft1_all.log").read_text()
 dp_res, dp_ctrl, dp_states = {}, {}, {}
@@ -1141,13 +1141,22 @@ for d_, mode, st, r in dp19:
     dp_states[int(d_)] = int(st)
 need(all(dp_res[d_] == d_ for d_ in (11, 13, 15, 17, 19)), "frontier DP result differs from d")
 need({d_: dp_ctrl.get(d_) for d_ in (11, 13, 15, 17, 19)} == {11: 10, 13: 12, 15: 14, 17: None, 19: 18}, "frontier DP controls")
-prof = (BD / "profiles_check_17_19.log").read_text()
-for d_, nb in ((17, 28), (19, 36)):
-    need(re.search(rf"d={d_} n=\d+ checks=\d+ blocks={nb}\n(block [^\n]* equal\n){{{nb}}}blocks {nb} mismatches 0 ", prof) is not None,
-         f"profiles_check_17_19.log: d = {d_}")
-put("dp.dmax", max(dp_res))
-need(dp_states[19] == 2 ** 36, "d = 19 state count")
-put("dp.19.bits", dp_states[19].bit_length() - 1)
+# hypotenuse item order: d = 17, 19 again, then d = 21..33, each with a control
+hyp = "".join((BD.parent / "r5/logs" / f).read_text() for f in ("hypdp-small-63387225.log", "hypdp-33-63387226.log"))
+hyp_runs = {(int(m[1]), m[2]): (int(m[3]), int(m[4])) for m in
+            re.finditer(r"== d=(\d+) (sub|ctrl) [^\n]*\nitems \d+ max_states (\d+) result (\d+)", hyp)}
+DMAX = 33
+need(set(hyp_runs) == {(d_, m) for d_ in range(17, DMAX + 1, 2) for m in ("sub", "ctrl")}, "hypdp logs: set of runs")
+for (d_, mode), (st, r) in hyp_runs.items():
+    need(st == 2 ** (d_ + 3) and r == d_ - (mode == "ctrl"), f"hypdp logs: d = {d_} {mode}")
+prof = {17: "profiles_check_17_19.log", 19: "profiles_check_17_19.log"}
+for d_, f in [*prof.items(), *((d_, "profiles-hyp-63398445.log") for d_ in range(17, DMAX + 1, 2))]:
+    nb = (d_ - 3) // 2 * ((d_ - 1) // 2) // 2  # octagons of D_d
+    need(re.search(rf"d={d_} n=\d+ checks=\d+ blocks={nb}[^\n]*\n(block [^\n]* equal\n){{{nb}}}blocks {nb} mismatches 0 ",
+                   (BD / f).read_text()) is not None, f"{f}: d = {d_}")
+put("dp.dmax", DMAX)
+put("dp.dnext", DMAX + 2)
+put("dp.dmax.bits", hyp_runs[DMAX, "sub"][0].bit_length() - 1)
 
 # --------------------------------------------------------------------------- write
 lines = [

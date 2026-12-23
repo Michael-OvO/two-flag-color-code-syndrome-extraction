@@ -126,7 +126,7 @@ $\mu_{\mathrm{bd}}$ and $\mu_{\mathrm{in}}$ found for $d\le9$.
 \end{conjecture}
 
 \begin{observation}[distances 11 to $\val{dp.dmax}$; computer-assisted, not certified]\label{obs:larger}
-For $d=11,13,15,17,19$, every octagon of $D_d$ has one of the two profiles
+For every odd $d$ with $11\le d\le\val{dp.dmax}$, every octagon of $D_d$ has one of the two profiles
 of Eq.~\eqref{eq:types}, and the schedules of $\cS$ valid on $D_d$ are
 exactly the $\val{cert.9.valid}$ schedules of $V_9$.
 \end{observation}
@@ -142,8 +142,8 @@ Eq.~\eqref{eq:single} allows, $d-m_d^b(E)$.  An exact dynamic program over
 the checks on a moving frontier returned $d$ in every case.  Since the
 minimum cannot decrease when tolls increase, every schedule that satisfies
 Eq.~\eqref{eq:single} is valid, and $V_9\subseteq V_d$.  As a control, one
-toll was lowered by one at each of these distances except $d=17$, and the
-program returned $d-1$.  At $d=19$ it used $2^{\val{dp.19.bits}}$ states.
+toll was lowered by one at each of these distances, and the program
+returned $d-1$.  At $d=\val{dp.dmax}$ it used $2^{\val{dp.dmax.bits}}$ states.
 
 This evidence is weaker than that for $d\le9$.  The programs lie outside
 the checker of Sec.~\ref{sec:cert}, no fault sets or schedules were checked
@@ -153,11 +153,11 @@ with a separate implementation.
 
 If the conjecture holds and validity remains local at every distance,
 then the valid set at every distance is an intersection of a few oriented
-type conditions, and whether schedules in $V_9$ remain valid for $d\ge21$
-depends only on which relabelings $\rho_b$ occur there.  Both premises are
+type conditions, and whether schedules in $V_9$ remain valid for
+$d\ge\val{dp.dnext}$ depends only on which relabelings $\rho_b$ occur there.  Both premises are
 unproved: the boundary of a larger patch could create new profiles, new
 orientations, or bad sets on several octagons that matter.  We make no
-claim for $d\ge21$ (Sec.~\ref{sec:discussion}).
+claim for $d\ge\val{dp.dnext}$ (Sec.~\ref{sec:discussion}).
 
 \subsection{Roles of data ordering and flag placement}
 
