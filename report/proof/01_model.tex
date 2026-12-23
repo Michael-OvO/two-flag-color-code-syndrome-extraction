@@ -27,6 +27,13 @@ the number of blocks ($0,1,3,6$) and $W:=r-B$ for the number of weight-4
 rows.
 \end{assumption}
 
+The supports are printed in the appendix ``The codes'' of the article.  The code
+$D_{11}$, with $(n,r,B)=(71,35,10)$, and the codes $D_d$ of larger odd distance
+are the patches of Section~\ref{sec:alldistances}, where the properties of
+Lemma~\ref{lem:code} are proved for every odd $d$.  The statements of this
+section and of Sections~\ref{sec:criterion}--\ref{sec:multiround} are formulated for
+$d\le9$; except where a finite computation is quoted, their proofs use only these properties and hold for every $D_d$.
+
 \begin{lemma}[code properties]\label{lem:code}
 For each $d\in\{3,5,7,9\}$:
 (a) $HH^{\mathsf T}=0$, i.e.\ any two rows overlap in an even number of qubits;
@@ -85,7 +92,7 @@ $\key_j(E):=\key(\iota_j(E))$.  A vector $E\in\F^w$ is a \emph{local
 pattern}.
 
 \begin{definition}[placements and schedules]\label{def:schedule}
-A \emph{labelled placement} is a string $P\in\{\mathtt D,\mathtt 1,\mathtt
+A \emph{labeled placement} is a string $P\in\{\mathtt D,\mathtt 1,\mathtt
 2\}^{12}$ with eight letters $\mathtt D$ and two letters each of $\mathtt 1$
 and $\mathtt 2$.  A \emph{schedule} is a pair $S=(\pi,P)$ with $\pi\in S_8$.
 The weight-8 gadget of block $b$ under $S$ has the twelve events
@@ -101,7 +108,7 @@ $T:=\Pi_\pi^{-1}E$, where $\Pi_\pi:\F^8\to\F^8$ is the linear map
 $e_g\mapsto e_{\pi(g)}$; thus $T_g=E_{\pi(g)}$.
 \end{definition}
 
-\begin{assumption}[uniform schedule and local labelling]\label{as:uniform}
+\begin{assumption}[uniform schedule and local labeling]\label{as:uniform}
 The same schedule $S=(\pi,P)$ is used on every weight-8 check, and local
 index $i$ of a check always refers to the $i$-th listed qubit of its support.
 \end{assumption}
@@ -117,7 +124,7 @@ two overlapping weight-8 checks share an edge that is $\{4,6\}$ from one side
 and $\{1,3\}$ from the other, or $\{5,7\}$ from one side and $\{0,2\}$ from
 the other, as a translation of the lattice requires (machine check
 \mcfile{code_properties}).  The $D_5$ count does not depend on the listing at
-all (one block, and relabelling its support is a bijection of $S_8$); the
+all (one block, and relabeling its support is a bijection of $S_8$); the
 $D_7$ and $D_9$ counts are relative to this uniform orientation.
 
 \begin{assumption}[X-check gadget]\label{as:xgadget}
@@ -282,7 +289,7 @@ effect $0$ or a data column, by Lemma~\ref{lem:fault}(v); idle Z-parts are
 handled dually.  A fault at a Hadamard adjacent to a preparation or a
 measurement equals a preparation fault or a measurement flip (or a Pauli on
 an idle qubit).  So the set of single-fault effects, and hence the column
-set and every distance below, is unchanged, and the realisations of
+set and every distance below, is unchanged, and the realizations of
 Lemma~\ref{lem:realise1} remain available.  The Stim checks
 \mcfile{stim_columns} and \mcfile{multiround_stim} include idle noise.
 \end{remark}
@@ -348,7 +355,7 @@ key} of $v$ (a linear map).
 For an X-check gadget $\gamma$ with events $\epsilon_0,\dots,\epsilon_{m-1}$
 ($m=m_\gamma=6$ or $12$) put
 $\sigma_{\gamma,k}:=\sum_{i=k}^{m-1}\hat\epsilon_i$ for $k\in[m]$ and
-$\sigma_{\gamma,m}:=0$.  The \emph{column set} $\cC(S)$ is the labelled family
+$\sigma_{\gamma,m}:=0$.  The \emph{column set} $\cC(S)$ is the labeled family
 consisting of the \emph{data columns} $(e_q,0)$, $q\in[n]$; the \emph{flag
 columns} $(0,e_f)$, $f\in[N_f]$; and the \emph{location columns}
 $\sigma_{\gamma,k}$, for every X-check gadget $\gamma$ and $k\in[m_\gamma]$.
@@ -411,7 +418,7 @@ X-basis measurement flips are Z-sector events.
 \end{proof}
 \mc{fault_mapping}
 
-\begin{lemma}[one-round realisability]\label{lem:realise1}
+\begin{lemma}[one-round realizability]\label{lem:realise1}
 For every column of $\cC(S)$ there is a single X-type fault, with zero
 Z-sector effect, whose X-sector effect is that column; the faults can be
 chosen at pairwise distinct locations for all columns simultaneously:

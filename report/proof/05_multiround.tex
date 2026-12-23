@@ -49,7 +49,7 @@ Lemma~\ref{lem:revcols}: the sum of all events of $\gamma$ is $(h_j,0)$,
 each flag occurring twice), and $K(h_j,0)=(\key(h_j),0)=0$.  So the reversal
 maps the location columns of $\gamma$ bijectively onto columns with the same
 global keys, and leaves data and flag columns unchanged.  Since $\wst$
-depends only on the labelled family of global keys (badness is a condition
+depends only on the labeled family of global keys (badness is a condition
 on $K(\Sigma Y)$ and $K$ is linear), $D_Z(S)=\wst(S)=D_X(S)$ also in this
 case; restricted to the weight-8 gadgets this is again
 $\wst(\rev S)=\wst(S)$ (Theorem~T3(a)), and it shows in addition that the
@@ -144,13 +144,13 @@ $x_F$ and flag part $0$, i.e.\ $K=(\lgc,0)$.  Reducing the multiset of
 labels $\{c(\phi)\}$ modulo~2 and dropping zeros yields a bad set of size
 at most $\wt F$, so $\wt F\ge\wst(S)$.
 
-(b) Let $Y$ be a bad set of size $\wst(S)$ and fix a round $t$.  Realise
+(b) Let $Y$ be a bad set of size $\wst(S)$ and fix a round $t$.  Realize
 each label of $Y$ by a single X-type fault in round $t$: location column
 $(\gamma,k)$ by $X_a$ after the preparation of the ancilla of $\gamma$
 ($k=0$) or after its event $k-1$; flag column $f$ by a flip of the
 measurement of $f$; data column $q$ by $X_q$ right after the CNOT from the
 ancilla to $q$ of the first X-check gadget containing $q$
-(Lemma~\ref{lem:code}(d)).  This differs from the data realisation of
+(Lemma~\ref{lem:code}(d)).  This differs from the data realization of
 Lemma~\ref{lem:realise1} (a data location or a Z-check CNOT) on purpose:
 all faults then lie inside the X-check gadgets of round $t$, which the
 sub-round argument below needs.  Two of these faults could share a location
@@ -195,15 +195,31 @@ schedules with one CNOT-level interleaving).  Both checks corroborate the
 theorem on the circuits they run; its proof is the one above.
 \mcc{multiround}{multiround_stim}
 
-\begin{remark}[realisability is what exactness needs]\label{rem:realise}
+\begin{corollary}[valid schedules]\label{cor:roundsvalid}
+If $S$ is $d$-valid, then $\dcirc^X(R)=\dcirc^Z(R)=d$ for every $R\ge1$ and
+every interleaving allowed by Assumption~\ref{as:rounds}, with or without
+Assumption~\ref{as:subrounds}.
+\end{corollary}
+\begin{proof}
+Theorem~T6 gives the lower bound $\wst(S)\ge d$ for both.  For the upper bound take
+$x\in\ker H$ of odd weight $d$ (Lemma~\ref{lem:code}(e)) and let the
+preparations of the $d$ data qubits in $x$ be followed by an X error.  Every
+Z-check and the readout see the complete error $x$, whose syndrome is $0$; X errors on
+data qubits are not copied onto X-check ancillas or flags
+(Lemma~\ref{lem:propagation}(i)).  So no detector is flipped, and $O$ is
+flipped because $\wt x$ is odd.  The X-memory experiment is the Hadamard dual.
+\end{proof}
+\mcc{multiround}{code_properties}
+
+\begin{remark}[realizability is what exactness needs]\label{rem:realise}
 The lower bound (a) needs only the propagation facts of
 Lemma~\ref{lem:propagation} and the determinism of the detectors, so it
 holds for every interleaving that satisfies the crossing condition of
 Assumption~\ref{as:rounds}; without that condition some $D_{t,j}$ are not
-deterministic and are not detectors at all.  Exactness needs a realisation
+deterministic and are not detectors at all.  Exactness needs a realization
 of a minimum bad set by the same number of faults that no detector
 separates; part (b) provides it under sub-rounds.  When X- and Z-check
-gadgets interleave, a Z-check can see part of a realised error, so the
+gadgets interleave, a Z-check can see part of a realized error, so the
 proof of (b) does not apply; we know of no interleaving satisfying the
 crossing condition for which equality fails, and equality held in every
 case tested (\mcfile{multiround_stim}: whole-gadget orders that alternate

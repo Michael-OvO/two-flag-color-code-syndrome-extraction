@@ -1,0 +1,17 @@
+# latexmk configuration for the Supplemental Material (read by `latexmk` in this directory).
+# The PDF goes to paper/two_flag_supplement.pdf, auxiliary files to paper/supplement/build/.
+use Cwd qw(abs_path);
+
+@default_files = ('supplement.tex');
+$pdf_mode    = 1;
+$jobname     = 'two_flag_supplement';
+$aux_dir     = 'build';
+$out_dir     = '..';
+$emulate_aux = 1;
+$bibtex_use  = 2;
+$pdflatex    = 'pdflatex -interaction=nonstopmode -halt-on-error -file-line-error %O %S';
+
+# proofs and macros are shared with report/; the references are those of the article (an APS rule)
+ensure_path('TEXINPUTS', abs_path('../../report/proof'));
+ensure_path('TEXINPUTS', abs_path('../../report'));
+ensure_path('BIBINPUTS', abs_path('..'));

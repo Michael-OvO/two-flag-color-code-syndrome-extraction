@@ -1,0 +1,70 @@
+% Supplemental Material of the article in paper/main.tex.
+%
+% The proofs are the files report/proof/01_model.tex ... 08_alldistances.tex; this file only
+% adds the title, the introduction, and the prefix S.  Build: `latexmk` in this directory
+% (see latexmkrc); the PDF is paper/two_flag_supplement.pdf.  Afterwards run
+% paper/scripts/make_smrefs.py, which writes the numbers that the article cites.
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{seqsplit}
+\usepackage[hidelinks]{hyperref}
+\input{macros}
+
+% every number carries the prefix S, so that none can be confused with one of the article
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\theequation}{S\arabic{equation}}
+\renewcommand{\theassumption}{SA\arabic{assumption}}
+\renewcommand{\thepage}{S\arabic{page}}
+
+\title{Supplemental Material for\\
+``Certified two-flag syndrome extraction for triangular 4.8.8 color codes up to distance 11''}
+\author{Michael Wang, Balint Pato, and Kenneth R. Brown}
+\date{}
+
+\begin{document}
+\maketitle
+
+\noindent This document contains the complete list of assumptions, the complete
+proofs of all lemmas, propositions, and theorems of the article, and the description of the
+certificate and of the scripts that accompany the proofs.  It can be read
+without the article; only the check supports are printed there.
+
+\paragraph{Numbering.}  Sections, assumptions, lemmas, and equations have
+the prefix~S; the main theorems are called T0--T9.  The table at the
+beginning of the appendix ``Proof sketches'' of the article lists, for every
+proved statement of the article, the statement here that contains its proof.
+
+\paragraph{Files.}  File names such as \fpath{proof/checks/reduction.py} are paths in the public
+repository of the project,
+\url{https://github.com/Michael-OvO/two-flag-color-code-syndrome-extraction}.
+
+\paragraph{Words.}  A \emph{block} is an octagon, that is, a check of weight $8$; a \emph{$d$-valid} (or
+$D_d$-valid) schedule is one in the set $V_d$ of the article.
+
+\tableofcontents
+
+\input{00_overview}
+\input{01_model}
+\input{02_criterion}
+\input{03_reduction}
+\input{04_symmetry}
+\input{05_multiround}
+\input{06_computation}
+\input{07_structure}
+\input{08_alldistances}
+
+\bibliographystyle{unsrt}
+\bibliography{refs}
+
+\end{document}

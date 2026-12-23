@@ -103,18 +103,19 @@ def int_keys(histogram: dict) -> dict:
 
 
 def certcheck_supports(source: str):
-    """Rows of D5, D7, D9 from the supports() function of certcheck.cpp.
+    """Rows of D5, D7, D9, D11 from the supports() function of certcheck.cpp.
 
-    The function lists 35 brace groups: the 15 rows of D7, the 8 rows of D5
-    and the 12 rows that D9 appends to the first 12 rows of D7."""
+    The function lists 58 brace groups: the 15 rows of D7, the 8 rows of D5,
+    and the 12 and 23 rows that D9 and D11 append to the first 12 rows of D7."""
     body = source[source.index("supports(int d, int& n)"):]
     body = body[:body.index("die(")]
     groups = [tuple(int(x) for x in group.split(","))
               for group in re.findall(r"\{\s*(\d+(?:\s*,\s*\d+)*)\s*\}", body)]
-    d7, d5, d9_tail = groups[:15], groups[15:23], groups[23:35]
-    if len(groups) != 35 or "d7.begin() + 12" not in body:
+    d7, d5, d9_tail, d11_tail = groups[:15], groups[15:23], groups[23:35], groups[35:]
+    if len(groups) != 58 or body.count("d7.begin(), d7.begin() + 12") != 2:
         raise ValueError(f"unexpected supports() layout ({len(groups)} groups)")
-    return {5: tuple(d5), 7: tuple(d7), 9: tuple(d7[:12]) + tuple(d9_tail)}
+    return {5: tuple(d5), 7: tuple(d7), 9: tuple(d7[:12]) + tuple(d9_tail),
+            11: tuple(d7[:12]) + tuple(d11_tail)}
 
 
 def check_distance(report: Report, d: int, record: dict, count_in_summary: int) -> set:

@@ -12,6 +12,9 @@ scalars (the histograms), one more line that typesets the whole object, plus
     \\certdef{_meta.summary_sha256}{...}   SHA-256 of the summary file
     \\certdef{_meta.summary_file}{...}     its path
 
+and, for distance 11, \\certdef{d11.path}{...} for selected values of
+certify/results/d11/merged.json,
+
 so that the report never carries a hand-copied certificate value.  The
 machine check proof/checks/certificate_summary.py fails if certvalues.tex is
 not exactly what this script generates from the current summary.
@@ -31,6 +34,12 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 SUMMARY = REPO / "certify" / "results" / "certificate_summary.json"
 OUT = REPO / "report" / "proof" / "certvalues.tex"
+CHECKER = REPO / "certify" / "certcheck.cpp"
+D11 = REPO / "certify" / "results" / "d11"
+D11_LEAVES = ("run_info.list_lines", "run_info.list_sha256", "methods.block.nshards", "methods.block.n_valid",
+              "methods.block.core_hours", "methods.mitm.nshards", "methods.mitm.n_valid", "methods.mitm.core_hours",
+              "methods_agree_on_every_schedule", "stream.witnesses_verified", "stream.witness_size_histogram.8",
+              "stream.witness_size_histogram.9", "stream.witness_size_histogram.10", "v11_equals_v9_certified")
 
 HEX_DIGEST = re.compile(r"^[0-9a-f]{32,}$")
 TEX_ESCAPES = {"\\": r"\textbackslash{}", "{": r"\{", "}": r"\}", "$": r"\$", "&": r"\&", "#": r"\#",
@@ -98,6 +107,9 @@ def render(summary_path: Path = SUMMARY) -> str:
         if any(ch in path for ch in FORBIDDEN_IN_PATH):
             raise ValueError(f"unsupported key path {path!r}")
         lines.append(r"\certdef{" + path + "}{" + value + "}")
+    lines.append(r"\certdef{_meta.checker_lines}{" + typeset("", len(CHECKER.read_text().splitlines())) + "}")
+    d11 = dict(definitions("", json.loads((D11 / "merged.json").read_text())))
+    lines += [r"\certdef{d11." + path + "}{" + d11[path] + "}" for path in D11_LEAVES]
     return "\n".join(lines) + "\n"
 
 

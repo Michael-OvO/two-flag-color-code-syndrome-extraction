@@ -2,39 +2,37 @@
 
 This appendix gives the arguments for the proved statements in enough
 detail to be checked; the complete proofs, with all lemmas, are in the
-\SM{}.  The \SM{} is prepared from the proof document
-\code{report/proof/proof.tex} of the repository, which uses its own
-numbering; Table~\ref{tab:labelmap} gives, for each proved statement of the
+\SM{}, whose numbers have the prefix~S and whose main theorems are called
+T0--T9.  Table~\ref{tab:labelmap} gives, for each proved statement of the
 article, the place of its complete proof there.  Where the article states
-more than that document, the additional argument is given in full below.
+more than the \SM{}, the additional argument is given in full below.
 Notation is as in Secs.~\ref{sec:setting} and~\ref{sec:reduction}.
 
 \begin{table}
 \caption{\label{tab:labelmap}Where the complete proofs are: statements of
-the article and the corresponding statements of the proof document
-\code{report/proof} (section and label there).  ``Here'' means that the
+the article and the corresponding statements of the \SM{}.  ``Here'' means that the
 argument of this appendix is complete.}
 \begin{ruledtabular}
 \begin{tabular}{lp{0.55\columnwidth}}
-Article & Proof document\\
+Article & Supplemental Material\\
 \colrule
-Lemma~\ref{lem:parity} & Sec.~1, Lemmas ``code properties'', ``logical parity''; for all $d$: Sec.~8\\
-Proposition~\ref{prop:column} & Sec.~1, Lemmas ``single-fault mapping'', ``one-round realisability'', Proposition ``column model''; Sec.~5, Propositions ``sector reduction'', ``duality''\\
-Proposition~\ref{prop:TL} & Sec.~2, Theorem T7\\
-Proposition~\ref{prop:complete} & Sec.~4, Lemma A, Theorem T4; the three cases are also given here\\
-Proposition~\ref{prop:d3} & Sec.~3, Theorem T0\\
-Proposition~\ref{prop:nesting} & Sec.~7, Lemma ``lifting'', Corollary ``nesting into $D_5$''\\
-Lemma~\ref{lem:w4} & Sec.~3, Lemma ``the weight-4 gadgets are distance-neutral''\\
-Theorem~\ref{thm:reduction} & Sec.~3, Lemma ``private-flag decomposition'', Theorem T1 (stated there for any number of private flags)\\
-Theorem~\ref{thm:relabel} & Sec.~3, Theorem T2\\
-Proposition~\ref{prop:sym} & Sec.~4, Lemma ``reversed columns'', Theorem T3\\
-Proposition~\ref{prop:kernel} & Sec.~7, Theorem T8, Corollary ``toll decomposition''\\
-Lemma~\ref{lem:noiseless} & Sec.~1, Lemma ``noiseless round''; general input: here\\
-Theorem~\ref{thm:types} & Sec.~8, Theorem T9; sketch here\\
-Corollary~\ref{cor:contain} & Sec.~8, Corollary ``one direction for all $d$''\\
-Theorem~\ref{thm:oneflag} & Sec.~8, Corollary ``one flag on one octagon''; the $D_5$ computation: Sec.~4\\
-Theorem~\ref{thm:rounds} & Sec.~5, Lemma ``propagation in the memory experiment'', Theorem T6; extra detectors and exact value on $V_d$: here and Sec.~\ref{sec:thmrounds}\\
-Lemmas~\ref{lem:mitm},~\ref{lem:block} & Sec.~6, Lemma ``plain search'', Proposition ``the block method is exact''; complete in Appendices~\ref{app:block} and~\ref{app:plain}\\
+Lemma~\ref{lem:parity} & Lemmas \smref{lem:code} and \smref{lem:parity}; for all $d$: Lemma~\smref{lem:rankall}, Corollary~\smref{cor:distall}\\
+Proposition~\ref{prop:column} & Lemmas \smref{lem:fault} and \smref{lem:realise1}, Propositions \smref{prop:column}, \smref{prop:sector}, and \smref{prop:duality}\\
+Proposition~\ref{prop:TL} & Theorem~\smref{thm:T7}\\
+Proposition~\ref{prop:complete} & Lemma~\smref{lem:A}, Theorem~\smref{thm:T4}, Corollary~\smref{cor:oneflagall}; the three cases also here\\
+Proposition~\ref{prop:d3} & Theorem~\smref{thm:T0}\\
+Proposition~\ref{prop:nesting} & Lemma~\smref{lem:lifting}, Corollary~\smref{cor:nest}\\
+Lemma~\ref{lem:w4} & Lemma~\smref{lem:w4}\\
+Theorem~\ref{thm:reduction} & Lemma~\smref{lem:decomp}, Theorem~\smref{thm:T1} (stated there for any number of private flags)\\
+Theorem~\ref{thm:relabel} & Theorem~\smref{thm:T2}\\
+Proposition~\ref{prop:sym} & Lemma~\smref{lem:revcols}, Theorem~\smref{thm:T3}\\
+Proposition~\ref{prop:kernel} & Theorem~\smref{thm:T8}, Corollary~\smref{cor:toll}\\
+Lemma~\ref{lem:noiseless} & Lemma~\smref{lem:noiseless}; general input: here\\
+Theorem~\ref{thm:types} & Theorem~\smref{thm:T9}; sketch here\\
+Corollary~\ref{cor:contain} & Corollary~\smref{cor:contain}\\
+Theorem~\ref{thm:oneflag} & Corollary~\smref{cor:oneflagall}; the $D_5$ computation: Proposition~\smref{prop:nogo}\\
+Theorem~\ref{thm:rounds} & Lemma~\smref{lem:propagation}, Theorem~\smref{thm:T6}; extra detectors: Remark~\smref{rem:realise}; exact value on $V_d$: Corollary~\smref{cor:roundsvalid}\\
+Lemmas~\ref{lem:mitm},~\ref{lem:block} & Lemma~\smref{lem:mitm}, Proposition~\smref{prop:block}; also complete in Appendices~\ref{app:block} and~\ref{app:plain}\\
 \end{tabular}
 \end{ruledtabular}
 \end{table}
@@ -217,7 +215,7 @@ qubits.  No single column is bad, so $\wst=2$.
 
 \subsection{Theorem~\ref{thm:types} (octagon requirements at every distance)}
 
-Sketch; the complete proof is in Sec.~8 of the proof document.  Let $\mathcal{L}(P)$ be the set of
+Sketch; the complete proof is in Sec.~\smref{sec:alldistances} of the \SM{}.  Let $\mathcal{L}(P)$ be the set of
 odd vectors of $\ker H$ of a patch $P$, so that
 $m_d^b(E)=\min\{\wt{y+\iota_bE}:y\in\mathcal{L}(D_d)\}$.
 

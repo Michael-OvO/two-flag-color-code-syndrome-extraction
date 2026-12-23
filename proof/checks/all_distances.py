@@ -1,6 +1,6 @@
 """Section "All distances" of report/proof (08_alldistances.tex): the finite checks of its proofs.
 
-  1. The patches of d = 5, 7, 9 are the listed codes.  Lemma (strips), base of the induction: the explicit labels and (L1)-(L6) for the six strips, 3 <= d <= 47
+  1. The patches of d = 5, 7, 9, 11 are the listed codes.  Lemma (strips), base of the induction: the explicit labels and (L1)-(L6) for the six strips, 3 <= d <= 47
      (the proof needs 3 <= d <= 43), and even face overlaps.
   2. Lemma (charts) for every patch the proof uses, and the matching of the labels at d and d + 4 under the charts.
   3. The index diameter (at most 6) of the tiling faces that one local assertion can depend on.
@@ -13,7 +13,8 @@ from itertools import combinations, product
 
 import numpy as np
 
-from common import (IDENTITY, SUPPORTS, Report, all_perms, events, kappa_from_columns, perm_pattern_matrix, single_flag_strings,
+from certificate_summary import certcheck_supports
+from common import (IDENTITY, REPO, SUPPORTS, Report, all_perms, events, kappa_from_columns, perm_pattern_matrix, single_flag_strings,
                     suffix_columns)
 
 DMAX = 47
@@ -373,9 +374,12 @@ def tile(name):
 
 
 def listed_order(d):
-    """D_d of the tiling is the code of lib/codes.py, with local index = position in the listed order of each octagon"""
-    F, (n, rows) = faces(d), SUPPORTS[d]
+    """D_d of the tiling is the code of lib/codes.py (d = 11: of certify/certcheck.cpp), with local index = position
+    in the listed order of each octagon"""
+    F = faces(d)
+    rows = SUPPORTS[d][1] if d in SUPPORTS else certcheck_supports((REPO / "certify" / "certcheck.cpp").read_text())[d]
     rows = [tuple(r) for r in rows]
+    n = 1 + max(max(r) for r in rows)
     octs, target = [r for r in rows if len(r) == 8], {frozenset(r) for r in rows}
     mine = {(i, j): [V(i, j, k) for k in range(8)] for kind, i, j in F if kind == "oct"}
     points = set().union(*F.values())
@@ -491,7 +495,7 @@ def main() -> int:
     report = Report("all_distances")
     odd = range(3, DMAX + 1, 2)
     runs(report, "strips: explicit labels, (L1)-(L6), even overlaps", strips_at, odd, f"six strips, odd d = 3..{DMAX}")
-    runs(report, "patches are the listed codes, octagons in listed order", listed_order, (5, 7, 9), "d = 5, 7, 9")
+    runs(report, "patches are the listed codes, octagons in listed order", listed_order, (5, 7, 9, 11), "d = 5, 7, 9, 11")
     runs(report, "charts for every patch used", charts_at, (3, 5, 7, 9, 41, 43),
          f"{len(PATCHES)} patches, d = 3..9, 41, 43")
     runs(report, "labels and straddling faces at d and d + 4 match under the charts", labels_at, range(9, DMAX + 1, 2), f"odd d = 9..{DMAX}")

@@ -211,7 +211,7 @@ replaces the tracked file. Full campaigns are long; use
 **Proof checks and analysis:**
 
 ```bash
-python proof/run_all.py --out /tmp/checks_summary.json   # all 36 machine checks; proof/INDEX.md maps them to statements
+python proof/run_all.py --out /tmp/checks_summary.json   # all 37 machine checks; proof/INDEX.md maps them to statements
 python proof/make_certvalues.py                          # certificate numbers -> report/proof/certvalues.tex
 python -m twoflag.analysis.make_figures --out /tmp/figures   # figures + analysis_summary.json
 ```
@@ -228,6 +228,15 @@ the stand-alone proof both use `report/references.bib` through their
 python report/figures_src/make_report_figures.py   # figures/report/*.pdf
 (cd report && latexmk -pdf main.tex)                # the report
 (cd report/proof && latexmk -pdf proof.tex)         # the proof alone
+```
+
+**Article and Supplemental Material.** The supplement (`paper/two_flag_supplement.pdf`) consists of the
+proof sections of `report/proof/` with its own introduction and S-numbers; the article cites those numbers through `paper/smrefs.tex`:
+
+```bash
+(cd paper/supplement && latexmk)                    # paper/two_flag_supplement.pdf
+python paper/scripts/make_smrefs.py                 # paper/smrefs.tex
+(cd paper && latexmk)                               # paper/two_flag_paper.pdf
 ```
 
 A prebuilt copy of the report is tracked as `report/two_flag_report.pdf`

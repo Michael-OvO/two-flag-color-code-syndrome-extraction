@@ -5,13 +5,15 @@ Michael Wang, Balint Pato, Kenneth R. Brown.
 
 Target: Physical Review A, Regular Article, REVTeX 4.2 (`aps,pra,reprint`). The reasons for
 the venue are in `VENUE.md`, the plan the text follows is `PLAN.md`. Draft of 2026-12-23:
-35 two-column pages.
+36 two-column pages.
 
 ## Build
 
 ```
 .venv/bin/python paper/scripts/make_values.py     # result files -> paper/values.tex (about 2 s)
-cd paper && latexmk                               # -> paper/two_flag_paper.pdf; aux files in paper/build/
+(cd paper/supplement && latexmk)                  # -> paper/two_flag_supplement.pdf
+.venv/bin/python paper/scripts/make_smrefs.py     # numbers of the supplement -> paper/smrefs.tex
+(cd paper && latexmk)                             # -> paper/two_flag_paper.pdf; aux files in paper/build/
 ```
 
 `latexmkrc` sets the job name, the auxiliary directory `build/` (in `.gitignore`) and the
@@ -30,6 +32,8 @@ Supplemental Material entry.
 | `refs.bib` | 27 entries: a subset of `report/references.bib` plus four entries verified on arXiv on 2026-11-30 (Bombin and Martin-Delgado, Shor, Steane) and the Zenodo record of the baseline release |
 | `values.tex` | **generated**; every number of the article, printed with `\val{key}` |
 | `scripts/make_values.py` | generator of `values.tex`; reads the repository read-only, writes only `values.tex`, and stops if the result files disagree with each other or with the certified sources |
+| `supplement/` | the Supplemental Material: title and introduction in `supplement.tex`; the text is `report/proof/0*.tex` |
+| `smrefs.tex`, `scripts/make_smrefs.py` | **generated** numbers of the supplement, printed with `\smref{label}`, and their generator |
 | `latexmkrc`, `.gitignore` | build configuration |
 | `figures/` | **not written by the text author**: figure PDFs, their scripts and `FIGURES.md` |
 | `two_flag_paper.pdf` | the built article |
@@ -45,7 +49,7 @@ No number is typed in the `.tex` files. `scripts/make_values.py` reads:
 |---|---|---|
 | `cert.*` | `certify/results/certificate_summary.json` (including the gap stage at d = 9 and the difference stage at d = 7, `cert.gap.*` and `cert.diff.*`) | computer-certified |
 | `cert.11.*` | `certify/results/d11/` (merged record, stream, negative control) | computer-certified |
-| `dp.*` | `experiments/beyond_d9/logs`, `experiments/beyond_d9/r5/logs` (frontier DP, octagon profiles, odd d = 11 to 33) | computer-assisted, unrefereed |
+| `dp.*` | `experiments/beyond_d9/logs`, `experiments/beyond_d9/r5/logs` (frontier DP, octagon profiles, odd d = 11 to 33) | computer-assisted, reviewed (`experiments/beyond_d9/review/`) |
 | `s8.*`, `s10.*`, `s11.*` | `experiments/488_vs_steane/results/` | numerical corroboration |
 | `lists.*`, `orbit.*` | recomputed by the script from `certify/results/d{5,7,9}_valid.txt.gz` (SHA-256 checked): nesting, time-reversal closure, placements, data orders, flag-window property, placement classes of V9, the label group of order 32 and the 232 orbits of V9 | computed from the certified lists |
 | `code.*`, `block.*` | the supports parsed from `certify/certcheck.cpp` (the certified source, SHA-256 checked) | problem statement |
@@ -80,7 +84,6 @@ Checks done while writing, beyond reading the files:
 | computer-certified | Result | decided schedule by schedule by `certify/certcheck.cpp`; trust base stated in the Result |
 | computer-assisted | Observation | exhaustive computation outside the checker |
 | numerically corroborated | (text, Tables VII and VIII) | agreement with independent computations; nothing is deduced from it |
-| conjectured | Conjecture | evidence not exhaustive or not independent |
 
 ## Figures
 
@@ -94,17 +97,11 @@ whereas `docs/baseline_comparison.md` and Table VIII call the 70-microsecond pro
 prototype of the block method. Seen in passing in `fig03_columns.pdf`, panel (b): the
 headings "syndrome s (check)" and "flags f (...)" touch.
 
-## What the article claims that the internal report does not (to carry into the Supplemental Material)
+## What the article states that the Supplemental Material does not
 
-- Sec. VI A: for every schedule of V_d the circuit distance of the memory experiment is
-  exactly d for every interleaving that satisfies the crossing condition (lower bound:
-  Theorem 3; upper bound: a weight-d logical operator at the data preparations). This is a
-  two-line consequence of the theorem; `report/proof/05_multiround.tex` states only the
-  bound and the sub-round equality.
-- Appendix F: V9 as the union of 232 orbits under four label transpositions and time
-  reversal (recomputed by `make_values.py`, which checks closure and exhaustion).
-- Sec. VII B: "the boundary type occurs exactly on the octagons along the diagonal side",
-  read off the block types of `figures/analysis_summary.json` and Fig. 9(a).
+- Appendix F: V9 as the union of 232 orbits under four label transpositions and time reversal (recomputed by
+  `make_values.py`, which checks closure and exhaustion).
+- Lemma "noiseless round" for an arbitrary input state (argument complete in Appendix A).
 
 ## Open items
 
@@ -125,12 +122,7 @@ red in the PDF, `TODO-AUTHOR` is a comment):
 4. Repository: the URL in `\repoURL` is the `origin` remote; the branch and the tag are not
    pushed, there is no LICENSE file, the licence of `baseline/` is not recorded, and there is
    no archive DOI. The Data Availability statement must cite the DOI.
-5. Supplemental Material: the article cites it (`\cite{SM}`) for the complete proofs. It has
-   to be produced from `report/proof/` (re-titled, self-contained, every reference also in
-   `refs.bib`). `report/` was being revised while this draft was written; where the two
-   differ, the article follows `certify/results/certificate_summary.json` and
-   `RESEARCH_LOG.md` (claims C26, C27, C30 for the block method, the exact weight 8 on V7
-   minus V9, and the weights 5 and 6 on V5 minus V7).
+5. Supplemental Material: done (`two_flag_supplement.pdf`). The authors still have to read it.
 6. Novelty (Sec. VIII, last paragraph, with a `\todo`): Du et al., Adv. Quantum Technol. 7,
    2300291 (2024) has not been read; the flag count of the Takada-Fujii octagon gadget is not
    pinned down; the preprint search must be repeated on the submission date; the journal

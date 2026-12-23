@@ -311,3 +311,11 @@ Owner: "let's keep pushing until we have everything solid" (validation, checks, 
 - **Theorem T9.** The referee confirmed the Strip Theorem and the profile theorem but found that Lemma L had no complete proof for all d. A complete proof with explicit labels and an induction d → d + 4 is now `report/proof/08_alldistances.tex`; `proof/checks/all_distances.py` computes the finite parts (8 sub-checks); a second referee checked the written proof (four points made precise, no error; own code for the strips to d = 55 and for the theorem at d = 11 to 19). The paper's conjecture on octagon types is now a theorem. Corollaries: V_d ⊆ V9 for all odd d ≥ 9; one flag on any one octagon fails at every odd d ≥ 5; completeness of the schedule space for all odd d ≥ 5.
 - **Review of (b).** No defect that affects a result; see `experiments/beyond_d9/review/README.md`.
 - **Cleanup.** Scripts in `experiments/beyond_d9/r5/` that were identical to those in `../scripts/` are gone.
+
+## 2026-12-24: Supplemental Material
+
+- `paper/supplement/` builds `paper/two_flag_supplement.pdf` (50 pages) from the proof sections `report/proof/00`-`08`, with S-numbers and the article's `refs.bib`. The article cites its numbers through the generated `paper/smrefs.tex`; `tests/test_paper_smrefs.py` checks labels, numbers and references.
+- **Stale text corrected in the proof.** Section 6 still described the checker of version 2.0 (64-bit keys, bounds to 8). It now describes 2.1: 128-bit keys, bounds to 10, passes, hash table for the data faults.
+- **Added to the proof.** Fact on d = 11 (V_11 = V_9, certified, with the negative control; values read from `certify/results/d11/merged.json`), and the corollary that a d-valid schedule has circuit distance exactly d for every admissible interleaving.
+- **Check repaired.** `certificate_summary.py` could not parse the supports of certcheck 2.1 (58 rows instead of 35), so its comparison of the supports had been failing since the switch of checker version; the recorded summary predated it. The certificate is not affected. `all_distances.py` now also compares D_11 of the checker with the tiling.
+- `proof/run_all.py`: 37/37 scripts, 327 sub-checks.

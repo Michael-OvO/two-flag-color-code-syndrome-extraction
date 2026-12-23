@@ -33,7 +33,7 @@ Let $F_t$ be the family of fault sets of one round of weight at most $t$.
 Following Tansuwannont and Leung~\cite{TansuwannontLeung2022Capped}, $F_t$
 is \emph{distinguishable} if any $\Lambda,\Lambda'\in F_t$ with
 $\operatorname{sig}(\Lambda)=\operatorname{sig}(\Lambda')$ have data errors
-that differ by a stabilizer.  This is the one-round specialisation of their
+that differ by a stabilizer.  This is the one-round specialization of their
 notion, in which the faults range over a whole (possibly multi-round)
 protocol and the flag information is the cumulative flag vector;
 Remark~\ref{rem:TLmulti} shows that the two agree.  If the signatures agree, then $x+x'\in\ker H$
@@ -95,7 +95,7 @@ fault sets of weight at most $t$.  Then $F^{(R)}_t$ is distinguishable iff
 $\wst(S)\ge2t+1$.  The proof of Theorem~T7 applies verbatim with this
 (linear) signature, so $F^{(R)}_t$ is distinguishable iff no fault set of
 weight at most $2t$ has zero signature and nonzero class.  If $\wst(S)\le
-2t$, a minimum bad set realised in one round (Lemma~\ref{lem:realise1}) is
+2t$, a minimum bad set realized in one round (Lemma~\ref{lem:realise1}) is
 such a set, because later rounds do not change its residual data error and
 do not measure the flags it flips (Lemma~\ref{lem:propagation}(i),(ii)).
 Conversely, given such a set, reduce it to its X-parts or its Z-parts (the
@@ -131,7 +131,7 @@ $\min(\wt E,\wt{E\,Q})>v$ makes some flag fire.  This is a local, per-gadget
 sufficient condition for fault tolerance.
 
 \begin{proposition}[no gadget of ours is a CB 2-flag circuit]\label{prop:cb}
-For every one of the $2970$ labelled placements and every $\pi\in S_8$, the
+For every one of the $2970$ labeled placements and every $\pi\in S_8$, the
 weight-8 gadget is not a $2$-flag circuit in the sense
 of~\cite[Def.~6]{ChamberlandBeverland2018}: for $2358$ placements a single
 fault produces an unflagged data error $E$ with $\min(\wt E,8-\wt E)\ge2$, and

@@ -18,11 +18,11 @@ distinct tables $\kappa_S$ among valid $S$ & $524{,}520$ & $12{,}336$ & $10{,}04
 \bottomrule
 \end{tabular}
 \end{center}
-(C) certified (Section~\ref{sec:certificate}; claim C11 of the claims
-register \fpath{RESEARCH_LOG.md}); (D) derived from the certified valid
+(C) certified (Section~\ref{sec:certificate}); (D) derived from the certified valid
 lists as explained in the proof.  By Theorem~T4 the numbers
-of valid labelled two-flag schedules (all $2970$ placements) are twice the
-first row, and no single-flag or flag-free schedule is valid.
+of valid labeled two-flag schedules (all $2970$ placements) are twice the
+first row, and no single-flag or flag-free schedule is valid.  The count at $d=11$
+is Fact~\ref{fact:eleven}.
 \end{thmT}
 
 \begin{proof}[Proof (computer-assisted)]
@@ -40,9 +40,7 @@ trusted base listed in Section~\ref{sec:trustedbase}.  Independently, the
 sweep of Section~\ref{sec:algorithm}, which is justified by Theorems~T1
 and~T2 and Lemma~\ref{lem:perkey}, produced the same three lists.
 \emph{Other rows.}  They are computed from the certified lists: the legacy
-split with the legacy space of Definition~\ref{def:legacy} (the $D_9$
-legacy count $13{,}056$ was obtained in this way; the legacy C++ code was
-never run at $d=9$), the reversal pairs with Theorem~T3(c), and the distinct
+split with the legacy space of Definition~\ref{def:legacy}, the reversal pairs with Theorem~T3(c), and the distinct
 tables with Theorem~T2(a).  They are recomputed by the machine checks
 \mcfile{counts_crosscheck}, \mcfile{orbit_expansion} and
 \mcfile{reversal}.
@@ -82,7 +80,7 @@ local columns (Definition~\ref{def:kappa});
 $\tau_P$ (Lemma~\ref{lem:orbit});
 \item for each orbit and each table in it, decide $\wst\ge d$ by the min-plus
 recursion of Lemma~\ref{lem:perkey} with capped costs, dominance pruning,
-early exit and a final minimum with $d$, memoised over distinct capped
+early exit and a final minimum with $d$, memoized over distinct capped
 tables;
 \item expand the verdicts to all $(\pi,P)$ via $\kappa_{\pi,P}=\operatorname{push}(R_P,\pi\circ\tau_P)$.
 \end{enumerate}
@@ -114,7 +112,7 @@ X error is a nontrivial logical iff its weight is odd
 (Lemma~\ref{lem:parity}).  It rebuilds the $954$ placements by filtering all
 $3^{12}$ event strings, and computes the effect of each single X fault of a
 schedule by propagating it CNOT by CNOT through the gadget circuits.  The
-effect of a fault is packed into one 64-bit word, its \emph{key}: bit~$0$ is
+effect of a fault is packed into one 128-bit word, its \emph{key}: bit~$0$ is
 the parity of the data error, bits $1,\dots,r$ are its syndrome and the
 higher bits are the flags; this is the global key $K(v)$ of the
 corresponding column $v$ (Section~\ref{sec:model}).  The effect of a set of
@@ -226,9 +224,9 @@ $\sigma_{\gamma,0},\dots,\sigma_{\gamma,m_\gamma-1}$ of its gadget $\gamma$.
 Its bad sets are the bad sets of Definition~\ref{def:columns}, so $S$ is
 $d$-valid iff $\Phi(S)$ has no bad set of at most $d-1$ faults.  The
 question answered by both methods is: \emph{given a bound $W$ with
-$1\le W\le8$, does $\Phi$ have a bad set of at most $W$ faults?}  A claim
+$1\le W\le10$, does $\Phi$ have a bad set of at most $W$ faults?}  A claim
 \texttt{V} uses $W=d-1$; the option \texttt{-{}-max-weight}, which accepts
-$1,\dots,8$, sets another bound (used for the two further statements of
+$1,\dots,10$, sets another bound (used for the two further statements of
 Section~\ref{sec:certificate} with $W=d-2$ and $W=d-3$).  In this section
 $W$ always denotes this bound; it is unrelated to the line type \texttt{W}
 of the stream and to the number of weight-4 rows, which
@@ -263,7 +261,7 @@ each of these keys gives a bad set of at most $W$ faults.
 
 The plain search (\texttt{-{}-method mitm}) evaluates the condition of
 Lemma~\ref{lem:mitm} literally.  It lists the distinct nonzero keys of
-$\Phi$, enumerates every set $A$ of at most $L\le4$ of them (as increasing
+$\Phi$, enumerates every set $A$ of at most $L\le5$ of them (as increasing
 index tuples), and files $\sum A$ under its value without the parity bit,
 together with its parity and with a mark that says whether $\wt A\le R$.
 Since $R\le L$, a pair $(A,B)$ as in the lemma exists iff some value is
@@ -277,6 +275,15 @@ only as bit strings.  For $d=9$ a valid schedule has at most
 \certref{distances.9.exhaustive.max_distinct_nonzero_columns} distinct
 nonzero keys, hence up to $\sum_{s\le4}\binom{187}{s}=50{,}422{,}494$ sets
 $A$ per schedule.
+
+To bound the memory at $d=11$, the sets are divided into $2^t$ \emph{passes}
+by $t$ fixed linear functions of the key that ignore the parity bit, and the
+passes are searched one after another.  No pair is lost: if
+$\sum A+\sum B=\mathbf p$, each of these functions takes the same value on $\sum A$ and
+on $\sum B$, so $A$ and $B$ lie in the same pass.  Every set of at most $L$ keys
+lies in exactly one pass; the checker counts the sets it visits and stops without a
+verdict if their number is not $\sum_{s\le L}\binom{N'}{s}$, with $N'$ the number of distinct
+nonzero keys.
 \testline{no script of \fpath{proof/checks/}.  The implementation is tested
 by \texttt{certcheck -{}-self-test} and by
 \fpath{certify/tests/test_certcheck.py} (paragraph ``Tests'' below).  The
@@ -350,7 +357,7 @@ Proposition~\ref{prop:block}.
 The table computed in step~(1) is $T$.
 \end{lemN}
 \begin{proof}
-The table is initialised with $\infty$ everywhere.  A recursive procedure is
+The table is initialized with $\infty$ everywhere.  A recursive procedure is
 called exactly once for every set $S$ of at most $\rho$ data faults, with
 the arguments $\wt S$ and $\xi(S)$: the call for the empty set is the root,
 and the call for $S$ with largest position $i$ calls, unless $\wt S=\rho$,
@@ -468,7 +475,7 @@ $\wt{X_{\mathrm{dat}}}+\sum_b\wt{X_b}=\wt X\le W$.
 
 \begin{proposition}[the block method is exact]\label{prop:block}
 Let $\Phi$ be a fault list with a block layout satisfying
-\textup{(H0)--(H2)}, and let $1\le W\le8$.  Step~\textup{(3)} is the
+\textup{(H0)--(H2)}, and let $W\ge1$.  Step~\textup{(3)} is the
 recursive procedure $\mathrm{Search}(b_0,u,c_0)$, started as
 $\mathrm{Search}(0,0,0)$: succeed if $\mathrm{Data}(u+\mathbf p,W-c_0)$
 succeeds; otherwise run $\mathrm{Search}(b+1,u+v,c_0+c')$ for every block
@@ -505,18 +512,14 @@ the plain search, which \mcfile{certificate_summary} re-checks.  The
 hypotheses (H0)--(H2) are tested on the keys of every schedule
 (``What is tested at run time'' below).}
 
-\noindent Proposition~\ref{prop:block}, together with the run-time test of
-its hypotheses, is claim C26 of the claims register
-\fpath{RESEARCH_LOG.md}.
-
 The proofs use nothing about the circuit beyond (H0)--(H2): were the layout
 not the one of the gadgets while (H0)--(H2) held, the method would still be
 exact.  The table $T$ need not be complete: it is exact up to $\rho$ data
 faults, larger data sets are found by Lemma~B2, and an option is discarded
-in favour of data faults only when the table proves that they are not more
+in favor of data faults only when the table proves that they are not more
 numerous.  For $D_9$ step~(1) enumerates
-$\sum_{s\le5}\binom{49}{s}=2{,}138{,}410$ sets of data faults into a table
-with $2^{25}$ entries, and step~(2) enumerates
+$\sum_{s\le5}\binom{49}{s}=2{,}138{,}410$ sets of data faults into a hash table
+that compares the values in full, and step~(2) enumerates
 $6\cdot2^{14}+18\cdot2^{7}=100{,}608$ subsets per schedule.
 
 \paragraph{What is tested at run time.}  Before the block method gives a
@@ -528,17 +531,17 @@ including that $G$ is the bit set for which the data table was built; that
 the data keys are, position by position, the keys from which the data table
 was built; and (H2) for every fault of every block.  Two things are tested
 once per run, when the table is built: (H1) for the keys of the table, and
-that $G$ consists of the lowest bits, at most $26$ of them, starting with
+that $G$ consists of the lowest bits, at most $56$ of them, starting with
 the parity bit.  Together the per-schedule comparison of the data keys and
 the once-per-run test give (H1) for every schedule; the source of the
-checker and \fpath{docs/block_method.md} state (H1) directly in this
+checker states (H1) directly in this
 combined form (``the data faults are those of the data table, key by
 key''), which implies the (H1) of Definition~\ref{def:blocklayout}.  In
 the certification runs these tests are executed for every schedule that
 receives a verdict from the block method.  If one of them fails, the method
 gives no verdict, the checker stops with exit status~$2$, and the driver
-records no proof.  The bounds $W\le8$ and $\rho<255$ are enforced in the
-same way (the command line and the set-up of a run accept $1\le W\le8$;
+records no proof.  The bounds $W\le10$ and $\rho<255$ are enforced in the
+same way (the command line and the set-up of a run accept $1\le W\le10$;
 the set-up of the block method by itself also accepts $W=0$, for which the
 statement is trivial).  So (H0)--(H2) are not assumptions of the certificate: every
 verdict of the block method that enters it was preceded by a successful
@@ -564,7 +567,7 @@ not relied on by any verdict & the generator; Theorems~T1, T2 and Lemma~\ref{lem
 \paragraph{Tests.}  The following are regression tests of the
 implementation, not part of the proof.  \texttt{certcheck -{}-self-test}
 compares both methods with a brute-force enumeration, for every bound
-$1,\dots,8$ and the radii $0$, $2$ and $5$, on hand-made and random fault
+$1,\dots,10$, the radii $0$, $2$ and $5$, and one and four passes of the plain search, on hand-made and random fault
 lists and with each other on random real schedules.  Each hand-made list is
 built around one step: a bad set spread over six blocks (the search of
 Proposition~\ref{prop:block}); data sets larger than the radius, with and
@@ -572,12 +575,12 @@ without a chosen option (Lemma~B2); a block subset of seven faults that is
 the only flag-neutral subset of its block, a block of $14$ faults, and a
 value reached by a small and by a large subset of one block (Lemma~B4); an
 option whose value is also the sum of two data faults and which must be kept
-(the condition $T(v)>c'$).  For the plain search it tests that every set of
+(the condition $T(v)>c'$); and bad sets of $9$ and $10$ faults.  For the plain search it tests that every set of
 at most $L$ keys is visited exactly once and that the merge table keeps the
 entries of different values apart.  It tests
 that each clause of (H0)--(H2), violated alone, makes the block method
 refuse a verdict, and that the plain search finds a single planted pair in
-whichever bucket it lies.  The driver refuses to certify if the self-test
+whichever bucket and pass it lies.  The driver refuses to certify if the self-test
 fails.  \fpath{certify/tests/test_certcheck.py} checks, among other things,
 that the two methods give the same verdicts on random schedules (for every
 bound $1,\dots,8$ at $d=5$ and $d=7$, and for the bounds $7$ and $8$ at
@@ -590,9 +593,8 @@ status ``certified''.  For each of the two further statements: one method
 alone, a stage file that does not hold, the stage file of the block method
 copied under the name of the plain search, valid lists that are not both
 certified and, for the stage \texttt{difference}, two methods that disagree
-on a schedule each prevent it.  A mutation test of the self-test is recorded in
-\fpath{docs/block_method.md} (from the message of commit \texttt{c4b7ef2},
-the last one that changed the checker): of $95$ one-line mutants of the two
+on a schedule each prevent it.  A mutation test of the self-test was made with the preceding version of the
+checker (certcheck~2.0, which covers $d\le9$; recorded in \fpath{docs/block_method.md}): of $95$ one-line mutants of the two
 searches, of the structure test and of the XOR verification, $93$ fail the
 self-test; the other two each delete one of the two lines that stop the
 program in the function that decides one schedule, which a test running
@@ -636,8 +638,8 @@ exchange of a block subset for data faults (proof of Lemma~B5).
 \item \emph{Nothing is shared between schedules.}  The sweep computes $954$
 base tables, transports them by Theorem~T2, works with orbit
 representatives (Lemma~\ref{lem:orbit}), caps costs (Lemma~\ref{lem:cap})
-and memoises verdicts over distinct capped tables.  The block method uses
-no relabelling, no orbits, no capping and no memoisation: every schedule is
+and memoizes verdicts over distinct capped tables.  The block method uses
+no relabeling, no orbits, no capping and no memoization: every schedule is
 decided from its own keys, and the only object reused is the data table,
 whose agreement with the data keys of the schedule is tested each time.
 \end{enumerate}
@@ -672,23 +674,23 @@ see ``Cost'' below.
 \subsection{Trusted base, outputs and provenance}\label{sec:trustedbase}
 
 \paragraph{Trusted base.}  The certificate is sound if the following are
-correct.  (1) The checker \fpath{certify/certcheck.cpp} ($2{,}177$ lines
+correct.  (1) The checker \fpath{certify/certcheck.cpp} (\certref{_meta.checker_lines} lines
 including comments, the self-test and a SHA-256 routine on which no verdict
 depends; the routine hashes the valid list, see item~(3)), with its compiler
 and hardware; what each kind of verdict rests on is listed in
 Section~\ref{sec:twomethods}.  (2) The problem statement
 hard-coded in the checker: the check supports, the weight-4 order
 $\mathtt d_0\,\mathtt F\,\mathtt d_1\,\mathtt d_2\,\mathtt F\,\mathtt d_3$,
-the local labelling and the event-string semantics (the $g$-th letter
+the local labeling and the event-string semantics (the $g$-th letter
 $\mathtt D$ targets local index $\pi(g)$).  The supports were copied, like
-those of \fpath{twoflag/codes.py}, from the same legacy source, so a
+those of \fpath{twoflag/codes.py}, from the same earlier source, so a
 transcription error there would be common-mode.  The checker validates
 $k=1$, commutation and even weights, but not that the supports are the
 intended 4.8.8 patches; the machine check \mcfile{certificate_summary}
 verifies that the checker's supports, gadget order and event semantics are
 those of Assumptions~\ref{as:code}, \ref{as:flags} and
 Definition~\ref{def:schedule}, whose code has distance $d$ and a uniform
-labelling (Lemma~\ref{lem:code} and the remark after
+labeling (Lemma~\ref{lem:code} and the remark after
 Assumption~\ref{as:uniform}, checked by \mcfile{code_properties}).  That
 the code distance is at least $d$ also follows from any certified
 \texttt{V} claim, since sets of data columns are column sets.  (3) The
@@ -800,9 +802,8 @@ Quantity & Value\\
 \end{center}
 The four stage files behind these entries, one per statement and method,
 are named in Facts~\ref{fact:nest97} and~\ref{fact:nest75}.  In the summary
-the plain-search run of the stage \texttt{gap} is stored under the key
-\nolinkurl{plain_search_cross_check}, a name from the time when that run was
-optional.  It is required now.
+the plain-search run of the stage \texttt{gap}, which is required, is stored under the key
+\nolinkurl{plain_search_cross_check}.
 
 \paragraph{Provenance.}  The certified sources are identified by their
 SHA-256: checker \fpath{certify/certcheck.cpp}
@@ -813,22 +814,8 @@ the summary records that every stage ran on these sources
 (\certref{distances.5.stages_ran_on_current_sources},
 \certref{distances.7.stages_ran_on_current_sources},
 \certref{distances.9.stages_ran_on_current_sources} for $d=5,7,9$).  The
-summary also records the git head at which it was written,
-\certref{git.head} (branch \certref{git.branch}), and whether any file under
-\fpath{certify/} or \fpath{twoflag/} differed from that commit at that
-moment (\certref{git.uncommitted_source_changes}; the result directories
-\fpath{certify/results/} and \fpath{twoflag/results/}, which the run itself
-writes, are excluded).  This flag covers the driver, the tests and the
-documentation of these directories as well, so it can be \texttt{true}
-while the checker and the generator are the committed ones.  The result
-files are committed after the summary is written, so the commit that
-contains them is a later one.  The authoritative provenance is therefore
-the three file hashes: those of the checker and the generator above, which
-every stage file records, and that of the driver that wrote the summary,
-\certref{tools.driver.source_sha256}
-(\mcfile{certificate_summary} prints, as a note, whether it equals the
-driver on disk).  They can be compared with
-\texttt{git show <commit>:certify/certcheck.cpp | shasum -a 256}.
+driver that wrote the summary has the SHA-256
+\certref{tools.driver.source_sha256}.
 
 \paragraph{Cost.}  The times of the recorded run are wall times on
 \certref{distances.9.exhaustive.threads} threads of a cluster node (the
@@ -868,7 +855,7 @@ block-method proofs) took \certref{distances.5.timings_s.pipeline_wall}~s,
 \begin{remark}[Python version of the scheme]
 The machine check for this section extracts explicit bad sets from the
 recursion of Lemma~\ref{lem:perkey} (per-block optimal location subsets,
-residual flags and a minimum data realisation of the fixed part) and
+residual flags and a minimum data realization of the fixed part) and
 verifies them only by summing independently built columns, for sampled
 invalid $D_5$, $D_7$ and $D_9$ schedules; it confirms for sampled valid
 $D_5$ and $D_7$ schedules that no bad set of fewer than $d$ columns exists,
@@ -878,17 +865,53 @@ checker).
 \end{remark}
 \mc{certificates}
 
+\subsection{Distance 11}\label{sec:eleven}
+
+\begin{fact}[distance 11; certified]\label{fact:eleven}
+The $D_{11}$-valid schedules in $\cS$ are exactly the $14{,}592$ $D_9$-valid ones.
+\end{fact}
+\noindent The supports of $D_{11}$ in the checker ($n=71$, $r=35$, blocks in rows
+$2,4,6,12,13,14,19,20,21,22$) are those of the patch of Section~\ref{sec:alldistances} up to the
+numbering of the qubits, with the listed order of every octagon equal to the local index
+$k$ there (\mcfile{all_distances}).
+
+\emph{Every other schedule is invalid.}  A second untrusted generator,
+\fpath{twoflag/cpp/kdp11.cpp}, emits a stream with one line for each of the
+$\wt\cS$ schedules.  The checker, run at distance $11$, accepted the stream
+with complete coverage.  It verified
+\certref{d11.stream.witnesses_verified} explicit bad sets, of $8$, $9$ and $10$ faults in
+\certref{d11.stream.witness_size_histogram.8},
+\certref{d11.stream.witness_size_histogram.9} and
+\certref{d11.stream.witness_size_histogram.10} cases.  The list of the remaining claims
+\texttt{V} is identical to the certified $D_9$ list
+(\certref{d11.run_info.list_lines} lines, SHA-256 \certref{d11.run_info.list_sha256}).
+\emph{These schedules are valid.}  On that list the block method (in
+\certref{d11.methods.block.nshards} shards) and the plain search (in
+\certref{d11.methods.mitm.nshards} shards), both with $W=10$, found no bad set for
+\certref{d11.methods.block.n_valid} and \certref{d11.methods.mitm.n_valid}
+schedules; they took about \certref{d11.methods.block.core_hours} and
+\certref{d11.methods.mitm.core_hours} core-hours.  The checker source is the one
+of Theorem~T5.  The script \fpath{certify/d11_shards.py} combines the shards. It sets
+the status (\certref{d11.v11_equals_v9_certified}) only if
+the shards of each method are exactly the slices of the list, the two methods
+agree on every schedule, and the list is the certified $D_9$ list; it takes the place of the driver in the
+trusted base of Section~\ref{sec:trustedbase}.
+
+\emph{Control.}  On the $3{,}072$ schedules that are $D_7$- but not $D_9$-valid,
+both methods at $d=11$ with $W=10$ report a verified bad set of $10$ faults for
+every schedule, and the block method with $W=9$ reports none.  So both can fail at this distance.
+\testline{\fpath{certify/tests/test_certcheck_d11.py},
+\fpath{certify/tests/test_d11_shards.py}.  The records are in \fpath{certify/results/d11/}.}
+
 \subsection{Who checks what}\label{sec:whochecks}
 
 The table lists, for each claim, the computation that first produced it and
 the independent computations that confirm it.  Their status differs and is
 kept apart.  The counts of Theorem~T5 (first row) and
-Facts~\ref{fact:nest97} and~\ref{fact:nest75} are \emph{certified}: they are
+Facts~\ref{fact:eleven}, \ref{fact:nest97} and~\ref{fact:nest75} are \emph{certified}: they are
 verdicts of the checker under the rules of Section~\ref{sec:certificate},
 which require both methods of the checker, and the entry ``certification''
-in the third column is what they rest on.  In the claims register
-\fpath{RESEARCH_LOG.md} these are the claims C11 (counts), C27 (with C19)
-and C30.  Every other
+in the third column is what they rest on.  Every other
 entry of the third column is a recomputation by a machine check of
 \fpath{proof/checks/} or by the package \texttt{twoflag\_stim}.  Where a
 proof in the text delegates a finite computation to a machine check, the
@@ -949,7 +972,7 @@ verdict on every schedule); \fpath{counts_crosscheck.py}: a sample of
 $3{,}000$ of them by the recursion of Lemma~\ref{lem:perkey}\\
 legacy counts & legacy C++ port & \fpath{placement_census.py}
 (Definition~\ref{def:legacy}), \fpath{counts_crosscheck.py} (legacy split,
-histogram of C4)\\
+histogram)\\
 table counts (Lemma~\ref{lem:orbit}) & \texttt{twoflag} C++ & \fpath{orbit_expansion.py}\\
 certificate values & \fpath{certify/} & \fpath{certificate_summary.py} (summary, source hashes, the stage files of the two further statements)\\
 \bottomrule
@@ -970,8 +993,7 @@ this project, each exact by a stated argument: in the machine checks
 \fpath{proof/checks/stimlib.py} (Section~\ref{sec:overview}), and in the
 package \texttt{twoflag\_stim} by its search
 \fpath{twoflag_stim/dem_mindist.cpp}, which compares full detector keys.
-Both are corroboration (claim C29 of \fpath{RESEARCH_LOG.md} and
-\fpath{docs/stim_search_audit.md}).  The rest of this paragraph concerns
+Both are corroboration.  The rest of this paragraph concerns
 \texttt{twoflag\_stim}.  The header of that file and
 \fpath{twoflag_stim/README.md} state the algorithm and prove it correct, and
 \fpath{tests/twoflag_stim/test_dem_mindist_brute_force.py} compares it with
@@ -982,40 +1004,12 @@ produced none of the distances reported here.  It is used only as one of two
 reference solvers for \fpath{dem_mindist.cpp}, with every truncation
 disabled: on the $1{,}200$ detector error models of $400$ $D_5$ schedules it
 returned the same distances (\fpath{twoflag_stim/results/solver_validation.json}).
-An earlier version of the search identified symptoms by a 64-bit hash only;
-the exact-key version reproduced it on $2{,}280$ models, a comparison that
-\fpath{twoflag_stim/README.md} records but that cannot be repeated from the
-repository.
-
-\paragraph{Comparison with the earlier programs.}  The file
-\fpath{docs/baseline_comparison.md} records a comparison of the checker with
-the two earlier programs: the legacy two-flag checker, kept at the git tag
-\texttt{archive/pre-cleanup}, and the search \nolinkurl{spark_logical} of
-the code release of Pato, Tansuwannont and Brown under \fpath{baseline/},
-applied to the same matrices.  All schedules compared lie inside the legacy
-space of Definition~\ref{def:legacy}.  The verdict ``preserves $d$'' of the
-legacy checker was compared with that of the plain search and of the block
-method on $4{,}500$ schedules at $d=5$ and $2{,}200$ at $d=7$, and that of
-\nolinkurl{spark_logical} on $500$ of them at $d=5$ and $200$ at $d=7$; no
-verdict differs on any schedule compared.  The earlier programs sometimes
-report a larger minimum weight than the checker: the legacy search returns
-the first bad set it finds, and \nolinkurl{spark_logical} merges two columns
-with equal signature and opposite logical bit and then misses bad sets of
-two faults (it reports $3$ for $2$ on $10$ of the $500$ schedules).  Neither
-difference changed a verdict on a schedule compared; for
-\nolinkurl{spark_logical} this holds as long as the value it returns is
-still below $d$, as it was in every case there.  The comparison was first
-measured with a certcheck~1.1 binary and prototypes of the block method and
-then repeated with both methods of certcheck~2.0; it was run from scratch
-space, its scripts are not in the repository and no test repeats it.  It is
-a record of a measurement and counts as corroboration (claim C28 of
-\fpath{RESEARCH_LOG.md}, status ``supported'').
 
 \paragraph{Distance histograms.}  Over all of $\cS$, the $D_5$ values of
 $\wst$ are $\{2:1{,}670{,}400,\ 3:13{,}962{,}240,\ 4:22{,}037{,}760,\
 5:794{,}880\}$ (\fpath{counts_crosscheck.py}, independent recount); on the
 legacy space they are $\{2:1{,}209{,}600,\ 3:10{,}198{,}080,\
-4:16{,}701{,}120,\ 5:679{,}680\}$, as in RESEARCH\_LOG C4.  For $d=5$ and
+4:16{,}701{,}120,\ 5:679{,}680\}$.  For $d=5$ and
 $d=7$ the certification workflow also verifies, for every invalid schedule,
 a bad set whose size is the minimum claimed by the generator; the resulting
 histograms are certified \emph{upper} bounds on $\wst$ of the invalid
@@ -1029,8 +1023,7 @@ certified).  For $D_5$ the histogram is
 These supplementary runs used the current checker sources (summary flag
 \certref{distances.7.supplementary_minimum_witnesses.ran_on_current_sources});
 they are not part of Theorem~T5.  For $d=9$ no minimum-witness run is
-recorded (an earlier attempt exceeded the 25-minute stage limit of the
-driver): the certified stream gives upper bounds only (witness sizes
+recorded: the certified stream gives upper bounds only (witness sizes
 \certref{distances.9.witness_size_histogram}; the counts at sizes $6$ and $7$
 equal the $D_7$ counts at $4$ and $5$, and size $8$ has exactly $3{,}072$
 more than size $6$ at $D_7$, the $3{,}072$ schedules that are $D_7$- but not

@@ -1,7 +1,8 @@
 \section{Overview}\label{sec:overview}
 
 We study flagged syndrome extraction for the self-dual 4.8.8 color codes
-$D_3,D_5,D_7,D_9$ of distance $d\in\{3,5,7,9\}$.  Every weight-4 check uses a
+$D_3,D_5,D_7,D_9$ of distance $d\in\{3,5,7,9\}$, the code $D_{11}$
+(Section~\ref{sec:eleven}), and the triangular patches $D_d$ of every odd distance (Section~\ref{sec:alldistances}).  Every weight-4 check uses a
 fixed single-flag gadget; every weight-8 check uses one syndrome ancilla and
 two flag qubits, each flag coupled by exactly two CNOTs.  A \emph{schedule}
 $S=(\pi,P)$ fixes the order $\pi\in S_8$ of the eight data CNOTs and the
@@ -18,10 +19,10 @@ Label & Statement & Kind \\
 \midrule
 T0 & $D_3$: the fixed weight-4 gadgets preserve distance 3 (bare ones do not). & proof \\
 T1 & Reduction: $\wst(S)=\min_{(E_b)}\sum_b\kappa_S(E_b)+\mu_d(\lgc+\sum_b\key_b(E_b))$. & proof \\
-T2 & Relabelling: $\kappa_{\pi,P}=\kappa_{\mathrm{id},P}\circ\Pi_\pi^{-1}$; the verdict depends only on the capped table. & proof \\
+T2 & Relabeling: $\kappa_{\pi,P}=\kappa_{\mathrm{id},P}\circ\Pi_\pi^{-1}$; the verdict depends only on the capped table. & proof \\
 T3 & Time reversal (at the level of key minima) and flag swap are symmetries. & proof \\
 T4 & The 954 placements are complete; empty-window flags (Lemmas~A,~B) add nothing. & proof + finite check \\
-T5 & Counts $794{,}880$ / $17{,}664$ / $14{,}592$ (legacy space $679{,}680$ / $16{,}128$ / $13{,}056$). & certified computation \\
+T5 & Counts $794{,}880$ / $17{,}664$ / $14{,}592$ for $d=5,7,9$; at $d=11$ the valid schedules are the $14{,}592$ of $d=9$. & certified computation \\
 T6 & Multi-round memory: $\dcirc(R)\ge\wst(S)$ for every interleaving satisfying the crossing condition (Assumption~\ref{as:rounds}), with equality under sub-rounds. & proof \\
 T7 & $\wst(S)\ge d$ $\iff$ distinguishability of the one-round $F_t$ (Pato / Tansuwannont--Leung; also for several rounds, Remark~\ref{rem:TLmulti}). & proof \\
 T8 & Boundary-kernel structure of $\kappa$; $D_7$- and $D_9$-valid $\subseteq$ $D_5$-valid. & proof + finite check \\
@@ -50,7 +51,7 @@ table, or a statement about $256$ patterns) is delegated to an exhaustive
 machine check that the proof names.  \emph{Certified computation}: a verdict
 of the certification workflow, whose trusted side is the C++ checker
 \fpath{certify/certcheck.cpp} (Section~\ref{sec:certificate}); these are
-the first row of Theorem~T5 and Facts~\ref{fact:nest97}
+the first row of Theorem~T5 and Facts~\ref{fact:eleven}, \ref{fact:nest97}
 and~\ref{fact:nest75}, which are numbered as computational facts and marked
 ``certified''.
 \emph{Computational fact}: the result of an exhaustive computation; unless
@@ -63,10 +64,10 @@ means, and no proof and no certified number depends on them.
 \paragraph{Machine checks.}  Every lemma, proposition, theorem, corollary
 and computational fact names what checks it by machine, in a line after the
 statement or its proof.  For all of them except the statements of
-Section~\ref{sec:twomethods} this is a line ``Machine check'' with one or
+Section~\ref{sec:twomethods} and Fact~\ref{fact:eleven} this is a line ``Machine check'' with one or
 more scripts \fpath{proof/checks/<name>.py}.  The statements of
 Section~\ref{sec:twomethods} are about the two methods of the checker and
-are not tested by a script of \fpath{proof/checks/}: they carry a line
+are not tested by a script of \fpath{proof/checks/}: like Fact~\ref{fact:eleven}, they carry a line
 ``Tests'' that names the self-test of the checker and the tests in
 \fpath{certify/tests/}.  Lemmas~B1--B5 of that section are steps of the
 proof of Proposition~\ref{prop:block}; they are covered by their proofs,
@@ -132,8 +133,7 @@ stale.  Numbers verified by the machine checks are
 stated directly.
 
 \paragraph{The role of Stim.}  Stim is used in two places, and in neither
-is it a premise (claim C29 of the claims register \fpath{RESEARCH_LOG.md};
-the audit is \fpath{docs/stim_search_audit.md}).  First, the five machine checks named above build circuits
+is it a premise.  First, the five machine checks named above build circuits
 or tableaus in Stim.  The statements they test (Lemma~\ref{lem:noiseless},
 Propositions~\ref{prop:column} and~\ref{prop:duality},
 Corollary~\ref{cor:Dws} and Theorems~T1, T6 and~T7) are proved in the text,

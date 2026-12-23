@@ -23,7 +23,7 @@ $D_d$ are
 \end{itemize}
 For $d=5,7,9$ this is the code of Section~\ref{sec:model}, up to the numbering of
 the qubits, and the local index $k$ is the position in the listed order of every
-octagon (part of the machine check below).  The \emph{mirror patch}
+octagon (part of the machine check below); for $D_{11}$ see Section~\ref{sec:eleven}.  The \emph{mirror patch}
 $\bar D_d$ is the image of $D_d$ under $(x,y)\mapsto(y,x)$, with the same rule
 for local indices; the reflection acts on them by
 $\rho:=(0\,1)(2\,3)(4\,5)(6\,7)$.  For a patch $P$ let $\cL(P)$ be the set of
@@ -199,7 +199,7 @@ T_0&\ell\text{ even},\ \ell=L-1,\\ T_2&\ell\text{ odd},\ \ell=L-1.\end{cases}
 \begin{proof}
 We prove more: for every $b$ and $E$ some $y\in\cL(D_d)$ with
 $\wt{y+\iota_bE}=\eta(E;b)$ has exactly one end on each of the three side rows
-(a \emph{tripod minimiser}).  By reflection the statement for $D_d$ is
+(a \emph{tripod minimizer}).  By reflection the statement for $D_d$ is
 equivalent to that for $\bar D_d$ with $T$ replaced by $T\circ\rho$; so on $\bar D_d$
 the words ``even'' and ``odd'' are exchanged.
 
@@ -213,10 +213,10 @@ iff $\ell'$ is the last row of $D_{d+2}$, and both the parity and the orientatio
 change, so the table claimed for $\beta$ in $P$ is $T$.  In H the row is
 $\ell'$ in $D_d$, and the claimed table is $T$ if $\ell'\le L-2$.
 
-\emph{Upper bound and tripod minimiser.}  If $\ell'\le L-2$, use H.  Otherwise
+\emph{Upper bound and tripod minimizer.}  If $\ell'\le L-2$, use H.  Otherwise
 $\ell'\ge1$, so $b\le-1$ or $a\le-1$; use T or R.  By (L6), $\beta$ is a block
 of $P$, with table $T$ by the induction hypothesis.  Let $y$ be a tripod
-minimiser for $E$ in $P$.  It has one end on $r_0$, in a group $G_k$.  By (L4), $J_k$ is an
+minimizer for $E$ in $P$.  It has one end on $r_0$, in a group $G_k$.  By (L4), $J_k$ is an
 interval with at least two elements, so it contains some
 $i\notin\{0,d+1\}$ (note $d+1\ge2$).  Let $y^\uparrow=y+u_i+w_i$ as in
 Proposition~\ref{prop:strip}(d).  Then
@@ -233,7 +233,7 @@ $a=-1$ and $b$ is odd.  If neither T nor R qualifies, then $a,b\in\{0,-1\}$ and
 $(a,b)\in\{(0,0),(-1,0)\}$: $(0,-1)$ qualifies for T and $(-1,-1)$ for R.  These
 two blocks have $\ell'\le1\le L-2$, so H qualifies.
 
-Both bounds together show $\eta(E;\beta)=d+2-T(E)$, and $y^\uparrow$ is a tripod minimiser.
+Both bounds together show $\eta(E;\beta)=d+2-T(E)$, and $y^\uparrow$ is a tripod minimizer.
 \end{proof}
 \mc{all_distances}
 
@@ -245,7 +245,7 @@ $\wst\le d-1$.  Hence Theorem~T4(a), (b) and the first sentence of (c) hold for 
 \begin{proof}
 By Theorem~T1 with all $E_{b'}=0$ except $E_b$ (see the proof of
 Proposition~\ref{prop:nogo}), $\wst\ge d$ requires $\kappa_b\ge T$ pointwise, with
-$T$ the table of $b$ in Theorem~T9.  Since $T\ge T_0$ or $T\ge T_0\circ\rho$, and relabelling the data
+$T$ the table of $b$ in Theorem~T9.  Since $T\ge T_0$ or $T\ge T_0\circ\rho$, and relabeling the data
 order by $\rho$ maps single-flag gadgets to single-flag gadgets, it is enough that
 no such gadget has a toll table $\ge T_0$.  This is Proposition~\ref{prop:nogo} for
 $D_5$, whose only block has table $T_0$.  The proof of Theorem~T4(a) uses the
@@ -264,8 +264,9 @@ by Fact~\ref{fact:singleblock} it is $9$-valid.
 \end{proof}
 
 \begin{remark}
-The converse, $V_9\subseteq V_d$, is known by computation for odd $d\le33$ and is open
-beyond.  Theorem~T9 reduces it to the statement that single-block conditions suffice on $D_d$.
+The converse, $V_9\subseteq V_d$, is certified for $d=11$ (Fact~\ref{fact:eleven}).  For odd
+$13\le d\le33$ it is the result of a computation outside the checker, described in the article
+and in \fpath{experiments/beyond_d9/}.  It is open for $d\ge35$.  Theorem~T9 reduces it to the statement that single-block conditions suffice on $D_d$.
 \end{remark}
 
 \subsection{Proof of Lemma~\ref{lem:strips}}\label{sec:stripsproof}
@@ -356,7 +357,7 @@ conditions $i'$ odd, $-\Lambda\le i'<0$ and $i'-2$ odd, $-\Lambda-2\le i'-2<0$ a
 fail by parity).
 \end{proof}
 
-The patches that occur in Lemma~\ref{lem:strips} all have this form: $P$
+All patches in Lemma~\ref{lem:strips} have this form: $P$
 ($c=0$, $s\in\{(0,0),(0,-1),(-1,0)\}$), $P'$ ($c=2$, $s=0$), and the larger patches
 of the strips that define the side rows of $P$ and $P'$.  For the latter note that the
 strips in which $D_d$ is the smaller patch are $D_d\subset D_{d+2}$, $D_d\subset\bar D_{d+2}+(10,0)$ and
@@ -374,18 +375,18 @@ $i+j\ge-18\ge-L+1$.
 
 \paragraph{The labels are compatible with the charts.}
 Let $d\ge41$.  Near the first end of the strip the label of a point at $d+4$ is the label of its
-translate at $d$, and near the other end it is that label plus $4$.  In detail: let $p$ be a labelled point at $d+4$ whose
+translate at $d$, and near the other end it is that label plus $4$.  In detail: let $p$ be a labeled point at $d+4$ whose
 three tiling faces lie in one of the three sets.  For strips T and R, if the set is
 $\{i+j\ge-L+1\}$, then $p$ has the same label at $d$; for strip T and the set $\{i\le-4\}$, and for strip R and the set
 $\{j\le-4\}$, the translate of $p$ has at $d$ the label lowered by $4$.  For strip H the same holds with
-$\{j\le-4\}$ for the first end and $\{i\le-4\}$ for the other end.  Conversely, translates of labelled points
-at $d$ under these charts are labelled.  All this is read off the formulas: in T, a shift $a\to a-2$ keeps the parity of $a$
+$\{j\le-4\}$ for the first end and $\{i\le-4\}$ for the other end.  Conversely, translates of labeled points
+at $d$ under these charts are labeled.  All this is read off the formulas: in T, a shift $a\to a-2$ keeps the parity of $a$
 and raises the index by $4$, and it carries the exceptional columns and qubits
 at $a\in\{-L,-M\}$ to those at $d+4$; every exceptional point lies on
 a tiling face with $i+j\le-L$, outside the first set.  The same holds in R with $b$, and in H with
 $c_m\to c_m+(0,-2)$ at fixed $m$ and $c_m\to c_m+(-2,0)$ with $m\to m+2$.  The remaining set
 does not meet the strip, because the strip T has $j\ge-1$ and R has $i\ge-1$ on all its faces, and the
-strip H has $i+j\le-L-1$ at $d+4$ on some face through each labelled point.  The same
+strip H has $i+j\le-L-1$ at $d+4$ on some face through each labeled point.  The same
 statements hold for the straddling faces with their intervals $I_k,J_k$.
 
 \paragraph{Induction.}
@@ -397,7 +398,7 @@ with the labels above, is a conjunction of \emph{local} assertions of the
 following kinds, one for every point, face, or index:
 \begin{enumerate}[label=(\alph*),nosep]
 \item two tiling faces that share a vertex carry faces with $0$ or $2$ common qubits, and each face has weight $4$ or $8$;
-\item a labelled point is in $r_0$, or in $N$ on a straddling face ($u$), or in $N$ on none ($w$), as its label
+\item a labeled point is in $r_0$, or in $N$ on a straddling face ($u$), or in $N$ on none ($w$), as its label
 says; it has only one label; and the faces of $P$ and $P'$ through it are as stated in (L1) and (L2);
 \item a face of $P$ is common or cut; a face of $P'$ is common, grown, new or straddling; and its qubits in $r_0$ and in $N$ are as
 stated in (L1)--(L3);
@@ -407,13 +408,13 @@ the set given by Table~\ref{tab:siderows}; and if a straddling face of the large
 $t$, then it meets $A$ in no qubit, or in the qubits of $r$ on the straddling face in $t$ of the larger patch given for $P$.
 \end{enumerate}
 The parts of (L6) and of (L4) and (L3) that concern only the index sets are read off the formulas.
-For (c), the faces of $P$ meeting $r_0$ and all plaquettes are labelled by their points.
+For (c), the faces of $P$ meeting $r_0$ and all plaquettes are labeled by their points.
 
 Consider the tiling faces on which one such assertion depends.  Whether a point belongs to a patch depends on the
 three tiling faces through it.  So the type of a face depends on the
 faces that share a vertex with it; whether a point is in $r_0$, is a $u$ or is a $w$ depends on the
 types of the faces through it; and an assertion about a face depends on this for each of its points, and, if it
-relates a cut or grown face to its neighbours along the strip, for the points of the faces that share a vertex
+relates a cut or grown face to its neighbors along the strip, for the points of the faces that share a vertex
 with it.  Hence it depends only on tiling faces that can be reached from one face in three steps,
 where a step leads to a face sharing a vertex.  The indices of these faces differ by at most $6$.  So they lie in one of the
 three sets, and the assertion at $d+4$ is the translate of the same assertion at $d$, by Lemma~\ref{lem:charts} and

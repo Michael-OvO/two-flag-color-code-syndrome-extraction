@@ -50,7 +50,7 @@ $\F^8$; hence $\kappa_S(E)$ is finite for every $E$, and $\kappa_S(0)=0$
 (take $Y=\emptyset$).
 
 \begin{lemma}[extended columns]\label{lem:extended}
-Let $\cC^+(S)$ be the labelled family $\{\sigma_k:k\in[12]\}\sqcup\{u_1,u_2\}$
+Let $\cC^+(S)$ be the labeled family $\{\sigma_k:k\in[12]\}\sqcup\{u_1,u_2\}$
 with $u_f:=(0,e_f)$.  Then
 $\kappa_S(E)=\min\{\wt V: V\subseteq\cC^+(S),\ \Sigma V=(E,0)\}$.
 \end{lemma}
@@ -171,7 +171,7 @@ $i$.  Apply this to every tuple in Theorem~T1.
 \end{proof}
 \mc{reduction}
 
-\begin{thmT}{T2}[relabelling]\label{thm:T2}
+\begin{thmT}{T2}[relabeling]\label{thm:T2}
 (a) $\kappa_{\pi,P}(E)=\kappa_{\mathrm{id},P}(\Pi_\pi^{-1}E)$ for all
 $E\in\F^8$, where $(\Pi_\pi^{-1}E)_g=E_{\pi(g)}$.
 (b) For fixed $d$, whether $\wst(S)\ge d$ depends on $S$ only through the
@@ -184,7 +184,7 @@ data part mapped by $\Pi_\pi$ (the $g$-th data event touches local index
 $\pi(g)$ instead of $g$), and flag parts unchanged.  By linearity
 $\sigma^{\pi}_k=(\Pi_\pi\times\mathrm{id})\sigma^{\mathrm{id}}_k$, hence
 $\delta^\pi(Y)=\Pi_\pi\delta^{\mathrm{id}}(Y)$ and $\varphi^\pi(Y)=\varphi^{\mathrm{id}}(Y)$
-for every $Y$, and the minimisation defining $\kappa_{\pi,P}(E)$ is the one
+for every $Y$, and the minimization defining $\kappa_{\pi,P}(E)$ is the one
 defining $\kappa_{\mathrm{id},P}(\Pi_\pi^{-1}E)$.  (b) By Theorem~T1 and
 Lemma~\ref{lem:cap}, the code and $d$ fix everything except
 $\kappa_S^{(d)}$; by (a), $\kappa_S=\kappa_{\mathrm{id},P}\circ\Pi_\pi^{-1}$.
@@ -195,13 +195,13 @@ $\kappa_S^{(d)}$; by (a), $\kappa_S=\kappa_{\mathrm{id},P}\circ\Pi_\pi^{-1}$.
 The table is not the coarsest invariant of the verdict.  Since
 $\key_b(E+\one_8)=\key_b(E)+\key(h_b)=\key_b(E)$, Theorem~T1 (or
 Lemma~\ref{lem:perkey} below) depends on $\kappa_S$ only through the per-key
-minima $K_b$, hence only through the symmetrised table
+minima $K_b$, hence only through the symmetrized table
 $E\mapsto\min(\kappa_S(E),\kappa_S(E+\one_8))$, in which $E$ and $E+\one_8$
-are interchangeable; the symmetrised table is the same whether or not
+are interchangeable; the symmetrized table is the same whether or not
 location~$0$ is included.  Over the 954 canonical placements there are $547$
 distinct base tables $\kappa_{\mathrm{id},P}$ (location~$0$ included, as
 in Definition~\ref{def:kappa}), $588$ if location~$0$ is omitted, and $508$
-distinct symmetrised base tables.  None of these numbers counts
+distinct symmetrized base tables.  None of these numbers counts
 fault-equivalence classes of placements exactly; the counts of
 Theorem~T5 treat every pair $(\pi,P)$ as a separate schedule
 (Assumption~\ref{as:scope}).
@@ -238,7 +238,7 @@ the evaluation).
 \end{lemma}
 \begin{proof}
 $\Psi_S$ depends on $E_b$ only through $\kappa_S(E_b)$ and $\key_b(E_b)$, so
-minimising over $E_b$ with $\key_b(E_b)=s_b$ fixed replaces $\kappa_S(E_b)$ by
+minimizing over $E_b$ with $\key_b(E_b)=s_b$ fixed replaces $\kappa_S(E_b)$ by
 $K_b(s_b)$.  By induction on $b$, $R_b(t)=\min\{\sum_{b'<b}K_{b'}(s_{b'}):
 \sum_{b'<b}s_{b'}=t\}$, which gives the formula.  Omitting dominated
 patterns does not change the minimum by Lemma~\ref{lem:dominance} (applied
