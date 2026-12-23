@@ -14,11 +14,13 @@ adds nothing to the argument. Terms are defined in
 
 ## 1. The question
 
-Fix a distance d ∈ {5, 7, 9}, a schedule (placement, π) and a bound W
+Fix a distance d ∈ {5, 7, 9, 11}, a schedule (placement, π) and a bound W
 (W = d − 1 when the question is "does the schedule preserve d"; any W from 1
-to 8 with `--max-weight`).
+to 10 with `--max-weight`; certcheck 2.0 allowed d ≤ 9 and W ≤ 8, see
+section 11 for d = 11).
 
-Every fault of the one-round model has a **key**, one 64-bit word: bit 0 is
+Every fault of the one-round model has a **key**, one 128-bit word (64 bits
+up to certcheck 2.0; d = 11 needs 81: 1 + 35 + 45): bit 0 is
 the data parity of the fault's effect, the next bits are its syndrome (one bit
 per check), and the remaining bits are flag outcomes (one bit per weight-4
 check, two per weight-8 check). A set of distinct faults is **bad** if the XOR
@@ -130,9 +132,10 @@ The ideas behind them:
   options over budget are skipped one by one, with no assumption on their
   order.
 
-Guards enforced by the program: W ≤ 8, at most 20 faults per block, at most
-26 global bits, the global bits are the lowest bits and start with the parity
-bit.
+Guards enforced by the program: W ≤ 10 (certcheck 2.0: W ≤ 8), at most 20
+faults per block, at most 56 global bits (certcheck 2.0: 26; the data table is
+now a hash table, section 11), the global bits are the lowest bits and start
+with the parity bit.
 
 ## 5. What it costs in trust
 
@@ -240,7 +243,9 @@ gap stage) in a fraction of a second.
   speed: a slow search is still exact.
 - **It is not independent of the generator in idea** (section 5).
 - **It is slower than the plain search for small problems** (section 7).
-- The bound is limited to W ≤ 8, which is what d ≤ 9 needs.
+- The bound is limited to W ≤ 10, which is what d ≤ 11 needs (certcheck
+  2.0: W ≤ 8). Nothing in B1–B5 depends on W; the guard is there because the
+  self-test checks the method against brute force only up to 10.
 
 ## 9. The two statements about minimum weights
 
@@ -309,3 +314,59 @@ including the alternatives that were examined and rejected (information-set
 search, LP dual certificates, SAT proofs, code symmetry). The design notes
 and prototypes lived in scratch space and are not in the repository; this
 note and the source of `certcheck.cpp` are the durable description.
+
+## 11. d = 11 (certcheck 2.1)
+
+certcheck 2.1 runs the block method at d = 11 on the [[71, 1, 11]] patch
+(35 checks, 10 of weight 8; keys of 1 + 35 + 45 = 81 bits) with W up to 10.
+The argument of sections 2 to 4 is unchanged. B1–B5 never use the value of d,
+of W or of the radius. Three things in the program changed. Each is stated
+in section 8 of `certify/certcheck.cpp`.
+
+- **Keys of 128 bits.** A key is an `unsigned __int128`. The global mask G
+  now has 36 bits.
+- **The data table is a hash table.** certcheck 2.0 indexed a byte array by
+  the value, which needs 2^|G| bytes. That is 2^26 at d = 9 (the old guard),
+  but it would be 2^36 bytes (64 GiB) at d = 11. Version 2.1 stores each value
+  reached within the radius, with its smallest size, in an open-addressed
+  table. A slot holds `value << 8 | size`, so values need at most 56 bits
+  (`MAX_GLOBAL_BITS`). The table has at least twice as many slots as there are
+  sets of at most `radius` data faults, so it is at most half full and every
+  probe ends at an empty slot. A value outside G is answered "beyond radius"
+  without a lookup. Below 2^64 this changes nothing, because stored values
+  are below 2^56 and are compared whole. For keys of 64 bits or more it
+  matters, because the 64-bit slot index would otherwise cut the value.
+  B1 is proved for this table at `fill_data_table` and `DataTable::slot_of`.
+  Self-test `test_data_table` reads it value by value, including values
+  outside G above 2^64.
+- **Guards.** W ≤ 10, |G| ≤ 56.
+
+**The radius (the "CAP" of the research code).** The research block method
+`experiments/d11/src/blk11.cpp` calls the radius CAP = 5. certcheck keeps
+`DATA_TABLE_RADIUS = 5` at d = 11. The radius changes only the running time:
+
+- B1 makes the table exact up to the radius, whatever the radius is.
+- B2 enumerates the part of a data set beyond the radius, up to
+  W − c − radius data faults for a choice of options of total cost c.
+- Nothing requires W ≤ 2 · radius. That is a restriction of the research
+  generator `kdp11` ("--max-weight above 2 cap needs a logical
+  representative"), and certcheck does not inherit it. W = 10 = 2 · 5
+  happens to meet it anyway.
+
+The table size settles the choice. With n = 71 data faults:
+
+| radius | sets of ≤ radius data faults | slots (≥ 2×, power of 2) | memory |
+|---:|---:|---:|---:|
+| 5 | 14,051,256 | 2^25 | 256 MiB |
+| 6 | 157,270,255 | 2^29 | 4 GiB |
+
+The table is built once per process and shared by its threads. A radius of 6
+would cost 4 GiB per process, more than the 3.75 GB per CPU of the cluster
+plan. Its saving is also small. With radius 5, the empty choice (c = 0) asks
+whether at most 10 data faults XOR to 1, and B2 answers that with at most 5
+enumerated data faults per lookup. That work is the same on every schedule,
+and with radius 6 it would be at most 4.
+
+**Speed at d = 11.** See the section "d = 11" of `certify/README.md` for the
+measured smoke test. In short, the block method costs well under a
+core-second per valid schedule, and the plain search costs minutes.

@@ -1,0 +1,29 @@
+{"self_test": true, "tool": "certcheck 2.1"}
+TIME 13s: python3 -m certify.run_certification build
+{"distance": 5, "wall_time_s": 17.17, "generator_rc": 0, "certcheck_rc": 0, "matches_twoflag_results": true, "ok": true}
+TIME 21s: python3 -m certify.run_certification stream --distance 5 --results-dir /work/jw927/twoflag-d11/results_regression
+{"distance": 7, "wall_time_s": 17.767, "generator_rc": 0, "certcheck_rc": 0, "matches_twoflag_results": true, "ok": true}
+TIME 18s: python3 -m certify.run_certification stream --distance 7 --results-dir /work/jw927/twoflag-d11/results_regression
+{"distance": 9, "wall_time_s": 34.023, "generator_rc": 0, "certcheck_rc": 0, "matches_twoflag_results": true, "ok": true}
+TIME 34s: python3 -m certify.run_certification stream --distance 9 --results-dir /work/jw927/twoflag-d11/results_regression
+{"distance": 5, "shard": 0, "nshards": 1, "n_lines": 794880, "n_valid_confirmed": 794880, "all_valid": true, "wall_time_s": 2.449}
+TIME 3s: python3 -m certify.run_certification exhaustive --distance 5 --results-dir /work/jw927/twoflag-d11/results_regression
+{"distance": 7, "shard": 0, "nshards": 1, "n_lines": 17664, "n_valid_confirmed": 17664, "all_valid": true, "wall_time_s": 5.235}
+TIME 6s: python3 -m certify.run_certification exhaustive --distance 7 --results-dir /work/jw927/twoflag-d11/results_regression
+{"distance": 9, "shard": 0, "nshards": 3, "n_lines": 4864, "n_valid_confirmed": 4864, "all_valid": true, "wall_time_s": 376.449}
+TIME 377s: python3 -m certify.run_certification exhaustive --distance 9 --shard 0 --nshards 3 --results-dir /work/jw927/twoflag-d11/results_regression
+{"distance": 9, "shard": 1, "nshards": 3, "n_lines": 4864, "n_valid_confirmed": 4864, "all_valid": true, "wall_time_s": 363.158}
+TIME 363s: python3 -m certify.run_certification exhaustive --distance 9 --shard 1 --nshards 3 --results-dir /work/jw927/twoflag-d11/results_regression
+{"distance": 9, "shard": 2, "nshards": 3, "n_lines": 4864, "n_valid_confirmed": 4864, "all_valid": true, "wall_time_s": 377.668}
+TIME 378s: python3 -m certify.run_certification exhaustive --distance 9 --shard 2 --nshards 3 --results-dir /work/jw927/twoflag-d11/results_regression
+{"distance": 9, "max_weight": 7, "method": "block", "n_gap": 3072, "n_lower_bound_confirmed": 3072, "all_lower_bounds_hold": true, "wall_time_s": 0.25}
+TIME 0s: python3 -m certify.run_certification gap --distance 9 --results-dir /work/jw927/twoflag-d11/results_regression
+{"distance": 9, "max_weight": 7, "method": "mitm", "n_gap": 3072, "n_lower_bound_confirmed": 3072, "all_lower_bounds_hold": true, "wall_time_s": 237.502}
+TIME 238s: python3 -m certify.run_certification gap --distance 9 --method mitm --results-dir /work/jw927/twoflag-d11/results_regression
+{"distance": 7, "method": "block", "n_difference": 777216, "lower_bound_holds": true, "min_weight_histogram": {"5": 269760, "6": 507456}, "wall_time_s": 14.786}
+TIME 16s: python3 -m certify.run_certification difference --distance 7 --results-dir /work/jw927/twoflag-d11/results_regression
+{"distance": 7, "method": "mitm", "n_difference": 777216, "lower_bound_holds": true, "min_weight_histogram": {"5": 269760, "6": 507456}, "wall_time_s": 205.267}
+TIME 207s: python3 -m certify.run_certification difference --distance 7 --method mitm --results-dir /work/jw927/twoflag-d11/results_regression
+{"certified": true, "counts": {"5": 794880, "7": 17664, "9": 14592}, "further_statements": {"distances.9.gap_exact_weight": true, "distances.7.difference_min_weight": true}}
+TIME 3s: python3 -m certify.run_certification summarize --results-dir /work/jw927/twoflag-d11/results_regression
+ALLDONE

@@ -26,6 +26,9 @@ build/
 # proof/ has no .gitignore of its own; track its checks summary from here.
 !proof/results/*.json
 
+# certcheck regression re-runs (certify/compare_regression.py compares them with certify/results)
+certify/results_regression/
+
 # Baseline (Balint Pato et al.) reproduction outputs
 baseline/data/
 baseline/coverage/

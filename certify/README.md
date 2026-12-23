@@ -170,7 +170,8 @@ meet-in-the-middle enumeration. Its argument is one lemma:
    and looks for such a meeting.
 
 At D9 that is 187 distinct nonzero keys and 50,422,494 sets of at most 4 keys
-per schedule. The values are compared exactly, as 64-bit words.
+per schedule. The values are compared exactly: as 64-bit words when every key
+fits in 61 bits (d ≤ 9), and as 128-bit words at d = 11.
 
 *The block method* (`--method block`, the default; section 8) uses the
 structure of the keys: the flag bits of a check are touched only by the faults
@@ -408,6 +409,33 @@ same sources. The summary is rewritten by every `summarize`; it records the
 git head and whether `certify/` or `twoflag/` had uncommitted source changes
 at that moment. Those two entries are a note. What ties a stage file to the
 sources is the pair of SHA-256 values in it.
+
+**certcheck 2.1 and the regression check.** certcheck 2.1 adds d = 11 (see
+"d = 11" below). Its source differs from the one recorded in `results/`, so
+`summarize` would no longer accept the committed stage files as current, and
+`tests/test_run_certification.py` marks the test that rebuilds the recorded
+summary as an expected failure while the sources differ. The committed files
+are left as they are. Instead, every d = 5, 7, 9 stage (stream, exhaustive with
+the 3 D9 shards, gap and difference by both methods, summarize) was re-run
+with certcheck 2.1 (source SHA-256 `ca206baa…1257`) into a scratch directory.
+That ran on a Duke DCC compute node (Xeon Platinum 8562Y+, 16 threads, g++
+11.5). Then
+
+```
+python -m certify.compare_regression certify/results_regression
+```
+
+compared 135 result fields with `results/`: counts, coverage, witness
+histograms, stream bytes and SHA-256, valid-list SHA-256, the SHA-256 of each
+shard slice, the verdict hashes of the difference stage by both methods, the
+gap list hash and confirmed counts by both methods, and every `certified`
+flag. All 135 were identical, and the re-run summary says `certified`.
+Timings, thread counts, tool versions and source hashes are not compared.
+`tests/test_regression.py` tests the comparison and, when
+`certify/results_regression/certificate_summary.json` exists, repeats it. The
+directory is ignored by git. To redo the check after a change to certcheck,
+run the commands of "Reproduce" with `--results-dir certify/results_regression`
+and then the command above.
 `proof/checks/certificate_summary.py` re-checks the summary and the gap and
 difference stage files.
 
@@ -447,6 +475,165 @@ bounds on the minimum bad-set weight; see Scope). Every witness was verified;
 |---|---:|---:|---:|---:|---:|---:|
 | 5 | 1,670,400 | 13,962,240 | 22,037,760 | | | 794,880 |
 | 7 | | 924,216 | 9,490,528 | 22,297,824 | 5,735,048 | 17,664 |
+
+## d = 11 (certcheck 2.1): V11 = V9 certified, audited (R3)
+
+**Status.** V11 = V9 is certified by certcheck 2.1 (commit 05b5ed4,
+`certify/results/d11/merged.json`, `v11_equals_v9_certified: true`).
+- V9 ⊆ V11: block method and plain search on all 14,592 D9-valid schedules
+  (16 + 912 shards), no bad set of at most 10 faults, verdicts identical.
+- V11 ⊆ V9: witness stream from the untrusted generator kdp11, accepted. It
+  verifies bad sets of 8–10 faults for all 38,450,688 other schedules, and its
+  `V` list is byte-identical to the certified D9 list.
+
+The Fable audit R3 (2026-12-06) found no soundness bug in certcheck 2.1 or
+`d11_shards.py`; it asked for records, a negative control, merge hardening and
+documentation. The per-shard records are committed as
+`certify/results/d11/shard_records.tar.gz` (SHA-256 manifest
+`shard_records.sha256`). Re-running `merge` on them reproduces `merged.json`.
+`merge` now also requires d = 11, bound 10 and the certified D9 list hash
+(`equality_preconditions`). Minimum weights of the invalid schedules at
+d = 11 are upper bounds only. The research notes (`experiments/d11/`,
+unrefereed) reached the same statement by other means.
+
+**Negative control (R3 item, DCC job 63387249, 2026-12-06).** A fresh build
+of certcheck 2.1 (source sha256 ca206baa…1257) was run at d = 11 on the 3,072
+schedules of V7∖V9 (list sha256 62dc2391…acefb, same order as the certified
+lists). Results are in `certify/results/d11/negctl/`:
+
+| run | verdicts | time (16 threads) | output sha256 |
+|---|---|---|---|
+| block, bound 10 | 3,072 BAD, each with a verified set of 10 faults | 196 s | b670ca27…53c9 |
+| block, bound 9 | 3,072 VALID | 27 s | 24bf502c…a181 |
+| plain search, bound 10 | 3,072 BAD, each with a verified set of 10 faults | 215 s | b4dfc9b6…1ab7 |
+
+So both methods do reject schedules at d = 11, and the bound is used: these
+schedules have no bad set of at most 9 faults but do have one of 10. The tally line in
+`hpc/certify_d11_negctl.sbatch` printed field 2 (the schedule) instead of field 3
+(the verdict); it is fixed, and the counts above come from field 3.
+
+Actual cost on DCC: block 6.3 core-hours, plain search 3,790 core-hours
+(the projection below said 2,440).
+
+**The code.** D11 is `twoflag.codes.SUPPORTS[11]` (generated by
+`twoflag/family.py`, which reproduces D3–D9 exactly), and certcheck has its own
+literal copy. `tests/twoflag/test_family.py` checks that the two copies agree,
+through `certcheck --print-code 11`. It also checks n = 71, commuting checks,
+k = 1, distance exactly 11 by a meet in the middle, and that octagons are
+listed in the same geometric order as in D5–D9. The table is identical, row by
+row, to the one the research code used (`experiments/d11/logs/d11_code.txt`),
+so schedules mean the same thing in both.
+
+**What certcheck 2.1 adds** (sections 1, 7, 8, 11, 12 of the source; the
+CLAIM/WHY items are there):
+- Keys of 128 bits. They are stored as 64-bit words when every key fits in
+  61 bits (d ≤ 9), so the d ≤ 9 code path keeps its speed.
+- The plain search with half size 5 (W = 10) and bounded memory. Sets are
+  split into 2^t *passes* by a GF(2)-linear function of the key that ignores
+  the parity bit. Two halves can meet only in the same pass, so each pass is
+  searched alone. A pass's sets are enumerated as a prefix plus a pair of the
+  two largest positions, and the run dies unless the number of sets visited
+  equals C(N, ≤ L). WHY (1)–(5) in section 7.
+- The block method at W = 10, with the data table as a hash table
+  (`docs/block_method.md`, section 11, also for the choice of radius 5).
+- `--check-list FILE --shard I/N`: lines [I·L/N, (I+1)·L/N) of the list. The
+  summary records the list's SHA-256 and line count and the slice's SHA-256.
+  Output is in list order whatever the thread count, so a shard run twice
+  prints the same lines.
+- `--print-code D` and d = 11 self-tests: both methods against brute force
+  for every bound 1–10, including hand-made cases of minimum weight 10 and 9,
+  meetings above 2^64, and pass enumeration. The tests in
+  `tests/test_certcheck_d11.py` include witness mutants at n = 71 and false
+  `V` claims refuted by both methods.
+
+**d ≤ 9 is unchanged.** All 135 result fields of a full re-run equal the
+recorded certificate ("certcheck 2.1 and the regression check" above). On the
+same DCC node with the same g++, 400 D9-valid schedules at d = 9 on 16
+threads gave byte-identical output from 2.0 and 2.1. The plain search took
+26.977 s with 2.0 and 30.783 s with 2.1 (1.14× slower). The block method took
+0.062 s and 0.118 s.
+
+**Smoke test at d = 11** (DCC node, Xeon Platinum 8562Y+, g++ 11.5, a node
+shared with other jobs). Each schedule ran alone on one thread, 16 at a time.
+Times are certcheck's `time_s`:
+
+| list | method | verdicts | time per schedule | max RSS |
+|---|---|---|---|---:|
+| 20 D9-valid | block | 20 VALID | 1.04–2.16 s (median 1.54; includes building the table) | 259 MB |
+| 20 D9-valid | plain search | 20 VALID | 434–650 s (median 643, mean 602) | 436 MB |
+| 20 of V7∖V9 | block | 20 BAD, each a set of 10 faults | 0.87–1.22 s | 259 MB |
+| 20 of V7∖V9 | plain search | 20 BAD, each a set of 10 faults | 0.59–0.88 s | 220 MB |
+
+The plain search took about 643 s while 16 copies ran and 434 s for the last
+4, so memory bandwidth on the shared node matters. One D9-valid schedule took
+202.3 s on one thread of an Apple laptop (clang). A list run of the block
+method on 400 D9-valid schedules took 36.524 s on 16 threads, including the
+table: 1.46 core-seconds per schedule. On the laptop, 20 schedules took 1.69 s
+on 10 threads.
+
+**Projected cost for the 14,592 D9-valid schedules**, both methods, at bound 10:
+
+| method | per schedule | core-hours (DCC) | core-hours (laptop) |
+|---|---|---:|---:|
+| block | 1.46 core-s | 6 | 2.4 |
+| plain search | 434–650 s (mean 602) | 1,760–2,640 (mean 2,440) | 820 |
+
+The cluster plan is `hpc/certify_d11.sbatch` with `certify/d11_shards.py`
+(hpc/README.md, "Certificate, d = 11"). `python -m certify.d11_shards merge`
+checks every shard of both methods against the list and computes the verdict
+hashes. It certifies "V9 ⊆ V11" only when both methods answer VALID on all
+14,592 schedules.
+
+**The other 38,450,688 schedules (V11 ⊆ V9).** Decision: these are covered the
+same way as at d ≤ 9, by a witness stream. A generator writes one line per
+schedule of the 954 × 8! space: `W <faults>` with a bad set of fewer than 11
+faults, or `V`. The stream is piped into
+
+```
+certcheck --distance 11 --defer-exhaustive
+```
+
+which XORs the keys of every witness and requires fewer than 11 faults. It
+also checks that every schedule occurs exactly once and writes the list of
+`V` claims with its SHA-256. That list must equal the D9-valid list (SHA-256
+`d9a6ef0a…3aef`), whose `V` claims the shard runs above prove by both methods.
+With `--defer-exhaustive` the stream run proves no `V` claim itself, so it
+stays a cheap witness check. The generator need not be trusted: a witness is
+accepted only after its XOR is checked.
+
+certcheck's side is done and tested. Stream mode at n = 71 is covered by
+`tests/test_certcheck_d11.py` (witness accepted, eight corrupted witnesses
+rejected, a genuine bad set of 11 faults rejected as ≥ d). It is also covered
+by a run on DCC: the first 300,000 lines of the research generator's d = 11
+stream (`experiments/d11/src/kdp11.cpp --sweep --stream`) went into certcheck
+2.1, and all 300,000 witnesses were verified (sizes 8: 64,512 · 9: 198,796 ·
+10: 36,692), with no malformed lines. The full stream was not built here.
+
+The generator side (task R12, 2026-12-01):
+1. **Generator.** `twoflag/cpp/kdp11.cpp` is the research program of
+   `experiments/d11/src/kdp11.cpp`, copied unchanged under a header. Its
+   `--sweep --stream` mode writes the d = 11 witness stream. It is untrusted:
+   every `W` line is verified by certcheck.
+2. **Stage.** `python -m certify.d11_shards stream --work-dir DIR` pipes
+   `kdp11 --distance 11 --sweep --stream` into `certcheck --distance 11
+   --defer-exhaustive --valid-out` and writes `DIR/d11/stream.json`. The stream
+   is accepted only if all of these hold:
+   - both programs exit 0, certcheck reports `ok`, and the exhaustive step was
+     deferred at d = 11;
+   - coverage: 38,465,280 lines, none missing, duplicated or malformed;
+   - verified witnesses + `V` claims = 38,465,280;
+   - the `V` list is byte for byte the prepared D9-valid list (`run_info.json`).
+
+   `merge` then reports `v11_equals_v9_certified`. It is true only when the valid
+   side is certified by both methods and an accepted stream from the same
+   certcheck source is present. `--distance 5|7|9` runs the same stage against
+   the certified list of that distance, which cross-checks the generator.
+3. **Job.** `hpc/certify_d11_stream.sbatch` (16 threads, 3 h on scavenger).
+
+It lives in `d11_shards.py`, not in `run_certification.py`, because the d = 11
+records sit in the DCC work directory next to the shard runs. Folding d = 11
+into `certificate_summary.json` is part of the re-certification with 2.1 that
+comes before this branch merges.
 
 ## Reproduce
 
@@ -531,4 +718,9 @@ clang++ -std=c++20 -O3 -o twoflag_witness twoflag/cpp/twoflag.cpp
     `results/d7_difference_min_weight_mitm.json` (difference stage);
   - `results/d{5,7}_minimum_witnesses.json` (minimum stage).
 - `results/d{d}_valid.txt.gz`: the certified valid lists.
-- `tests/test_certcheck.py`, `tests/test_run_certification.py`: the tests.
+- `d11_shards.py`: prepare / run one shard / merge for the d = 11 runs on the
+  D9-valid list (section "d = 11"); `compare_regression.py`: the regression
+  check against `results/`.
+- `tests/test_certcheck.py`, `tests/test_run_certification.py`,
+  `tests/test_certcheck_d11.py`, `tests/test_d11_shards.py`,
+  `tests/test_regression.py`: the tests.
