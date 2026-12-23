@@ -17,11 +17,11 @@ import sys
 
 import numpy as np
 from manim import (
-    DOWN, LEFT, ORIGIN, RIGHT, UP, UL, UR, DL, DR, BOLD,
-    AnimationGroup, Arrow, Circle, Create, Dot, FadeIn, FadeOut, GrowFromEdge,
-    Indicate, LaggedStart, Line, MoveAlongPath, Polygon, Rectangle,
+    DOWN, LEFT, ORIGIN, RIGHT, UP, UL, BOLD,
+    Arrow, Circle, Create, Dot, FadeIn, FadeOut, GrowFromEdge,
+    Indicate, LaggedStart, Line, Polygon, Rectangle,
     ReplacementTransform, RoundedRectangle, Scene, Square, Star,
-    SurroundingRectangle, Text, Transform, VGroup, Write, config, rate_functions,
+    SurroundingRectangle, Text, VGroup, Write, config, rate_functions,
 )
 
 REPO = pathlib.Path(__file__).resolve().parent.parent

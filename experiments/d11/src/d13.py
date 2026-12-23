@@ -2,7 +2,7 @@
 Compares the oriented profiles eta_13(.; b) - 8 with p0..p3 and m_13 with m_infinity = min(p1, p3)."""
 import sys
 import numpy as np
-from twoflag.analysis.common import danger_profiles, pattern_action
+from twoflag.analysis.common import danger_profiles
 d = int(sys.argv[1]) if len(sys.argv) > 1 else 13
 faces = [l.split(None, 1) for l in open(f"d{d}_faces.txt")]
 faces = {int(a): eval(b) for a, b in faces}

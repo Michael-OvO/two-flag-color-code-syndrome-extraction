@@ -24,8 +24,6 @@ from pathlib import Path
 
 import pubstyle as ps
 
-DEFAULT = Path("/private/tmp/claude-501/-Users-michael--claude-spares-spare-lFDNxC/"
-               "77eb55f4-ba99-49a6-bd34-777660ee8e1b/scratchpad/compare_baseline")
 TARGET = ps.DATADIR / "baseline_comparison.json"
 
 
@@ -35,7 +33,10 @@ def sha256(path: Path) -> str:
 
 def main(argv=None) -> int:
     argv = sys.argv[1:] if argv is None else argv
-    scratch = Path(argv[0]) if argv else DEFAULT
+    if not argv:
+        print(f"usage: collect_scratch_data.py SCRATCH_DIR; keeping {TARGET.name} as it is")
+        return 0 if TARGET.exists() else 1
+    scratch = Path(argv[0])
     out = scratch / "out"
     if not (out / "time_big.json").exists():
         print(f"collect_scratch_data: {scratch} not found; keeping {TARGET.name} as it is")

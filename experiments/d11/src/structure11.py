@@ -7,12 +7,12 @@
  4. single-block conditions over the full 954 x 8! space at d = 11 (repo toll tables + these profiles);
  5. flag-window property (C24) of the valid placements.
 """
-import gzip, itertools, json, subprocess, sys
+import gzip, json, subprocess
 import numpy as np
 from gen488 import build, d11_rows, D9_ORDER
 from pyoracle import PyOracle
 from twoflag.codes import SUPPORTS, get_code
-from twoflag.analysis.common import danger_profiles, PERMS, pattern_action
+from twoflag.analysis.common import danger_profiles, PERMS
 from twoflag.analysis.structure import find_relabelling, covers_both_ends, reference_profiles
 from twoflag.schedule import all_placements
 from twoflag.tables import base_kappa

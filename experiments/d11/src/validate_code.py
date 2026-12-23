@@ -8,7 +8,7 @@ C++ enumeration, re-verified here).
 """
 import sys, json
 import numpy as np
-from gen488 import d11_rows, build
+from gen488 import d11_rows
 
 n, rows, order = d11_rows()
 r = len(rows)

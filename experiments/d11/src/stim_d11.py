@@ -8,7 +8,6 @@ from gen488 import d11_rows
 import twoflag_stim.circuits as C
 from twoflag_stim.circuits import experiment_a, experiment_b
 from twoflag_stim.distance import exact_distance, dem_of, dem_mechanisms
-from twoflag_stim.placements import parse_schedule
 
 n, rows, _ = d11_rows()
 C.CODES[11] = (n, [list(s) for s in rows])

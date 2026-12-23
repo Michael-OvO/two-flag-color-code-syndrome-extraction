@@ -44,6 +44,10 @@ its assumptions; `docs/GLOSSARY.md` defines every term.
   fails: of the 777,216 schedules that preserve d = 5 but not d = 7, 269,760
   have a smallest bad set of 5 faults at d = 7 and 507,456 one of 6 faults
   (also certified, by both methods).
+- **At d = 11 nothing more is lost:** the valid schedules are exactly the
+  14,592 of d = 9, certified by the same checker (`certify/results/d11/`). An
+  uncertified, unreviewed computation finds the same set at every odd d from
+  13 to 33 (`experiments/beyond_d9/`).
 - **What is trusted.** Only the C++ checker, the bookkeeping of its driver
   (including the SHA-256 equalities its rule uses), the compiler and the
   hardware. The program that finds the schedules

@@ -4,12 +4,11 @@
  (c) eta_11(0; b) = eta_11(1^8; b) = 11 and eta is complement-invariant.
  (d) the two valid random schedules etc. are not needed here.
 """
-import subprocess, itertools
+import subprocess
 import numpy as np
 from gen488 import d11_rows
 from pyoracle import PyOracle
 from twoflag.analysis.common import danger_profiles
-from twoflag.codes import get_code
 
 n, rows, names = d11_rows()
 O = PyOracle(n, rows, 11)
