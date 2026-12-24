@@ -40,9 +40,10 @@ Tansuwannont, and Kenneth R.~Brown (software by Balint Pato), which
 supplied the open question, the distance-preservation criterion, and the
 baseline programs compared in Sec.~\ref{sec:baseline}.  AI tools were used
 substantially in this work, as described in the AI Use Disclosure below and
-in Sec.~\ref{sec:trust}.
-% TODO-AUTHOR: add funding, computing resources, and personal
-% acknowledgments here, if any.
+in Sec.~\ref{sec:trust}.  The larger computations were run on the Duke
+Compute Cluster.
+% TODO-AUTHOR: add funding here if a grant supported any of the authors for
+% this work (ask K. R. Brown); nothing about funding is stated until then.
 \end{acknowledgments}
 
 \section*{Data availability}
@@ -61,25 +62,24 @@ separately~\cite{PatoZenodo2024}.  Full streams of bad sets
 not archived; they regenerate in seconds and are identified by SHA-256
 values in the certification summary (Appendix~\ref{app:repro}).
 
-% TODO-AUTHOR: APS places the AI Use Disclosure below the Conflicts of
-% Interest statement.  A conflict-of-interest statement is the author's to
-% make and is not drafted here.
+\section*{Conflicts of interest}
+
+% Stated by the owner on 2026-12-24.  TODO-AUTHOR: co-authors confirm.
+The authors declare no conflicts of interest.
 
 \section*{AI use disclosure}
 
-% TODO-AUTHOR: this section must be completed and confirmed by the author.
-% APS policy "Appropriate Use of AI Tools" (in force since 17 June 2026)
-% asks for the name and version of every tool, how it assisted, and how the
-% author directed and verified its output.  The tool names and versions of
-% the earlier phases (2025-06 to 2026-11) are not recorded in the repository.
-% The session that drafted this manuscript identified itself as Claude Code
-% (Anthropic), model ID claude-fable-5-2; this is recorded here for the
-% author's convenience and has not been verified against account logs.
+% Sources: model IDs, versions, and dates from the local Claude Code session
+% logs of this project (from 2026-11-29 on); Codex from the pull-request
+% branches of June 2025; earlier Claude use as stated by the owner.
 AI tools were used substantially in this work, in every category that the
-publisher's policy asks authors to disclose.  The tools were large language
-model assistants, among them Claude Code (Anthropic).
-% TODO-AUTHOR: complete the names and versions of the AI tools used in each
-% phase (2025-06 to 2026-11); they are not recorded in the repository.
+publisher's policy asks authors to disclose.  From 29 November 2026 on, the
+tool was Claude Code (Anthropic), versions 2.1.331 to 2.1.355, with the models
+Claude Fable~5.2, Claude Opus~5.5 and~5.6, and Claude Haiku~5.5.  The
+certificate checker, the written proofs of the \SM{}, and this manuscript date
+from this period.  For the exploratory
+code of June 2025 to November 2026, earlier versions of Claude (Anthropic) and
+Codex (OpenAI) were used; their exact versions were not recorded.
 
 \emph{What the tools did.}  AI coding assistants wrote or helped write and
 debug the generator, standalone checker, Stim pipeline, memory simulation

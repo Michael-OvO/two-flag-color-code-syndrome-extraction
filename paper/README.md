@@ -108,14 +108,13 @@ headings "syndrome s (check)" and "flags f (...)" touch.
 To be supplied or decided by the author (all marked in the sources; `\todo{...}` prints in
 red in the PDF, `TODO-AUTHOR` is a comment):
 
-1. Affiliation (`\affilTODO`), co-authors, contact e-mail (APS requires one), funding and
-   computing acknowledgments, conflict-of-interest statement.
-2. AI Use Disclosure (`sections/10_endmatter.tex`): names and versions of the tools of every
-   phase; confirmation of how the work was directed. The APS policy also asks that
-   AI-generated figures be explained; where to say this is the author's decision
-   (`figures/FIGURES.md`, last section). The session that drafted this manuscript identified
-   itself as Claude Code (Anthropic), model ID `claude-fable-5-2`; earlier sessions are not
-   recorded in the repository.
+1. Filled in on 2026-12-24: affiliations, contact e-mail, computing acknowledgment,
+   conflict-of-interest statement (none, stated by the owner). Still open: B. Pato and
+   K. R. Brown confirm their affiliation lines and the conflict-of-interest statement; funding.
+2. AI Use Disclosure (`sections/10_endmatter.tex`): filled in from the local Claude Code session
+   logs (from 2026-11-29 on). Exact versions of the earlier Claude and Codex tools are not
+   recorded, and the article says so. The APS policy also asks that AI-generated figures be
+   explained; where to say this is the author's decision (`figures/FIGURES.md`, last section).
 3. The author's personal reading of the trusted core (problem statement and witness check of
    `certify/certcheck.cpp`, Appendices B and C, the statements of the propositions and
    theorems). Two `\todo` markers ask for this confirmation.
