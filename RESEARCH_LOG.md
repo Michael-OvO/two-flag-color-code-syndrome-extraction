@@ -331,3 +331,11 @@ Owner: nobody can read the paper to the end.
 - **Structure.** The article keeps one line: question, answer, why, how it was checked, repeated rounds and error rates, limits. The appendices, the large tables and seven figures are now sections S10-S18 of the Supplemental Material (`paper/supplement/1*.tex`, 70 pages in all). Rules for the text are in `paper/README.md`.
 - **No claim or number changed.** A review agent compared the new text with the old one. It found no wrong number; the qualifiers lost in shortening were put back (flags "coupled by two CNOTs", the parity condition, representatives versus whole classes, locality only at d = 7 and 9).
 - **Lemma S2.5 made precise.** For a general input state the ancilla outcomes of a noiseless round are those of a joint measurement of the checks; the eigenvalue form holds for eigenstates. Theorem T6 is not affected: it uses only the checks of the memory basis, of which the input is an eigenstate.
+
+## 2026-12-24: the fast search explained in the article (13 pages)
+
+Owner: compressed too far; at least the acceleration method must be explained clearly.
+
+- **New Sec. IV "A fast exact search".** Why a direct search is too slow; toll table; reduction theorem with its proof idea; pruning and the recursion over octagons; relabeling, equal tables, single-octagon test; cost of each step. New figure F15.
+- **Numbers.** `paper/scripts/measure_search.py`: over all valid schedules at d = 9, 8 to 13 of the 255 nonzero patterns survive the pruning on each octagon. The factor 5e5 against meet in the middle is an estimate: it assumes that every schedule takes as long as a valid one (1.2 s on one thread, from the certificate timings).
+- **Also expanded:** the two methods of the checker, and the proof ideas of the theorems on octagon types, one flag, and repeated rounds.

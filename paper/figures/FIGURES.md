@@ -49,6 +49,7 @@ F7). Single thread; no compiled extension is called.
 | F10 | `fig10_windows.pdf` | 3.375 in | `src/fig10_windows.py` | `fig:windows` |
 | F11 | `fig11_oneflag.pdf` | 3.375 in | `src/fig11_oneflag.py` | `fig:oneflag` |
 | F12 | `fig12_timing.pdf` (removed) | 3.375 in | `src/fig12_timing.py`, `src/collect_scratch_data.py` | not used; PDF deleted and no longer built by `make_all.py` (the timings are in Table `tab:baseline` of the supplement) |
+| F15 | `fig15_search.pdf` | 7.0 in | `src/fig15_search.py` (writes `src/tex/fig15_search.tex`), `src/texbuild.py` | `fig:search` |
 
 Other files: `data/*.numbers.json` (numbers shown, per figure), `data/baseline_comparison.json`
 (durable copy of scratch numbers, F12), `.gitignore` (re-includes `data/*.json`, which the
@@ -383,3 +384,10 @@ d = 11 result is later marked there as proved or exactly computed:
 `experiments/memory/logical_error_rates.pdf` and `logical_error_rates_d7.pdf`, produced by
 `experiments/memory/analyze.py` (and `analyze.py --d 7`); they are not made by `make_all.py`.
 After a rerun of the memory experiment, copy them again.
+
+## F15 `fig15_search.pdf`: the fast search
+
+**Data.** `twoflag/results/d9_summary.json` (schedules, different toll tables, additions of the
+recursion divided by the number of valid tables), `paper/scripts/search_numbers.json` (patterns left
+after pruning, over all valid schedules at d = 9), `certify/results/certificate_summary.json`.
+The upper row holds for valid schedules at d = 9; the lower row for the whole set.

@@ -1,0 +1,36 @@
+\pdfobjcompresslevel=0 % keeps the MediaBox readable for the width check
+\documentclass[10pt,border=0.5pt]{standalone}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\definecolor{onefill}{HTML}{DCE9F5}
+\definecolor{oneline}{HTML}{0072B2}
+\definecolor{allfill}{HTML}{FBE9DC}
+\definecolor{allline}{HTML}{D55E00}
+\begin{document}
+\hyphenpenalty=10000 \exhyphenpenalty=10000
+\begin{tikzpicture}[x=1cm,y=1cm,
+  box/.style={draw,rounded corners=1.5pt,align=center,line width=0.6pt,text width=2.6cm,minimum height=1.75cm,inner sep=3pt,font=\scriptsize},
+  one/.style={box,fill=onefill,draw=oneline},
+  all/.style={box,fill=allfill,draw=allline},
+  data/.style={-{Stealth[length=1.8mm,width=1.5mm]},line width=0.6pt},
+  lab/.style={font=\scriptsize,align=center,inner sep=2pt}]
+\path[use as bounding box] (0,-3.75) rectangle (17.73,1.75);
+\node[anchor=west,font=\footnotesize] at (0,1.5) {(a) one schedule};
+\node[one] (a1) at (1.45,0) {\textbf{Octagon gadget}\\[2pt] $2^{12}$ subsets of the ancilla faults};
+\node[one] (a2) at (6.36,0) {\textbf{Toll table}\\[2pt] 256 prices, one for each pattern $E$};
+\node[one] (a3) at (11.37,0) {\textbf{Useful patterns}\\[2pt] 8 to 13 for each octagon};
+\node[one] (a4) at (16.28,0) {\textbf{Smallest bad set}\\[2pt] is $w^{*}(S)\ge d$?};
+\draw[data] (a1) -- node[lab,above] {cheapest way\\ to each $E$} (a2);
+\draw[data] (a2) -- node[lab,above] {drop what data\\ errors do as\\ cheaply} (a3);
+\draw[data] (a3) -- node[lab,above] {combine the\\ six octagons} node[lab,below] {about 31{,}000\\ additions} (a4);
+\node[anchor=west,font=\footnotesize] at (0,-1.35) {(b) all schedules};
+\node[all] (b1) at (1.45,-2.8) {\textbf{38{,}465{,}280}\\ schedules\\[2pt] $954\times8!$};
+\node[all] (b2) at (6.36,-2.8) {\textbf{16{,}944{,}480}\\ different toll tables};
+\node[all] (b3) at (11.37,-2.8) {\textbf{10{,}048}\\ tables left};
+\node[all] (b4) at (16.28,-2.8) {\textbf{14{,}592}\\ valid schedules\\[2pt] (all 10{,}048 tables pass)};
+\draw[data] (b1) -- node[lab,above] {data order only\\ permutes a table} (b2);
+\draw[data] (b2) -- node[lab,above] {test each\\ octagon alone} (b3);
+\draw[data] (b3) -- node[lab,above] {combine\\ octagons} (b4);
+\end{tikzpicture}
+\end{document}

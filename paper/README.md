@@ -5,13 +5,14 @@ Michael Wang, Balint Pato, Kenneth R. Brown.
 
 Target: Physical Review A, Regular Article, REVTeX 4.2 (`aps,pra,reprint`). The reasons for
 the venue are in `VENUE.md`. `PLAN.md` is the plan of the first, long version (36 pages). The
-article was shortened on 2026-12-24 to about 10 pages; everything else is in the supplement.
+article was shortened on 2026-12-24 to 13 pages; everything else is in the supplement. The fast search
+(Sec. IV) is a main contribution and stays in the article, explained step by step.
 
 ## Rules for the text
 
 - The article follows one line: question, answer, why, how it was checked, what it means in
   practice, limits. Data, proofs, and technical details go to the supplement.
-- Say each thing once. Caveats are collected in Sec. VII B, not repeated next to every claim.
+- Say each thing once. Caveats are collected in Sec. VIII B, not repeated next to every claim.
 - The name of a statement carries its kind of evidence (table below); no further labels in the text.
 - After each statement, name the item of the supplement that contains the proof.
 - Introduce an idea in words before its formula. New terms go into Table I.
@@ -37,7 +38,7 @@ Supplemental Material entry.
 |---|---|
 | `main.tex` | preamble, macros, title, the list of inputs; **all items the author must supply are marked `TODO-AUTHOR` at the top** |
 | `shared.tex` | macros used by the article and the supplement: generated numbers, figure files |
-| `sections/00_abstract.tex` ... `08_endmatter.tex` | abstract; I Introduction; II Setting; III Results; IV Why so few schedules work; V How the counts were checked; VI Beyond one round; VII Discussion; acknowledgments, data availability, conflicts of interest, AI use disclosure |
+| `sections/00_abstract.tex` ... `09_endmatter.tex` | abstract; I Introduction; II Setting; III Results; IV A fast exact search (the toll-table method); V Why so few schedules work; VI How the counts were checked; VII Beyond one round; VIII Discussion; acknowledgments, data availability, conflicts of interest, AI use disclosure |
 | `refs.bib` | references of the article and of the supplement; every entry cited in the supplement is cited in the article (an APS rule, tested) |
 | `values.tex` | **generated**; every number of the article, printed with `\val{key}` |
 | `scripts/make_values.py` | generator of `values.tex`; reads the repository read-only, writes only `values.tex`, and stops if the result files disagree with each other or with the certified sources |
@@ -62,6 +63,7 @@ No number is typed in the `.tex` files. `scripts/make_values.py` reads:
 | `stim.*` | `twoflag_stim/results/*.json` | numerical corroboration |
 | `ana.*` | `figures/analysis_summary.json`, `figures/report/report_numbers.json` | computer-assisted |
 | `chk.*` | `proof/results/checks_summary.json` (37 scripts, 327 checks) | computer-assisted / corroboration |
+| `search.*` | `paper/scripts/search_numbers.json` (written by `measure_search.py`), sweep and certificate timings | cost of the fast search |
 | `sweep.*` | `twoflag/results/d{5,7,9}_summary.json` | untrusted generator |
 | `base.*` | `docs/baseline_comparison.md` (transcribed in the script, each value checked to be present in the note) | record of one measurement |
 | `mem.*` | `experiments/memory/results/` (census CSV files, their meta files, `summary.json`) | numerical corroboration |
@@ -87,7 +89,7 @@ Checks done while writing, beyond reading the files:
 | Kind | Environment | Meaning |
 |---|---|---|
 | proved | Theorem, Proposition, Corollary | written proof in the supplement; an exhaustive computation inside a proof is named in the text |
-| computer-certified | Result | decided schedule by schedule by `certify/certcheck.cpp` (Sec. V) |
+| computer-certified | Result | decided schedule by schedule by `certify/certcheck.cpp` (Sec. VI) |
 | computer-assisted | Observation | exhaustive computation outside the checker |
 | corroboration | (text) | agreement with independent computations; nothing is deduced from it |
 
@@ -96,7 +98,7 @@ Checks done while writing, beyond reading the files:
 `shared.tex` defines the file names once (`\FigPatches` = `fig01_lattice.pdf`, ...,
 `\FigOneFlag` = `fig11_oneflag.pdf`) and includes each with `\paperfig`, which prints a
 framed note when a file is missing, so the build never breaks. Labels are those of
-`figures/FIGURES.md`. The article prints F1-F3, F6, F7 and the d = 5 memory figure; the supplement prints the others.
+`figures/FIGURES.md`. The article prints F1-F3, F6, F7, F15 and the d = 5 memory figure; the supplement prints the others.
 `fig12_timing.pdf` was **removed** (no longer built by `make_all.py`): its two fastest bars are labelled "block
 method (prototype)" 110 microseconds and "toll-table method (prototype)" 70 microseconds,
 whereas `docs/baseline_comparison.md` and Table VIII call the 70-microsecond program the
@@ -110,7 +112,7 @@ To be supplied or decided by the author (marked `TODO-AUTHOR` in the sources):
 1. Filled in on 2026-12-24: affiliations, contact e-mail, computing acknowledgment,
    conflict-of-interest statement (none, stated by the owner). Still open: B. Pato and
    K. R. Brown confirm their affiliation lines and the conflict-of-interest statement; funding.
-2. AI Use Disclosure (`sections/08_endmatter.tex`): filled in from the local Claude Code session
+2. AI Use Disclosure (`sections/09_endmatter.tex`): filled in from the local Claude Code session
    logs (from 2026-11-29 on). Exact versions of the earlier Claude and Codex tools are not
    recorded, and the article says so. The APS policy also asks that AI-generated figures be
    explained; where to say this is the author's decision (`figures/FIGURES.md`, last section).
@@ -120,7 +122,7 @@ To be supplied or decided by the author (marked `TODO-AUTHOR` in the sources):
 4. Repository: `LICENSE` is MIT (code and data). No archive DOI yet; the Data Availability
    statement must cite it once it exists.
 5. Supplemental Material: done (`two_flag_supplement.pdf`). The authors still have to read it.
-6. Novelty (Sec. VII A, last paragraph): Du et al., Adv. Quantum Technol. 7,
+6. Novelty (Sec. VIII A, last paragraph): Du et al., Adv. Quantum Technol. 7,
    2300291 (2024) has not been read; the flag count of the Takada-Fujii octagon gadget is not
    pinned down; the preprint search must be repeated on the submission date; the journal
    status of the six preprint entries of `refs.bib` must be rechecked.

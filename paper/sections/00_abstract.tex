@@ -8,7 +8,8 @@ shared between checks), each coupled by two CNOTs, and use the same circuit on e
 weight-8 check.  Of these $\val{cert.space}$ schedules, exactly
 $\val{cert.5.valid}$, $\val{cert.7.valid}$, and $\val{cert.9.valid}$ preserve
 $d=5$, $7$, and $9$ in the one-round fault model of the earlier work, and those
-that preserve $d=11$ are the same as at $d=9$.  The counts are computer-certified
+that preserve $d=11$ are the same as at $d=9$.  A reduction to a table of $256$ entries for
+each schedule decides all of them in seconds.  The counts are computer-certified
 schedule by schedule: a failing schedule comes with an explicit fault set, and a
 valid one passes two exact searches.  We prove that no weight-8 check can do
 with one such flag, that what a check demands of its circuit does not change with

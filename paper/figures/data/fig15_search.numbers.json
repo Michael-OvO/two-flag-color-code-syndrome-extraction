@@ -1,0 +1,19 @@
+{
+ "additions_per_valid_table": 31000,
+ "figure": "fig15_search",
+ "height_in": 2.179,
+ "patterns_left": [
+  8,
+  13
+ ],
+ "schedules": 38465280,
+ "sources": [
+  "twoflag/results/d9_summary.json",
+  "paper/scripts/search_numbers.json",
+  "certify/results/certificate_summary.json"
+ ],
+ "tables": 16944480,
+ "valid": 14592,
+ "valid_tables": 10048,
+ "width_in": 6.994
+}

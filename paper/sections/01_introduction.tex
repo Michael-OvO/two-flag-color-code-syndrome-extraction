@@ -54,6 +54,13 @@ circuit has circuit distance exactly $d$ for any number of noisy rounds,
 if the $X$- and $Z$-type gadgets are ordered suitably (Theorem~\ref{thm:rounds}).
 \end{enumerate}
 
+The key to the classification is a fast exact search.  Because flags are private, the faults
+inside a gadget matter only through the data error they leave, and a table of $256$
+prices summarizes each schedule.  Combining these tables decides all
+$\val{cert.space}$ schedules at $d=9$ in about five seconds.  We estimate that a
+standard search would take $\val{search.factor}$ times as long (Sec.~\ref{sec:search}).  The same tables explain why so few
+schedules work.
+
 Counts of this kind are easy to get wrong, so we do not ask the reader to trust
 the program that found them.  Every one of the $\val{cert.space}$ verdicts is
 checked by a separate program (Sec.~\ref{sec:cert}).
@@ -65,8 +72,8 @@ Section~\ref{sec:discussion} collects the limits of the results.
 
 \paragraph*{How to read this paper.}
 Sections~\ref{sec:setting} and~\ref{sec:results} contain the question and the
-answer.  Section~\ref{sec:why} explains the answer, Sec.~\ref{sec:cert} how it
-was checked, and Sec.~\ref{sec:rounds} what it means for repeated rounds and
+answer.  Section~\ref{sec:search} describes the fast search,
+Sec.~\ref{sec:why} explains the answer, Sec.~\ref{sec:cert} shows how it was checked, and Sec.~\ref{sec:rounds} asks what it means for repeated rounds and
 for logical error rates.  The \SM{} contains the complete proofs, the data, and
 the lists of schedules; numbers with the prefix S and theorems T0--T9 refer to
 it.  The name of a statement tells how it was established.  A \emph{Theorem},

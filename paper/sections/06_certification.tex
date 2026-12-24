@@ -21,16 +21,30 @@ things.
 circuit, CNOT by CNOT, adds up the effects, and accepts the line only if the sum
 is a logical error with no violated check and no raised flag.
 \item \emph{Valid schedules.}  It proves that no bad set of fewer than $d$ faults
-exists, by two exact methods that must agree.  The \emph{plain search} splits a
-possible bad set into two halves and compares all pairs of halves; it
-knows nothing about gadgets or flags.  The \emph{block method} uses only the
-fact that a flag is touched by the faults of its own gadget, which it tests on every
-schedule.  Both are proved correct (Lemma~\smref{lem:mitm} and
-Proposition~\smref{prop:block}).
+exists, by two exact methods that must agree (see below).
 \item \emph{Coverage.}  It confirms that each of the $\val{cert.space}$
 schedules occurs exactly once.
 \end{enumerate}
-All runs passed.  For $d=5$, $7$, and $9$ they take minutes.  At $d=11$ the plain search
+\emph{The plain search} is the meet in the middle of Sec.~\ref{sec:direct}.  A bad set of
+at most $d-1$ faults splits into two halves of at most $(d-1)/2$ faults.  The two halves
+violate the same checks, raise the same flags, and differ in the parity of their data
+errors.  The search lists all halves and looks for such a pair.  It treats columns as
+bit strings and knows nothing about gadgets or flags (Lemma~\smref{lem:mitm}).
+
+\emph{The block method} is a cautious relative of the fast search.  It has three steps.
+First, it tabulates which keys can be reached by at most five data errors.  Second, for each
+gadget, it goes through all subsets of its faults ($2^{14}$ for an octagon, $2^7$ for a
+weight-4 check) and keeps those that raise no flag and that data errors cannot replace at
+the same price.  Third, it tries all combinations of the kept subsets, at most one for each gadget, and asks whether
+few enough data errors complete them.  It uses a single property of the circuit, that a flag is
+touched only by faults of its own gadget, and it tests this property on the columns of
+every schedule before it gives a verdict (Proposition~\smref{prop:block}).  In contrast to the fast search
+it does not assume that weight-4 gadgets are harmless, that data orders only relabel, or that
+equal tables give equal verdicts.  At $d=9$ it needs about $\val{search.block.ms}$~ms on one thread
+for each valid schedule, against $\val{search.plain.s}$~s for the plain search.
+
+All runs passed.  For $d=5$, $7$, and $9$ they take minutes on
+$\val{cert.9.threads}$ threads (Table~\smref{tab:cert}).  At $d=11$ the plain search
 took about $\val{cert.11.mitm.corehours}$ core-hours.  Result~\ref{res:near} was obtained in the
 same way, with a smaller bound on the number of faults.
 

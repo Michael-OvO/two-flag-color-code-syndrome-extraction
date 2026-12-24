@@ -1,0 +1,147 @@
+\section{A fast exact search}\label{sec:search}
+
+This section explains how all $\val{cert.space}$ schedules can be decided in a few
+seconds, without approximation.  The tables introduced here also explain, in
+Sec.~\ref{sec:why}, why so few schedules work.
+
+\subsection{Why a direct search is too slow}\label{sec:direct}
+
+At $d=9$ a schedule has up to $\val{cert.9.maxkeys}$ different columns, and one must
+exclude every bad set of at most eight of them.  There are about
+$\val{search.direct}$ sets of this size.  The standard remedy is
+\emph{meet in the middle}: store the sums of all sets of at most four columns
+($\val{cert.9.mitmsets}$ of them) and look for two that add up to a logical error.
+In our implementation this takes about $\val{search.plain.s}$~s on one thread for a valid
+schedule at $d=9$.  That is fine for one schedule, or for the
+$\val{cert.9.valid}$ valid ones.  If every schedule took as long, the whole set $\cS$
+would need more than a year on one thread.
+
+This search ignores what we know about the circuit.  Two facts help.
+First, flags are private, so the faults inside a gadget affect the rest of the code only through the
+data error that they leave on the qubits of its check.  Second, all octagon gadgets run the same schedule.  So we can solve one gadget once, write the result in a small
+table, and combine tables instead of faults.  Figure~\ref{fig:search} gives an
+overview.
+
+\begin{figure*}
+\centering
+\paperfig[\textwidth]{\FigSearch}
+\caption{\label{fig:search}The fast search, with the numbers for $d=9$
+(in the upper row, for valid schedules).
+(a)~One schedule: the faults inside a gadget are replaced by a table with one entry
+for each error pattern on the octagon; most patterns are pruned; the
+remaining ones are combined octagon by octagon.  (b)~All schedules: a schedule enters
+only through its table, so equal tables are decided once, and a test of
+single octagons removes every table that is not valid before octagons are combined.}
+\end{figure*}
+
+\subsection{Step 1: a price list for one gadget}\label{sec:toll}
+
+Consider one octagon gadget and a pattern $E$ of $X$ errors on its eight data qubits.
+The \emph{toll} $\kappa_S(E)$ is the least number of faults inside the gadget that
+leave exactly the error $E$ and no raised flag.  Computing it is easy.  Choose a subset of the
+twelve ancilla columns.  Its sum gives a data error and a set of raised flags, and each raised
+flag must be silenced by one flipped measurement.  The price is therefore the
+number of ancilla faults plus the number of raised flags.  Going through the
+$2^{12}$ subsets and keeping the lowest price for every $E$ gives a table with
+$2^8=256$ entries.
+
+For example, the ancilla fault of Fig.~\ref{fig:columns}(a) leaves
+$E=\{1,3,4,5\}$ and raises flag~2.  With the flipped measurement of that flag the
+price is two, and no cheaper way exists: $\kappa_S(E)=2$.
+
+Everything outside the octagon gadgets is simpler.  Faults in a weight-4 gadget are never
+cheaper than errors placed directly on the data qubits (Lemma~\smref{lem:w4}), so only data
+errors remain.  What matters about a data error is which checks it violates and
+whether its size is odd.  We call this its \emph{key}.  Two errors with the same key differ by a
+stabilizer.  Let $\mu_d(s)$ be the size of the smallest data
+error with key $s$.  This second table depends on the code but not on the schedule, so it
+is computed once for each $d$, by a breadth-first search over all keys ($2^{25}$ at $d=9$).
+
+\subsection{Step 2: adding the prices}\label{sec:reduction}
+
+Let $\key_b(E)$ be the key of the pattern $E$ on octagon $b$, and let $\lgc$ be the
+key of a logical operator: no violated check, odd size.
+
+\begin{theorem}[reduction]\label{thm:reduction}
+Let $E_b$ range over the patterns on octagon $b$.  Then
+\begin{equation}\label{eq:reduction}
+\wst(S)=\min_{(E_b)}\Bigl[\sum_b\kappa_S(E_b)
++\mu_d\Bigl(\lgc+\sum_b\key_b(E_b)\Bigr)\Bigr].
+\end{equation}
+\end{theorem}
+
+\noindent(Theorem~\smref{thm:T1}.)  In words: choose what error each octagon gadget
+leaves, pay the toll for each, and pay for the data errors that turn the total into
+a logical operator.
+
+\emph{Why it holds.}  Take any bad set and sort its faults by gadget.  A flag is touched only
+by the faults of its own gadget.  Since no flag is raised in total, no flag is raised by any
+gadget alone, so gadget $b$ has paid at least $\kappa_S(E_b)$ for the error $E_b$
+it leaves.  The remaining faults must supply the missing key, which costs at
+least $\mu_d$.  Conversely, the cheapest choices for the different gadgets and for
+the data errors never use the same fault, so together they form a bad set of exactly
+this size.  The step needs private flags: a flag shared between two octagons would
+tie their prices together.
+
+\subsection{Step 3: evaluating the minimum}\label{sec:dp}
+
+Equation~\eqref{eq:reduction} still runs over $256^6\approx\val{search.tuples}$ choices at
+$d=9$.  Two ideas make it small.
+
+\emph{Pruning.}  A pattern is useless if data errors with the same key are
+at least as cheap, $\kappa_S(E)\ge\mu_d(\key_b(E))$: one can replace it by those data errors
+without paying more.  It is also useless if its toll alone is at least $d$, because we only ask
+whether $\wst(S)\ge d$.  A pattern and its complement on the octagon have the same key, so only the
+cheaper one is kept.  For the valid schedules at $d=9$, between
+$\val{search.keys.min}$ and $\val{search.keys.max}$ of the $255$ nonzero patterns
+survive on each octagon.  These are the hook errors that
+matter: cheap for the gadget, expensive for independent data errors.
+
+\emph{Octagon by octagon.}  The code sees only the total key of the chosen patterns, not
+the patterns themselves.  Let $R_b(t)$ be the lowest total toll with which the first $b$
+octagons can produce the key $t$.  Then
+\begin{equation}\label{eq:dp}
+\begin{aligned}
+R_{b+1}(t)&=\min_{E}\bigl[R_b\bigl(t+\key_b(E)\bigr)+\kappa_S(E)\bigr],\\
+\wst(S)&=\min_t\bigl[R_B(t)+\mu_d(\lgc+t)\bigr],
+\end{aligned}
+\end{equation}
+where $B$ is the number of octagons, $R_0(0)=0$, and all other $R_0(t)$ are infinite.
+Entries that reach $d$ are dropped.  For a valid schedule at $d=9$ this takes about
+$\val{search.updates}$ additions on average, instead of $\val{search.tuples}$ choices
+or $\val{cert.9.mitmsets}$ stored sums.  Pruning and dropping change nothing about the answer to
+the question whether $\wst(S)\ge d$ (Lemmas~\smref{lem:cap}, \smref{lem:dominance},
+and~\smref{lem:perkey}).
+
+\subsection{Step 4: all schedules at once}\label{sec:sweep}
+
+A schedule enters Eq.~\eqref{eq:reduction} only through its toll table.  This saves work in
+three ways.
+\begin{enumerate}
+\item \emph{The data order only relabels.}  Changing $\pi$ permutes the qubits
+on which the columns act, and nothing else (Theorem~\smref{thm:T2}).  So it is enough to compute one table
+for each of the $954$ placements.  The tables of all other data orders follow by permuting
+entries.
+\item \emph{Equal tables are decided once.}  The $\val{cert.space}$ schedules have
+$\val{chk.tables.all}$ different tables.
+\item \emph{Single octagons come first.}  If only one gadget leaves an error,
+Eq.~\eqref{eq:reduction} becomes a comparison of two table entries for each surviving pattern.
+A schedule that fails this test is not valid.  At $d=7$ and $9$ the test
+already removes every schedule that is not valid (Sec.~\ref{sec:local}), so the recursion~\eqref{eq:dp}
+runs only for the valid ones: $\val{chk.tables.valid.9}$ tables at $d=9$.
+\end{enumerate}
+
+The complete run over $\cS$ takes $\val{sweep.5.t}$, $\val{sweep.7.t}$, and
+$\val{sweep.9.t}$~s at $d=5$, $7$, and $9$ on $\val{sweep.9.threads}$ threads, or
+about $\val{search.us}$ microseconds of one thread for each table.  Compared with the estimate for meet
+in the middle in Sec.~\ref{sec:direct}, this is faster by a factor of about
+$\val{search.factor}$.
+
+The method is not specific to this code.  It applies when flags are private to a gadget
+and checks are small enough to tabulate their patterns; gadgets may
+also differ from check to check.  Its limit is the table $\mu_d$, which
+grows as $2^{(d+1)^2/4}$ for the codes $D_d$.
+
+An error in this program, or in the theorem behind it, would change the counts.  We
+therefore use it only to \emph{propose} verdicts, and check each of them by a separate
+program that does not use Theorem~\ref{thm:reduction} (Sec.~\ref{sec:cert}).

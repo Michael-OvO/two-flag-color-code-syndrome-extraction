@@ -1,0 +1,10 @@
+{
+ "distance": 9,
+ "valid_schedules": 14592,
+ "distinct_tables": 10048,
+ "octagons": 6,
+ "patterns_min": 11,
+ "patterns_max": 17,
+ "keys_min": 8,
+ "keys_max": 13
+}

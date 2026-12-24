@@ -25,11 +25,18 @@ condition~\eqref{eq:crossing}, the circuit distance is at least $\wst(S)$.
 For $S\in V_d$ it is exactly $d$.
 \end{theorem}
 
-\noindent(Theorem~\smref{thm:T6} and Corollary~\smref{cor:roundsvalid}.)  The
-idea is that the detectors of one check add up over time to the check
-violated by the total data error, and flags are fresh in every round.  An undetected
-logical error of the whole experiment therefore folds into a bad set of one round
-that is no larger.  If the $X$- and $Z$-type gadgets run in separate
+\noindent(Theorem~\smref{thm:T6} and Corollary~\smref{cor:roundsvalid}.)  
+
+\emph{Idea of the proof.}  Take a set of faults, spread over all rounds, that flips the
+logical result and no detector.  Each detector compares two consecutive outcomes of a check, so
+in the sum over all rounds everything cancels except the check of the total data
+error.  The total data error therefore violates no check, and it is odd because the logical result is flipped.
+Flags are fresh in every round, so in the sum over rounds they cancel too.  Now move all
+faults into one round, on top of each other.  Their columns add up to a logical
+error with no violated check and no raised flag: a bad set of one round, with no more
+faults than we started from.  Its size is at least $\wst(S)$.
+
+  If the $X$- and $Z$-type gadgets run in separate
 halves of the round, the circuit distance equals $\wst(S)$ for invalid schedules
 too.
 

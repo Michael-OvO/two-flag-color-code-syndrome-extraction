@@ -25,6 +25,7 @@ build/
 .tmp/
 # proof/ has no .gitignore of its own; track its checks summary from here.
 !proof/results/*.json
+!paper/scripts/search_numbers.json
 
 
 # Release of Pato et al., not part of this repository; a local copy goes here (README.md)

@@ -1,21 +1,19 @@
 \section{Why so few schedules work}\label{sec:why}
 
-\subsection{Cheap to create, cheap to complete}\label{sec:toll}
+\subsection{Cheap to create, cheap to complete}\label{sec:prices}
 
 A bad set has to pay twice.  First, faults inside a gadget must leave a data
-error $E$ on its octagon without raising a flag.  Second, further data errors must
-complete $E$ to a logical operator.  Both prices can be tabulated for the $2^8$
-patterns $E$ on an octagon.
-
-The first price is the \emph{toll} $\kappa_S(E)$: the least number of faults in
-the gadget, counting ancilla faults and flipped flag measurements, that leave
-exactly $E$ and no raised flag.  It depends on the schedule but not on the code.  The second is the
-\emph{completion weight} $m_d^b(E)$: the least number of data errors that turn
-$E$ on octagon $b$ into a logical operator.  It depends on the code but not on
-the schedule.  A valid schedule must satisfy
+error $E$ on its octagon without raising a flag.  This costs the toll
+$\kappa_S(E)$, which depends on the schedule but not on the code.  Second, further data
+errors must complete $E$ to a logical operator.  The least number of them is the
+\emph{completion weight} $m_d^b(E)=\mu_d(\lgc+\key_b(E))$, which depends on the code but not on
+the schedule.  Setting all patterns but one to zero in
+Eq.~\eqref{eq:reduction} shows that a valid schedule must satisfy
 \begin{equation}\label{eq:single}
 \kappa_S(E)+m_d^b(E)\ge d\qquad\text{for every octagon $b$ and every $E$}.
 \end{equation}
+In the example of Fig.~\ref{fig:columns}, $E=\{1,3,4,5\}$ has toll two and
+completion weight three, which is just enough at $d=5$.
 Figure~\ref{fig:toll} shows both prices at $d=9$ for a valid schedule and for one
 that misses by a single fault.
 
@@ -31,34 +29,11 @@ Patterns in the hatched region would give a bad set of fewer than nine faults.
 $3$ and completion weight $5$, which gives a bad set of eight.  Octagons with the same counts share a panel.}
 \end{figure}
 
-Bad sets can also use several octagons at once.  The exact statement is that
-the prices add.  The \emph{key} of a data error lists the checks it violates and the
-parity of its size.  Let $\key_b(E)$ be the key of $E$ on octagon $b$, and let $\lgc$
-be the key of a logical operator: no violated check, odd size.  Let $\mu_d(s)$ be the
-size of the smallest data error with key $s$.
-
-\begin{theorem}[reduction]\label{thm:reduction}
-With $E_b$ ranging over the patterns on octagon $b$,
-\begin{equation}\label{eq:reduction}
-\wst(S)=\min_{(E_b)}\Bigl[\sum_b\kappa_S(E_b)
-+\mu_d\Bigl(\lgc+\sum_b\key_b(E_b)\Bigr)\Bigr].
-\end{equation}
-\end{theorem}
-
-\noindent(Theorem~\smref{thm:T1}.)  The reason is that flags are private.  A
-flag can only be silenced inside its own gadget, so each gadget pays its own
-toll.  Weight-4 gadgets never do better than plain data errors.
-
-The theorem makes the search fast.  A schedule enters only through its table of $256$
-tolls, and changing the data order merely permutes the table
-(Theorem~\smref{thm:T2}).  All $\val{cert.space}$ schedules can then be decided
-in seconds.  We use this program only to propose verdicts; Sec.~\ref{sec:cert}
-describes how they are checked.
-
 \subsection{One octagon at a time}\label{sec:local}
 
-Condition~\eqref{eq:single} looks at one octagon at a time.  It is clearly
-necessary.  Surprisingly, at $d=7$ and $9$ it is also sufficient:
+Condition~\eqref{eq:single} looks at one octagon at a time.  It is
+necessary, but a bad set could also spread over several octagons, each of which leaves
+a harmless-looking error.  Surprisingly, at $d=7$ and $9$ it is also sufficient:
 
 \begin{observation}[locality]\label{obs:local}
 At $d=7$ and $d=9$, a schedule in $\cS$ is valid if and only if it satisfies
@@ -67,9 +42,9 @@ condition~\eqref{eq:single} on every octagon.
 
 \noindent(Fact~\smref{fact:singleblock}.)
 
-We have no structural proof.  Bad sets spread over several octagons do exist, and they
-lower $\wst$ for many invalid schedules, but these schedules already fail on a
-single octagon.
+This is the result of evaluating both sides for all of $\cS$; we have no structural
+proof.  Bad sets spread over several octagons do exist, and they lower $\wst$ for many
+invalid schedules.  But these schedules already fail on a single octagon.
 
 \subsection{The same demands at every distance}\label{sec:types}
 
@@ -84,7 +59,18 @@ $d-m_d^b(E)$ depend only on the type, and not on $d$.
 \end{theorem}
 
 \noindent(Theorem~\smref{thm:T9}, by induction on $d$ with finite computations for the
-base and for the shape of the added strip; Fig.~\smref{fig:types} shows both tables of demands.)  Each type
+base and for the shape of the added strip; Fig.~\smref{fig:types} shows both tables of demands.)
+
+\emph{Idea of the proof.}  The patch $D_{d+2}$ arises from a patch of distance $d$ by adding a
+strip of qubits along one side.  A logical operator of the smaller patch ends an odd
+number of times on that side, and each end can be extended through the strip
+with exactly two more qubits.  Hence every completion becomes longer by at least two, and a
+shortest one by exactly two, if it ends only once there.  So
+$m_d^b(E)$ grows by two when $d$ grows by two, and $d-m_d^b(E)$ stays the same.  For every
+octagon one can choose a side that is far enough away for this argument, except in
+the smallest patches, which are computed.
+
+Each type
 occurs in two orientations, which differ by the reflection.  In the same orientation, an interior
 octagon demands at least as much as a boundary octagon for every pattern.
 
@@ -93,9 +79,13 @@ of boundary type.  At $d=7$ there are an interior octagon in one orientation and
 boundary octagons in the other, and far fewer schedules meet both demands.  At
 $d=9$ interior octagons occur in both orientations.  Their demands include all others,
 so larger patches add nothing new.  Any schedule valid at $d\ge9$ meets both, so it is in $V_9$
-(Corollary~\ref{cor:contain}).  For Theorem~\ref{thm:oneflag} it is enough that
-no gadget with at most one flag meets the weakest demands, those of the octagon
-at $d=5$, which is a finite check.  To show $V_d=V_9$ for all $d$, one would
+(Corollary~\ref{cor:contain}).  
+
+The same argument gives Theorem~\ref{thm:oneflag}.  Every octagon, at every
+distance, demands at least as much as the single octagon at $d=5$, up to the reflection.
+A computation shows that no gadget with at most one flag meets even these demands.  A bad set
+of fewer than $d$ faults then exists that uses only this gadget and data errors, so it does not
+matter which circuits measure the other octagons.  To show $V_d=V_9$ for all $d$, one would
 have to extend Observation~\ref{obs:local} to all $d$.
 
 \subsection{The roles of the data order and the flags}\label{sec:roles}
