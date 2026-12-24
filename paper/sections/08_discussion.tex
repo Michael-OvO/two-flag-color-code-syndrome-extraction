@@ -59,7 +59,8 @@ crosstalk.  Theorem~\ref{thm:rounds} covers repeated rounds.  Distance
 says nothing by itself about error rates at a given $p$
 (Sec.~\ref{sec:performance}), and we did not estimate thresholds.
 
-\emph{The evidence.}  Only $d\le11$ is certified.  The checker has been tested but not formally verified,
+\emph{The evidence.}  Only $d\le11$ is certified; the results for $13\le d\le\val{dp.dmax}$ rest on
+programs outside the checker.  The checker has been tested but not formally verified,
 and its proofs of correctness are on paper.  The programs and proofs were
 written with substantial help from AI tools (see the disclosure
 below).  The certificate reduces what must be trusted to a short core, but that core
@@ -68,7 +69,7 @@ has to be read.
 \subsection{Open questions}\label{sec:open}
 
 \begin{enumerate}
-\item Do the schedules of $V_9$ work at every distance?  By
+\item Do the schedules of $V_9$, which work up to $d=\val{dp.dmax}$, work at every distance?  By
 Theorem~\ref{thm:types} it is enough to show that
 condition~\eqref{eq:single} suffices for all $d$.
 \item Is there a scalable decoder that uses the flags well enough to realize the
@@ -87,6 +88,7 @@ Two flag qubits per octagon are enough to preserve the distance of the 4.8.8
 color code at $d=5$, $7$, $9$, and $11$, and no octagon can
 do with one flag of this kind.  The
 schedules that work are rare, but they are known completely, and those that work at $d=9$ and
-$11$ are the only candidates at larger distances.  Turning their distance into
+$11$ are the only candidates at larger distances.  In our computations all of them keep working up to
+$d=\val{dp.dmax}$.  Turning their distance into
 lower logical error rates at realistic noise now depends on two things: a
 decoder that uses the flags, and shorter circuits.

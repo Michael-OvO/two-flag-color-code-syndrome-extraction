@@ -33,7 +33,8 @@ case in between:
 4.8.8 color code?  If so, which circuits work?}
 \end{quote}
 
-We answer both questions for $d\le11$ by examining every circuit of the
+We answer both questions, with a certificate for $d\le11$ and by uncertified computation up to
+$d=\val{dp.dmax}$, by examining every circuit of the
 natural family: one ancilla, two private flags (not shared between checks)
 with two CNOTs each, and the
 same circuit on every octagon.  Our main findings are:
@@ -45,10 +46,12 @@ gives one that works at all four distances.
 \item \emph{Two flags are needed on every single octagon.}  If one octagon has
 only one flag, coupled by two CNOTs, the distance is lost, at every odd $d\ge5$
 (Theorem~\ref{thm:oneflag}).
-\item \emph{Nothing new happens on larger patches, octagon by octagon.}  What an
-octagon demands of its circuit does not depend on $d$
-(Theorem~\ref{thm:types}).  No circuit that fails at $d=9$ works at a larger
-distance.
+\item \emph{The same circuits work at every distance from $9$ to $\val{dp.dmax}$.}  What an
+octagon demands of its circuit does not depend on $d$ (Theorem~\ref{thm:types}), so no
+circuit that fails at $d=9$ works at a larger distance.  Conversely, all
+$\val{cert.9.valid}$ circuits that work at $d=9$ still work at every odd distance up to
+$\val{dp.dmax}$ (Sec.~\ref{sec:larger}).  This is certified at $d=11$ and computed, but not
+certified, from $d=13$ on.
 \item \emph{The one-round result carries over to memory experiments.}  A valid
 circuit has circuit distance exactly $d$ for any number of noisy rounds,
 if the $X$- and $Z$-type gadgets are ordered suitably (Theorem~\ref{thm:rounds}).

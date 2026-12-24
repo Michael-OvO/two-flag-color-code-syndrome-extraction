@@ -81,7 +81,19 @@ the exhaustive computation of Observation~\ref{obs:local}.)
 $V_d=V_9$ for every odd $d$ with $13\le d\le\val{dp.dmax}$.
 \end{observation}
 
-This computation is weaker evidence than Result~\ref{res:counts}, because it was not
+Together with Result~\ref{res:counts}, the same $\val{cert.9.valid}$ schedules are the valid
+ones at all thirteen odd distances from $9$ to $\val{dp.dmax}$.  The schedule of Eq.~\eqref{eq:example} is one
+of them.
+
+By Corollary~\ref{cor:contain} it only remains to show that the schedules of $V_9$ do not
+fail.  One computation for each $d$ does this for all of them at once.  It uses an imaginary
+gadget that is at least as bad as every schedule of $V_9$: each error pattern gets the
+lowest price that a single octagon tolerates (Sec.~\ref{sec:prices}).  Even
+with these prices no bad set has fewer than $d$ faults.  At $d=\val{dp.dmax}$ the
+minimum over all combinations of octagons took a dynamic program with
+$2^{\val{dp.dmax.bits}}$ states.
+
+This is weaker evidence than Result~\ref{res:counts}, because it was not
 done by the checker of Sec.~\ref{sec:cert}.  A second program confirmed its input for
 every $d$ and its outcome for $d\le27$ (Sec.~\smref{sec:beyond}).  Whether $V_9$ remains
 valid for $d\ge\val{dp.dnext}$ is open.

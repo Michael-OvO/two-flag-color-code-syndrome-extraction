@@ -339,3 +339,7 @@ Owner: compressed too far; at least the acceleration method must be explained cl
 - **New Sec. IV "A fast exact search".** Why a direct search is too slow; toll table; reduction theorem with its proof idea; pruning and the recursion over octagons; relabeling, equal tables, single-octagon test; cost of each step. New figure F15.
 - **Numbers.** `paper/scripts/measure_search.py`: over all valid schedules at d = 9, 8 to 13 of the 255 nonzero patterns survive the pruning on each octagon. The factor 5e5 against meet in the middle is an estimate: it assumes that every schedule takes as long as a valid one (1.2 s on one thread, from the certificate timings).
 - **Also expanded:** the two methods of the checker, and the proof ideas of the theorems on octagon types, one flag, and repeated rounds.
+
+## 2026-12-24: the d = 13 to 33 result moved to the front of the article
+
+Owner: d = 33 is an important result and should be visible. It was only in Sec. III C. Now also in the abstract, the introduction (finding 3), the limits, the open questions, and the conclusion; Sec. III C explains how one computation covers all of V_9. Everywhere it is called computed, not certified. The title keeps "up to distance 11", which is the certified range.

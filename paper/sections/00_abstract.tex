@@ -11,7 +11,9 @@ $d=5$, $7$, and $9$ in the one-round fault model of the earlier work, and those
 that preserve $d=11$ are the same as at $d=9$.  A reduction to a table of $256$ entries for
 each schedule decides all of them in seconds.  The counts are computer-certified
 schedule by schedule: a failing schedule comes with an explicit fault set, and a
-valid one passes two exact searches.  We prove that no weight-8 check can do
+valid one passes two exact searches.  A further exhaustive computation, not certified in
+this way, finds the same $\val{cert.9.valid}$ schedules at every odd distance from $13$ to
+$\val{dp.dmax}$.  We prove that no weight-8 check can do
 with one such flag, that what a check demands of its circuit does not change with
 $d$, so that no further schedule becomes valid beyond $d=9$, and that valid
 schedules keep the full circuit distance over any number of noisy rounds, under a
