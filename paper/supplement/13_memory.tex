@@ -1,0 +1,165 @@
+\section{Logical error rates in short memory experiments}\label{sec:memory}
+
+For a decoder that corrects every set of at most $\lfloor(D-1)/2\rfloor$
+faults, a circuit distance $D$ implies an asymptotic logical error rate of
+order $p^{\lceil D/2\rceil}$ as $p\to0$, while finite-$p$ rates depend on
+fault-location counts and on the decoder.  To see how this appears in
+practice, we ran short $Z$-basis memory experiments built with the Stim
+pipeline: $\val{mem.5.rounds}$ noisy rounds at $d=5$ and
+$\val{mem.7.rounds}$ noisy round at $d=7$, each followed by a noisy
+transversal $Z$ readout.  At $d=7$ this is close to the one-round model.
+Depth is limited by the minimum-weight decoder below, whose syndrome tables
+hold a syndrome in one 64-bit word.  Only the $Z$-basis memory ($X$ sector)
+was run, and logical error rates $p_L$ are per experiment, not per round.
+
+\paragraph{Noise and circuits.}
+The noise has one parameter $p$: a two-qubit depolarizing channel of
+strength $p$ after every CNOT, an $X$ ($Z$) flip with probability $p$ after
+every $Z$ ($X$) reset, every measurement result flipped with probability
+$p$, and a single-qubit depolarizing channel of strength $p$ on every data
+qubit at the start of each round and before readout.  In the model
+\emph{with idle errors}, a single-qubit depolarizing channel of strength
+$p$ also acts in every CNOT layer on every qubit of the active sub-round
+not touched by that layer, including ancillas and flags waiting before
+their first or after their last CNOT (all ancillas and flags are reset at
+the start of the sub-round and measured at its end).  Each round runs the
+$X$ sub-round and then the $Z$ sub-round, packing CNOTs by an unoptimized
+as-soon-as-possible rule (at least $12$ layers per sub-round for two-flag
+octagons versus $8$ for flag-free octagons).  Total fault locations $N$ at
+$d=5$ are $\val{mem.5.N.noidle.two.lo}$ (two-flag),
+$\val{mem.5.N.noidle.one.lo}$ (single-flag), and
+$\val{mem.5.N.noidle.none.lo}$ (flag-free) without idle errors, and
+$\val{mem.5.N.idle.two.lo}$--$\val{mem.5.N.idle.two.hi}$,
+$\val{mem.5.N.idle.one.lo}$--$\val{mem.5.N.idle.one.hi}$, and
+$\val{mem.5.N.idle.none.lo}$--$\val{mem.5.N.idle.none.hi}$ with idle
+errors; at $d=7$ the corresponding counts are
+$\val{mem.7.N.noidle.two.lo}$, $\val{mem.7.N.noidle.one.lo}$, and
+$\val{mem.7.N.noidle.none.lo}$ without idle errors and
+$\val{mem.7.N.idle.two.lo}$--$\val{mem.7.N.idle.two.hi}$,
+$\val{mem.7.N.idle.one.lo}$--$\val{mem.7.N.idle.one.hi}$, and
+$\val{mem.7.N.idle.none.lo}$--$\val{mem.7.N.idle.none.hi}$ with them.
+
+We sampled $\val{mem.5.n}$ gadgets at $d=5$ and $\val{mem.7.n}$ at $d=7$,
+drawn from $V_9$, $V_7\setminus V_9$, and $V_5\setminus V_7$, uniformly
+random schedules of $\cS$, single-flag circuits for every flag window, and
+flag-free circuits.  The valid-class schedules were drawn from the
+untrusted generator's lists, which the certificate records as coinciding
+with the certified lists and which we confirmed are equal as sets.  Each
+gadget is grouped by the exact circuit distance $D$ of the simulated
+circuit.  Using the expansion
+$p_L=\sum_w\binom{N}{w}p^w(1-p)^{N-w}f_w$, $f_1$ to $f_3$ were computed
+exactly by enumeration and $f_4$ to $f_6$ by sampling, truncating at $w=6$
+(truncation error $<10\%$ where plotted; relative sampling standard error
+at most $\val{mem.5.relsigma}\%$ at $d=5$ and $\val{mem.7.relsigma}\%$ at
+$d=7$).  Direct Stim sampling agrees with the expansion at all
+$\val{mem.5.zpoints}$ points compared at $d=5$ (within $3\sigma$).
+
+\paragraph{Minimum-weight decoder.}
+The \emph{minimum-weight decoder} returns the more likely logical class
+among minimum-weight explanations of the syndrome, implemented via exact
+lookup tables up to weight $3$ (and on-demand combinations up to weight $6$)
+that do not scale.  Across all $\val{mem.5.rows}$ ($d=5$) and
+$\val{mem.7.rows}$ ($d=7$) gadget--noise combinations, the lowest order
+with a nonzero failure probability is $\lceil D/2\rceil$
+(Figs.~\ref{fig:memory} and~\ref{fig:memory7}): the $\val{mem.5.full}$
+distance-5 schedules at $d=5$ fail on no set of at most
+$\val{mem.5.orderbelow}$ faults, and the $\val{mem.7.full}$ distance-7
+schedules at $d=7$ fail on no set of at most $\val{mem.7.orderbelow}$
+faults (exact enumeration; at $d=7$ the nonzero term of order
+$\val{mem.7.order}$ is a sampled estimate), while every single-flag,
+flag-free, and invalid two-flag gadget in the samples fails at a lower
+order.  This is a consistency check and not new evidence: for a
+minimum-weight decoder the leading order $\lceil D/2\rceil$ follows from
+$D$, since every set of at most $\lfloor(D-1)/2\rfloor$ faults is decoded
+correctly whereas half of a minimum-weight undetected logical fault set of
+weight $\lceil D/2\rceil$ is not.  What the experiment adds is a
+confirmation of $D$ by a separate pipeline, and the finite-$p$
+coefficients.
+
+\paragraph{How much the order matters.}
+Without idle errors, at $p=10^{-4}$ and $d=5$ the expansion gives the
+representative gadgets with $D=3$ or $4$ a logical error rate
+$\val{mem.noidle.ratio.lo}$ to $\val{mem.noidle.ratio.hi}$ times that of the
+representative from $V_9$.  With idle errors, the valid schedules are at a
+disadvantage at $p\approx10^{-3}$: in direct sampling at $p=10^{-3}$ and
+$d=5$, every representative with $D=3$ or $4$ has a logical error rate
+$\val{mem.idle.ratio.lo}$ to $\val{mem.idle.ratio.hi}$ times that of the
+$V_9$ representative, which is therefore $\val{mem.idle.worse.lo}$ to
+$\val{mem.idle.worse.hi}$ times worse.  The expansion places the crossover
+below which the $V_9$ representative wins between
+$p\approx\val{mem.5.cross.lo}$ and $\val{mem.5.cross.hi}$.  At $d=7$,
+representatives with $4\le D\le6$ similarly have rates
+$\val{mem.7.idle.ratio.lo}$ to $\val{mem.7.idle.ratio.hi}$ times that of the
+$V_9$ representative at $p=10^{-3}$ (crossovers between
+$p\approx\val{mem.7.cross.lo}$ and $\val{mem.7.cross.hi}$), with only the
+$D=3$ representative remaining worse up to $p=10^{-3}$.  (Crossovers are
+read off the truncated expansion where its truncation error is below
+$25\%$.)  The cause is the number of fault locations: the extra flag CNOTs
+and longer octagon CNOT sequence add idle locations that inflate the
+leading coefficient.  Layer packing matters as much among valid schedules
+themselves: at $d=7$, the representative from $V_7\setminus V_9$ ($D=7$,
+$N=\val{mem.7.N.V7}$ vs.\ $\val{mem.7.N.V9}$) has $\val{mem.7.v7.ratio}$
+times the rate of the $V_9$ representative at $p=10^{-3}$.
+
+\paragraph{BP+OSD.}
+We also tested \code{BpOsdDecoder} from
+\code{ldpc}~\cite{Roffe2020Landscape,PanteleevKalachev2021BPOSD} (min-sum
+BP, scaling factor $0.625$, parallel schedule, at most $100$ iterations,
+combination-sweep OSD of order $10$) on the fault-mechanism hypergraph,
+treating flag outcomes as ordinary detector rows and removing $X$-check
+detectors that do not respond to $X$ errors.  Exact enumeration of all
+fault pairs with idle errors shows that BP+OSD fails on some pair of faults
+for every one of the $\val{mem.5.full}$ distance-5 schedules at $d=5$
+($f_2=\val{mem.5.bpf2.lo}$ to $\val{mem.5.bpf2.hi}$) and every one of the
+$\val{mem.7.full}$ distance-7 schedules at $d=7$
+($f_2=\val{mem.7.bpf2.lo}$ to $\val{mem.7.bpf2.hi}$).  Its leading order is
+therefore $2$ rather than $\lceil D/2\rceil$, and at that order it does not
+separate valid from invalid schedules [Fig.~\ref{fig:memory}(d)].  A scan
+of $\val{mem.bp.settings}$ settings (priors, OSD method and order,
+iterations, product-sum instead of min-sum) on one valid schedule removed
+none of these failures; the scan was not repeated on other schedules.
+Whether a scalable decoder designed for flagged color-code circuits
+realizes order $\lceil D/2\rceil$ was not tested.
+
+\paragraph{Limits.}
+The experiment is shallow ($\val{mem.5.rounds}$ rounds at $d=5$,
+$\val{mem.7.rounds}$ at $d=7$); rates are per experiment, not per round; no
+threshold is estimated; only $Z$-basis memory was run; the minimum-weight
+decoder that realizes the distance does not scale; the CNOT layer packing
+was not optimized; and no three-flag gadget was simulated.  No statement of
+the article rests on these computations.
+
+\begin{figure}[htbp]
+\centering
+\paperfig[\textwidth]{\FigMemory}
+\caption{\label{fig:memory}Short memory experiment at $d=5$ with
+$\val{mem.5.rounds}$ noisy rounds ($Z$ basis).  (a), (b)~Logical error rate
+$p_L$ per experiment against physical error rate $p$ for representative
+gadgets (two flags from $V_9$, $V_7\setminus V_9$, $V_5\setminus V_7$, and
+invalid two-flag, single-flag, and flag-free gadgets, labeled by exact
+circuit distance $D$), minimum-weight decoder, with and without idle
+errors.  Lines: fault-count expansion; symbols: direct sampling with $95\%$
+intervals; grey lines show slopes $p$, $p^2$, $p^3$.  The three $D=5$
+curves nearly coincide (with idle errors, $V_5\setminus V_7$ lies slightly
+lower due to fewer fault locations).  With idle errors and
+$p\gtrsim\val{mem.5.cross.hi}$, all representatives with $D=3$ or $4$ lie
+at or below the $V_9$ curve.  (c)~Local exponent $d\ln p_L/d\ln p$ without
+idle errors.  (d)~Coefficient $A_2$ of $p^2$ for all sampled schedules with
+idle errors for both decoders: the minimum-weight decoder has $A_2=0$
+exactly for all $\val{mem.5.full}$ valid schedules (plotted below the
+dashed separator; the vertical axis is not broken).}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\paperfig[\textwidth]{\FigMemorySeven}
+\caption{\label{fig:memory7}Short memory experiment at $d=7$ with
+$\val{mem.7.rounds}$ noisy round ($Z$ basis), minimum-weight decoder.
+(a), (b)~$p_L$ against $p$ with and without idle errors, as in
+Fig.~\ref{fig:memory} (grey lines show slopes $p^2$, $p^3$, $p^4$).
+(c)~Local exponent without idle errors.  The separation of $D=7$ from
+$D=5,6$ rests on exact enumeration of triples of faults; at sampled rates,
+higher orders already contribute.  With idle errors, the $V_9$
+representative has the highest sampled rate at the largest $p$, and at
+$p=10^{-3}$ only the $D=3$ representative lies above it.}
+\end{figure}

@@ -1,6 +1,6 @@
-\section{The codes}\label{app:codes}
+\section{The codes}\label{sec:codes}
 
-\paragraph*{Construction for every odd $d$.}
+\paragraph{Construction for every odd $d$.}
 Place the octagons of the square-octagon tiling at the points $10(i,j)$,
 $i,j\in\mathbb Z$.  Local index $k$ of octagon $(i,j)$ is the vertex
 $10(i,j)+o_k$ with $o_0,\dots,o_7=(5,2)$, $(2,5)$, $(5,-2)$, $(-2,5)$,
@@ -21,7 +21,7 @@ relabeling of the qubits turns this construction into
 Table~\ref{tab:supports}, with the same order on every octagon (checked by
 computation).  Statements about $d\ge13$ refer to this construction.
 
-\paragraph*{Supports.}
+\paragraph{Supports.}
 Table~\ref{tab:supports} lists the supports of the faces of $D_5$, $D_7$,
 $D_9$, and $D_{11}$ as they are written in the checker; they are printed here from
 its source.  The Steane code $D_3$ has the faces $(0,1,2,3)$,
@@ -29,16 +29,19 @@ $(0,2,4,5)$, and $(2,3,5,6)$.  The order in which the qubits of a face are
 listed is part of the problem statement: for an octagon, the $i$th listed
 qubit carries the local index $i$ to which a schedule refers, and for a
 weight-4 face the four data CNOTs of the circuit \plw{DFDDFD} act on the
-qubits in the listed order.  The faces $0$ to $11$ of $D_9$ have the same
+qubits in the listed order.  The article numbers the
+octagons $b=0,1,\dots$ in the order of this table: face
+$\val{code.5.blockrows}$ of $D_5$, faces $\val{code.7.blockrows}$ of $D_7$, and
+faces $\val{code.9.blockrows}$ of $D_9$.  The faces $0$ to $11$ of $D_9$ have the same
 supports as the faces $0$ to $11$ of $D_7$.
 
-\begin{table*}
+\begin{table}[htbp]
 \caption{\label{tab:supports}Supports of the faces of the four codes, by
 face number, with the qubits in the listed order.  Octagons are marked by
 an asterisk; their $i$th listed qubit has local index $i$.  Every face
 carries an $X$-type and a $Z$-type check.}
-\footnotesize
-\begin{tabular}{@{}rl@{\qquad}rl@{\qquad}rl@{\qquad}rl@{}}
+\centering\scriptsize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}rl@{\quad}rl@{\quad}rl@{\quad}rl@{}}
 \toprule
 \multicolumn{8}{@{}l}{$D_5$: $n=\val{code.5.n}$ qubits, $\val{code.5.r}$ faces}\\
 \midrule
@@ -57,19 +60,19 @@ carries an $X$-type and a $Z$-type check.}
 \valrows{code.11.table}
 \bottomrule
 \end{tabular}
-\end{table*}
+\end{table}
 
 The following properties of these supports were verified by computation
-(\kwassist{}).  They satisfy Lemma~\ref{lem:parity}; the distance was
+(\kwassist{}).  They satisfy Lemma~\ref{lem:code}; the distance was
 obtained by enumerating $\ker H$.  They embed into the square-octagon
 tiling, with every octagon mapped to an octagon of the tiling, every
 weight-4 face mapped to a square or to four consecutive vertices of an
 octagon, and distinct qubits mapped to distinct vertices;
-Fig.~\ref{fig:patches} is drawn from this embedding.  The numbers of
+the figure of the patches in the article is drawn from this embedding.  The numbers of
 qubits and octagons agree with $n=(d^2+2d-1)/2$ and $B=(d-1)(d-3)/8$.
-The local labels have the uniformity property stated in
-Sec.~\ref{sec:codes}.  The checker itself verifies parts (a) and (b) of
-Lemma~\ref{lem:parity} each time it starts.
+The local labels have the uniformity property stated after
+Assumption~\ref{as:uniform}.  The checker itself verifies parts (a)--(c) of
+Lemma~\ref{lem:code} each time it starts.
 
 Since the supports entered the checker and the generator from a common
 source, an error in them would not be caught by the comparison of the two

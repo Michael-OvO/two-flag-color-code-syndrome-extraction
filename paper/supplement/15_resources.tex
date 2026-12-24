@@ -1,0 +1,45 @@
+\section{Resources}\label{sec:resources}
+
+Table~\ref{tab:resources} compares qubit counts, CNOT counts, ancilla
+connectivity degree, and CNOT-layer lower bounds in one fixed resource
+model: every check of one type is measured in parallel by its own syndrome
+ancilla and private flags, with no sharing or reuse within a sub-round and
+two CNOTs per flag.  Only in this model is ``two flags instead of three'' a
+saving of one qubit per octagon and sector (reducing maximum ancilla degree
+from $11$ to $10$ and minimum sub-round CNOT layers from $14$ to $12$).
+When checks are measured sequentially and flags are reused across
+checks~\cite{ChamberlandBeverland2018,ChaoReichardt2018TwoExtra,
+ChaoReichardt2020AnyCode}, the third flag costs only one extra qubit in
+total.  The three-flag row counts three flags per octagon as in
+Refs.~\cite{ChamberlandBeverland2018,LiouLai2025FlagSharing} with two CNOTs
+each; we have not transcribed their circuits, and no three-flag gadget was
+simulated.  The 6.6.6 row gives the triangular 6.6.6 code with one ancilla
+and one flag per face in the same parallel model: while 4.8.8 uses fewer
+data qubits ($\val{res.9.data}$ vs.\ $\val{res.9.data666}$ at $d=9$), its
+weight-8 checks require higher ancilla degree ($10$ vs.\ $7$) and more CNOT
+layers ($\ge12$ vs.\ $\ge8$ per sub-round).  We have not optimized depth or
+connectivity.
+
+\begin{table}[htbp]
+\caption{\label{tab:resources}Resources per round in the model stated in
+the text (parallel measurement, private ancillas and flags, no reuse within
+a sub-round, two CNOTs per flag).  ``Ancillas'' counts syndrome ancillas
+and flags for one check type; both types double ancillas and CNOTs unless
+qubits are reused between sub-rounds.  ``Degree'' is the largest number of
+qubits coupled to one syndrome ancilla; ``Layers'' is the CNOT-depth lower
+bound set by the busiest ancilla in one sub-round (at least twice as many
+with separate $X$/$Z$ sub-rounds).  Rows~2 and~3 are counterparts in the
+same model, not published circuits.}
+\begin{center}\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.6cm}ccccccccccc@{}}
+\toprule
+ & \multicolumn{3}{c}{Data qubits} & \multicolumn{3}{c}{Ancillas (one type)} & \multicolumn{3}{c}{CNOTs (one type)} & Degree & Layers\\
+ & $d=5$ & $7$ & $9$ & $d=5$ & $7$ & $9$ & $d=5$ & $7$ & $9$ & & \\
+\midrule
+4.8.8, two flags/octagon (this work) & \val{res.5.data} & \val{res.7.data} & \val{res.9.data} & \val{res.5.anc.sector} & \val{res.7.anc.sector} & \val{res.9.anc.sector} & \val{res.5.cnot.sector} & \val{res.7.cnot.sector} & \val{res.9.cnot.sector} & 10 & $\ge12$\\
+4.8.8, three flags/octagon & \val{res.5.data} & \val{res.7.data} & \val{res.9.data} & \val{res.5.anc3.sector} & \val{res.7.anc3.sector} & \val{res.9.anc3.sector} & \val{res.5.cnot3.sector} & \val{res.7.cnot3.sector} & \val{res.9.cnot3.sector} & 11 & $\ge14$\\
+6.6.6, one flag/face & \val{res.5.data666} & \val{res.7.data666} & \val{res.9.data666} & \val{res.5.anc666.sector} & \val{res.7.anc666.sector} & \val{res.9.anc666.sector} & \val{res.5.cnot666.sector} & \val{res.7.cnot666.sector} & \val{res.9.cnot666.sector} & 7 & $\ge8$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{table}

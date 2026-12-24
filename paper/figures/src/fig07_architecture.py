@@ -47,13 +47,13 @@ TEMPLATE = r"""\pdfobjcompresslevel=0 % keeps the MediaBox readable for the widt
 \node[plain,text width=2.45cm] (stmt) at (1.45,1.55)
   {\textbf{Problem statement}\\[2pt]{\scriptsize check supports of the $d=5,7,9$ codes; the gadgets; $@PLACEMENTS@\times 8!$ schedules; single-fault model\par}};
 \node[untrusted,text width=3.1cm] (gen) at (5.4,2.42)
-  {\textbf{Generator} (untrusted)\\[2pt]{\scriptsize decides every schedule by the toll-table reduction; writes one line per schedule: \texttt{V}, or \texttt{W} and a fault set\par}};
+  {\textbf{Generator} (untrusted)\\[2pt]{\scriptsize decides every schedule by the toll-table reduction; writes one line per schedule: ``valid'' or a bad set\par}};
 \node[font=\footnotesize,align=center,anchor=north] (cctitle) at (10.95,3.45)
   {\textbf{Checker} \texttt{@CHECKER@} (trusted, own code)};
 \node[item,anchor=north] (w) at ($(cctitle.south)+(0,-0.02)$)
-  {\texttt{W} line: the listed faults, fewer than $d$, are propagated and added; their sum must be $(1,0,0)$\par};
+  {failing schedule: the listed faults, fewer than $d$, are propagated and added; the sum must be an undetected logical error\par};
 \node[item,anchor=north] (v) at ($(w.south)+(0,-0.09)$)
-  {\texttt{V} line: no bad set of fewer than $d$ faults; proved by the \emph{block method} and by a \emph{plain search}, which are both required and must agree\par};
+  {valid schedule: no bad set of fewer than $d$ faults; proved by the \emph{block method} and by a \emph{plain search}, which are both required and must agree\par};
 \node[item,anchor=north] (cov) at ($(v.south)+(0,-0.09)$)
   {coverage: each of the @SPACE@ schedules occurs exactly once\par};
 \begin{scope}[on background layer]
@@ -72,7 +72,7 @@ TEMPLATE = r"""\pdfobjcompresslevel=0 % keeps the MediaBox readable for the widt
 \node[indep,text width=4.75cm] (dem) at (10.95,-2.2)
   {\textbf{Exact minimum-weight search}\\[2pt]{\scriptsize on the detector error model, with our own search (the heuristic search of Stim is not used)\par}};
 \node[indep,text width=2.95cm] (dist) at (16.02,-2.2)
-  {\textbf{Circuit distances}\\[2pt]{\scriptsize all @STIMN@ schedules of $V_7$ at $d=7$ and $d=9$; experiments @EXPS@\par}};
+  {\textbf{Circuit distances}\\[2pt]{\scriptsize all @STIMN@ schedules of $V_7$ at $d=7$ and $d=9$, with one, two, and three noisy rounds\par}};
 \draw[data] (stmt.south) |- (circ.west);
 \draw[data] (circ.east) -- (dem.west);
 \draw[data] (dem.east) -- (dist.west);
@@ -116,7 +116,7 @@ def main() -> dict:
     for key, value in {
         "@PLACEMENTS@": "954", "@CHECKER@": checker.replace("certcheck ", "certcheck~"), "@SPACE@": tex_number(space),
         "@V5@": tex_number(counts["5"]), "@V7@": tex_number(counts["7"]), "@V9@": tex_number(counts["9"]),
-        "@GAP@": tex_number(gap["n"]), "@DIFF@": tex_number(diff["n"]), "@STIMN@": tex_number(stim_n), "@EXPS@": "A, AX, B2, B3",
+        "@GAP@": tex_number(gap["n"]), "@DIFF@": tex_number(diff["n"]), "@STIMN@": tex_number(stim_n),
     }.items():
         source = source.replace(key, value)
     assert space == 954 * 40320

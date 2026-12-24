@@ -230,7 +230,7 @@ python report/figures_src/make_report_figures.py   # figures/report/*.pdf
 ```
 
 **Article and Supplemental Material.** The supplement (`paper/two_flag_supplement.pdf`) consists of the
-proof sections of `report/proof/` with its own introduction and S-numbers; the article cites those numbers through `paper/smrefs.tex`:
+proof sections of `report/proof/` and of the data and details in `paper/supplement/1*.tex`, with S-numbers; the article cites those numbers through `paper/smrefs.tex`:
 
 ```bash
 (cd paper/supplement && latexmk)                    # paper/two_flag_supplement.pdf

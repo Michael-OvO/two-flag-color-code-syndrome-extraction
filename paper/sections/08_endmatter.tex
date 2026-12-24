@@ -1,0 +1,73 @@
+\begin{acknowledgments}
+This work started from the code and data release~\cite{PatoZenodo2024} of
+Ref.~\cite{Pato2024ConcatenatedSteane} by Balint Pato, Theerapat
+Tansuwannont, and Kenneth R.~Brown (software by Balint Pato), which
+supplied the open question, the criterion for distance preservation, and the
+programs used in Sec.~\ref{sec:steane}.  AI tools were used
+substantially in this work, as described in the AI Use Disclosure below.  The larger computations were run on the Duke
+Compute Cluster.
+% TODO-AUTHOR: add funding here if a grant supported any of the authors for
+% this work (ask K. R. Brown); nothing about funding is stated until then.
+\end{acknowledgments}
+
+\section*{Data availability}
+
+The data that support the findings of this article are openly available at
+\repoURL{}, and an archived release will be deposited at Zenodo (with its
+DOI cited here) on acceptance.  The repository contains the checker and the generator, the
+lists of valid schedules with their SHA-256 digests, the records of all
+certification runs, the scripts that accompany the proofs, and the data and
+scripts of the circuit-level simulations.  Section~\smref{sec:repro} lists the
+commands that reproduce them.  The earlier release is archived
+separately~\cite{PatoZenodo2024}.
+
+\section*{Conflicts of interest}
+
+% Stated by the owner on 2026-12-24.  TODO-AUTHOR: co-authors confirm.
+The authors declare no conflicts of interest.
+
+\section*{AI use disclosure}
+
+% Sources: model IDs, versions, and dates from the local Claude Code session
+% logs of this project (from 2026-11-29 on); Codex from the pull-request
+% branches of June 2025; earlier Claude use as stated by the owner.
+AI tools were used substantially in this work, in every category that the
+publisher's policy asks authors to disclose.  From 29 November 2026 on, the
+tool was Claude Code (Anthropic), versions 2.1.331 to 2.1.355, with the models
+Claude Fable~5.2, Claude Opus~5.5 and~5.6, and Claude Haiku~5.5.  The
+certificate checker, the written proofs of the \SM{}, and this manuscript date
+from this period.  For the exploratory
+code of June 2025 to November 2026, earlier versions of Claude (Anthropic) and
+Codex (OpenAI) were used; their exact versions were not recorded.
+
+\emph{What the tools did.}  AI coding assistants wrote or helped write and
+debug the generator, standalone checker, Stim pipeline, memory simulation
+scripts, analysis and figure scripts, and tests.  AI tools also drafted and
+revised the written proofs in the \SM{}, carried out the literature search
+and synthesis, and drafted this manuscript and its tables.  All figures are
+deterministic plots and drawings produced by scripts from the recorded
+result files.  During development, the code, proofs, and report were
+examined by further AI agents acting as reviewers; these were not human
+reviewers.
+
+% TODO-AUTHOR: with co-authors, confirm who did what (author contributions).
+\emph{How the work was directed.}  M.W. directed the AI tools, posed the question, fixed the
+model, scope, and computing limits, and decided which claims to keep,
+weaken, or drop.
+
+\emph{How the output was verified.}  The certified results do not depend on
+the correctness of AI-written reasoning outside a short core: the
+statement of the problem and the verification of fault sets in
+\code{certcheck.cpp}, and the proofs that the two search methods are exact
+(Sec.~\smref{sec:twomethods}).  Every failing schedule carries an explicit fault
+set that is verified by adding up its effects, every valid schedule is
+proved valid by two methods that must agree, and the program that proposes the
+verdicts is not trusted (Sec.~\ref{sec:cert}).
+% TODO-AUTHOR: if true, state here that the author has read and checked the
+% trusted core, the statements of the propositions and theorems, and their
+% proofs.
+The proofs are accompanied by scripts that test the statements on small cases or on samples.
+Circuit-level results were obtained by a separate program that shares no
+code with the checker, and bibliographic entries were checked against
+arXiv or publisher metadata.  The authors take full responsibility for the
+content of this article.

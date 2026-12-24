@@ -1,0 +1,44 @@
+% Read by main.tex and supplement/supplement.tex: the generated numbers and the figures.
+% -----------------------------------------------------------------------------
+% Generated values: \val{key} prints the value of `key' from values.tex.
+% A missing key is printed in red and reported in the log (grep "papervalues").
+% -----------------------------------------------------------------------------
+\makeatletter
+\newcommand{\valdef}[2]{\expandafter\gdef\csname pv@#1\endcsname{#2}}
+\DeclareRobustCommand{\val}[1]{\@ifundefined{pv@#1}%
+  {\PackageWarning{papervalues}{missing value `#1'}%
+   \textbf{\textcolor{red}{[missing:~\detokenize{#1}]}}}%
+  {\csname pv@#1\endcsname}}
+% Table bodies stored as values must be expanded at the start of a row.
+\newcommand{\valrows}[1]{\csname pv@#1\endcsname}
+\makeatother
+\InputIfFileExists{values.tex}{}{\PackageWarning{papervalues}{values.tex not
+  found: run scripts/make_values.py}}
+
+% -----------------------------------------------------------------------------
+% Figures are produced by a separate script set in paper/figures (see
+% paper/figures/FIGURES.md).  \paperfig[width]{file} includes figures/<file>
+% if it exists and prints a framed note otherwise, so the build never breaks.
+% -----------------------------------------------------------------------------
+\newcommand{\paperfig}[2][\columnwidth]{%
+  \IfFileExists{figures/#2}{\includegraphics[width=#1]{figures/#2}}%
+  {\fbox{\parbox{0.9\linewidth}{\centering\small\vspace{2ex}%
+     \texttt{figures/\detokenize{#2}}\\[0.5ex] (figure file not yet available)\vspace{2ex}}}}}
+% File names in paper/figures (produced by the figure scripts; keep in sync
+% with paper/figures/FIGURES.md).
+\newcommand{\FigPatches}{fig01_lattice.pdf}
+\newcommand{\FigGadget}{fig02_gadget.pdf}
+\newcommand{\FigColumns}{fig03_columns.pdf}
+\newcommand{\FigCounts}{fig04_counts.pdf}
+\newcommand{\FigHist}{fig05_minweight.pdf}
+\newcommand{\FigToll}{fig06_toll.pdf}
+\newcommand{\FigArch}{fig07_architecture.pdf}
+\newcommand{\FigStim}{fig08_stim.pdf}
+\newcommand{\FigTypes}{fig09_types.pdf}
+\newcommand{\FigWindows}{fig10_windows.pdf}
+\newcommand{\FigOneFlag}{fig11_oneflag.pdf}
+% Copies of experiments/memory/logical_error_rates{,_d7}.pdf (see FIGURES.md).
+\newcommand{\FigMemory}{fig13_memory.pdf}
+\newcommand{\FigMemorySeven}{fig14_memory_d7.pdf}
+\newcommand{\plw}[1]{\texttt{#1}}                 % placement words and tokens
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}  % file and program names

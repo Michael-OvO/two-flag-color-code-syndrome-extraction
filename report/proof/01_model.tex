@@ -27,7 +27,8 @@ the number of blocks ($0,1,3,6$) and $W:=r-B$ for the number of weight-4
 rows.
 \end{assumption}
 
-The supports are printed in the appendix ``The codes'' of the article.  The code
+\providecommand{\codesplace}{the section ``The codes'' of the Supplemental Material of the article}%
+The supports are printed in \codesplace.  The code
 $D_{11}$, with $(n,r,B)=(71,35,10)$, and the codes $D_d$ of larger odd distance
 are the patches of Section~\ref{sec:alldistances}, where the properties of
 Lemma~\ref{lem:code} are proved for every odd $d$.  The statements of this
@@ -183,9 +184,9 @@ when the crossing condition holds.
 Without faults, the X-check gadget of row $j$ in isolation measures
 $X(h_j)$, all its flag outcomes are $0$, and it acts on the data exactly as
 the flag-free gadget with the same data order; dually for the Z-check gadget.
-In a whole round (Assumption~\ref{as:rounds}) every X-check ancilla outcome
-is the eigenvalue of $X(h_j)$, every Z-check ancilla outcome the eigenvalue
-of $Z(h_k)$, every flag outcome is $0$, and the stabilizers $X(h_j)$,
+In a whole round (Assumption~\ref{as:rounds}) the ancilla outcomes are
+distributed as those of a joint measurement of all $X(h_j)$ and $Z(h_k)$ on the
+input state (they are the eigenvalues if the input is an eigenstate), every flag outcome is $0$, and the stabilizers $X(h_j)$,
 $Z(h_k)$ and the logical operators $X(\one_n)$, $Z(\one_n)$ are preserved.
 Without the crossing condition the flag outcomes are still $0$ and the
 stabilizers and logical operators are still preserved, but an ancilla
@@ -197,8 +198,8 @@ Z_cZ_t$ and fixes $Z_c$ and $X_t$.  \emph{Single gadget.}  Pulling the final
 observable $X_a$ back through the events gives
 $X_a\prod_iX_{t(\epsilon_i)}=X_aX(h_j)$, because each flag is a target
 exactly twice and each support qubit exactly once.  Since $a$ starts in
-$\lvert+\rangle$, the X-measurement of $a$ returns the eigenvalue of
-$X(h_j)$.  The observable $Z_f$ of a flag pulls back to $Z_fZ_a^2=Z_f$
+$\lvert+\rangle$, the X-measurement of $a$ measures
+$X(h_j)$ on the input.  The observable $Z_f$ of a flag pulls back to $Z_fZ_a^2=Z_f$
 (every CNOT of the gadget has control $a$ and fixes $Z_a$), which is $+1$ on
 the initial $\lvert0\rangle$.  Finally, all CNOTs of the gadget share the
 control $a$, so they commute pairwise; moving the two CNOTs onto each flag
@@ -236,9 +237,11 @@ there); the overlaps are even, so $Z(h_k)$ pulls back to itself.  Dually for
 $X(h_j)$, and with $\one_n$ in place of $h_k$ (every row has even weight)
 for $Z(\one_n)$ and $X(\one_n)$.  This proves the claims about flags,
 stabilizers and logical operators for every interleaving.  If all $c(j,k)$
-are even, (1) and (2) show that the ancilla outcomes are the eigenvalues of
-$X(h_j)$ and $Z(h_k)$, because $Z_{b_k}$ and $X_{a_j}$ fix the initial
-states $\lvert0\rangle$ and $\lvert+\rangle$ of the ancillas.  If $c(j,k)$
+are even, (1) and (2) show that the measured ancilla observables act on the initial
+state as the commuting operators $X(h_j)$ and $Z(h_k)$ on the data, because
+$Z_{b_k}$ and $X_{a_j}$ fix the initial states $\lvert0\rangle$ and
+$\lvert+\rangle$ of the ancillas; so the outcomes have the stated joint
+distribution.  If $c(j,k)$
 is odd, the pulled-back $X_{a_j}$ contains $X_{b_k}$, which anticommutes
 with the stabilizer $Z_{b_k}$ of the initial state, so the outcome is
 uniformly random; dually for $Z_{b_k}$.

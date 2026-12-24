@@ -35,7 +35,7 @@ F7). Single thread; no compiled extension is called.
 
 ## Files
 
-| | File | Width | Script | Label used in `paper/sections` |
+| | File | Width | Script | Label (article or supplement) |
 |---|---|---|---|---|
 | F1 | `fig01_lattice.pdf` | 7.0 in | `src/fig01_lattice.py`, `src/lattice.py` | `fig:patches` |
 | F2 | `fig02_gadget.pdf` | 7.0 in | `src/fig02_gadget.py`, `src/gadgetdraw.py` | `fig:gadget` |
@@ -48,7 +48,7 @@ F7). Single thread; no compiled extension is called.
 | F9 | `fig09_types.pdf` | 7.0 in | `src/fig09_types.py` | `fig:types` |
 | F10 | `fig10_windows.pdf` | 3.375 in | `src/fig10_windows.py` | `fig:windows` |
 | F11 | `fig11_oneflag.pdf` | 3.375 in | `src/fig11_oneflag.py` | `fig:oneflag` |
-| F12 | `fig12_timing.pdf` (removed) | 3.375 in | `src/fig12_timing.py`, `src/collect_scratch_data.py` | not used; PDF deleted and no longer built by `make_all.py` (the timings are in Table `tab:baseline`, Appendix G) |
+| F12 | `fig12_timing.pdf` (removed) | 3.375 in | `src/fig12_timing.py`, `src/collect_scratch_data.py` | not used; PDF deleted and no longer built by `make_all.py` (the timings are in Table `tab:baseline` of the supplement) |
 
 Other files: `data/*.numbers.json` (numbers shown, per figure), `data/baseline_comparison.json`
 (durable copy of scratch numbers, F12), `.gitignore` (re-includes `data/*.json`, which the
@@ -282,9 +282,8 @@ relabelled), three boundary; each profile is a function of the orbit counts used
 (asserted for all 256 patterns); the histograms {1: 10, 2: 52, 3: 116, 4: 76, 5: 2} (boundary)
 and {1: 18, 2: 80, 3: 108, 4: 48, 5: 2} (interior) equal `structure.danger_histograms` of the
 summary file shifted by d - 5 for every octagon (asserted).
-**To align with the text.** The figure marks relabelled octagons with a superscript rho, the
-symbol of Eq. (types) in `paper/sections/07_structure.tex`; the caption there still says
-"marked sigma" and should say "marked rho".
+The figure marks relabelled octagons with a superscript rho, the symbol of the equation of
+the octagon types in `paper/supplement/11_data.tex`.
 
 ## F10 `fig10_windows.pdf`: flag windows
 

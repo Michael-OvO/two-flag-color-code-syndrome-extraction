@@ -323,3 +323,11 @@ Owner: "let's keep pushing until we have everything solid" (validation, checks, 
 ## 2026-12-24: the release of Pato et al. leaves the tree
 
 Owner: the project is to stand on its own, in this repository. `baseline/` was removed from the tree. The last tree with it is tagged `archive/with-baseline`; history was not rewritten. The changes to the release are in `experiments/488_vs_steane/baseline_changes.patch` (checked: original import plus patch equals the tagged C++ sources). The Zenodo record of the release gives its licence as CC BY 4.0, which settles the open licence question. `LICENSE` (MIT) covers the code and data of this repository. Paths under `baseline/` in older entries refer to the tag.
+
+## 2026-12-24: the article shortened from 36 to 11 pages
+
+Owner: nobody can read the paper to the end.
+
+- **Structure.** The article keeps one line: question, answer, why, how it was checked, repeated rounds and error rates, limits. The appendices, the large tables and seven figures are now sections S10-S18 of the Supplemental Material (`paper/supplement/1*.tex`, 70 pages in all). Rules for the text are in `paper/README.md`.
+- **No claim or number changed.** A review agent compared the new text with the old one. It found no wrong number; the qualifiers lost in shortening were put back (flags "coupled by two CNOTs", the parity condition, representatives versus whole classes, locality only at d = 7 and 9).
+- **Lemma S2.5 made precise.** For a general input state the ancilla outcomes of a noiseless round are those of a joint measurement of the checks; the eigenvalue form holds for eigenstates. Theorem T6 is not affected: it uses only the checks of the memory basis, of which the input is an eigenstate.

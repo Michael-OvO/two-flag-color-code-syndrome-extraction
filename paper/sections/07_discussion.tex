@@ -1,0 +1,92 @@
+\section{Discussion}\label{sec:discussion}
+
+\subsection{Relation to other circuits}\label{sec:related}
+
+\emph{Three-flag circuits.}  The three-flag circuit of Chamberland and
+Beverland~\cite{ChamberlandBeverland2018} has a stronger property: it is a
+2-flag circuit, meaning that $v\le2$ faults that leave a data error on more than $v$
+qubits (up to the check itself) always raise a flag.  This is a guarantee for one circuit, independent of
+the code.  No circuit in our family has it (Proposition~\smref{prop:cb}).  Our
+circuits do let some dangerous-looking errors pass without a flag, but only
+errors that need many further faults to become logical in this particular
+code.  What the third flag buys is a local guarantee; without it, validity has to
+be established for each code.
+
+\emph{Cost.}  If all checks of one type are measured in parallel, the third
+flag costs one more qubit per octagon and a longer circuit (at least $14$ CNOT
+layers instead of $12$).  If checks are measured one after another and
+flags are reused, it costs only one qubit in total, and the case for two flags is
+weaker.  Section~\smref{sec:resources} compares the counts, including those of the
+6.6.6 code.
+
+\emph{Circuits without dedicated flags.}  Shutty~\cite{Shutty2026Denser} recently
+proposed 4.8.8 circuits that share ancillas between faces and reports
+full circuit distance at $d=3$, $7$, $11$, and $15$.  Our circuits are therefore not the first with
+full distance at $d=7$.  For the 6.6.6 code, flag-free schedules (with
+some loss of distance at the
+boundary)~\cite{KishonyFowler2026OffTheHook,IssaMartonosi2026Junction} and
+circuits with shared ancillas~\cite{GidneyJones2023ColorCode} are known, and
+Ref.~\cite{BeverlandKubicaSvore2021} compares the overheads of color codes.
+
+\emph{Other work.}  Thresholds of the 4.8.8 code with a larger ancilla gadget were studied in
+Ref.~\cite{TakadaFujii2024}.  Other flag schemes address general
+codes~\cite{ChaoReichardt2020AnyCode,PrabhuReichardt2023FewerQubits}, the Steane
+code~\cite{Reichardt2020Steane}, limited connectivity~\cite{LaoAlmudever2020},
+and low-degree lattices~\cite{Chamberland2020LowDegree}.
+Reference~\cite{Pato2024OptimizationTools} gives tools to optimize flag circuits
+that preserve distance, Ref.~\cite{TansuwannontLeung2021WeightParity} uses the parity argument of
+Sec.~\ref{sec:codes}, and Ref.~\cite{BeverlandHuangKliuchnikov2024} treats
+circuit distance in general.  A recent audit found several published circuit distances to be
+overestimated~\cite{ChengGuoPan2026Certifying}, which is one reason why we certify each
+schedule.
+
+We know of no earlier demonstration that two flags per octagon suffice, and
+of no earlier 4.8.8 circuit with full distance at $d=9$.  This rests on a
+literature search.
+
+\subsection{Limits of the results}\label{sec:limits}
+
+\emph{The family.}  All counts assume one ancilla per check, private flags with two CNOTs each,
+the one-flag gadget on weight-4 checks, and the same schedule on every
+octagon, with the labels of Fig.~\ref{fig:patches}(d).  Another way of carrying the
+labels from octagon to octagon could change the counts for $d\ge7$; we did not compute them.
+Flags coupled more than twice, shared flags, and different schedules on
+different octagons are outside the family.
+
+\emph{The model.}  The classification is about one noisy round with ideal
+readout and independent faults; there is no leakage or
+crosstalk.  Theorem~\ref{thm:rounds} covers repeated rounds.  Distance
+says nothing by itself about error rates at a given $p$
+(Sec.~\ref{sec:performance}), and we did not estimate thresholds.
+
+\emph{The evidence.}  Only $d\le11$ is certified.  The checker has been tested but not formally verified,
+and its proofs of correctness are on paper.  The programs and proofs were
+written with substantial help from AI tools (see the disclosure
+below).  The certificate reduces what must be trusted to a short core, but that core
+has to be read.
+
+\subsection{Open questions}\label{sec:open}
+
+\begin{enumerate}
+\item Do the schedules of $V_9$ work at every distance?  By
+Theorem~\ref{thm:types} it is enough to show that
+condition~\eqref{eq:single} suffices for all $d$.
+\item Is there a scalable decoder that uses the flags well enough to realize the
+distance?
+\item Do different schedules on boundary and interior octagons allow better
+circuits?
+\item Can one flag with more than two CNOTs, or a flag shared between octagons, replace
+two private ones?
+\item How do two-flag, three-flag, and flag-free circuits compare in logical error
+rate after optimizing their depth under the same idle noise?
+\end{enumerate}
+
+\subsection{Conclusion}\label{sec:conclusion}
+
+Two flag qubits per octagon are enough to preserve the distance of the 4.8.8
+color code at $d=5$, $7$, $9$, and $11$, and no octagon can
+do with one flag of this kind.  The
+schedules that work are rare, but they are known completely, and those that work at $d=9$ and
+$11$ are the only candidates at larger distances.  Turning their distance into
+lower logical error rates at realistic noise now depends on two things: a
+decoder that uses the flags, and shorter circuits.

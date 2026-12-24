@@ -1,0 +1,210 @@
+\section{Reproducibility}\label{sec:repro}
+
+All certified and computer-assisted numbers of the article can be
+regenerated from the archive.  The exception is the comparison of
+Sec.~\ref{sec:earlier}, whose harness is not archived.  The numbers in
+the text and tables are not typed by hand: a script reads them from the
+result files and writes the macros from which they are printed, and it
+stops if the files disagree with one another or with the certified
+sources.
+
+\paragraph{Requirements.}
+A C++20 compiler for the checker and the generator; Python~3.11 with
+NumPy for the driver and the scripts that accompany the proofs; Stim
+\val{stim.version} for the circuit-level computations.  The recorded
+proofs were run on nodes of the Duke Compute Cluster (\val{cert.node}),
+with the compiler options \val{cert.flags} and $\val{cert.9.threads}$ threads
+for $d\le9$; the supplementary minimum-weight stage and the summary were
+written with \val{cert.compiler} on a workstation.  The memory
+experiment of Sec.~\ref{sec:memory} also needs the package
+\code{ldpc}; its commands and run times are listed in
+\code{experiments/memory/README.md}.
+
+\paragraph{Commands.}
+Table~\ref{tab:commands} lists the commands.  Each stage of the
+certification is a separate command; the last one writes the summary and
+declares a count certified only if all stages ran on the same sources and
+with both methods.  The stages write into the directory of the recorded
+certificate unless another directory is given.
+
+\begin{table}[htbp]
+\caption{\label{tab:commands}Commands that regenerate the certificate and
+the other computations, run from the root of the archive with its Python
+environment.}
+\footnotesize
+\begin{verbatim}
+# compile both programs; self-test of the checker
+python -m certify.run_certification build
+# also 7, 9: bad sets, coverage, block method
+python -m certify.run_certification stream --distance 5
+# also 7: plain search on the valid list
+python -m certify.run_certification exhaustive --distance 5
+# and shards 1, 2
+python -m certify.run_certification exhaustive --distance 9 --shard 0 --nshards 3
+# no bad set of 7 faults on V7 minus V9 (block method)
+python -m certify.run_certification gap --distance 9
+# the same by the plain search
+python -m certify.run_certification gap --distance 9 --method mitm
+# exact minimum weights on V5 minus V7 (block method)
+python -m certify.run_certification difference --distance 7
+# the same by the plain search
+python -m certify.run_certification difference --distance 7 --method mitm
+# also 7: supplementary minimum bad sets
+python -m certify.run_certification minimum --distance 5
+# writes certify/results/certificate_summary.json
+python -m certify.run_certification summarize
+
+# d = 11; job scripts in hpc/certify_d11*.sbatch
+python -m certify.d11_shards prepare|run|merge|stream
+
+certify/build/certcheck --self-test
+# LIST: lines "<placement> <pi>"; block method
+certify/build/certcheck --distance 9 --check-list LIST
+# plain search
+certify/build/certcheck --distance 9 --check-list LIST --method mitm
+# bound other than d - 1
+certify/build/certcheck --distance 7 --check-list LIST --max-weight 5
+
+# the scripts that accompany the proofs
+python proof/run_all.py
+# circuit-level distances
+python -m twoflag_stim.campaign d7valid@9 --exps A,AX,B2 --tag rerun
+# the numbers printed in the article
+python paper/scripts/make_values.py
+\end{verbatim}
+\end{table}
+
+\begin{table}[htbp]
+\caption{\label{tab:cert}Outcome of the certification (\val{cert.version};
+summary generated \val{cert.generated}).  Bad sets emitted by the generator
+need not be minimal, so their sizes differ from Table~\ref{tab:hist}.
+Wall-clock times on $\val{cert.9.threads}$ threads of a cluster node
+indicate orders of magnitude only.}
+\begin{center}\footnotesize
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+ & $d=5$ & $d=7$ & $d=9$\\
+\midrule
+Schedules in the stream & \val{cert.5.lines} & \val{cert.7.lines} & \val{cert.9.lines}\\
+Missing / duplicated / malformed & \val{cert.5.missing} / \val{cert.5.duplicated} / \val{cert.5.malformed} & \val{cert.7.missing} / \val{cert.7.duplicated} / \val{cert.7.malformed} & \val{cert.9.missing} / \val{cert.9.duplicated} / \val{cert.9.malformed}\\
+Not valid: explicit bad sets verified & \val{cert.5.witnesses} & \val{cert.7.witnesses} & \val{cert.9.witnesses}\\
+\quad of $d-3$ faults & \val{cert.5.wsize.2} & \val{cert.7.wsize.4} & \val{cert.9.wsize.6}\\
+\quad of $d-2$ faults & \val{cert.5.wsize.3} & \val{cert.7.wsize.5} & \val{cert.9.wsize.7}\\
+\quad of $d-1$ faults & \val{cert.5.wsize.4} & \val{cert.7.wsize.6} & \val{cert.9.wsize.8}\\
+Valid: proved by the block method & \val{cert.5.block} & \val{cert.7.block} & \val{cert.9.block}\\
+Valid: proved by the plain search & \val{cert.5.plain} & \val{cert.7.plain} & \val{cert.9.plain}\\
+Methods agree on every valid schedule & \val{cert.5.agree} & \val{cert.7.agree} & \val{cert.9.agree}\\
+Largest number of distinct nonzero keys & \val{cert.5.maxkeys} & \val{cert.7.maxkeys} & \val{cert.9.maxkeys}\\
+SHA-256 of valid list (first 12 digits) & \texttt{\val{cert.5.shashort}} & \texttt{\val{cert.7.shashort}} & \texttt{\val{cert.9.shashort}}\\
+\midrule
+Time: generator, bad sets, coverage, block (s) & \val{cert.5.t.stream} & \val{cert.7.t.stream} & \val{cert.9.t.stream}\\
+\quad of which block-method proofs (s) & \val{cert.5.t.block} & \val{cert.7.t.block} & \val{cert.9.t.block}\\
+Time: plain search on valid list (s) & \val{cert.5.t.plain} & \val{cert.7.t.plain} & \val{cert.9.t.plain}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{table}
+
+
+\paragraph{Identification of the certified objects.}
+Table~\ref{tab:hashes} gives the SHA-256 values of the three lists of
+valid schedules (sorted text files with one line
+``\texttt{<placement> <pi>}'' per schedule), of the two sources, and of
+the summary.  The summary records the commit at which it was written
+(\texttt{\val{cert.git.short}}) and that the sources were unmodified with
+respect to that commit; the result files themselves were committed
+afterwards, so the SHA-256 values of the sources are the authoritative
+identification.
+
+\begin{table}[htbp]
+\caption{\label{tab:hashes}SHA-256 values of the certified lists, of the
+sources, and of the certification summary.}
+\begin{center}\scriptsize
+\begin{tabular}{@{}ll@{}}
+\toprule
+Object & SHA-256\\
+\midrule
+Valid schedules, $d=5$ (\val{cert.5.valid} lines) & \texttt{\val{cert.5.sha}}\\
+Valid schedules, $d=7$ (\val{cert.7.valid} lines) & \texttt{\val{cert.7.sha}}\\
+Valid schedules, $d=9$ (\val{cert.9.valid} lines) & \texttt{\val{cert.9.sha}}\\
+Checker source (\val{cert.version}) & \texttt{\val{cert.sha.checker}}\\
+Generator source & \texttt{\val{cert.sha.generator}}\\
+$V_5\setminus V_7$ (\val{cert.diff.n} lines; Fact~\ref{fact:nest75}) & \texttt{\val{cert.diff.sha}}\\
+Certification summary & \texttt{\val{cert.sha.summary}}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{table}
+
+\paragraph{Run times.}
+On these nodes the stream stage
+(generator, verification of all bad sets, coverage, and the block-method
+proofs) took $\val{cert.5.t.stream}$, $\val{cert.7.t.stream}$, and
+$\val{cert.9.t.stream}$~s at $d=5$, $7$, and $9$; the plain search on the
+valid lists took $\val{cert.5.t.plain}$ and $\val{cert.7.t.plain}$~s at
+$d=5$ and $7$ and $\val{cert.9.t.plain}$~s in
+$\val{cert.9.plain.nshards}$ parts at $d=9$; the gap stage took
+$\val{cert.gap.t.block}$~s with the block method and
+$\val{cert.gap.t.plain}$~s with the plain search; and the difference
+stage took $\val{cert.diff.t.block}$~s with the block method and
+$\val{cert.diff.t.plain}$~s with the plain search, with
+$\val{cert.diff.threads}$ threads.  The generator alone
+decides the whole space in $\val{sweep.tmin}$ to $\val{sweep.tmax}$~s
+on $\val{sweep.9.threads}$ threads.  The
+$\val{chk.scripts}$ scripts that accompany the proofs run in about
+$\val{chk.wall}$~s.  The circuit-level runs over $V_7$ took
+$\val{stim.v7at7.wall}$~s at $d=7$ and
+$\val{stim.v7at9.wall}$~s plus $\val{stim.v7at9.wallB}$~s at $d=9$ on
+$\val{stim.workers}$ worker processes.
+
+\paragraph{Tests of the checker.}
+These tests were run with our own tooling; they are not an external audit,
+and they do not replace reading the source.  The built-in self-test
+compares both methods with a brute-force enumeration on hand-made and
+random lists of keys for every bound from $1$ to $10$, tests that each
+clause of H0--H2, violated alone, makes the block method refuse a verdict,
+and tests that the plain search finds a single planted pair wherever it
+lies.  The test suite checks that the checker rejects truncated bad sets,
+repeated faults, faults that do not exist, placements that are not
+canonical, false claims of validity (which it refutes with an explicit bad
+set by either method), and streams with missing or duplicated schedules.
+In the mutation test, which is recorded in the history of the repository
+and was made on the preceding version of the checker, the self-test failed on $\val{mut.caught}$ of $\val{mut.n}$ one-line
+alterations of the two searches and of the verification of bad sets; the
+other two remove a line that stops the program, which a test inside the
+same process cannot exercise.
+
+\paragraph{Evidence map.}
+Table~\ref{tab:evidence} lists, for each main claim, what establishes it
+and which further computations confirm it; entries in the last column found
+no disagreement, and no statement depends on them.
+
+\begin{table}[htbp]
+\caption{\label{tab:evidence}Evidence map.  ``Certificate'' refers to the
+checker of Sec.~\ref{sec:certificate}; ``machine check'' refers to the
+$\val{chk.scripts}$ scripts ($\val{chk.subchecks}$ individual checks, all
+passing in the recorded run) accompanying the written proofs; ``Stim
+pipeline'' refers to the circuit-level computation of Sec.~\ref{sec:stim}.
+No statement of the article depends on the entries in the last column.}
+\begin{center}\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.23\textwidth}>{\raggedright\arraybackslash}p{0.43\textwidth}@{}}
+\toprule
+Claim & Established by & Further confirmation (not relied on)\\
+\midrule
+Column model $=$ one-round circuit distance (Proposition~\ref{prop:column}) & Written proof & Pauli-frame simulation; Stim one-round circuits in both sectors with random interleavings\\
+Distinguishability (Theorem~\ref{thm:T7}) & Written proof & Machine check on sampled schedules\\
+Completeness of $\cS$ (Theorem~\ref{thm:T4}) & Written proof + single-flag check & Four independent placement enumerations; exhaustive empty-window check\\
+Exact valid counts (Theorem~\ref{thm:T5}) & Certificate (block + plain) & Untrusted generator; independent exhaustive recount ($d=5$); per-octagon check ($d=7,9$); Stim pipeline on all of $V_7$\\
+$V_{11}=V_9$ (Fact~\ref{fact:eleven}) & Certificate (block + plain; stream) & Frontier dynamic program (Sec.~\ref{sec:data}); separate per-octagon computation\\
+Nesting $V_9\subseteq V_7$ (Corollary~\ref{cor:nest97}) & Certified list comparison & Single-octagon lifting derivation\\
+$\wst=8$ on $V_7\setminus V_9$ (Fact~\ref{fact:nest97}) & Certificate (block + plain) & Theorem~\ref{thm:T1} and Stim pipeline on all $\val{cert.gap.n}$ schedules\\
+$\wst\in\{5,6\}$ on $V_5\setminus V_7$ (Fact~\ref{fact:nest75}) & Certificate (block + plain) & Theorem~\ref{thm:T1} via generator\\
+Reduction and relabeling (Theorem~\ref{thm:T1},~\ref{thm:T2}) & Written proof & Exhaustive column and Stim DEM searches ($d=3$ to $9$)\\
+Repeated rounds (Theorem~\ref{thm:T6}) & Written proof & Stim memory determinism and exact distances (1--3 rounds)\\
+Locality, flag windows, symmetries (Sec.~\ref{sec:data}) & Exhaustive computation & Two independent implementations each\\
+Octagon requirements at every $d$ (Theorem~\ref{thm:T9}) & Written proof $+$ finite computations & Direct computation on every octagon for $d\le\val{dp.dmax}$\\
+One flag on any octagon fails (Corollary~\ref{cor:oneflagall}) & Written proof $+$ exhaustive check at $d=5$ & Direct evaluation at $d=7,9$; two implementations; Ref.~\cite{PatoZenodo2024} program on expressible windows\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{table}

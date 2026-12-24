@@ -1,229 +1,87 @@
-\section{Main results}\label{sec:results}
+\section{Results}\label{sec:results}
 
-Throughout this section, ``valid'' means $d$-valid in the column model
-(Definition~\ref{def:columns}), which by Proposition~\ref{prop:column} is
-equivalent to preserving distance $d$ in the one-round fault model.
+\subsection{Which schedules work}
 
-\subsection{Existence and exact classification}
-
-\begin{result}[classification; computer-certified]\label{res:counts}
-Among the $\val{cert.space}$ schedules of $\cS$, the number of $d$-valid
-schedules is
-\begin{equation}
+\begin{result}[classification]\label{res:counts}
+The numbers of valid schedules are
+\begin{equation*}
 \wt{V_5}=\val{cert.5.valid},\quad
 \wt{V_7}=\val{cert.7.valid},\quad
 \wt{V_9}=\val{cert.9.valid}.
-\end{equation}
-Each of the remaining $\val{cert.5.invalid}$, $\val{cert.7.invalid}$, and
-$\val{cert.9.invalid}$ schedules admits an explicit bad set of fewer than
-$d$ columns.  \emph{Trust base:} the standalone checker source
-(\val{cert.version}, $\val{cert.checker.lines}$ lines), including its
-transcription of the supports of Appendix~\ref{app:codes}, the gadgets, and
-Definition~\ref{def:schedule}; the driver's hash and count bookkeeping; the
-compiler; and the hardware.
+\end{equation*}
+The sets are nested, $V_9\subset V_7\subset V_5$, and $V_{11}=V_9$.
 \end{result}
 
-Every schedule at each distance was certified individually
-(Sec.~\ref{sec:cert}): each invalid schedule carries an explicit bad set
-verified by direct key XOR, and each valid schedule is proved valid by two
-independent exact search methods that agree on every instance.  The fast
-generator used to propose verdicts is not trusted.
-
-Valid two-flag schedules exist at all three distances, though they occupy a
-small fraction of the schedule space: $\val{cert.5.percent}\%$ at $d=5$,
-$\val{cert.7.percent}\%$ at $d=7$, and $\val{cert.9.percent}\%$ at $d=9$.
-By contrast, no circuit of the same kind with a single flag is valid at any
-of the three distances (Theorem~\ref{thm:oneflag}), in agreement with
-Ref.~\cite{Pato2024ConcatenatedSteane}.
-
-Because distinct pairs $(\pi,P)$ can yield fault-equivalent circuits,
-Table~\ref{tab:counts} and Fig.~\ref{fig:counts} break down the counts at
-successively coarser levels of equivalence: time-reversal pairs
-(Sec.~\ref{sec:reduction}), distinct data orders $\pi$, distinct placements
-$P$, distinct toll tables $\kappa_S$ (\kwassist{}), and orbits under
-local-label symmetries and time reversal (Sec.~\ref{sec:structure}).  All
-three valid counts are exact multiples of $256$ ($\val{lists.5.cofactor}$,
-$\val{lists.7.cofactor}$, and $\val{lists.9.cofactor}$ times $256$).
+\noindent(Theorem~\smref{thm:T5} and Fact~\smref{fact:eleven}.)
 
 \begin{table}
-\caption{\label{tab:counts}Valid two-flag schedules at several levels of
-identification.  Row~1 is computer-certified (Result~\ref{res:counts});
-rows~3--5 and the $d=9$ entry of row~7 are computed directly from the
-certified lists; row~6 and the $d=5,7$ entries of row~7 are
-computer-assisted.}
+\caption{\label{tab:counts}Valid two-flag schedules.  The last two rows count
+the different data orders $\pi$ and placements $P$ that occur among them, out of
+$8!=40{,}320$ and $954$.}
 \begin{ruledtabular}
 \begin{tabular}{lrrr}
- & $d=5$ & $d=7$ & $d=9$\\
+ & $d=5$ & $d=7$ & $d=9$ and $11$\\
 \colrule
 Valid schedules & \val{cert.5.valid} & \val{cert.7.valid} & \val{cert.9.valid}\\
 Share of $\cS$ (\%) & \val{cert.5.percent} & \val{cert.7.percent} & \val{cert.9.percent}\\
-Time-reversal pairs & \val{lists.5.pairs} & \val{lists.7.pairs} & \val{lists.9.pairs}\\
-Distinct data orders $\pi$ & \val{lists.5.orders} & \val{lists.7.orders} & \val{lists.9.orders}\\
-Placements with a valid $\pi$ & \val{lists.5.placements} & \val{lists.7.placements} & \val{lists.9.placements}\\
-Distinct toll tables $\kappa_S$ & \val{chk.tables.valid.5} & \val{chk.tables.valid.7} & \val{chk.tables.valid.9}\\
-Orbits (labels, reversal) & \val{ana.sym.5.orbits} & \val{ana.sym.7.orbits} & \val{orbit.9.n}\\
+Data orders & \val{lists.5.orders} & \val{lists.7.orders} & \val{lists.9.orders}\\
+Placements & \val{lists.5.placements} & \val{lists.7.placements} & \val{lists.9.placements}\\
 \end{tabular}
 \end{ruledtabular}
 \end{table}
 
-\begin{figure}
-\centering
-\paperfig{\FigCounts}
-\caption{\label{fig:counts}(a)~Certified counts of valid schedules,
-distinct data orders, and valid placements at $d=5$, $7$, and $9$.
-(b)~Strict nesting $V_9\subset V_7\subset V_5$; every schedule in
-$V_7\setminus V_9$ ($\val{cert.gap.n}$ schedules) achieves $\wst=8$ in
-$D_9$ (Result~\ref{res:gap}), and every schedule in $V_5\setminus V_7$
-($\val{cert.diff.n}$ schedules) has $\wst=5$ or $6$ in $D_7$
-(Result~\ref{res:diff}).}
-\end{figure}
-
-\paragraph*{An explicit schedule valid at $d=5$, $7$, and $9$.}
-The schedule
+One schedule that works at all four distances is
 \begin{equation}\label{eq:example}
-\pi=\val{lists.example.pi},\qquad P=\val{lists.example.placement}
+\pi=\val{lists.example.pi},\qquad P=\val{lists.example.placement},
 \end{equation}
-belongs to $V_9$, and hence preserves distance at $d=5$, $7$, and $9$
-(Fig.~\ref{fig:gadget}).  Flag~1 opens before the first data CNOT and
-closes after the third; flag~2 opens before the first data CNOT and closes
-after the seventh; the data CNOTs act on local indices
-$0,6,7,2,3,1,4,5$ in sequence.  Appendix~\ref{app:schedules} gives a
-complete list of $\val{orbit.9.n}$ orbit representatives that generate all
-$\val{cert.9.valid}$ schedules of $V_9$ under explicit symmetries.
+drawn in Fig.~\ref{fig:gadget}.  Both flags open before the first data CNOT;
+flag~1 closes after the third and flag~2 after the seventh.
+Section~\smref{sec:schedules} lists all of $V_9$ through $\val{orbit.9.n}$
+representatives and their symmetries.
 
-\subsection{Base case \texorpdfstring{$d=3$}{d = 3}}
+The schedules that drop out between two distances fail narrowly:
 
-\begin{proposition}[distance 3]\label{prop:d3}
-The Steane code $D_3$ has no weight-8 checks.  With the single-flag circuit
-\plw{DFDDFD} on all three weight-4 faces, $\wst=3$; with flag-free circuits
-\plw{DDDD}, $\wst=2$.
-\end{proposition}
-
-The proposition is \kwproved{}: by Theorem~\ref{thm:reduction} and
-Lemma~\ref{lem:w4}, the single-flag weight-4 gadgets are distance-neutral,
-yielding $\wst=\mu_3(\lgc)=3$.  Without flags, a weight-2 hook on one face
-combines with a single data error into a weight-2 bad set
-(Appendix~\ref{app:proofs}).
-
-\subsection{Nesting and failure gaps}\label{sec:nesting}
-
-\begin{proposition}[nesting into $V_5$]\label{prop:nesting}
-$V_7\subseteq V_5$ and $V_9\subseteq V_5$.
-\end{proposition}
-
-This is \kwproved{} with an exhaustive check of $256$ patterns inside the
-proof (Appendix~\ref{app:proofs}): any octagon error pattern witnessing
-$\wst\le4$ in $D_5$ lifts to a designated octagon of $D_7$ (or $D_9$) where
-at most two (or four) additional data errors complete it to a logical
-operator.
-
-\begin{result}[nesting $V_9\subseteq V_7$; computer-certified]\label{res:nest97}
-$V_9\subseteq V_7$ and $\wt{V_7\setminus V_9}=\val{lists.gap97}$.
-\emph{Trust base:} as in Result~\ref{res:counts}, plus set comparison of
-the two certified lists by the driver.
+\begin{result}[near misses]\label{res:near}
+(a)~All $\val{cert.gap.n}$ schedules in $V_7\setminus V_9$ have $\wst=8$ at $d=9$.
+(b)~Of the $\val{cert.diff.n}$ schedules in $V_5\setminus V_7$,
+$\val{cert.diff.six}$ have $\wst=6$ and $\val{cert.diff.five}$ have $\wst=5$ at
+$d=7$.
 \end{result}
 
-We have no structural proof: direct lifting of multi-octagon patterns from
-$D_7$ to $D_9$ fails for certain two- and three-octagon configurations.  A
-\kwassist{} derivation from single-octagon locality is given in
-Sec.~\ref{sec:structure}.
+\noindent(Facts~\smref{fact:nest97} and~\smref{fact:nest75}.)
 
-\begin{result}[distance-7 to distance-9 gap; computer-certified]\label{res:gap}
-Every one of the $\val{cert.gap.n}$ schedules in $V_7\setminus V_9$ has
-$\wst=8$ in $D_9$: it admits a verified bad set of weight $8$ and no bad
-set of weight at most $7$.  \emph{Trust base:} as in
-Result~\ref{res:counts}.
-\end{result}
+Most schedules fail by more: in a random sample at $d=9$, only
+$\val{ana.sample9.percent8}\%$ have $\wst=8$ (Table~\smref{tab:hist}).
 
-Thus every schedule lost between $d=7$ and $d=9$ misses full distance by a
-single fault.  For example, for $\pi=\val{lists.gapexample.pi}$ and
-$P=\val{lists.gapexample.placement}$, $\val{ana.gapexample.kappa}$ faults
-inside the interior-type octagon $b=\val{ana.gapexample.block}$ of $D_9$
-(Sec.~\ref{sec:structure}) combine with $\val{ana.gapexample.data}$ data
-errors to form a weight-8 undetected logical fault (Fig.~\ref{fig:toll});
-octagon $b=2$, which has the same completion-weight profile, admits the
-same construction.
+\subsection{One flag is not enough on any octagon}\label{sec:nogo}
 
-By contrast, schedules lost between $d=5$ and $d=7$ can miss distance~$7$
-by one or two faults:
+\begin{theorem}[necessity]\label{thm:oneflag}
+Let $d\ge5$ be odd.  Suppose that every octagon of $D_d$ is measured with one
+ancilla and private flags, possibly by a different circuit on each octagon.  If at least
+one octagon has at most one flag, coupled by two CNOTs, then fewer than $d$ faults can
+cause an undetected logical error.
+\end{theorem}
 
-\begin{result}[distance-5 to distance-7 gap; computer-certified]\label{res:diff}
-Among the $\val{cert.diff.n}$ schedules in $V_5\setminus V_7$, exactly
-$\val{cert.diff.five}$ have $\wst=5$ in $D_7$ and $\val{cert.diff.six}$
-have $\wst=6$.  \emph{Trust base:} as in Result~\ref{res:counts}.
-\end{result}
+\noindent(Corollary~\smref{cor:oneflagall}; the proof uses an exhaustive
+computation at $d=5$.)  When every octagon has one flag, this is the theorem of Pato,
+Tansuwannont, and Brown~\cite{Pato2024ConcatenatedSteane}.  What is new is that
+the second flag cannot be saved even on a single octagon, whatever circuits the
+others use.
 
-Both exact search methods confirm that no schedule in $V_5\setminus V_7$
-has a bad set of weight $\le4$ in $D_7$, and that exactly
-$\val{cert.diff.five}$ have one of weight $5$; the stream certificate
-supplies a verified bad set of weight $\le6$ for each.
+\subsection{Larger distances}\label{sec:larger}
 
-\subsection{Distance 11}
+\begin{corollary}[no new schedules]\label{cor:contain}
+$V_d\subseteq V_9$ for every odd $d\ge9$.
+\end{corollary}
 
-\begin{result}[distance 11; computer-certified]\label{res:eleven}
-$V_{11}=V_9$: the $11$-valid schedules in $\cS$ are exactly the
-$\val{cert.9.valid}$ schedules of $V_9$.  Each of the other
-$\val{cert.11.invalid}$ schedules admits an explicit bad set of at most
-$10$ columns in $D_{11}$.  \emph{Trust base:} as in
-Result~\ref{res:counts}, with the driver of the $d=11$ runs in place of the
-driver used for $d\le9$ (Sec.~\ref{sec:eleven}).
-\end{result}
+\noindent(Corollary~\smref{cor:contain}; it combines Theorem~\ref{thm:types} with
+the exhaustive computation of Observation~\ref{obs:local}.)
 
-In particular the example of Eq.~\eqref{eq:example} and all schedules of
-Appendix~\ref{app:schedules} preserve distance $11$.
+\begin{observation}\label{obs:larger}
+$V_d=V_9$ for every odd $d$ with $13\le d\le\val{dp.dmax}$.
+\end{observation}
 
-\subsection{Distribution of failing fault weights}\label{sec:hist}
-
-Table~\ref{tab:hist} and Fig.~\ref{fig:hist} display the distribution of
-the minimum bad weight $\wst$ across $\cS$.  The status of the three
-columns differs.  At $d=5$, the distribution is exact: a supplementary
-stage of the certificate verifies a bad set of the stated size for every
-invalid schedule, and an independent exhaustive recount confirms that no
-smaller one exists (\kwassist{}).  At $d=7$, the same stage verifies bad
-sets of the stated sizes, so the entries are certified upper bounds on
-$\wst$; exactness rests on the reduction of Sec.~\ref{sec:reduction} as
-implemented in the untrusted program.  Separately, the $\val{cert.diff.n}$
-schedules of $V_5\setminus V_7$ have certified exact values
-(Result~\ref{res:diff}); the certificate does not compare these exact
-values, schedule by schedule, with the sizes of the minimum bad sets of the
-histogram stage, so we do not count them as certifying individual histogram
-entries.  At $d=9$, only a uniform random sample of $\val{ana.sample9.n}$
-schedules was evaluated (\kwassist{}).  Most schedules fail by a wide
-margin: in the sample at $d=9$, only $\val{ana.sample9.percent8}\%$ have
-$\wst=8$ exactly.
-
-\begin{table}
-\caption{\label{tab:hist}Number of schedules by minimum bad weight $\wst$
-(final entry in each column: certified valid count).  $d=5$: exact (see
-text).  $d=7$: certified upper bounds; exactness rests on the reduction
-(the $\val{cert.diff.n}$ schedules of $V_5\setminus V_7$ have certified
-exact values by Result~\ref{res:diff}, not matched entry by entry with this
-histogram).  $d=9$: uniform random sample of $\val{ana.sample9.n}$
-schedules.}
-\begin{ruledtabular}
-\begin{tabular}{crrr}
-$\wst$ & $d=5$ & $d=7$ & $d=9$ (sample)\\
-\colrule
-2 & \val{cert.5.minhist.2} & & \\
-3 & \val{cert.5.minhist.3} & \val{cert.7.minhist.3} & \val{ana.sample9.3}\\
-4 & \val{cert.5.minhist.4} & \val{cert.7.minhist.4} & \val{ana.sample9.4}\\
-5 & \val{cert.5.valid} & \val{cert.7.minhist.5} & \val{ana.sample9.5}\\
-6 & & \val{cert.7.minhist.6} & \val{ana.sample9.6}\\
-7 & & \val{cert.7.valid} & \val{ana.sample9.7}\\
-8 & & & \val{ana.sample9.8}\\
-9 & & & \val{ana.sample9.9}\\
-\end{tabular}
-\end{ruledtabular}
-\end{table}
-
-\begin{figure*}
-\centering
-\paperfig[\textwidth]{\FigHist}
-\caption{\label{fig:hist}Fraction of schedules by minimum bad weight
-$\wst$, with the number of schedules above each bar and valid schedules
-highlighted.  (a)~$d=5$ and (b)~$d=7$ over all $\val{cert.space}$
-schedules; (c)~$d=9$ from a uniform random sample of $\val{ana.sample9.n}$
-schedules with binomial standard errors (horizontal line on the $\wst=9$
-bar marks the certified valid fraction).  Status of the data as in
-Table~\ref{tab:hist}.}
-\end{figure*}
+This computation is weaker evidence than Result~\ref{res:counts}, because it was not
+done by the checker of Sec.~\ref{sec:cert}.  A second program confirmed its input for
+every $d$ and its outcome for $d\le27$ (Sec.~\smref{sec:beyond}).  Whether $V_9$ remains
+valid for $d\ge\val{dp.dnext}$ is open.

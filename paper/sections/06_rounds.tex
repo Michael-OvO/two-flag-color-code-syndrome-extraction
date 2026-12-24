@@ -1,366 +1,90 @@
-\section{Repeated rounds, circuit-level corroboration, and short memory experiment}\label{sec:rounds}
+\section{Beyond one round}\label{sec:rounds}
 
-The one-round model is the setting in which distance preservation is
-defined, but a memory experiment repeats noisy rounds, ends with a noisy
-transversal readout, and uses noisy syndrome outcomes as detectors.  This
-section states what carries over, first as a theorem, then as an
-independent computation on Stim circuits, and finally in a short memory
-experiment.
+\subsection{Circuit distance of a memory experiment}\label{sec:thmrounds}
 
-\subsection{A theorem for \texorpdfstring{$R$}{R} rounds}\label{sec:thmrounds}
+A real memory experiment repeats noisy rounds and ends with a noisy
+readout.  Its \emph{circuit distance} is the least number of faults that
+flip the logical result without flipping any detector.  The detectors are the
+differences between consecutive outcomes of each check, all flag outcomes, and the
+comparison with the final readout.
 
-In an $R$-round $Z$-basis memory experiment, data qubits start in
-$\lvert0\rangle^{\otimes n}$, $R$ noisy extraction rounds are executed, and
-all data qubits are measured transversally in the $Z$ basis, yielding
-$r\in\F^n$.  Let $m_{t,j}$ be the outcome of $Z$-type check $j$ in round
-$t$ (with $m_{0,j}:=0$).  The detectors are the syndrome differences
-$m_{t,j}+m_{t-1,j}$ ($1\le t\le R$), every flag outcome of every $X$-type
-gadget in every round, and the final comparisons $(Hr)_j+m_{R,j}$; the
-observable is $\wt r\bmod2$.  Faults can occur at all locations, including
-data preparation and final readout.  Let $\dcirc^{X}(R)$ be the minimum
-weight of a fault set that flips the observable and no detector, and let
-$\dcirc^{Z}(R)$ be the corresponding quantity for the Hadamard-dual
-$X$-basis experiment.
-
-For these detectors to be deterministic under noiseless execution, the
-interleaving of $X$- and $Z$-type gadgets must satisfy a parity condition.
-For an $X$-type check $j$ and a $Z$-type check $k$, let $c(j,k)$ be the
-number of shared data qubits on which the CNOT of $Z$-type gadget $k$
-precedes the CNOT of $X$-type gadget $j$.  The \emph{crossing condition} is
+One condition is needed for these detectors to make sense.  If $X$- and $Z$-type
+gadgets are interleaved, then for every pair of an $X$-type and a $Z$-type check,
 \begin{equation}\label{eq:crossing}
-c(j,k)\equiv0\pmod2\qquad\text{for all }j,k.
+\begin{gathered}
+\text{the number of shared qubits on which the $Z$-type}\\
+\text{gadget acts first must be even.}
+\end{gathered}
 \end{equation}
-
-\begin{lemma}[noiseless round]\label{lem:noiseless}
-In a fault-free round, for every interleaving and every input state, every
-flag outcome is $0$ and all stabilizers and logical operators map to
-themselves.  If Eq.~\eqref{eq:crossing} holds, every syndrome ancilla
-outcome is distributed as a measurement of its check on the input state
-(in particular, it equals the eigenvalue whenever the input is an
-eigenstate of that check, as for $Z$-type checks on
-$\lvert0\rangle^{\otimes n}$ and for all checks on a code state).  If
-$c(j,k)$ is odd, the outcomes of the ancillas of $j$ and of $k$ are
-uniformly random.
-\end{lemma}
-
-The lemma is \kwproved{} (Appendix~\ref{app:proofs}) by pulling measured
-ancilla operators back through the round: each shared qubit on which the
-$Z$-type CNOT of $k$ precedes the $X$-type CNOT of $j$ injects an $X$
-factor onto the ancilla of $k$, which anticommutes with its initial state
-$\lvert0\rangle$ when $c(j,k)$ is odd.  Equation~\eqref{eq:crossing} holds
-whenever all $X$-type gadgets precede all $Z$-type gadgets (or vice versa),
-and whenever overlapping gadgets are not interleaved at the level of single
-CNOTs.  The one-round results of Sec.~\ref{sec:setting} do not need it,
-since they do not use the ancilla outcomes.
+Otherwise the outcomes are random even without noise (Lemma~\smref{lem:noiseless}).
+The condition holds, for example, if all $X$-type gadgets run before all $Z$-type gadgets.
 
 \begin{theorem}[repeated rounds]\label{thm:rounds}
-Under assumptions A1--A5 of Table~\ref{tab:assumptions}, for every $R\ge1$
-and every interleaving satisfying the crossing condition~\eqref{eq:crossing},
-\begin{equation}
-\dcirc^{X}(R)\ge\wst(S)\quad\text{and}\quad\dcirc^{Z}(R)\ge\wst(S).
-\end{equation}
-If, in every round, all $X$-type gadgets finish before any $Z$-type gadget
-starts (or vice versa), then $\dcirc^{X}(R)=\dcirc^{Z}(R)=\wst(S)$.  Both
-statements also hold when the $Z$-type gadgets run their CNOTs in reversed
-order.
+For every number of rounds $R\ge1$, in either memory basis, and every interleaving that satisfies
+condition~\eqref{eq:crossing}, the circuit distance is at least $\wst(S)$.
+For $S\in V_d$ it is exactly $d$.
 \end{theorem}
 
-The theorem is \kwproved{} (Appendix~\ref{app:proofs}) directly, without
-using the channel-composition theorem of
-Ref.~\cite{BeverlandHuangKliuchnikov2024}.  Adding consecutive $X$-check
-difference detectors (as in standard $Z$-basis memory circuits and the Stim
-pipeline below) preserves both the lower bound and the equality: extra
-detectors can only raise $\dcirc^X(R)$, and the $X$-type faults realizing
-equality flip no $X$-type ancilla outcome.  For the lower bound, summing
-the detectors of each $Z$-type check across rounds telescopes to the
-syndrome of the total residual data error at readout, while fresh flags in
-every round ensure that any undetected logical fault set reduces to a bad
-set that is not larger.  With separate sub-rounds, placing the faults of a
-minimum bad set inside the $X$-type gadgets of one round ensures every
-$Z$-type check sees either none or all of the resulting zero-syndrome data
-error, realizing equality.
+\noindent(Theorem~\smref{thm:T6} and Corollary~\smref{cor:roundsvalid}.)  The
+idea is that the detectors of one check add up over time to the check
+violated by the total data error, and flags are fresh in every round.  An undetected
+logical error of the whole experiment therefore folds into a bad set of one round
+that is no larger.  If the $X$- and $Z$-type gadgets run in separate
+halves of the round, the circuit distance equals $\wst(S)$ for invalid schedules
+too.
 
-Consequently, for every schedule of $V_d$, every crossing-valid
-interleaving, and every $R\ge1$, the circuit distance of the memory
-experiment is exactly $d$ (at least $\wst=d$ by the theorem, and at most
-$d$ because a weight-$d$ logical operator right after data preparation is
-undetected).  Whether $\dcirc=\wst$ holds for invalid schedules under
-general crossing-valid interleavings remains open; we know of no
-counterexample.  In practice, low-depth schedules interleave $X$- and
-$Z$-type gadgets at the single-CNOT level; for valid schedules this is
-covered by Theorem~\ref{thm:rounds} whenever Eq.~\eqref{eq:crossing} holds,
-whereas separate sub-rounds (needed for the equality proof on invalid
-schedules) roughly double the CNOT depth of a round
-(Table~\ref{tab:resources}).
+\subsection{Logical error rates}\label{sec:performance}
 
-Theorem~\ref{thm:rounds} is \kwcorr{} on memory experiments built in Stim
-from the text of the assumptions for $D_3$ and $D_5$ with one and two
-rounds: the noiseless circuit is deterministic exactly when
-Eq.~\eqref{eq:crossing} holds ($\val{chk.cross.circuits}$ circuits,
-$\val{chk.cross.nondet}$ nondeterministic); the lower bound holds on all
-$\val{chk.mr.lower}$ circuits tested; and equality holds on all
-$\val{chk.mr.sub}$ sub-round circuits and all $\val{chk.mr.nonsub}$
-interleaved circuits tested.
-
-\subsection{Exact circuit distances from Stim circuits}\label{sec:stim}
-
-As a check that is independent of the proofs, a separate program builds
-physical syndrome-extraction circuits in Stim~\cite{Gidney2021Stim}
-(sharing no code with the generator or checker, with its own transcription
-of supports and placements).  Each round runs $X$-type gadgets and then
-$Z$-type gadgets, packing CNOTs greedily into layers, with a two-qubit
-noise channel after every CNOT, idle noise on inactive qubits in every CNOT
-layer and on data at round starts, and preparation and readout flips.
-Detectors compare consecutive syndrome outcomes, include every flag
-outcome, and compare the final transversal readout against the last round.
-
-\paragraph*{How the distance is computed.}
-Stim compiles each circuit into a detector error model (DEM) in which every
-Pauli component of every noise channel is one error mechanism, so that the
-minimum number of mechanisms flipping the observable and no detector equals
-the minimum number of faulty
-locations~\cite{Derks2025DEM,ChengGuoPan2026Certifying}.  Because Stim's
-built-in search for undetectable logical errors is a heuristic that can
-miss the shortest error when truncated, we compute exact circuit distances
-with our own iterative-deepening hypergraph solver using exact symptom
-comparison and re-verification of every reported fault set.  Our solver
-agrees with brute-force enumeration on $\val{stim.solver.brute}$ small
-random models, with untruncated Stim search on $\val{stim.solver.d5.models}$
-models ($\val{stim.solver.d5.n}$ schedules at $d=5$ in three experiments),
-and with a mixed-integer program on $\val{stim.solver.milp.d5values}$
-values at $d=5$ and $\val{stim.solver.milp.d7values}$ at $d=7$
-(Stim~\val{stim.version}).  Such agreement is evidence from independent
-implementations, not a proof.
-
-\paragraph*{Experiments and results.}
-Experiment A is the one-round model (a noiseless round, one noisy round,
-and a noiseless round and readout in $Z$-basis memory, probing the $X$
-sector); AX is the same in $X$-basis memory ($Z$ sector).  Experiments B2
-and B3 use two and three noisy rounds with noisy readout in $Z$-basis
-memory; B2X is B2 in $X$-basis memory.  These use the single-sector
-projection of depolarizing noise, which suffices by
-Proposition~\ref{prop:column}(a).  Experiment ``both'' flags both gadget
-types under full depolarizing noise with one noisy round between noiseless
-ones, probing both logical observables against a noiseless Bell reference
-qubit.
-
-Table~\ref{tab:stim} and Fig.~\ref{fig:stim} show the outcomes.  Across all
-$\val{stim.v7.n}$ schedules of $V_7$ (which includes all of $V_9$), the
-exact circuit distance in A, AX, B2, and B3 is $7$ at $d=7$, and at $d=9$
-is $9$ on $V_9$ and $8$ on $V_7\setminus V_9$, matching
-Results~\ref{res:counts} and~\ref{res:gap} schedule by schedule
-($\approx\val{stim.v7at9.cpuhours}$ CPU hours at $d=9$).  Random invalid
-schedules and combined depolarizing runs likewise show zero mismatches.
-
-\begin{table*}
-\caption{\label{tab:stim}Exact circuit-level distances from Stim circuits,
-compared schedule by schedule with the prediction (the certified value for
-valid schedules; $\wst$ from the generator otherwise).  Sectors and rounds:
-A/AX, one noisy round in $X$/$Z$ sector; B2/B3, two/three noisy rounds in
-$X$ sector; B2X, two noisy rounds in $Z$ sector; ``both,'' both sectors
-with depolarizing noise, one noisy round.  This table is numerical
-corroboration; no statement of the paper rests on it.}
-\begin{ruledtabular}
-\begin{tabular}{p{0.27\textwidth}rcp{0.17\textwidth}p{0.27\textwidth}c}
-Schedules & Number & $d$ & Experiments & Exact circuit distance & Mismatches\\
-\colrule
-All of $V_7$ & \val{stim.v7.n} & 7 & A, AX, B2, B3 & $7$ for every schedule & 0\\
-All of $V_7$ & \val{stim.v7.n} & 9 & A, AX, B2, B3 & $9$ on $V_9$ (\val{cert.9.valid}); $8$ on $V_7\setminus V_9$ (\val{cert.gap.n}) & 0\\
-Sample of $V_5$, \val{stim.v5.perplacement} per valid placement & \val{stim.v5.n} & 5 & A, AX, B2, B2X & $5$ for every schedule & 0\\
-Uniformly random in $\cS$ & \val{stim.r5.n} & 5 & A, AX, B2, B2X & as predicted ($2$ to $5$) & 0\\
-Uniformly random in $\cS$ & \val{stim.r7.n} & 7 & A, AX, B2X, both & as predicted ($3$ to $7$) & 0\\
-Sample of $V_5$; random in $\cS$ & \val{stim.both.v5.n}; \val{stim.both.r5.n} & 5 & both & as predicted, in both sectors & 0\\
-Sample of $V_7$ & \val{stim.both.v7.n} & 7 & both & $(7,7)$ & 0\\
-Sample of $V_7$ & \val{stim.both.v9.n} & 9 & both & $(9,9)$ for \val{stim.both.v9.nine}; $(8,8)$ for \val{stim.both.v9.eight} & 0\\
-\end{tabular}
-\end{ruledtabular}
-\end{table*}
-
-\begin{figure}
-\centering
-\paperfig{\FigStim}
-\caption{\label{fig:stim}Circuit-level corroboration on all
-$\val{stim.v7.n}$ schedules of $V_7$.  (a)~Exact circuit distance against
-the certified one-round value $\wst$ at $d=7$ and $d=9$ (same counts in
-each of A, AX, B2, and B3; no off-diagonal entries; hatched cells cannot
-occur).  (b)~CPU time of the exact DEM search per schedule.}
-\end{figure}
-
-\paragraph*{What this does and does not show.}
-These computations test, on circuits built independently of the proofs, the
-column-to-circuit equivalence (Proposition~\ref{prop:column}), sector
-equality, and Theorem~\ref{thm:rounds} for sub-rounds up to three rounds.
-They do not prove anything, and their coverage has four limits: the
-exhaustive runs cover $V_7$ only; on all of $V_7$ the $Z$ sector was run
-with one noisy round only ($Z$-sector two-round runs exist for the
-$\val{stim.z2.n5}$ sampled schedules at $d=5$ and the $\val{stim.r7.n}$
-random schedules at $d=7$); the combined depolarizing circuit was run at
-$d=9$ on $\val{stim.both.v9.n}$ schedules only (about
-$\val{stim.both.v9.cpumin}$ CPU minutes each); and the exact solver is our
-own program, validated as described above but not formally verified.
-
-\subsection{Logical error rates in a short memory experiment}\label{sec:memory}
-
-For a decoder that corrects every set of at most $\lfloor(D-1)/2\rfloor$
-faults, a circuit distance $D$ implies an asymptotic logical error rate of
-order $p^{\lceil D/2\rceil}$ as $p\to0$, while finite-$p$ rates depend on
-fault-location counts and on the decoder.  To see how this appears in
-practice, we ran short $Z$-basis memory experiments built with the Stim
-pipeline: $\val{mem.5.rounds}$ noisy rounds at $d=5$ and
-$\val{mem.7.rounds}$ noisy round at $d=7$, each followed by a noisy
-transversal $Z$ readout.  At $d=7$ this is close to the one-round model.
-Depth is limited by the minimum-weight decoder below, whose syndrome tables
-hold a syndrome in one 64-bit word.  Only the $Z$-basis memory ($X$ sector)
-was run, and logical error rates $p_L$ are per experiment, not per round.
-
-\paragraph*{Noise and circuits.}
-The noise has one parameter $p$: a two-qubit depolarizing channel of
-strength $p$ after every CNOT, an $X$ ($Z$) flip with probability $p$ after
-every $Z$ ($X$) reset, every measurement result flipped with probability
-$p$, and a single-qubit depolarizing channel of strength $p$ on every data
-qubit at the start of each round and before readout.  In the model
-\emph{with idle errors}, a single-qubit depolarizing channel of strength
-$p$ also acts in every CNOT layer on every qubit of the active sub-round
-not touched by that layer, including ancillas and flags waiting before
-their first or after their last CNOT (all ancillas and flags are reset at
-the start of the sub-round and measured at its end).  Each round runs the
-$X$ sub-round and then the $Z$ sub-round, packing CNOTs by an unoptimized
-as-soon-as-possible rule (at least $12$ layers per sub-round for two-flag
-octagons versus $8$ for flag-free octagons).  Total fault locations $N$ at
-$d=5$ are $\val{mem.5.N.noidle.two.lo}$ (two-flag),
-$\val{mem.5.N.noidle.one.lo}$ (single-flag), and
-$\val{mem.5.N.noidle.none.lo}$ (flag-free) without idle errors, and
-$\val{mem.5.N.idle.two.lo}$--$\val{mem.5.N.idle.two.hi}$,
-$\val{mem.5.N.idle.one.lo}$--$\val{mem.5.N.idle.one.hi}$, and
-$\val{mem.5.N.idle.none.lo}$--$\val{mem.5.N.idle.none.hi}$ with idle
-errors; at $d=7$ the corresponding counts are
-$\val{mem.7.N.noidle.two.lo}$, $\val{mem.7.N.noidle.one.lo}$, and
-$\val{mem.7.N.noidle.none.lo}$ without idle errors and
-$\val{mem.7.N.idle.two.lo}$--$\val{mem.7.N.idle.two.hi}$,
-$\val{mem.7.N.idle.one.lo}$--$\val{mem.7.N.idle.one.hi}$, and
-$\val{mem.7.N.idle.none.lo}$--$\val{mem.7.N.idle.none.hi}$ with them.
-
-We sampled $\val{mem.5.n}$ gadgets at $d=5$ and $\val{mem.7.n}$ at $d=7$,
-drawn from $V_9$, $V_7\setminus V_9$, and $V_5\setminus V_7$, uniformly
-random schedules of $\cS$, single-flag circuits for every flag window, and
-flag-free circuits.  The valid-class schedules were drawn from the
-untrusted generator's lists, which the certificate records as coinciding
-with the certified lists and which we confirmed are equal as sets.  Each
-gadget is grouped by the exact circuit distance $D$ of the simulated
-circuit.  Using the expansion
-$p_L=\sum_w\binom{N}{w}p^w(1-p)^{N-w}f_w$, $f_1$ to $f_3$ were computed
-exactly by enumeration and $f_4$ to $f_6$ by sampling, truncating at $w=6$
-(truncation error $<10\%$ where plotted; relative sampling standard error
-at most $\val{mem.5.relsigma}\%$ at $d=5$ and $\val{mem.7.relsigma}\%$ at
-$d=7$).  Direct Stim sampling agrees with the expansion at all
-$\val{mem.5.zpoints}$ points compared at $d=5$ (within $3\sigma$).
-
-\paragraph*{Minimum-weight decoder.}
-The \emph{minimum-weight decoder} returns the more likely logical class
-among minimum-weight explanations of the syndrome, implemented via exact
-lookup tables up to weight $3$ (and on-demand combinations up to weight $6$)
-that do not scale.  Across all $\val{mem.5.rows}$ ($d=5$) and
-$\val{mem.7.rows}$ ($d=7$) gadget--noise combinations, the lowest order
-with a nonzero failure probability is $\lceil D/2\rceil$
-(Figs.~\ref{fig:memory} and~\ref{fig:memory7}): the $\val{mem.5.full}$
-distance-5 schedules at $d=5$ fail on no set of at most
-$\val{mem.5.orderbelow}$ faults, and the $\val{mem.7.full}$ distance-7
-schedules at $d=7$ fail on no set of at most $\val{mem.7.orderbelow}$
-faults (exact enumeration; at $d=7$ the nonzero term of order
-$\val{mem.7.order}$ is a sampled estimate), while every single-flag,
-flag-free, and invalid two-flag gadget in the samples fails at a lower
-order.  This is a consistency check and not new evidence: for a
-minimum-weight decoder the leading order $\lceil D/2\rceil$ follows from
-$D$, since every set of at most $\lfloor(D-1)/2\rfloor$ faults is decoded
-correctly whereas half of a minimum-weight undetected logical fault set of
-weight $\lceil D/2\rceil$ is not.  What the experiment adds is a
-confirmation of $D$ by a separate pipeline, and the finite-$p$
-coefficients.
-
-\paragraph*{How much the order matters.}
-Without idle errors, at $p=10^{-4}$ and $d=5$ the expansion gives the
-representative gadgets with $D=3$ or $4$ a logical error rate
-$\val{mem.noidle.ratio.lo}$ to $\val{mem.noidle.ratio.hi}$ times that of the
-representative from $V_9$.  With idle errors, the valid schedules are at a
-disadvantage at $p\approx10^{-3}$: in direct sampling at $p=10^{-3}$ and
-$d=5$, every representative with $D=3$ or $4$ has a logical error rate
-$\val{mem.idle.ratio.lo}$ to $\val{mem.idle.ratio.hi}$ times that of the
-$V_9$ representative, which is therefore $\val{mem.idle.worse.lo}$ to
-$\val{mem.idle.worse.hi}$ times worse.  The expansion places the crossover
-below which the $V_9$ representative wins between
-$p\approx\val{mem.5.cross.lo}$ and $\val{mem.5.cross.hi}$.  At $d=7$,
-representatives with $4\le D\le6$ similarly have rates
-$\val{mem.7.idle.ratio.lo}$ to $\val{mem.7.idle.ratio.hi}$ times that of the
-$V_9$ representative at $p=10^{-3}$ (crossovers between
-$p\approx\val{mem.7.cross.lo}$ and $\val{mem.7.cross.hi}$), with only the
-$D=3$ representative remaining worse up to $p=10^{-3}$.  (Crossovers are
-read off the truncated expansion where its truncation error is below
-$25\%$.)  The cause is the number of fault locations: the extra flag CNOTs
-and longer octagon CNOT sequence add idle locations that inflate the
-leading coefficient.  Layer packing matters as much among valid schedules
-themselves: at $d=7$, the representative from $V_7\setminus V_9$ ($D=7$,
-$N=\val{mem.7.N.V7}$ vs.\ $\val{mem.7.N.V9}$) has $\val{mem.7.v7.ratio}$
-times the rate of the $V_9$ representative at $p=10^{-3}$.
-
-\paragraph*{BP+OSD.}
-We also tested \code{BpOsdDecoder} from
-\code{ldpc}~\cite{Roffe2020Landscape,PanteleevKalachev2021BPOSD} (min-sum
-BP, scaling factor $0.625$, parallel schedule, at most $100$ iterations,
-combination-sweep OSD of order $10$) on the fault-mechanism hypergraph,
-treating flag outcomes as ordinary detector rows and removing $X$-check
-detectors that do not respond to $X$ errors.  Exact enumeration of all
-fault pairs with idle errors shows that BP+OSD fails on some pair of faults
-for every one of the $\val{mem.5.full}$ distance-5 schedules at $d=5$
-($f_2=\val{mem.5.bpf2.lo}$ to $\val{mem.5.bpf2.hi}$) and every one of the
-$\val{mem.7.full}$ distance-7 schedules at $d=7$
-($f_2=\val{mem.7.bpf2.lo}$ to $\val{mem.7.bpf2.hi}$).  Its leading order is
-therefore $2$ rather than $\lceil D/2\rceil$, and at that order it does not
-separate valid from invalid schedules [Fig.~\ref{fig:memory}(d)].  A scan
-of $\val{mem.bp.settings}$ settings (priors, OSD method and order,
-iterations, product-sum instead of min-sum) on one valid schedule removed
-none of these failures; the scan was not repeated on other schedules.
-Whether a scalable decoder designed for flagged color-code circuits
-realizes order $\lceil D/2\rceil$ was not tested.
-
-\paragraph*{Limits.}
-The experiment is shallow ($\val{mem.5.rounds}$ rounds at $d=5$,
-$\val{mem.7.rounds}$ at $d=7$); rates are per experiment, not per round; no
-threshold is estimated; only $Z$-basis memory was run; the minimum-weight
-decoder that realizes the distance does not scale; the CNOT layer packing
-was not optimized; and no three-flag gadget was simulated.  No statement of
-this paper rests on these computations.
+Distance controls the logical error rate only in the limit of small physical error rate $p$, and only
+with a suitable decoder.  A decoder that corrects as many faults as the circuit
+distance $D$ allows has a logical error rate of order $p^{\lceil D/2\rceil}$.  To
+see what this means in practice we simulated short memory experiments
+($\val{mem.5.rounds}$ rounds at $d=5$, $\val{mem.7.rounds}$ at $d=7$) with valid,
+invalid, one-flag, and flag-free circuits (Fig.~\ref{fig:memory};
+Sec.~\smref{sec:memory}).
 
 \begin{figure*}
 \centering
 \paperfig[\textwidth]{\FigMemory}
-\caption{\label{fig:memory}Short memory experiment at $d=5$ with
-$\val{mem.5.rounds}$ noisy rounds ($Z$ basis).  (a), (b)~Logical error rate
-$p_L$ per experiment against physical error rate $p$ for representative
-gadgets (two flags from $V_9$, $V_7\setminus V_9$, $V_5\setminus V_7$, and
-invalid two-flag, single-flag, and flag-free gadgets, labeled by exact
-circuit distance $D$), minimum-weight decoder, with and without idle
-errors.  Lines: fault-count expansion; symbols: direct sampling with $95\%$
-intervals; grey lines show slopes $p$, $p^2$, $p^3$.  The three $D=5$
-curves nearly coincide (with idle errors, $V_5\setminus V_7$ lies slightly
-lower due to fewer fault locations).  With idle errors and
-$p\gtrsim\val{mem.5.cross.hi}$, all representatives with $D=3$ or $4$ lie
-at or below the $V_9$ curve.  (c)~Local exponent $d\ln p_L/d\ln p$ without
-idle errors.  (d)~Coefficient $A_2$ of $p^2$ for all sampled schedules with
-idle errors for both decoders: the minimum-weight decoder has $A_2=0$
-exactly for all $\val{mem.5.full}$ valid schedules (plotted below the
-dashed separator; the vertical axis is not broken).}
+\caption{\label{fig:memory}Memory experiment at $d=5$ with
+$\val{mem.5.rounds}$ noisy rounds.  Curves are labeled by the exact circuit
+distance $D$.  (a), (b)~Logical error rate per experiment with and without idle
+errors, for a minimum-weight decoder.  Lines: expansion in the number of faults;
+symbols: direct sampling with $95\%$ intervals; grey: slopes $p$, $p^2$, $p^3$.
+(c)~Local slope of the curves in (b).  (d)~Coefficient of $p^2$ for all sampled
+schedules with idle errors.  It vanishes for valid schedules with the
+minimum-weight decoder (below the dashed line) but not with BP+OSD.}
 \end{figure*}
 
-\begin{figure*}
-\centering
-\paperfig[\textwidth]{\FigMemorySeven}
-\caption{\label{fig:memory7}Short memory experiment at $d=7$ with
-$\val{mem.7.rounds}$ noisy round ($Z$ basis), minimum-weight decoder.
-(a), (b)~$p_L$ against $p$ with and without idle errors, as in
-Fig.~\ref{fig:memory} (grey lines show slopes $p^2$, $p^3$, $p^4$).
-(c)~Local exponent without idle errors.  The separation of $D=7$ from
-$D=5,6$ rests on exact enumeration of triples of faults; at sampled rates,
-higher orders already contribute.  With idle errors, the $V_9$
-representative has the highest sampled rate at the largest $p$, and at
-$p=10^{-3}$ only the $D=3$ representative lies above it.}
-\end{figure*}
+\emph{The distance is visible with a minimum-weight decoder.}  Every valid
+schedule in the sample fails only at order $p^3$ at $d=5$, and $p^4$ at $d=7$,
+and every other circuit in the sample fails at a lower order.  Without idle errors, the
+circuits with $D=3$ or $4$ in Fig.~\ref{fig:memory} have logical error rates $\val{mem.noidle.ratio.lo}$ to
+$\val{mem.noidle.ratio.hi}$ times that of the one from $V_9$ at $d=5$ and $p=10^{-4}$.
+This decoder uses lookup tables and does not scale to larger codes.
+
+\emph{A standard decoder loses the advantage.}  Belief propagation with ordered-statistics
+decoding (BP+OSD)~\cite{PanteleevKalachev2021BPOSD,Roffe2020Landscape}
+fails on some pairs of faults for every valid schedule we tested, so its
+logical error rate is of order $p^2$.  A scalable decoder that realizes the distance
+is still missing.
+
+\emph{Idle errors can outweigh the distance.}  Two-flag circuits are longer, and
+waiting qubits suffer errors.  With idle errors of strength $p$ on every waiting qubit, at $d=5$ and
+$p=10^{-3}$, the $V_9$ circuit of Fig.~\ref{fig:memory} has a logical error rate
+$\val{mem.idle.worse.lo}$ to $\val{mem.idle.worse.hi}$ times \emph{higher} than those with $D=3$ or $4$.  It wins only below a crossover between $p\approx\val{mem.5.cross.lo}$ and
+$\val{mem.5.cross.hi}$, depending on the circuit it is compared with.  We did not optimize the depth of the circuits.
+
+\subsection{Comparison with the concatenated Steane code}\label{sec:steane}
+
+Reference~\cite[Sec.~VI]{Pato2024ConcatenatedSteane} asks whether the 4.8.8 code
+at $d=9$, given enough flags, can compete with the concatenated Steane code, which has the
+same parameters $[[49,1,9]]$.  We ran both through the simulation pipeline of that
+work~\cite{PatoZenodo2024}, with its decoder adapted to two flags per octagon, using the best of $\val{s8.sample}$ schedules sampled from
+$V_9$.  Without idle errors the two codes are on par.  Both have a pseudothreshold (the $p$ at
+which the logical error rate is $2p/3$) of $\val{s10.best.pstar}\times10^{-3}$, and at $p=5\times10^{-4}$ the ratio of their
+logical error rates (4.8.8 to Steane) is
+$\val{s10.ratio5}\pm\val{s10.ratio5.err}$.  With weak idle errors ($p/100$ per
+time step) the concatenated Steane code is better below the pseudothreshold, by a factor
+$\val{s11.ratio32}\pm\val{s11.ratio32.err}$ at $p=3.2\times10^{-4}$
+(Sec.~\smref{sec:steane}).

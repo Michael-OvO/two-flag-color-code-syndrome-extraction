@@ -1,5 +1,5 @@
 \section{All valid schedules at \texorpdfstring{$d=9$}{d = 9}}
-\label{app:schedules}
+\label{sec:schedules}
 
 The set $V_9$ can be written down in full.  Table~\ref{tab:orbits} lists
 $\val{orbit.9.n}$ schedules, each as a placement word followed by the data
@@ -20,24 +20,24 @@ flag letter is \plw{1}.
 Of the orbits, $\val{orbit.9.size64}$ have $64$ elements and
 $\val{orbit.9.size32}$ have $32$.  The table lists the lexicographically
 smallest schedule of each orbit.  This description was computed from the
-certified list by the script that generates the numbers of this article,
+certified list by the script that generates the numbers of the article,
 which checks that each operation preserves the list and that the orbits
-exhaust it.  By Proposition~\ref{prop:nesting} and the inclusion
+exhaust it.  By Corollary~\ref{cor:nest} and the inclusion
 $V_9\subseteq V_7$, every schedule obtained in this way also preserves the
 distance at $d=7$ and $d=5$.  The lists for $d=5$ and $d=7$ are part of
-the archive (Appendix~\ref{app:repro}).
+the archive (Sec.~\ref{sec:repro}).
 
-\begin{table*}
+\begin{table}[htbp]
 \caption{\label{tab:orbits}Representatives of the $\val{orbit.9.n}$ orbits
 of the valid schedules at $d=9$ under the relabelings and time reversal
 described in the text.  Each entry is a placement word (\plw{D}: data CNOT;
 \plw{1}, \plw{2}: CNOT onto flag 1 or 2) followed by the data order: the
 $g$th letter \plw{D} is the CNOT onto the local index given by the $g$th
-digit.  The first entry is the schedule of Eq.~\eqref{eq:example}.}
-\scriptsize
+digit.  The first entry is the example of the article.}
+\centering\fontsize{6.5}{8}\selectfont\setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}llllll@{}}
 \toprule
 \valrows{orbit.9.table}
 \bottomrule
 \end{tabular}
-\end{table*}
+\end{table}

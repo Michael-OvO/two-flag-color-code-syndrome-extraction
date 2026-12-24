@@ -1,34 +1,22 @@
 \begin{abstract}
-Pato, Tansuwannont, and Brown [Phys.\ Rev.\ A \textbf{110}, 032411 (2024)]
-proved that one flag qubit per stabilizer generator cannot preserve the
-distance of the triangular 4.8.8 color codes for $d\ge5$, because of hook
-errors on the weight-8 (octagon) checks.  We resolve the two-flag case at
-$d=5$, $7$, $9$, and $11$: each octagon is measured with one syndrome ancilla and
-two private flag qubits, using the same circuit on every octagon.  Of the
-$\val{cert.space}$ admissible schedules (no other circuit of this type can
-preserve these distances), exactly $\val{cert.5.valid}$,
-$\val{cert.7.valid}$, and $\val{cert.9.valid}$ preserve $d=5$, $7$, and
-$9$ in the one-round fault model of the earlier work, forming a nested
-hierarchy $V_9\subset V_7\subset V_5$, and the schedules that preserve
-$d=11$ are exactly those of $V_9$.  The classification is
-computer-certified schedule by schedule: every failing schedule carries an
-explicit fault set checked by propagation, and every valid schedule is
-proved valid by two different exact search methods in a standalone checker that
-shares no code with the schedule generator.  We prove that the requirement on
-each octagon is the same at every larger distance, so that no further schedule
-becomes valid beyond $d=9$, and that a single octagon with only one flag
-loses the distance at every $d\ge5$.  We also prove that the one-round
-fault distance lower-bounds the circuit distance of a memory experiment
-with any number of rounds under a parity condition on the interleaving of
-$X$ and $Z$ gadgets, with equality for separate sub-rounds.  These circuits
-are not fault tolerant in isolation; distance preservation needs a decoder
-that uses every flag bit.  In short memory experiments a minimum-weight
-lookup decoder, which does not scale, shows the expected leading order of
-the logical error rate and standard BP+OSD does not, and with idle errors
-the valid representatives do worse at $p=10^{-3}$ because of their extra
-fault locations.  In the simulation pipeline of the earlier work, without
-idle errors, one valid schedule at $d=9$, selected from $\val{s8.sample}$
-sampled ones, has the pseudothreshold of the concatenated Steane code and a
-logical error rate within statistics of it down to $p=5\times10^{-4}$; with
-weak idle noise the concatenated Steane code is ahead below threshold.
+The triangular 4.8.8 color codes need few qubits but have weight-8 checks.
+Measuring these checks with one flag qubit each loses code distance for every
+$d\ge5$ [Pato, Tansuwannont, and Brown, Phys.\ Rev.\ A \textbf{110}, 032411
+(2024)].  We show that two flag qubits per weight-8 check are enough at $d=5$,
+$7$, $9$, and $11$.  We consider all circuits with one syndrome ancilla and two private flags (not
+shared between checks), each coupled by two CNOTs, and use the same circuit on every
+weight-8 check.  Of these $\val{cert.space}$ schedules, exactly
+$\val{cert.5.valid}$, $\val{cert.7.valid}$, and $\val{cert.9.valid}$ preserve
+$d=5$, $7$, and $9$ in the one-round fault model of the earlier work, and those
+that preserve $d=11$ are the same as at $d=9$.  The counts are computer-certified
+schedule by schedule: a failing schedule comes with an explicit fault set, and a
+valid one passes two exact searches.  We prove that no weight-8 check can do
+with one such flag, that what a check demands of its circuit does not change with
+$d$, so that no further schedule becomes valid beyond $d=9$, and that valid
+schedules keep the full circuit distance over any number of noisy rounds, under a
+parity condition on the order of the gates.  The circuits are not fault
+tolerant on their own: the decoder must use every flag bit.  In short memory
+simulations a minimum-weight decoder shows the expected error suppression and
+standard BP+OSD does not, and with idle errors at $p=10^{-3}$ the extra gates
+outweigh the gain in distance.
 \end{abstract}

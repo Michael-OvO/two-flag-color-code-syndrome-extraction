@@ -1,0 +1,98 @@
+\section{Exact circuit distances from Stim circuits}\label{sec:stim}
+
+As a check that is independent of the proofs, a separate program builds
+physical syndrome-extraction circuits in Stim~\cite{Gidney2021Stim}
+(sharing no code with the generator or checker, with its own transcription
+of supports and placements).  Each round runs $X$-type gadgets and then
+$Z$-type gadgets, packing CNOTs greedily into layers, with a two-qubit
+noise channel after every CNOT, idle noise on inactive qubits in every CNOT
+layer and on data at round starts, and preparation and readout flips.
+Detectors compare consecutive syndrome outcomes, include every flag
+outcome, and compare the final transversal readout against the last round.
+
+\paragraph{How the distance is computed.}
+Stim compiles each circuit into a detector error model (DEM) in which every
+Pauli component of every noise channel is one error mechanism, so that the
+minimum number of mechanisms flipping the observable and no detector equals
+the minimum number of faulty
+locations~\cite{Derks2025DEM,ChengGuoPan2026Certifying}.  Because Stim's
+built-in search for undetectable logical errors is a heuristic that can
+miss the shortest error when truncated, we compute exact circuit distances
+with our own iterative-deepening hypergraph solver using exact symptom
+comparison and re-verification of every reported fault set.  Our solver
+agrees with brute-force enumeration on $\val{stim.solver.brute}$ small
+random models, with untruncated Stim search on $\val{stim.solver.d5.models}$
+models ($\val{stim.solver.d5.n}$ schedules at $d=5$ in three experiments),
+and with a mixed-integer program on $\val{stim.solver.milp.d5values}$
+values at $d=5$ and $\val{stim.solver.milp.d7values}$ at $d=7$
+(Stim~\val{stim.version}).  Such agreement is evidence from independent
+implementations, not a proof.
+
+\paragraph{Experiments and results.}
+Experiment A is the one-round model (a noiseless round, one noisy round,
+and a noiseless round and readout in $Z$-basis memory, probing the $X$
+sector); AX is the same in $X$-basis memory ($Z$ sector).  Experiments B2
+and B3 use two and three noisy rounds with noisy readout in $Z$-basis
+memory; B2X is B2 in $X$-basis memory.  These use the single-sector
+projection of depolarizing noise, which suffices by
+Proposition~\ref{prop:column}(a).  Experiment ``both'' flags both gadget
+types under full depolarizing noise with one noisy round between noiseless
+ones, probing both logical observables against a noiseless Bell reference
+qubit.
+
+Table~\ref{tab:stim} and Fig.~\ref{fig:stim} show the outcomes.  Across all
+$\val{stim.v7.n}$ schedules of $V_7$ (which includes all of $V_9$), the
+exact circuit distance in A, AX, B2, and B3 is $7$ at $d=7$, and at $d=9$
+is $9$ on $V_9$ and $8$ on $V_7\setminus V_9$, matching
+Theorem~\ref{thm:T5} and Fact~\ref{fact:nest97} schedule by schedule
+($\approx\val{stim.v7at9.cpuhours}$ CPU hours at $d=9$).  Random invalid
+schedules and combined depolarizing runs likewise show zero mismatches.
+
+\begin{table}[htbp]
+\caption{\label{tab:stim}Exact circuit-level distances from Stim circuits,
+compared schedule by schedule with the prediction (the certified value for
+valid schedules; $\wst$ from the generator otherwise).  Sectors and rounds:
+A/AX, one noisy round in $X$/$Z$ sector; B2/B3, two/three noisy rounds in
+$X$ sector; B2X, two noisy rounds in $Z$ sector; ``both,'' both sectors
+with depolarizing noise, one noisy round.  This table is numerical
+corroboration; no statement of the article rests on it.}
+\begin{center}\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.23\textwidth}rc>{\raggedright\arraybackslash}p{0.17\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}c@{}}
+\toprule
+Schedules & Number & $d$ & Experiments & Exact circuit distance & Mismatches\\
+\midrule
+All of $V_7$ & \val{stim.v7.n} & 7 & A, AX, B2, B3 & $7$ for every schedule & 0\\
+All of $V_7$ & \val{stim.v7.n} & 9 & A, AX, B2, B3 & $9$ on $V_9$ (\val{cert.9.valid}); $8$ on $V_7\setminus V_9$ (\val{cert.gap.n}) & 0\\
+Sample of $V_5$, \val{stim.v5.perplacement} per valid placement & \val{stim.v5.n} & 5 & A, AX, B2, B2X & $5$ for every schedule & 0\\
+Uniformly random in $\cS$ & \val{stim.r5.n} & 5 & A, AX, B2, B2X & as predicted ($2$ to $5$) & 0\\
+Uniformly random in $\cS$ & \val{stim.r7.n} & 7 & A, AX, B2X, both & as predicted ($3$ to $7$) & 0\\
+Sample of $V_5$; random in $\cS$ & \val{stim.both.v5.n}; \val{stim.both.r5.n} & 5 & both & as predicted, in both sectors & 0\\
+Sample of $V_7$ & \val{stim.both.v7.n} & 7 & both & $(7,7)$ & 0\\
+Sample of $V_7$ & \val{stim.both.v9.n} & 9 & both & $(9,9)$ for \val{stim.both.v9.nine}; $(8,8)$ for \val{stim.both.v9.eight} & 0\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\paperfig{\FigStim}
+\caption{\label{fig:stim}Circuit-level corroboration on all
+$\val{stim.v7.n}$ schedules of $V_7$.  (a)~Exact circuit distance against
+the certified one-round value $\wst$ at $d=7$ and $d=9$ (same counts in
+each of A, AX, B2, and B3; no off-diagonal entries; hatched cells cannot
+occur).  (b)~CPU time of the exact DEM search per schedule.}
+\end{figure}
+
+\paragraph{What this does and does not show.}
+These computations test, on circuits built independently of the proofs, the
+column-to-circuit equivalence (Proposition~\ref{prop:column}), sector
+equality, and Theorem~\ref{thm:T6} for sub-rounds up to three rounds.
+They do not prove anything, and their coverage has four limits: the
+exhaustive runs cover $V_7$ only; on all of $V_7$ the $Z$ sector was run
+with one noisy round only ($Z$-sector two-round runs exist for the
+$\val{stim.z2.n5}$ sampled schedules at $d=5$ and the $\val{stim.r7.n}$
+random schedules at $d=7$); the combined depolarizing circuit was run at
+$d=9$ on $\val{stim.both.v9.n}$ schedules only (about
+$\val{stim.both.v9.cpumin}$ CPU minutes each); and the exact solver is our
+own program, validated as described above but not formally verified.

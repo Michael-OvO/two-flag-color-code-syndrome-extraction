@@ -1,17 +1,16 @@
-\section{Comparison with baseline programs}\label{app:baseline}
+\section{Comparison with earlier programs}\label{sec:earlier}
 
 This work builds on the open-source code and data
 release~\cite{PatoZenodo2024} of Pato, Tansuwannont, and
 Brown~\cite{Pato2024ConcatenatedSteane}.  Two earlier programs decide the
 same column-model problem, and we compared both against our standalone
 checker on sampled schedules.  The first is the minimum-distance search of
-Ref.~\cite{PatoZenodo2024}, written for single-flag circuits and applied
-without modification to the effective parity-check matrices of two-flag
-schedules.  The second is an earlier two-flag prototype of this project
+Ref.~\cite{PatoZenodo2024}, written for single-flag circuits and applied without modification to the matrices whose columns are the
+fault columns of two-flag schedules.  The second is an earlier two-flag prototype of this project
 built on that release, providing a matrix-based search and a bit-packed
 meet-in-the-middle search.  That earlier prototype covers $714$ of the
 $954$ placements (omitting placements where the two flag windows share a
-gap in certain ways; \SM{}).  Restricted to that subspace, the certified
+gap in certain ways).  Restricted to that subspace, the certified
 lists contain $\val{ana.legacy.5.valid}$, $\val{ana.legacy.7.valid}$, and
 $\val{ana.legacy.9.valid}$ schedules at $d=5$, $7$, and $9$, matching the
 earlier prototype's counts at $d=5$ and $7$.  The $240$ omitted placements
@@ -26,7 +25,7 @@ No verdict differs.  This agreement is numerical corroboration on samples;
 the scripts and sample lists of the comparison are not part of the archive,
 so Table~\ref{tab:baseline} is a record of one measurement.
 
-\begin{table*}
+\begin{table}[htbp]
 \caption{\label{tab:baseline}Comparison with earlier programs on sampled
 schedules at $d=5$ and $d=7$.  Left: number of schedules on which the
 verdict (valid or not) was compared with that of the present checker, and
@@ -38,19 +37,21 @@ percent; the last two rows were measured with an earlier build of the
 plain search and with a prototype of the block method.  The released
 checker takes $\val{base.t.cc2.plain.v7}$~ms (plain search) and
 $\val{base.t.cc2.block.v7}$~ms (block method) per valid schedule at $d=7$.}
-\begin{ruledtabular}
-\begin{tabular}{lrrcrrr}
+\begin{center}\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.4cm}rrcrrr@{}}
+\toprule
  & \multicolumn{3}{c}{Verdicts compared} & \multicolumn{3}{c}{Time per schedule (ms)}\\
 Program & $d=5$ & $d=7$ & differ & $d=5$, valid & $d=7$, valid & $d=7$, random\\
-\colrule
+\midrule
 Search of the release of Ref.~\cite{PatoZenodo2024}, on two-flag matrices & \val{base.small5} & \val{base.small7} & 0 & \val{base.t.spark.v5} & \val{base.t.spark.v7} & \val{base.t.spark.r7}\\
 Earlier checker, matrix-based search & \val{base.small5} & \val{base.small7} & 0 & \val{base.t.classic.v5} & \val{base.t.classic.v7} & \val{base.t.classic.r7}\\
 Earlier checker, bit-packed search & \val{base.n5} & \val{base.n7} & 0 & \val{base.t.bit.v5} & \val{base.t.bit.v7} & \val{base.t.bit.r7}\\
 Present checker, plain search & \multicolumn{3}{c}{(reference)} & \val{base.t.plain.v5} & \val{base.t.plain.v7} & \val{base.t.plain.r7}\\
 Present checker, block method & \multicolumn{3}{c}{(reference)} & \val{base.t.block.v5} & \val{base.t.block.v7} & \val{base.t.block.r7}\\
+\bottomrule
 \end{tabular}
-\end{ruledtabular}
-\end{table*}
+\end{center}
+\end{table}
 
 The \emph{minimum weights} that the earlier programs report differ from
 the true minimum in two ways.  Neither changed a verdict, and no reported
@@ -73,7 +74,7 @@ reproduces the output quoted in its documentation, and its single-flag
 circuit generator can express $\val{base.sf.windows}$ of the $36$ flag
 windows.  On these, with $\val{base.sf.orders}$ data orders each, all
 $\val{base.sf.n}$ gadgets fail to preserve $d=5$, in agreement with
-Theorem~\ref{thm:oneflag}.
+Corollary~\ref{cor:oneflagall}.
 
 The timing columns of Table~\ref{tab:baseline} record what the same
 question costs with each program; the search of the release was written to
@@ -86,4 +87,3 @@ and the search of the release is one to two orders of magnitude slower
 than the plain search.  The gain of the generator of
 Sec.~\ref{sec:reduction} is of a different kind: it avoids deciding
 schedules one at a time.
-

@@ -1,69 +1,114 @@
-\subsection{Single-octagon locality of validity}\label{sec:structure}
+\section{Further data on the schedules}\label{sec:data}
 
-For an octagon $b$ and local error pattern $E\in\F^8$, define the
-\emph{completion weight} (referred to as the \emph{danger} of $E$ on $b$
-in the \SM{})
-\begin{equation}
-m_d^{b}(E):=\mu_d\bigl(\key_b(E)+\lgc\bigr),
-\end{equation}
-the minimum number of single-qubit data errors needed to complete $E$ on
-octagon $b$ to an undetected nontrivial logical operator.  Setting $E$ on
-a single octagon and zero on all others in Theorem~\ref{thm:reduction}
-gives the necessary \emph{single-octagon conditions}
-\begin{equation}\label{eq:single}
-\kappa_S(E)+m_d^{b}(E)\ \ge\ d\qquad\text{for all octagons $b$ and all }E .
-\end{equation}
-A pattern violates Eq.~\eqref{eq:single} when it is cheap to create inside
-the gadget and cheap to complete to a logical operator with data errors.
-For $D_5$, which has a single octagon, Eq.~\eqref{eq:single} is the whole
-criterion (\kwproved{}, by Theorem~\ref{thm:reduction}).
-Figure~\ref{fig:toll} illustrates Eq.~\eqref{eq:single} on $D_9$ for a
-valid schedule in $V_9$ and a failing schedule in $V_7\setminus V_9$.
+This section collects data on the valid schedules beyond the counts of
+Theorem~T5.  Unless stated otherwise the numbers are computer-assisted: they come from
+exhaustive computations outside the certificate.
 
-\begin{figure}
+\subsection{Counts up to equivalence}
+
+Distinct schedules can yield equivalent circuits.  Table~\ref{tab:counts} and
+Fig.~\ref{fig:counts} give the counts at coarser levels of identification.  All three
+counts of valid schedules are multiples of $256$ ($\val{lists.5.cofactor}$,
+$\val{lists.7.cofactor}$, and $\val{lists.9.cofactor}$ times $256$).
+
+\begin{table}[htbp]
+\caption{\label{tab:counts}Valid two-flag schedules at several levels of
+identification.  Row~1 is computer-certified (Theorem~\ref{thm:T5});
+rows~3--5 and the $d=9$ entry of row~7 are computed directly from the
+certified lists; row~6 and the $d=5,7$ entries of row~7 are
+computer-assisted.}
+\begin{center}\small
+\begin{tabular}{lrrr}
+\toprule
+ & $d=5$ & $d=7$ & $d=9$\\
+\midrule
+Valid schedules & \val{cert.5.valid} & \val{cert.7.valid} & \val{cert.9.valid}\\
+Share of $\cS$ (\%) & \val{cert.5.percent} & \val{cert.7.percent} & \val{cert.9.percent}\\
+Time-reversal pairs & \val{lists.5.pairs} & \val{lists.7.pairs} & \val{lists.9.pairs}\\
+Distinct data orders $\pi$ & \val{lists.5.orders} & \val{lists.7.orders} & \val{lists.9.orders}\\
+Placements with a valid $\pi$ & \val{lists.5.placements} & \val{lists.7.placements} & \val{lists.9.placements}\\
+Distinct toll tables $\kappa_S$ & \val{chk.tables.valid.5} & \val{chk.tables.valid.7} & \val{chk.tables.valid.9}\\
+Orbits (labels, reversal) & \val{ana.sym.5.orbits} & \val{ana.sym.7.orbits} & \val{orbit.9.n}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{table}
+
+\begin{figure}[htbp]
 \centering
-\paperfig{\FigToll}
-\caption{\label{fig:toll}Single-octagon conditions on $D_9$.  Each cell
-counts the number of nonzero pattern classes $\{E,E+\one_8\}$ ($127$
-classes modulo the octagon stabilizer) with completion weight $m_9^b(E)$
-(horizontal) and symmetrized toll $\min\{\kappa_S(E),\kappa_S(E+\one_8)\}$
-(vertical).  Octagons sharing the same completion-weight profile are
-grouped into one panel, showing per-octagon counts.  Any pattern in the
-hatched region ($\kappa_S+m_9^b<9$) violates Eq.~\eqref{eq:single}.
-(a)~The valid schedule of Eq.~\eqref{eq:example}: no pattern lies in the
-hatched region.  (b)~The schedule $\pi=\val{lists.gapexample.pi}$,
-$P=\val{lists.gapexample.placement}\in V_7\setminus V_9$: on each of the
-two interior octagons in the violating panel, one pattern class has toll
-$3$ and completion weight $5$, yielding a weight-8 bad set.}
+\paperfig{\FigCounts}
+\caption{\label{fig:counts}(a)~Certified counts of valid schedules,
+distinct data orders, and valid placements at $d=5$, $7$, and $9$.
+(b)~Strict nesting $V_9\subset V_7\subset V_5$; every schedule in
+$V_7\setminus V_9$ ($\val{cert.gap.n}$ schedules) achieves $\wst=8$ in
+$D_9$ (Fact~\ref{fact:nest97}), and every schedule in $V_5\setminus V_7$
+($\val{cert.diff.n}$ schedules) has $\wst=5$ or $6$ in $D_7$
+(Fact~\ref{fact:nest75}).}
 \end{figure}
 
-\begin{observation}[single-octagon locality; computer-assisted]\label{obs:local}
-At $d=7$ and $d=9$, the schedules of $\cS$ satisfying the single-octagon
-conditions~\eqref{eq:single} on every octagon are exactly $V_7$ and $V_9$,
-respectively.
-\end{observation}
+\subsection{Distribution of failing fault weights}\label{sec:hist}
 
-This is the outcome of an exhaustive evaluation over $\cS$ (one evaluation
-per distinct base table, extended to all data orders by
-Theorem~\ref{thm:relabel}), compared against the certified lists; two
-implementations agree.  We have no structural proof.  The observation does
-not mean that bad sets spread over several octagons are irrelevant: they
-lower $\wst$ for many invalid schedules (at $d=7$, for example, no
-single-octagon bound falls below $4$, yet $\val{cert.7.minhist.3}$ schedules
-have a verified bad set of three faults).  On $\cS$, however, such
-multi-octagon bad sets never decide validity.
+Table~\ref{tab:hist} and Fig.~\ref{fig:hist} display the distribution of
+the minimum bad weight $\wst$ across $\cS$.  The status of the three
+columns differs.  At $d=5$, the distribution is exact: a supplementary
+stage of the certificate verifies a bad set of the stated size for every
+invalid schedule, and an independent exhaustive recount confirms that no
+smaller one exists (\kwassist{}).  At $d=7$, the same stage verifies bad
+sets of the stated sizes, so the entries are certified upper bounds on
+$\wst$; exactness rests on the reduction of Sec.~\ref{sec:reduction} as
+implemented in the untrusted program.  Separately, the $\val{cert.diff.n}$
+schedules of $V_5\setminus V_7$ have certified exact values
+(Fact~\ref{fact:nest75}); the certificate does not compare these exact
+values, schedule by schedule, with the sizes of the minimum bad sets of the
+histogram stage, so we do not count them as certifying individual histogram
+entries.  At $d=9$, only a uniform random sample of $\val{ana.sample9.n}$
+schedules was evaluated (\kwassist{}).  Most schedules fail by a wide
+margin: in the sample at $d=9$, only $\val{ana.sample9.percent8}\%$ have
+$\wst=8$ exactly.
 
-Observation~\ref{obs:local} yields a \kwassist{} derivation of
-$V_9\subseteq V_7$: the three octagons of $D_7$ appear with identical
-supports in $D_9$, and exhaustive evaluation over all $256$ patterns
-confirms $m_9^{b}(E)\le m_7^{b}(E)+2$ on each of them.  Hence any schedule
-satisfying Eq.~\eqref{eq:single} in $D_9$ also satisfies it in $D_7$
-(whereas the analogous inequality fails for certain two- and three-octagon
-tuples, which is why this derivation requires Observation~\ref{obs:local}).
+\begin{table}[htbp]
+\caption{\label{tab:hist}Number of schedules by minimum bad weight $\wst$
+(final entry in each column: certified valid count).  $d=5$: exact (see
+text).  $d=7$: certified upper bounds; exactness rests on the reduction
+(the $\val{cert.diff.n}$ schedules of $V_5\setminus V_7$ have certified
+exact values by Fact~\ref{fact:nest75}, not matched entry by entry with this
+histogram).  $d=9$: uniform random sample of $\val{ana.sample9.n}$
+schedules.}
+\begin{center}\small
+\begin{tabular}{crrr}
+\toprule
+$\wst$ & $d=5$ & $d=7$ & $d=9$ (sample)\\
+\midrule
+2 & \val{cert.5.minhist.2} & & \\
+3 & \val{cert.5.minhist.3} & \val{cert.7.minhist.3} & \val{ana.sample9.3}\\
+4 & \val{cert.5.minhist.4} & \val{cert.7.minhist.4} & \val{ana.sample9.4}\\
+5 & \val{cert.5.valid} & \val{cert.7.minhist.5} & \val{ana.sample9.5}\\
+6 & & \val{cert.7.minhist.6} & \val{ana.sample9.6}\\
+7 & & \val{cert.7.valid} & \val{ana.sample9.7}\\
+8 & & & \val{ana.sample9.8}\\
+9 & & & \val{ana.sample9.9}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\paperfig[\textwidth]{\FigHist}
+\caption{\label{fig:hist}Fraction of schedules by minimum bad weight
+$\wst$, with the number of schedules above each bar and valid schedules
+highlighted.  (a)~$d=5$ and (b)~$d=7$ over all $\val{cert.space}$
+schedules; (c)~$d=9$ from a uniform random sample of $\val{ana.sample9.n}$
+schedules with binomial standard errors (horizontal line on the $\wst=9$
+bar marks the certified valid fraction).  Status of the data as in
+Table~\ref{tab:hist}.}
+\end{figure}
 
 \subsection{Two octagon types}
 
-Evaluating $m_d^b$ across all octagons of $D_5$, $D_7$, and $D_9$ reveals
+The completion weight $m_d^b(E)$ is the least number of data errors that turn the
+pattern $E$ on octagon $b$ into a logical error; Sec.~\ref{sec:structure} writes it
+$\eta_d(E;b)$.  Evaluating $m_d^b$ across all octagons of $D_5$, $D_7$, and $D_9$ reveals
 only two distinct profiles up to local-index relabeling:
 \begin{equation}\label{eq:types}
 m_d^{b}(E)=(d-5)+\mu_{t(b)}\bigl(\rho_b^{-1}E\bigr),
@@ -99,9 +144,10 @@ conditions of $D_9$.
 The last statement follows from the pointwise inequality
 $\mu_{\mathrm{in}}\le\mu_{\mathrm{bd}}$ in the same labeling ($256$
 patterns).  The profiles were computed by two independent programs.  The same two
-profiles occur at every distance (Theorem~\ref{thm:types}).
+profiles occur at every distance (Theorem~\ref{thm:T9}, whose tables are
+$T_0=5-\mu_{\mathrm{bd}}$ and $T_1=5-\mu_{\mathrm{in}}$).
 
-\begin{figure*}
+\begin{figure}[htbp]
 \centering
 \paperfig[\textwidth]{\FigTypes}
 \caption{\label{fig:types}The two octagon profiles in $D_5$, $D_7$, and
@@ -114,30 +160,21 @@ $\mu_{\mathrm{in}}(E)$ for interior octagons, depending only on the
 weights on $\{0,1,2,4\}$, $\{3,5\}$, and $\{6,7\}$.  (d)~Pattern-count
 histograms by $\mu$.  At $d=5,7,9$, every octagon requires toll
 $\kappa_S(E)\ge5-\mu(E)$ independently of $d$.  The same two profiles occur
-at every larger $d$ (Theorem~\ref{thm:types}).}
-\end{figure*}
+at every larger $d$ (Theorem~\ref{thm:T9}).}
+\end{figure}
 
-\begin{theorem}[octagon requirements at every distance]\label{thm:types}
-For every odd $d\ge5$, every octagon $b$ of $D_d$ satisfies
-Eq.~\eqref{eq:types}.  The type is $\mathrm{bd}$ for the octagons next to the
-diagonal side and $\mathrm{in}$ for all others.  With the octagon at $(i,j)$
-in the construction of Appendix~\ref{app:codes}, $\rho_b$ is the identity if
-$i+j$ is even and $(0\,1)(2\,3)(4\,5)(6\,7)$ if $i+j$ is odd.
-\end{theorem}
 
-The theorem is \kwproved{} (Appendix~\ref{app:proofs}) by induction on $d$,
-with a finite computation at $d=5$, $7$, $9$ and for the shape of the strip that is added
-from $D_d$ to $D_{d+2}$ ($d\le43$; larger $d$ follow by periodicity).  No new single-octagon
-requirement therefore appears beyond $d=9$, which has one direction as a
-consequence.
+\subsection{An example of a near miss}
 
-\begin{corollary}[one direction; computer-assisted]\label{cor:contain}
-$V_d\subseteq V_9$ for every odd $d\ge9$.
-\end{corollary}
+For $\pi=\val{lists.gapexample.pi}$ and
+$P=\val{lists.gapexample.placement}$, $\val{ana.gapexample.kappa}$ faults
+inside the interior-type octagon $b=\val{ana.gapexample.block}$ of $D_9$
+combine with $\val{ana.gapexample.data}$ data
+errors to form a weight-8 undetected logical fault;
+octagon $b=2$, which has the same completion-weight profile, admits the
+same construction.
 
-Indeed, for $d\ge9$ both orientations of the interior type occur, and they imply the
-boundary conditions, so Eq.~\eqref{eq:single} on $D_d$ selects the same schedules as on
-$D_9$, namely $V_9$ (Observation~\ref{obs:local}).
+\subsection{Distances 13 to \texorpdfstring{$\val{dp.dmax}$}{33}}\label{sec:beyond}
 
 \begin{observation}[distances 13 to $\val{dp.dmax}$; computer-assisted, not certified]\label{obs:larger}
 For every odd $d$ with $13\le d\le\val{dp.dmax}$, the schedules of $\cS$ valid on $D_d$ are
@@ -145,19 +182,19 @@ exactly the $\val{cert.9.valid}$ schedules of $V_9$.
 \end{observation}
 
 By Corollary~\ref{cor:contain} only $V_9\subseteq V_d$ is left.  (As a check of
-Theorem~\ref{thm:types}, $m_d^b$ was also computed directly for all $256$
-patterns on every octagon at these distances.)  The minimum in Theorem~\ref{thm:reduction} was evaluated with the
+Theorem~\ref{thm:T9}, $m_d^b$ was also computed directly for all $256$
+patterns on every octagon at these distances.)  The minimum in Theorem~\ref{thm:T1} was evaluated with the
 toll on each octagon lowered to the smallest value that
-Eq.~\eqref{eq:single} allows, $d-m_d^b(E)$.  An exact dynamic program over
+Eq.~\eqref{eq:singleblock} allows, $d-m_d^b(E)$.  An exact dynamic program over
 the checks on a moving frontier returned $d$ in every case.  Since the
 minimum cannot decrease when tolls increase, every schedule that satisfies
-Eq.~\eqref{eq:single} is valid, and $V_9\subseteq V_d$.  The same
-computation at $d=11$ reproduces Result~\ref{res:eleven}.  As a control, one
+Eq.~\eqref{eq:singleblock} is valid, and $V_9\subseteq V_d$.  The same
+computation at $d=11$ reproduces Fact~\ref{fact:eleven}.  As a control, one
 toll was lowered by one at each of these distances, and the program
 returned $d-1$.  At $d=\val{dp.dmax}$ it used $2^{\val{dp.dmax.bits}}$ states.
 
 This evidence is weaker than that for $d\le11$.  The programs lie outside
-the checker of Sec.~\ref{sec:cert}, no fault sets or schedules were checked
+the checker of Sec.~\ref{sec:certificate}, no fault sets or schedules were checked
 one by one, and no control can show that a program which returns the
 expected value $d$ has read its input correctly.  For this reason a second
 program was written from the definitions.  It recomputed $m_d^b$ for every
@@ -166,28 +203,15 @@ item by item, for every $d\le\val{dp.dmax}$, the input of the first program.  Fo
 $d=29$, $31$, and $33$ the minimum itself rests on the first program.
 
 For $d\ge\val{dp.dnext}$ the question whether the schedules of $V_9$ remain valid is
-open.  By Theorem~\ref{thm:types} it is the question whether single-octagon
+open.  By Theorem~\ref{thm:T9} it is the question whether single-octagon
 conditions still suffice, that is, whether bad sets on several octagons never
-decide validity (Sec.~\ref{sec:discussion}).
+decide validity.
 
-\subsection{Roles of data ordering and flag placement}
 
-A closed-form decomposition separates the contributions of the data-CNOT
-ordering $\pi$ and the flag placement $P$:
+\subsection{Data order and flags}\label{sec:orderflags}
 
-\begin{proposition}[boundary-kernel decomposition]\label{prop:kernel}
-Let $\hat E=\Pi_\pi^{-1}E$ be $E$ in CNOT time order, and let $q_\pi(E)$
-be the number of indices $g\in[8]$ with $\hat E_g\ne\hat E_{g-1}$ (where
-$\hat E_{-1}:=0$).  Then $q_\pi$ is the toll table of the flag-free gadget
-with data order $\pi$, and for every schedule $S=(\pi,P)$,
-\begin{equation}
-\kappa_S=q_\pi+\tau_S\qquad\text{with}\qquad 0\le\tau_S(E)\le2.
-\end{equation}
-\end{proposition}
-
-This is \kwproved{} (\SM{}), where $\tau_S$ is also given explicitly as a
-minimum over the 16 binary extensions of $\hat E$ to the four flag
-positions.  The data order sets the bare cost $q_\pi(E)$, counting the
+By Corollary~\ref{cor:toll} the toll is the sum of the bare toll $q_\pi$ and a flag
+contribution $\tau_S$ with $0\le\tau_S\le2$.  The data order sets the bare cost $q_\pi(E)$, counting the
 transitions along the data-CNOT sequence (each requiring one ancilla
 fault); the two flags add at most two to this cost, and removing a flag
 never increases a toll.  Across the $954$ placements, $\max_E\tau_S$ equals
@@ -196,7 +220,7 @@ $\val{chk.tau.2}$ placements (\kwassist{}).  For the boundary profile, the
 bare cost alone meets $5-\mu$ on $\val{chk.cover.1}\%$,
 $\val{chk.cover.2}\%$, $\val{chk.cover.3}\%$, and $\val{chk.cover.4}\%$ of
 patterns with $\mu=1,2,3,4$ (averaged over all $8!$ orders); the flags must
-supply the rest.  Every schedule of $V_5$ meets Eq.~\eqref{eq:single} with
+supply the rest.  Every schedule of $V_5$ meets Eq.~\eqref{eq:singleblock} with
 equality on between $\val{chk.tight.min}$ and $\val{chk.tight.max}$
 patterns.  This explains why valid schedules are rare: the data order must
 make every pattern that is cheap to complete expensive to create, and the
@@ -228,7 +252,7 @@ into $\val{lists.9.classes}$ classes with identical valid order sets
 $\val{lists.9.classes.orders96}$ with $96$, and
 $\val{lists.9.classes.orders64}$ with $64$).
 
-\begin{figure}
+\begin{figure}[htbp]
 \centering
 \paperfig{\FigWindows}
 \caption{\label{fig:windows}Flag-window distribution $(a,b)$ across
@@ -251,7 +275,25 @@ full symmetry group of $\mu_{\mathrm{bd}}$).  Together with time reversal,
 $L_d$ splits $V_5$ into $\val{ana.sym.5.orbits}$ orbits of size $1440$,
 $V_7$ into $\val{ana.sym.7.orbits}$ orbits of size $16$, and $V_9$ into
 $\val{orbit.9.size64}$ orbits of size $64$ and $\val{orbit.9.size32}$
-orbits of size $32$ (listed in full in Appendix~\ref{app:schedules}).  The
+orbits of size $32$ (listed in full in Sec.~\ref{sec:schedules}).  The
 divisibility of all three valid counts by $256$ can be traced to these
 symmetries together with the multiplicities of equivalent toll tables; this
 explanation comes from a single analysis program and we do not rely on it.
+
+\subsection{One flag against two}
+
+\begin{figure}[htbp]
+\centering
+\paperfig{\FigOneFlag}
+\caption{\label{fig:oneflag}One flag against two at $d=5$: distribution of
+the minimum bad weight $\wst$ over all single-flag gadgets with a nonempty
+flag window ($36\times8!$ schedules, none reaching $\wst=5$) alongside the
+two-flag schedule space (Table~\ref{tab:hist}).}
+\end{figure}
+
+If one octagon of $D_7$ or $D_9$ has at most one flag, a direct evaluation on every
+octagon gives $\wst\le6$ and $\wst\le8$, respectively.  Over the $36$ admissible single-flag windows
+parametrized in Ref.~\cite{Pato2024ConcatenatedSteane} ($\val{ana.sf.n}$
+gadgets), $\wst$ equals $2$, $3$, and $4$ in $\val{ana.sf.5.hist.2}$,
+$\val{ana.sf.5.hist.3}$, and $\val{ana.sf.5.hist.4}$ cases at $d=5$, with
+none reaching $5$ (Fig.~\ref{fig:oneflag}).

@@ -1,7 +1,7 @@
 % Supplemental Material of the article in paper/main.tex.
 %
-% The proofs are the files report/proof/01_model.tex ... 08_alldistances.tex; this file only
-% adds the title, the introduction, and the prefix S.  Build: `latexmk` in this directory
+% The proofs are the files report/proof/00_overview.tex ... 08_alldistances.tex; the data and
+% details are the files 10_codes.tex ... 18_reproducibility.tex in this directory.  Build: `latexmk` in this directory
 % (see latexmkrc); the PDF is paper/two_flag_supplement.pdf.  Afterwards run
 % paper/scripts/make_smrefs.py, which writes the numbers that the article cites.
 \documentclass[11pt]{article}
@@ -18,14 +18,33 @@
 \usepackage{url}
 \usepackage{seqsplit}
 \usepackage[hidelinks]{hyperref}
+\usepackage{graphicx}
 \input{macros}
+\input{shared}
+\renewcommand{\paperfig}[2][3.4in]{\includegraphics[width=#1]{figures/#2}}
+\theoremstyle{plain}
+\newtheorem{observation}[lemma]{Observation}
+\newcommand{\codesplace}{Section~\ref{sec:codes}}
+\newcommand{\beyondplace}{Section~\ref{sec:beyond}}
+\newcommand{\kwproved}{\emph{proved}}
+\newcommand{\kwcert}{\emph{computer-certified}}
+\newcommand{\kwassist}{\emph{computer-assisted}}
+\newcommand{\kwcorr}{\emph{numerically corroborated}}
 
 % every number carries the prefix S, so that none can be confused with one of the article
 \renewcommand{\thesection}{S\arabic{section}}
 \renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
 \renewcommand{\theequation}{S\arabic{equation}}
 \renewcommand{\theassumption}{SA\arabic{assumption}}
 \renewcommand{\thepage}{S\arabic{page}}
+
+% room for the numbers S10.1 in the table of contents
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd{\l@section}{1.5em}{2.2em}{}{}
+\renewcommand*{\l@subsection}{\@dottedtocline{2}{2.2em}{3em}}
+\makeatother
 
 \title{Supplemental Material for\\
 ``Certified two-flag syndrome extraction for triangular 4.8.8 color codes up to distance 11''}
@@ -37,13 +56,15 @@
 
 \noindent This document contains the complete list of assumptions, the complete
 proofs of all lemmas, propositions, and theorems of the article, and the description of the
-certificate and of the scripts that accompany the proofs.  It can be read
-without the article; only the check supports are printed there.
+certificate and of the scripts that accompany the proofs (Secs.~\ref{sec:overview}--\ref{sec:alldistances}).
+Sections~\ref{sec:codes}--\ref{sec:repro} contain the codes, further data on the
+schedules, the circuit-level computations and simulations, the comparison with other
+codes and programs, the list of all schedules valid at $d=9$ and $11$, and the instructions to
+reproduce the results.  It can be read without the article.
 
 \paragraph{Numbering.}  Sections, assumptions, lemmas, and equations have
-the prefix~S; the main theorems are called T0--T9.  The table at the
-beginning of the appendix ``Proof sketches'' of the article lists, for every
-proved statement of the article, the statement here that contains its proof.
+the prefix~S; the main theorems are called T0--T9.  The article names, after each
+of its statements, the statement here that contains the proof.
 
 \paragraph{Files.}  File names such as \fpath{proof/checks/reduction.py} are paths in the public
 repository of the project,
@@ -63,7 +84,17 @@ $D_d$-valid) schedule is one in the set $V_d$ of the article.
 \input{06_computation}
 \input{07_structure}
 \input{08_alldistances}
+\input{10_codes}
+\input{11_data}
+\input{12_stim}
+\input{13_memory}
+\input{14_steane}
+\input{15_resources}
+\input{16_earlier}
+\input{17_schedules}
+\input{18_reproducibility}
 
+\clearpage
 \bibliographystyle{unsrt}
 \bibliography{refs}
 

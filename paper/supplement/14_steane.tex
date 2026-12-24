@@ -1,0 +1,52 @@
+\section{Comparison with the concatenated Steane code}\label{sec:steane}
+
+Reference~\cite[Sec.~VI]{Pato2024ConcatenatedSteane} leaves open whether
+the $[[49,1,9]]$ 4.8.8 code, given enough flags, could perform better than
+the $[[49,1,9]]$ concatenated Steane code, and suspects it would perform
+worse because the extra flags add fault locations.  With two flags per
+octagon a round has $\val{s8.loc.z}$ ($Z$ checks) and $\val{s8.loc.x}$ ($X$
+checks) gate locations and $\val{s8.loc.pm}$ preparations and measurements,
+against $\val{s8.loc.steane}$ and $\val{s8.loc.steane.pm}$ for the
+concatenated Steane code.  We ran both codes through the release's
+simulation pipeline~\cite{PatoZenodo2024} with its protocol, adaptive time
+decoder, lookup-table space decoder (all sets of up to $4$ faults, then a
+meet-in-the-middle search), and circuit-level
+noise without idle errors.  The time decoder bounds the number of faults
+seen from the raised flags; since one fault can raise both flags of an
+octagon gadget, we adapted it to count flagged gadgets rather than flag
+bits; the space decoder's table uses every flag bit.  The
+two-flag schedule was fixed before any curve was run: the best of
+$\val{s8.sample}$ schedules drawn uniformly from $V_9$, ranked by how often
+five random faults in one round defeat the decoder, together with an
+invalid control with $\wst=8$.  For $10^{-3}\le p\le\val{s8.pmax}\times10^{-3}$
+(at least $\val{s8.minerrors}$ logical errors per point) the best schedule
+has pseudothreshold ($p_L=2p/3$) $\val{s10.best.pstar}\times10^{-3}$, equal to
+the concatenated Steane code's $\val{s8.steane.pstar}\times10^{-3}$, and its
+logical error rate is $\val{s10.best.ratio.min}$ to
+$\val{s10.best.ratio.max}$ times Steane's at each point; the control has
+pseudothreshold $\val{s10.control.pstar}\times10^{-3}$ and is
+$\val{s10.control.ratio}$ times Steane's at $p=10^{-3}$.  Below threshold
+(at least $\val{s10.tail.minerrors}$ errors per point) the two codes remain
+within statistics: at $p=5\times10^{-4}$ the best schedule has
+$p_L=\val{s10.best.pl5}\times10^{-6}$ against
+$\val{s10.steane.pl5}\times10^{-6}$, a ratio of
+$\val{s10.ratio5}\pm\val{s10.ratio5.err}$.  The local slopes between
+$5\times10^{-4}$ and $7\times10^{-4}$ are
+$\val{s10.best.slope}\pm\val{s10.best.slope.err}$ (best),
+$\val{s10.control.slope}\pm\val{s10.control.slope.err}$ (control), and
+$\val{s10.steane.slope}\pm\val{s10.steane.slope.err}$ (concatenated Steane),
+so at these error rates the control's lower distance shows only as a
+constant factor ($\val{s10.control.over.best5}$ at $5\times10^{-4}$), and
+neither the leading order $p^5$ nor a small advantage of the concatenated
+Steane code at lower $p$ can be resolved.  With idle errors added (each
+idle qubit depolarized with probability $p/100$ per moment of the serial
+circuits), the pseudothresholds remain close
+($\val{s11.best.pstar}\times10^{-4}$ for the best schedule,
+$\val{s11.steane.pstar}\times10^{-4}$ for the concatenated Steane code;
+we did not estimate their uncertainties),
+but below threshold the concatenated Steane code is ahead, by a factor
+$\val{s11.ratio32}\pm\val{s11.ratio32.err}$ at $p=3.2\times10^{-4}$,
+consistent with the idle penalty on valid schedules in
+Sec.~\ref{sec:memory}.  These Monte
+Carlo results are corroboration only; no statement of the article rests on
+them.
