@@ -18,7 +18,8 @@ would need more than a year on one thread.
 
 Better general methods exist.  The program of Cheng, Guo, and
 Pan~\cite{ChengGuoPan2026Certifying} sweeps over the columns with a dynamic program and needs
-about $\val{trop.ms}$~ms for a schedule at $d=9$, or about $\val{trop.hours}$ core-hours for all of $\cS$.
+about $\val{trop.ms}$~ms for a schedule at $d=9$, or an estimated $\val{trop.hours}$ core-hours for all of $\cS$ on the computer
+that we used for our own timings.
 
 These searches treat each schedule as a new problem and ignore what we know about the circuit.  Two facts help.
 First, flags are private, so the faults inside a gadget affect the rest of the code only through the

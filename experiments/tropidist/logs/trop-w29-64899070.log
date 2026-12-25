@@ -1,0 +1,3 @@
+dcc-dhvimdcore-gpu-ferc-s-i11-20
+6dfdc653ae4e69e1b53489aa2182d63403acf255
+{"kind": "worst", "d": 29, "columns": 7169, "rows": 3724, "table_bits": 34, "input_sha256": "5642696262839af86bfa238e65164cdc7bf52f19d25592655e98e2746e606fac", "minimum": 29, "seconds": 238.4}

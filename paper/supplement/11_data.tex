@@ -200,8 +200,8 @@ expected value $d$ has read its input correctly.  For this reason a second
 program was written from the definitions.  It recomputed $m_d^b$ for every
 $d\le\val{dp.dmax}$, reproduced the minimum for $d\le27$, and confirmed
 item by item, for every $d\le\val{dp.dmax}$, the input of the first program.  For
-$d=29$, $31$, and $33$ the minimum itself rests on the first program.  A further check, for
-$d\le\val{trop.dmax}$, is described in Sec.~\ref{sec:tropidist}.
+$d=29$, $31$, and $33$ the minimum itself was confirmed with software written by others
+(Sec.~\ref{sec:tropidist}), which covers every odd $d\le\val{trop.dmax}$.
 
 For $d\ge\val{dp.dnext}$ the question whether the schedules of $V_9$ remain valid is
 open.  By Theorem~\ref{thm:T9} it is the question whether single-octagon
@@ -218,8 +218,10 @@ from a separate script (\texttt{experiments/tropidist}) that uses neither the ge
 codes from the generator of the review in Sec.~\ref{sec:beyond} and the valid schedules from the certified lists.
 
 \emph{Single schedules.}  With all fault columns of a schedule, the verdict agrees with the certified lists for
-all of $V_5$ at $d=7$; all of $V_7$ at $d=7$, $9$, and $11$; all of $V_9$ at $d=9$ and $11$; and
-$\val{trop.random}$ random schedules at $d=5$, $7$, and $9$.  The minimum is $8$ on all $\val{cert.gap.n}$
+every one of the $\val{cert.space}$ schedules at $d=5$, $7$, and $9$, and for all of $V_7$ at $d=11$.  The three complete
+runs took $\val{trop.sweep.corehours}$ core-hours on a cluster.  Their minima reproduce the columns $d=5$ and $d=7$ of
+Table~\ref{tab:hist} exactly.  At $d=9$, where that table has only a sample, $\val{trop.near9}$ schedules
+have $\wst=8$.  The minimum is $8$ on all $\val{cert.gap.n}$
 schedules of $V_7\setminus V_9$ at $d=9$, and $6$ and $5$ on $\val{cert.diff.six}$ and
 $\val{cert.diff.five}$ schedules of $V_5\setminus V_7$ at $d=7$, as certified.
 

@@ -1,0 +1,3 @@
+dcc-dhvimdcore-gpu-ferc-s-p15-14
+6dfdc653ae4e69e1b53489aa2182d63403acf255
+{"d": 7, "placements": 954, "schedules": 38465280, "minimum": {"3": 924216, "4": 9490528, "5": 22297824, "6": 5735048, "7": 17664}, "valid": 17664, "disagreements": 0, "processes": 32, "seconds": 2503.5}

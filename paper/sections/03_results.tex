@@ -50,8 +50,8 @@ $d=7$.
 
 \noindent(Facts~\smref{fact:nest97} and~\smref{fact:nest75}.)
 
-Most schedules fail by more: in a random sample at $d=9$, only
-$\val{ana.sample9.percent8}\%$ have $\wst=8$ (Table~\smref{tab:hist}).
+Most schedules fail by more: at $d=9$ only $\val{trop.near9}$ of all schedules
+($\val{trop.near9.percent}\%$) have $\wst=8$ (computed, Sec.~\smref{sec:tropidist}).
 
 \subsection{One flag is not enough on any octagon}\label{sec:nogo}
 
@@ -94,7 +94,6 @@ minimum over all combinations of octagons took a dynamic program with
 $2^{\val{dp.dmax.bits}}$ states.
 
 This is weaker evidence than Result~\ref{res:counts}, because it was not
-done by the checker of Sec.~\ref{sec:cert}.  A second program of ours confirmed its input for every $d$ and its outcome for $d\le27$, and the
-program of Ref.~\cite{ChengGuoPan2026Certifying}, written by others, gave the same outcome for
-$d\le\val{trop.dmax}$ (Secs.~\smref{sec:beyond} and~\smref{sec:tropidist}).  Whether $V_9$ remains
+done by the checker of Sec.~\ref{sec:cert}.  It was done twice, however.  The program of Ref.~\cite{ChengGuoPan2026Certifying}, written by others, gave
+the same outcome as ours for every $d\le\val{trop.dmax}$ (Secs.~\smref{sec:beyond} and~\smref{sec:tropidist}).  Whether $V_9$ remains
 valid for $d\ge\val{dp.dnext}$ is open.

@@ -46,7 +46,7 @@ its assumptions; `docs/GLOSSARY.md` defines every term.
   (also certified, by both methods).
 - **At d = 11 nothing more is lost:** the valid schedules are exactly the
   14,592 of d = 9, certified by the same checker (`certify/results/d11/`). An
-  uncertified computation, reproduced by a second program for d ≤ 27, finds the
+  uncertified computation, repeated with software written by others (`experiments/tropidist/`), finds the
   same set at every odd d from 13 to 33 (`experiments/beyond_d9/`). For every odd d ≥ 9 no schedule
   outside these 14,592 is valid, and for every odd d ≥ 5 one flag on a single
   octagon loses the distance (`report/proof/08_alldistances.tex`).

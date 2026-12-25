@@ -1232,7 +1232,21 @@ need(_sets[7, "V5"]["schedules"] == cert["counts"]["5"] and _sets[9, "V7"]["sche
      and _sets[11, "V7"]["valid"] == cert["counts"]["9"], "tropidist: sets not complete")
 _t = json.loads((TR / "timing.json").read_text())
 put("trop.dmax", max(_worst))
-put("trop.random", sum(x["schedules"] for (_, name), x in _sets.items() if name == "S"))
+_sweeps = {}
+for f in TR.glob("trop-s*.log"):
+    x = json.loads(f.read_text().splitlines()[-1])
+    need(x["schedules"] == _s9["n_schedules"] and x["placements"] == 954 and x["disagreements"] == 0
+         and x["valid"] == cert["counts"][str(x["d"])], f"tropidist sweep {f.name}")
+    _sweeps[x["d"]] = x
+need(set(_sweeps) == {5, 7, 9}, "tropidist sweeps")
+for d_, top in ((5, 4), (7, 6)):
+    for w in range(2, top + 1):
+        have = values.get(f"cert.{d_}.minhist.{w}")
+        n_w = _sweeps[d_]["minimum"].get(str(w), 0)
+        need(have is None or int(re.sub(r"\D", "", str(have))) == n_w, f"tropidist histogram d = {d_}, weight {w}")
+put("trop.near9", _sweeps[9]["minimum"]["8"])
+put("trop.near9.percent", fixed(100 * _sweeps[9]["minimum"]["8"] / _s9["n_schedules"], 1))
+put("trop.sweep.corehours", int(round(sum(x["seconds"] * x["processes"] for x in _sweeps.values()) / 3600)))
 put("trop.ms", fixed(_t["total_ms"], 1))
 put("trop.hours", int(round(_t["total_ms"] * _s9["n_schedules"] / 3.6e6)))
 put("trop.factor", int(round(_t["total_ms"] * _s9["n_schedules"] / (1e3 * _s9["time_total_s"] * _s9["threads"]), -1)))

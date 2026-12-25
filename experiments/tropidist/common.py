@@ -149,7 +149,7 @@ def worst_problem(d, table, lower=None):
             price[lower[1]] -= 1
             price[255 - lower[1]] -= 1
         for E in range(1, 128):
-            k = E.bit_count()
+            k = bin(E).count("1")
             t_E = int(price[E])
             if t_E >= min(k, 8 - k):
                 continue
