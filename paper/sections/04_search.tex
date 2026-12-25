@@ -8,7 +8,7 @@ Sec.~\ref{sec:why}, why so few schedules work.
 
 At $d=9$ a schedule has up to $\val{cert.9.maxkeys}$ different columns, and one must
 exclude every bad set of at most eight of them.  There are about
-$\val{search.direct}$ sets of this size.  The standard remedy is
+$\val{search.direct}$ sets of this size.  A simple remedy is
 \emph{meet in the middle}: store the sums of all sets of at most four columns
 ($\val{cert.9.mitmsets}$ of them) and look for two that add up to a logical error.
 In our implementation this takes about $\val{search.plain.s}$~s on one thread for a valid
@@ -16,7 +16,11 @@ schedule at $d=9$.  That is fine for one schedule, or for the
 $\val{cert.9.valid}$ valid ones.  If every schedule took as long, the whole set $\cS$
 would need more than a year on one thread.
 
-This search ignores what we know about the circuit.  Two facts help.
+Better general methods exist.  The program of Cheng, Guo, and
+Pan~\cite{ChengGuoPan2026Certifying} sweeps over the columns with a dynamic program and needs
+about $\val{trop.ms}$~ms for a schedule at $d=9$, or about $\val{trop.hours}$ core-hours for all of $\cS$.
+
+These searches treat each schedule as a new problem and ignore what we know about the circuit.  Two facts help.
 First, flags are private, so the faults inside a gadget affect the rest of the code only through the
 data error that they leave on the qubits of its check.  Second, all octagon gadgets run the same schedule.  So we can solve one gadget once, write the result in a small
 table, and combine tables instead of faults.  Figure~\ref{fig:search} gives an
@@ -133,9 +137,10 @@ runs only for the valid ones: $\val{chk.tables.valid.9}$ tables at $d=9$.
 
 The complete run over $\cS$ takes $\val{sweep.5.t}$, $\val{sweep.7.t}$, and
 $\val{sweep.9.t}$~s at $d=5$, $7$, and $9$ on $\val{sweep.9.threads}$ threads, or
-about $\val{search.us}$ microseconds of one thread for each table.  Compared with the estimate for meet
-in the middle in Sec.~\ref{sec:direct}, this is faster by a factor of about
-$\val{search.factor}$.
+about $\val{search.us}$ microseconds of one thread for each table.  Compared with the estimates of Sec.~\ref{sec:direct}, this is faster by a factor of about
+$\val{search.factor}$ than our meet-in-the-middle search and about $\val{trop.factor}$ than the program of
+Ref.~\cite{ChengGuoPan2026Certifying}.  That program can be used for any circuit; our gain comes from the structure of
+this family.
 
 The method is not specific to this code.  It applies when flags are private to a gadget
 and checks are small enough to tabulate their patterns; gadgets may

@@ -21,6 +21,7 @@ Provenance classes (the comment above each block of values.tex repeats them):
   ana.*       figures/analysis_summary.json, figures/report/report_numbers.json
   chk.*       proof/results/checks_summary.json                   (machine checks)
   sweep.*     twoflag/results/d{5,7,9}_summary.json               (untrusted generator)
+  trop.*      experiments/tropidist/logs
   search.*    paper/scripts/search_numbers.json (measure_search.py), sweep and certificate timings
   base.*      docs/baseline_comparison.md (a record of one measurement; transcribed
               here and checked to be present in that file)
@@ -1216,6 +1217,25 @@ need("[exited with code 0]" in p15, "profiles_15.log: complete")
 put("dp.dmax", DMAX)
 put("dp.dnext", DMAX + 2)
 put("dp.dmax.bits", hyp_runs[DMAX, "sub"][0].bit_length() - 1)
+
+# --------------------------------------------------------------------------- tropidist
+section("trop.*  experiments/tropidist/logs (check with foreign software)")
+TR = ROOT / "experiments/tropidist/logs"
+_tr = [json.loads(x) for f in sorted(TR.glob("*.log")) for x in f.read_text().splitlines() if x.startswith("{")]
+_worst = {x["d"]: x["minimum"] for x in _tr if x.get("kind") == "worst"}
+_eq1 = {x["d"]: x["minimum"] for x in _tr if x.get("kind") == "example"}
+need(all(d_ == m for w in (_worst, _eq1) for d_, m in w.items()), "tropidist: a minimum differs from d")
+need(sorted(_worst) == list(range(5, max(_worst) + 1, 2)) and sorted(_eq1) == list(range(5, max(_eq1) + 1, 2)), "tropidist: gaps in d")
+_sets = {(x["d"], x["set"]): x for x in _tr if "set" in x}
+need(all(x["disagreements"] == 0 for x in _sets.values()), "tropidist: verdicts differ")
+need(_sets[7, "V5"]["schedules"] == cert["counts"]["5"] and _sets[9, "V7"]["schedules"] == cert["counts"]["7"]
+     and _sets[11, "V7"]["valid"] == cert["counts"]["9"], "tropidist: sets not complete")
+_t = json.loads((TR / "timing.json").read_text())
+put("trop.dmax", max(_worst))
+put("trop.random", sum(x["schedules"] for (_, name), x in _sets.items() if name == "S"))
+put("trop.ms", fixed(_t["total_ms"], 1))
+put("trop.hours", int(round(_t["total_ms"] * _s9["n_schedules"] / 3.6e6)))
+put("trop.factor", int(round(_t["total_ms"] * _s9["n_schedules"] / (1e3 * _s9["time_total_s"] * _s9["threads"]), -1)))
 
 # --------------------------------------------------------------------------- write
 lines = [

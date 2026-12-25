@@ -1,0 +1,9 @@
+{
+ "d": 9,
+ "schedules": 1000,
+ "threads": 1,
+ "prepare_ms": 0.469,
+ "kernel_ms": 0.129,
+ "total_ms": 0.598,
+ "note": "milliseconds per schedule; preparation is Python"
+}

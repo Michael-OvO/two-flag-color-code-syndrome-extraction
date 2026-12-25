@@ -12,13 +12,13 @@ Every schedule of V5 at d = 7, of V7 at d = 7, 9, 11 and of V9 at d = 9, 11; 100
 
 The worst price over V9 is taken for each error pattern on an octagon, and each pattern of price t becomes a chain of t columns. Every schedule of V9 costs at least as much, so a minimum of d means V9 ⊆ V_d. This uses that flags are private, but not the completion weights, Theorem T9, or Lemma S4.5 (the weight-4 gadgets keep all their fault columns).
 
-Minimum = d for every odd d from 5 to 25. The schedule of Eq. (1), from all its fault columns, also gives d for every odd d ≤ 25. Controls: with V7 in place of V9 the minimum is d − 1 at d = 9 and 11; lowering one price by one gives d − 1 for 81 or 94 of the 117 patterns tried on each octagon, never less.
+Minimum = d for every odd d from 5 to 27 (d = 27: 102 s on one thread, logs/worst27.log). The schedule of Eq. (1), from all its fault columns, also gives d for every odd d ≤ 25. Controls: with V7 in place of V9 the minimum is d − 1 at d = 9 and 11; lowering one price by one gives d − 1 for 81 or 94 of the 117 patterns tried on each octagon, never less.
 
-Not run: d = 27 to 33. The table has 2^(d+5) entries of one byte: 4 GB at d = 27, 256 GB at d = 33.
+Not run yet: d = 29, 31, 33, and the sweep of all 38,465,280 schedules (`sweep.py`; tried on two placements at d = 9, no disagreement). They are prepared for the cluster in `hpc/tropidist.sbatch`. The table has 2^(d+5) entries of one byte: 16 GB at d = 29, 256 GB at d = 33.
 
 ## Speed
 
-At d = 9 one schedule takes about 0.65 ms on one thread, of which 0.14 ms is the C kernel and the rest is preparation in Python (18-core laptop, other jobs running). Our plain search takes 1.2 s and our block method about 5 ms for a valid schedule; the toll-table sweep of all 38,465,280 schedules takes about 2.5 µs of one thread per schedule.
+At d = 9 one schedule takes about 0.6 ms on one thread, of which 0.13 ms is the C kernel and the rest is preparation in Python (`timing.py`, logs/timing.json). Our plain search takes 1.2 s and our block method about 5 ms for a valid schedule; the toll-table sweep of all 38,465,280 schedules takes about 2.5 µs of one thread per schedule.
 
 ## Run
 

@@ -60,8 +60,9 @@ if the $X$- and $Z$-type gadgets are ordered suitably (Theorem~\ref{thm:rounds})
 The key to the classification is a fast exact search.  Because flags are private, the faults
 inside a gadget matter only through the data error they leave, and a table of $256$
 prices summarizes each schedule.  Combining these tables decides all
-$\val{cert.space}$ schedules at $d=9$ in about five seconds.  We estimate that a
-standard search would take $\val{search.factor}$ times as long (Sec.~\ref{sec:search}).  The same tables explain why so few
+$\val{cert.space}$ schedules at $d=9$ in about five seconds.  This is about $\val{trop.factor}$ times faster than the best general-purpose program that we
+tried, and about $\val{search.factor}$ times faster than a plain meet-in-the-middle search
+(estimates, Sec.~\ref{sec:sweep}).  The same tables explain why so few
 schedules work.
 
 Counts of this kind are easy to get wrong, so we do not ask the reader to trust
