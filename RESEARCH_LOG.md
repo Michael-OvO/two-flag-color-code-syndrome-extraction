@@ -343,3 +343,9 @@ Owner: compressed too far; at least the acceleration method must be explained cl
 ## 2026-12-24: the d = 13 to 33 result moved to the front of the article
 
 Owner: d = 33 is an important result and should be visible. It was only in Sec. III C. Now also in the abstract, the introduction (finding 3), the limits, the open questions, and the conclusion; Sec. III C explains how one computation covers all of V_9. Everywhere it is called computed, not certified. The title keeps "up to distance 11", which is the certified range.
+
+## 2026-12-25: independent check with tropidist
+
+Owner asked to verify with github.com/Fanerst/tropidist (Cheng, Guo, Pan; the audit cited in the article). `experiments/tropidist/`: its exact Rank DP agrees with the certified lists on all of V5 at d = 7 (269,760 / 507,456 / 17,664 with minimum 5 / 6 / 7), all of V7 at d = 7, 9, 11, all of V9 at d = 9, 11, and 400,000 random schedules at d = 5, 7, 9. A worst-case price table over V9 gives minimum d for every odd d ≤ 25, so V9 ⊆ V_d there without Theorem T9. d = 27 to 33 not run (4 to 256 GB).
+
+Consequence for the speed claim: this DP decides one schedule at d = 9 in about 0.65 ms, so a sweep of S would take about 7 core-hours. The factor 5e5 in the article holds against our meet-in-the-middle search only; against this DP the toll-table sweep is faster by a factor of a few hundred. The article does not say this yet.

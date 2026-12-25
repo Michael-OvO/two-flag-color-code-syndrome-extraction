@@ -1,0 +1,28 @@
+{"kind": "worst", "d": 5, "columns": 113, "rows": 52, "table_bits": 9, "input_sha256": "ac77983b7bff5096dcb04e75ef2887ab79b48ebc20c38e4057ccb172e8596509", "minimum": 5, "seconds": 0.0}
+{"kind": "worst", "d": 7, "columns": 283, "rows": 138, "table_bits": 11, "input_sha256": "abd7cdded715aeb06c74976149654b1fbfb24297813038d047644867bca83ba8", "minimum": 7, "seconds": 0.0}
+{"kind": "worst", "d": 9, "columns": 529, "rows": 264, "table_bits": 13, "input_sha256": "6f17ce9d0ea1017d60b4f23a8bdea294c2a86c27a99dbb1a75a3bce09be665ae", "minimum": 9, "seconds": 0.0}
+{"kind": "worst", "d": 11, "columns": 851, "rows": 430, "table_bits": 16, "input_sha256": "f9d03aeada7496fc378f702de5b0e22b4ab4e72181a662490bed23891728dc4d", "minimum": 11, "seconds": 0.0}
+{"kind": "worst", "d": 13, "columns": 1249, "rows": 636, "table_bits": 18, "input_sha256": "50492a62be0ecfa2a2b7e80edaa238bdfc5185620909f54b2cc8cf3fd28dcf39", "minimum": 13, "seconds": 0.0}
+{"kind": "worst", "d": 15, "columns": 1723, "rows": 882, "table_bits": 20, "input_sha256": "4a28bd91b430700dbabe2a5876557046c28b627dc580a9272a90be0f7663f6ff", "minimum": 15, "seconds": 0.0}
+{"kind": "worst", "d": 17, "columns": 2273, "rows": 1168, "table_bits": 22, "input_sha256": "d43927ec3a41edfa9ab3b4c4e519380449cacbf20197dc5cd1229817505d848f", "minimum": 17, "seconds": 0.1}
+{"kind": "worst", "d": 19, "columns": 2899, "rows": 1494, "table_bits": 24, "input_sha256": "36f67492dbe9c5be4b0b9848bf459db6a9e18898e84c38e74ee99c524aa8cd62", "minimum": 19, "seconds": 0.3}
+{"kind": "example", "d": 5, "columns": 56, "rows": 17, "table_bits": 7, "input_sha256": "b0b6c6347a20004fd6d8dfd6ea122b33cab0627a5b4dfe73f25893965ae821a1", "minimum": 5, "seconds": 0.0}
+{"kind": "example", "d": 7, "columns": 112, "rows": 33, "table_bits": 10, "input_sha256": "eeb1c85aea51f2206143834206961563de9bd554495ca0f8197f1efced50a5a4", "minimum": 7, "seconds": 0.0}
+{"kind": "example", "d": 9, "columns": 187, "rows": 54, "table_bits": 12, "input_sha256": "f853010f4688e89abc93640ac2ababf88bfd67a7c6c10d317917717d28b5e90f", "minimum": 9, "seconds": 0.0}
+{"kind": "example", "d": 11, "columns": 281, "rows": 80, "table_bits": 15, "input_sha256": "d37e16fd971af2b32a182b872802ab2a7b9b0569ce6dd4a7ca5c3c59cb6df802", "minimum": 11, "seconds": 0.0}
+{"kind": "example", "d": 13, "columns": 394, "rows": 111, "table_bits": 17, "input_sha256": "a687ca0137a0e03661cc66914e20c06c3f06dcb8ed8689fa6e207e7a04a12464", "minimum": 13, "seconds": 0.0}
+{"kind": "example", "d": 15, "columns": 526, "rows": 147, "table_bits": 19, "input_sha256": "9a336b0921f6a9e8710fb2fa58f57bb856da57d5fde6e6249c14bb78801a8258", "minimum": 15, "seconds": 0.0}
+{"kind": "example", "d": 17, "columns": 677, "rows": 188, "table_bits": 21, "input_sha256": "92515a6d6332032f2dc8e2c9bf9e7cd46cbf0b05ec9b95e14c4c19400c84bf74", "minimum": 17, "seconds": 0.0}
+{"kind": "example", "d": 19, "columns": 847, "rows": 234, "table_bits": 23, "input_sha256": "c39452789847a1e00b628c42c1d6a7414e8398b082f02faeebb37803ecce83f8", "minimum": 19, "seconds": 0.1}
+{"kind": "example", "d": 21, "columns": 1036, "rows": 285, "table_bits": 25, "input_sha256": "6984947e9d86206bf2cc60f83e3c3fc71568744c818ce75b0b52f8b4551e1940", "minimum": 21, "seconds": 0.4}
+{"kind": "worst over V_7", "d": 7, "columns": 301, "rows": 150, "table_bits": 11, "input_sha256": "fb4e89b24794976aa47d8e32565f3b2fee0b36cb796ca31d2b835d350562b0d9", "minimum": 7, "seconds": 0.0}
+{"kind": "control", "d": 7, "minimum_by_octagon": {"0": {"6": 81, "7": 36}, "1": {"6": 81, "7": 36}, "2": {"6": 94, "7": 23}}}
+{"kind": "worst over V_7", "d": 9, "columns": 565, "rows": 288, "table_bits": 13, "input_sha256": "f18bb3860a5aedd65f76128018f388d8ed79f677a4219e2fced39d6f22bd9d97", "minimum": 8, "seconds": 0.0}
+{"kind": "control", "d": 9, "minimum_by_octagon": {"0": {"8": 81, "9": 36}, "1": {"8": 81, "9": 36}, "2": {"8": 94, "9": 23}, "3": {"8": 81, "9": 36}, "4": {"8": 94, "9": 23}, "5": {"8": 94, "9": 23}}}
+{"kind": "worst", "d": 21, "columns": 3601, "rows": 1860, "table_bits": 26, "input_sha256": "12352d261226c38475dfbab6bcf7025679110284770d5182cdab910be78e1118", "minimum": 21, "seconds": 1.2}
+{"kind": "worst", "d": 23, "columns": 4379, "rows": 2266, "table_bits": 28, "input_sha256": "e803171776d32377f0fd4c8efa8a667bb1a0a38cf7f07d3a8b5e75905482abab", "minimum": 23, "seconds": 6.4}
+{"kind": "worst", "d": 25, "columns": 5233, "rows": 2712, "table_bits": 30, "input_sha256": "f192394b322a0bdd607a10e09ddb4e5495d9c2efcb3d0f86b594fd4f123d7ef9", "minimum": 25, "seconds": 28.3}
+{"kind": "example", "d": 23, "columns": 1244, "rows": 341, "table_bits": 27, "input_sha256": "25471b42257cb1c2c7cc9c9f66ceb970013466cbd88ea93b9ffbac3c00340723", "minimum": 23, "seconds": 2.1}
+{"kind": "example", "d": 25, "columns": 1471, "rows": 402, "table_bits": 29, "input_sha256": "5342aad0de856c0655bc6367dcfce8efe0393cb0dfeedfda307e18b85fd37179", "minimum": 25, "seconds": 9.1}
+{"kind": "worst over V_7", "d": 11, "columns": 911, "rows": 470, "table_bits": 16, "input_sha256": "959dfc5b5a5456665c8001b8ed7355ac526ef02d046c3c9b6f234cec6d135864", "minimum": 10, "seconds": 0.0}
+{"kind": "control", "d": 11, "minimum_by_octagon": {"0": {"10": 81, "11": 36}, "1": {"10": 81, "11": 36}, "2": {"10": 94, "11": 23}, "3": {"10": 81, "11": 36}, "4": {"10": 94, "11": 23}, "5": {"10": 94, "11": 23}, "6": {"10": 81, "11": 36}, "7": {"10": 94, "11": 23}, "8": {"10": 94, "11": 23}, "9": {"10": 94, "11": 23}}}

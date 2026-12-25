@@ -1,0 +1,6 @@
+{"d": 5, "set": "V5", "schedules": 100000, "valid": 100000, "minimum": {"5": 100000}, "disagreements": 0, "examples": [], "seconds": 4.4}
+{"d": 7, "set": "V7", "schedules": 17664, "valid": 17664, "minimum": {"7": 17664}, "disagreements": 0, "examples": [], "seconds": 1.6}
+{"d": 9, "set": "V9", "schedules": 14592, "valid": 14592, "minimum": {"9": 14592}, "disagreements": 0, "examples": [], "seconds": 2.3}
+{"d": 9, "set": "V7", "schedules": 17664, "valid": 14592, "minimum": {"8": 3072, "9": 14592}, "disagreements": 0, "examples": [], "seconds": 2.8}
+{"d": 11, "set": "V9", "schedules": 14592, "valid": 14592, "minimum": {"11": 14592}, "disagreements": 0, "examples": [], "seconds": 4.5}
+{"d": 11, "set": "V7", "schedules": 17664, "valid": 14592, "minimum": {"10": 3072, "11": 14592}, "disagreements": 0, "examples": [], "seconds": 5.6}
