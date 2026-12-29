@@ -760,6 +760,10 @@ for d in (5, 7, 9):
     put(f"sweep.{d}.ops", fixed(s["dp_ops"] / 1e6, 1) if s["dp_ops"] < 1e8 else int(round(s["dp_ops"] / 1e6)))
     put(f"sweep.{d}.threads", s["threads"])
 _sweep_t = [load(f"twoflag/results/d{d}_summary.json")["all954"]["time_total_s"] for d in (5, 7, 9)]
+_s11 = [r for r in load("certify/results/d11/stream.json")["generator"]["reports"] if r.get("mode") == "sweep"][0]
+need(_s11["n_valid"] == 14592 and _s11["threads"] == 16, "d = 11 generator run")
+put("sweep.11.minutes", int(round((_s11["time_single_block_s"] + _s11["time_dfs_s"]) / 60)))
+put("sweep.11.threads", _s11["threads"])
 put("sweep.tmin", fixed(min(_sweep_t), 1))
 put("sweep.tmax", fixed(max(_sweep_t), 1))
 
@@ -917,6 +921,22 @@ put("mem.noidle.ratio.lo", int(round(min(r4))))
 put("mem.noidle.ratio.hi", int(round(max(r4))))
 need(summ["direct_vs_subset"]["n_abs_z_above_3"] == 0, "memory: direct sampling disagrees with the expansion")
 put("mem.5.zpoints", summ["direct_vs_subset"]["points_compared"])
+
+
+def giveups(x):
+    """Fractions of samples with a syndrome that the minimum-weight decoder does not decode."""
+    if isinstance(x, dict):
+        if "give_up" in x and "shots" in x:
+            yield x["give_up"] / x["shots"]
+        for v in x.values():
+            yield from giveups(v)
+    elif isinstance(x, list):
+        for v in x:
+            yield from giveups(v)
+
+
+need(max([*giveups(summ), *giveups(load("experiments/memory/results/summary_d7.json"))]) <= 2e-4, "memory: give-ups")
+put("mem.giveup", r"2\times10^{-4}")
 # the valid representative is worse by the inverse factors
 put("mem.idle.worse.lo", fixed(1.0 / max(r3), 1))
 put("mem.idle.worse.hi", fixed(1.0 / min(r3), 1))
@@ -1019,6 +1039,15 @@ mainset = [r for r in bps["bposd"] if r["parameters"]["osd_order"] == 10 and r["
            and r["parameters"]["bp_method"] == "minimum_sum" and r["parameters"]["p_prior"] == 1e-4]
 need(len(mainset) == 1 and mainset[0]["parameters"]["ms_scaling_factor"] == 0.625
      and mainset[0]["parameters"]["osd_method"] == "OSD_CS", "BP+OSD settings: main setting")
+# sparsity of the decoding matrix (experiments/memory/matrix_weights.py)
+mat = load("experiments/memory/results/matrix_weights.json")["table"]
+need({r["d"] for r in mat} == set(range(5, 18, 2)) and max(r["rounds"] for r in mat) == 5, "matrix weights: range")
+need(len({r["max_row_weight"] for r in mat if r["d"] >= 11 and r["rounds"] >= 3}) == 1, "matrix weights: not saturated")
+put("mem.matrix.dmax", max(r["d"] for r in mat))
+put("mem.matrix.row9", max(r["max_row_weight"] for r in mat if r["d"] == 9))
+put("mem.matrix.col", max(r["max_column_weight"] for r in mat))
+put("mem.matrix.row", max(r["max_row_weight"] for r in mat))
+put("mem.matrix.rounds", max(r["rounds"] for r in mat))
 # the experiment draws its schedules from twoflag/results/*_valid.csv.gz; the certificate
 # records that these lists equal the certified ones
 need(all(cert["distances"][d]["matches_twoflag_results"] is True for d in ("5", "7", "9")),

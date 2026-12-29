@@ -15,14 +15,17 @@ was run, and logical error rates $p_L$ are per experiment, not per round.
 \paragraph{Noise and circuits.}
 The noise has one parameter $p$: a two-qubit depolarizing channel of
 strength $p$ after every CNOT, an $X$ ($Z$) flip with probability $p$ after
-every $Z$ ($X$) reset, every measurement result flipped with probability
-$p$, and a single-qubit depolarizing channel of strength $p$ on every data
-qubit at the start of each round and before readout.  In the model
+every $Z$ ($X$) reset, and every measurement result flipped with probability
+$p$.  In the model
 \emph{with idle errors}, a single-qubit depolarizing channel of strength
-$p$ also acts in every CNOT layer on every qubit of the active sub-round
+$p$ also acts on every data
+qubit at the start of each round and before readout, and in every CNOT layer on every qubit of the active sub-round
 not touched by that layer, including ancillas and flags waiting before
 their first or after their last CNOT (all ancillas and flags are reset at
-the start of the sub-round and measured at its end).  Each round runs the
+the start of the sub-round and measured at its end).  Only the $X$-check gadgets carry flags: an ancilla fault
+in a $Z$-check gadget spreads only $Z$ errors, which do not change the measured logical $Z$.  The detectors of the $X$ checks are removed
+before decoding for the same reason.  A circuit with flags in both types of gadget has more gates and more idle
+locations.  Each round runs the
 $X$ sub-round and then the $Z$ sub-round, packing CNOTs by an unoptimized
 as-soon-as-possible rule (at least $12$ layers per sub-round for two-flag
 octagons versus $8$ for flag-free octagons).  Total fault locations $N$ at
@@ -55,10 +58,17 @@ $d=7$).  Direct Stim sampling agrees with the expansion at all
 $\val{mem.5.zpoints}$ points compared at $d=5$ (within $3\sigma$).
 
 \paragraph{Minimum-weight decoder.}
-The \emph{minimum-weight decoder} returns the more likely logical class
-among minimum-weight explanations of the syndrome, implemented via exact
-lookup tables up to weight $3$ (and on-demand combinations up to weight $6$)
-that do not scale.  Across all $\val{mem.5.rows}$ ($d=5$) and
+The decoder works with the \emph{mechanisms} of the circuit, the distinct effects (set of flipped
+detectors, flip of the logical result) of single faults.  Flag outcomes are detectors like all others.  The rate of a
+mechanism is the sum of $1/k$ over the faults that produce it, where $k$ is the number of Pauli errors
+that are possible at the location of the fault.  For a syndrome $s$ let $w^{*}(s)$ be the least number of mechanisms
+whose detector sets add up to $s$.  For each of the two values of the logical result, the \emph{minimum-weight decoder}
+adds the products of the rates over all sets of $w^{*}(s)$ mechanisms with syndrome $s$ and this
+value, and it returns the value with the larger sum (no flip in a tie).  This is the limit $p\to0$ of
+maximum-likelihood decoding if mechanisms are treated as independent, and it does not depend on $p$.  The implementation is exact for
+$w^{*}\le6$: tables hold all syndromes with $w^{*}\le3$, and those with $w^{*}=4,5,6$ are
+found by joining two table entries.  Syndromes with $w^{*}\ge7$, at most a fraction $\val{mem.giveup}$ of the samples at any $p$, are counted as failures.  The number of
+table entries grows with the third power of the number of mechanisms, so the decoder does not scale.  Across all $\val{mem.5.rows}$ ($d=5$) and
 $\val{mem.7.rows}$ ($d=7$) gadget--noise combinations, the lowest order
 with a nonzero failure probability is $\lceil D/2\rceil$
 (Figs.~\ref{fig:memory} and~\ref{fig:memory7}): the $\val{mem.5.full}$
@@ -120,6 +130,18 @@ iterations, product-sum instead of min-sum) on one valid schedule removed
 none of these failures; the scan was not repeated on other schedules.
 Whether a scalable decoder designed for flagged color-code circuits
 realizes order $\lceil D/2\rceil$ was not tested.
+
+\paragraph{Sparsity of the decoding matrix.}
+Consider the matrix with one row for each detector and one column for each mechanism.  A fault acts on
+qubits of one gadget or on one idle qubit and propagates to at most the data qubits of this
+gadget, each of which is in at most three checks of each type; it therefore flips a bounded number of detectors.  Conversely, the
+faults that flip a given detector lie on qubits near the check or flag that it
+belongs to, in at most two consecutive rounds, and they have a bounded number of distinct effects.  Row and column weights are therefore bounded independently of
+$d$ and of the number of rounds, that is, the matrix is a low-density parity-check matrix.  For the schedule of
+the article's example ($\pi=\val{lists.example.pi}$, $P=\val{lists.example.placement}$), with idle errors, flags in both types of
+gadget, and all detectors kept, the largest column weight is $\val{mem.matrix.col}$ and the largest row weight is
+$\val{mem.matrix.row}$ over all odd $d$ from $5$ to $\val{mem.matrix.dmax}$ and $1$ to $\val{mem.matrix.rounds}$ rounds.  From three rounds on, neither changes with the
+number of rounds, and from $d=11$ on, neither changes with $d$ (at $d=9$ the largest row weight is $\val{mem.matrix.row9}$) (\texttt{experiments/memory/matrix\_weights.py}).
 
 \paragraph{Limits.}
 The experiment is shallow ($\val{mem.5.rounds}$ rounds at $d=5$,

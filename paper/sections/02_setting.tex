@@ -1,16 +1,16 @@
-\section{Setting}\label{sec:setting}
+\section{Codes, circuits, and fault model}\label{sec:setting}
 
-\subsection{The codes}\label{sec:codes}
+\subsection{The 4.8.8 color code family}\label{sec:codes}
 
-Let $D_d$ be the triangular 4.8.8 color code of odd distance $d$
-(Fig.~\ref{fig:patches}).  Data qubits sit on the vertices, and every face
-carries an $X$-type and a $Z$-type check.  The faces are octagons (weight 8),
-squares, and half-octagons at the boundary (both weight 4).  $D_d$ has
-$n=(d^2+2d-1)/2$ data qubits and $(d-1)(d-3)/8$ octagons: one at $d=5$, three at
-$d=7$, six at $d=9$, ten at $d=11$.  The code encodes one logical qubit, and
-$X$ and $Z$ play identical roles.  In every octagon we label the qubits
-$0,\dots,7$ in the same way [Fig.~\ref{fig:patches}(d)].  Section~\smref{sec:codes}
-lists all faces.
+The triangular 4.8.8 color codes~\cite{BombinMartinDelgado2006,LandahlAndersonRice2011} are a family of
+$[[(d^2+2d-1)/2,1,d]]$ self-dual quantum stabilizer codes, one for each odd $d$, where $d$ is the code
+distance under code-capacity noise, that is, for errors on the data qubits alone
+(Fig.~\ref{fig:patches}).  Data qubits sit on the
+vertices, and every face carries an $X$-type and a $Z$-type check.  The faces are
+octagons (weight 8), squares, and half-octagons at the boundary (both weight 4).  The code of
+distance $d$ has $(d-1)(d-3)/8$ octagons: one at $d=5$, three at $d=7$, six at
+$d=9$, and ten at $d=11$.  In every octagon we label the qubits $0,\dots,7$ in the same
+way [Fig.~\ref{fig:patches}(d)].  Section~\smref{sec:codes} lists all faces.
 
 \begin{figure*}
 \centering
@@ -21,21 +21,21 @@ Small numbers are qubit numbers.  Full octagons, numbered $b=0,1,\dots$, are mea
 weight-4 faces with one.  (d)~The labels $0,\dots,7$ used in every octagon.}
 \end{figure*}
 
-One fact simplifies everything that follows.  An $X$ error on a set of data
-qubits that violates no check is harmless (a stabilizer) if the set is even, and a
-logical error if the set is odd (Lemma~\smref{lem:parity}; for all odd $d$, Lemma~\smref{lem:rankall}).
+An $X$ error that violates no check is a stabilizer if its weight is even and a
+logical error if its weight is odd (Lemma~\smref{lem:parity}; for all odd $d$,
+Lemma~\smref{lem:rankall}).
 
-\subsection{The circuits}\label{sec:gadgets}
+\subsection{Syndrome-extraction circuits}\label{sec:gadgets}
 
 We call the circuit that measures one check a \emph{gadget}
 (Fig.~\ref{fig:gadget}).  For an $X$-type check, an ancilla in
 $\lvert+\rangle$ controls one CNOT onto each data qubit of the check and two
 CNOTs onto each flag, which starts in $\lvert0\rangle$.  The ancilla is then
 measured in the $X$ basis and the flags in the $Z$ basis.  An $X$ fault on the
-ancilla is copied to all later targets.  If it falls between the two CNOTs of a
-flag, that flag is raised.  The $Z$-type gadget is the same with $X$ and $Z$
-exchanged.  Ancillas and flags belong to one gadget and are fresh in every
-round.
+ancilla propagates to the targets of all later CNOTs.  If it occurs between the two CNOTs of a
+flag, that flag is raised.  The $Z$-type gadget is the Hadamard dual, with $X$ and $Z$
+exchanged and every CNOT reversed, and runs the same schedule.  Each gadget has its own ancilla and flags, which are
+reset in every round.
 
 \begin{figure*}
 \centering
@@ -48,8 +48,7 @@ span of the two flags.}
 \end{figure*}
 
 Weight-4 checks always use the one-flag gadget of Fig.~\ref{fig:gadget}(b),
-which never lowers the distance (Lemma~\smref{lem:w4}).  The freedom is in the
-octagon gadget:
+which never lowers the distance (Lemma~\smref{lem:w4}).  Only the octagon gadget is varied:
 
 \begin{definition}[schedule]\label{def:schedule}
 A \emph{schedule} $S=(\pi,P)$ consists of a \emph{data order} $\pi$, which is a
@@ -60,13 +59,14 @@ with label $\pi(g)$; \plw{1} and \plw{2} act on flag~1 and flag~2.  The first CN
 second \emph{closes} it.
 \end{definition}
 
-All octagons use the same schedule.  A flag with no data CNOT between its two
-CNOTs is useless, and exchanging the names of the flags changes nothing.  This
-leaves $\val{lists.placements.canonical}$ placements and
+All octagons use the same schedule.  We omit placements in which a flag has no data
+CNOT between its two CNOTs, and we identify placements that differ only in the names
+of the flags.  This leaves $\val{lists.placements.canonical}$ placements and
 \[
 954\times8!=\val{cert.space}
 \]
-schedules.  We call this set $\cS$.  Nothing is lost by the restriction:
+schedules.  We call this set $\cS$.  Proposition~\ref{prop:complete} shows that this
+enumeration is complete.
 
 \begin{proposition}[completeness]\label{prop:complete}
 Let $d\ge5$ be odd.  Every two-flag gadget of the above form that preserves
@@ -76,7 +76,7 @@ distance $d$ is in $\cS$, up to exchanging the names of the flags.
 \noindent(Theorem~\smref{thm:T4} and Corollary~\smref{cor:oneflagall}; the proof
 uses an exhaustive computation for gadgets with at most one flag.)
 
-\subsection{What ``preserving the distance'' means}\label{sec:model}
+\subsection{Distance preservation}\label{sec:model}
 
 A fault is a Pauli error after a state preparation or a gate, on the qubits
 involved, or a flipped measurement result.  We use the one-round model of
@@ -97,45 +97,53 @@ Leung~\cite{TansuwannontLeung2022Capped}.  A lookup decoder can therefore correc
 every set of at most $(d-1)/2$ faults, provided that it sees each flag bit.
 Knowing only which octagon raised a flag is not enough (Remark~\smref{rem:coarse}).
 
-\subsection{From circuits to sets of columns}\label{sec:columns}
+\subsection{Reduction to fault columns}\label{sec:columns}
 
-The definition can be tested without simulating circuits.  Because $X$ and $Z$
-play the same role, it is enough to follow $X$ errors.  Each fault then has a simple
-effect: it leaves $X$ errors on some data qubits and raises some flags.  Write
-this effect as a binary vector, a \emph{column}.  There are three kinds:
+It is sufficient to consider logical $X$ errors.  The circuits are CSS, so
+the $X$ and $Z$ parts of a fault propagate separately, in two \emph{sectors}.  Let $D_X$ and $D_Z$ be the least numbers of
+faults in the noisy round that cause an undetected logical $X$ or $Z$ error.  The
+least number of faults that cause any undetected logical error is $\min(D_X,D_Z)$
+(Proposition~\smref{prop:sector}).  The code is self-dual, and the $Z$-type gadgets are the
+Hadamard duals of the $X$-type gadgets with the same schedule, so $D_X=D_Z$
+(Proposition~\smref{prop:duality}).  Self-duality of the code alone would not be enough:
+if the $Z$-type gadgets used a different schedule, both sectors would have to be
+checked (the reversed schedule is an exception, Proposition~\ref{prop:column}).
+
+For logical $X$ errors, each fault has two effects: it leaves $X$ errors on some data
+qubits and raises some flags.  We combine both in one binary vector, called a \emph{column}.
+There are three kinds:
 \begin{itemize}
 \item a \emph{data column}: an $X$ error on one data qubit;
 \item a \emph{flag column}: one flipped flag measurement;
-\item an \emph{ancilla column}: an $X$ fault on the ancilla just before the CNOT at position
-$k=0,\dots,11$, which hits all later data qubits and flips every flag with exactly one CNOT
+\item an \emph{ancilla column}: an $X$ fault on the ancilla immediately before the CNOT at position
+$k$ ($k=0,\dots,11$ for an octagon), which propagates to the data qubits of this and all later CNOTs and raises every flag with exactly one CNOT
 still to come.
 \end{itemize}
 The effect of several faults is the sum of their columns modulo two.
 
 \begin{definition}[bad set, valid schedule]\label{def:columns}
 A set of columns is \emph{bad} if its sum violates no check, raises no flag, and
-hits an odd number of data qubits.  The size of the smallest bad set is $\wst(S)$.
+has $X$ errors on an odd number of data qubits.  The size of the smallest bad set is $\wst(S)$.
 The schedule $S$ is \emph{$d$-valid} if $\wst(S)\ge d$, and $V_d\subseteq\cS$ is
 the set of $d$-valid schedules.
 \end{definition}
 
-A bad set is an undetected logical error.  Figure~\ref{fig:columns} shows one: a
-single ancilla fault puts errors on four data qubits and raises flag~2, a
-faulty measurement hides the flag, and three data errors complete a logical
-operator.  It has five faults, not fewer than $d=5$, so it does not make the
-schedule invalid.
+A bad set represents an undetected logical error.  Figure~\ref{fig:columns} shows an
+example with five faults: one ancilla fault leaves errors on four data qubits and raises flag~2, a
+flipped measurement cancels the flag, and three data errors complete a logical
+operator.  Because it has $d=5$ faults, it does not make the schedule invalid at $d=5$.
 
 \begin{figure}
 \centering
 \paperfig{\FigColumns}
 \caption{\label{fig:columns}Columns and a bad set, for the schedule of
 Fig.~\ref{fig:gadget} at $d=5$.  (a)~An $X$ fault on the ancilla before the CNOT
-at position $7$ spreads to four data qubits and raises flag~2.  (b)~A smallest bad
+at position $7$ propagates to four data qubits and raises flag~2.  (b)~A smallest bad
 set, one row per fault: this ancilla fault (\texttt{g7.7}: face 7, position 7), a flipped
 measurement of flag~2 (\texttt{f7.1}), and errors on three data qubits (\texttt{q}).
 Faces and qubits are numbered as in Table~\smref{tab:supports}.  The rows show the
 parity of the data error (column $\lgc$), the violated checks $s$, and the
-flags $f$.  Their sum has odd parity and nothing else.}
+flags $f$.  In their sum only the parity is nonzero.}
 \end{figure}
 
 \begin{proposition}[columns describe the circuit]\label{prop:column}
@@ -144,12 +152,12 @@ for every way of interleaving the gadgets within the round, and also if the $Z$-
 gadgets run their CNOTs in reversed order.
 \end{proposition}
 
-\noindent(Proposition~\smref{prop:column} and Corollary~\smref{cor:Dws}.)  From here on the question is purely
-combinatorial: which schedules have no bad set of fewer than $d$ columns?
-Table~\ref{tab:terms} collects the terms.
+\noindent(Proposition~\smref{prop:column} and Corollary~\smref{cor:Dws}.)  By
+Proposition~\ref{prop:column}, it remains to decide which schedules have no bad set
+of fewer than $d$ columns.  Table~\ref{tab:terms} collects the terms used below.
 
 \begin{table}
-\caption{\label{tab:terms}Terms used throughout.}
+\caption{\label{tab:terms}Terms and symbols.}
 \begin{ruledtabular}
 \begin{tabular}{p{0.24\columnwidth}p{0.68\columnwidth}}
 Term & Meaning\\
@@ -167,6 +175,7 @@ error $E$ and no raised flag (Sec.~\ref{sec:toll})\\
 key & violated checks and parity of a data error (Sec.~\ref{sec:toll})\\
 completion weight $m_d^b(E)$ & least number of data errors that turn $E$ on octagon
 $b$ into a logical error (Sec.~\ref{sec:prices})\\
+required toll & $d-m_d^b(E)$, the smallest toll of $E$ that condition~\eqref{eq:single} allows (Sec.~\ref{sec:types})\\
 \end{tabular}
 \end{ruledtabular}
 \end{table}

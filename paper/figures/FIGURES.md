@@ -76,7 +76,8 @@ face carries an X-type and a Z-type check on its qubits: squares (red), octagons
 octagons on the boundary (green, light, and blue, dark); faces that share a qubit have different
 colours. The octagons, outlined in black and numbered b = 0, 1, ..., are the weight-8 checks,
 measured with two flag qubits; every other face is a weight-4 check, measured with one. The
-coloured lines mark the three boundaries (top: blue, right: green, hypotenuse: red). (d) The
+coloured lines mark the three boundaries (top: blue, right: green, hypotenuse: red). The legend shows
+shapes without colour, because the colour of a face does not decide how it is measured. (d) The
 local labels 0, ..., 7 of the qubits of an octagon, to which the data order of a schedule refers;
 they are placed in the same way in every octagon of the three codes.
 

@@ -63,20 +63,20 @@ def draw_label_inset(ax, cx: float, cy: float, angles: dict[int, float]) -> None
 
 
 def draw_legend(ax, x: float, y: float) -> None:
-    """Two entries: what an octagon is and what the other faces are."""
+    """Two entries: what an octagon is and what the other faces are.  Shapes only, without the face colours."""
     scale = 0.34
     r = lattice.RADIUS * scale
     rows = [(y + 0.26, "weight-8 check $b$: two flag qubits"), (y - 0.26, "weight-4 check: one flag qubit")]
     octagon = [(x + r * math.cos(math.radians(22.5 + 45 * k)), rows[0][0] + r * math.sin(math.radians(22.5 + 45 * k)))
                for k in range(8)]
-    ax.add_patch(Polygon(octagon, closed=True, fc=ps.FACE_TINT["g"], ec=ps.BLACK, lw=1.0, joinstyle="round"))
+    ax.add_patch(Polygon(octagon, closed=True, fc="white", ec=ps.BLACK, lw=1.0, joinstyle="round"))
     half = 0.5 * scale * 0.62
     cx, cy = x - 0.11, rows[1][0]
     ax.add_patch(Polygon([(cx + half, cy), (cx, cy + half), (cx - half, cy), (cx, cy - half)], closed=True,
-                         fc=ps.FACE_TINT["r"], ec="#404040", lw=0.45, joinstyle="round"))
+                         fc="white", ec="#404040", lw=0.45, joinstyle="round"))
     cx = x + 0.12
     trapezoid = [(cx - 0.05, cy - r), (cx - 0.05, cy + r), (cx + 0.07, cy + 0.42 * r), (cx + 0.07, cy - 0.42 * r)]
-    ax.add_patch(Polygon(trapezoid, closed=True, fc=ps.FACE_TINT["b"], ec="#404040", lw=0.45, joinstyle="round"))
+    ax.add_patch(Polygon(trapezoid, closed=True, fc="white", ec="#404040", lw=0.45, joinstyle="round"))
     for row_y, text in rows:
         ax.text(x + 0.36, row_y, text, ha="left", va="center", fontsize=ps.FS)
 

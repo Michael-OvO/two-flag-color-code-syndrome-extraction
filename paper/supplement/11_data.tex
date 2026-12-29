@@ -226,13 +226,13 @@ schedules of $V_7\setminus V_9$ at $d=9$, and $6$ and $5$ on $\val{cert.diff.six
 $\val{cert.diff.five}$ schedules of $V_5\setminus V_7$ at $d=7$, as certified.
 
 \emph{Larger distances.}  Let $\kappa_{\min}(E)=\min_{S\in V_9}\kappa_S(E)$.  On each octagon we replace the gadget by
-one chain of $\kappa_{\min}(E)$ columns for each pattern $E$ that is cheaper this way than by data
-errors.  The columns of a chain are tied together by private rows, so that using the pattern costs
-$\kappa_{\min}(E)$.  Any bad set of any schedule of $V_9$ gives a solution of at most the same weight, because
-flags are private.  A minimum of $d$ therefore proves $V_9\subseteq V_d$.  This argument uses neither the completion weights
+one chain of $\kappa_{\min}(E)$ columns for each pattern $E$ whose $\kappa_{\min}(E)$ is smaller than the number of
+data errors with the same key.  The columns of a chain are tied together by extra rows, so that using the pattern takes
+$\kappa_{\min}(E)$ columns.  Any bad set of any schedule of $V_9$ gives a solution of at most the same weight, because
+no flag is shared between gadgets.  A minimum of $d$ therefore proves $V_9\subseteq V_d$.  This argument uses neither the completion weights
 nor Theorem~\ref{thm:T9}, and the weight-4 gadgets keep all their fault columns.  The minimum is $d$ for every odd
 $d$ from $5$ to $\val{trop.dmax}$.  As controls, taking $V_7$ in place of $V_9$ gives $d-1$ at $d=9$ and $11$, and
-lowering a single price by one gives $d-1$ for most patterns and never less.
+lowering a single toll by one gives $d-1$ for most patterns and never less.
 
 \subsection{Data order and flags}\label{sec:orderflags}
 
@@ -248,9 +248,8 @@ $\val{chk.cover.2}\%$, $\val{chk.cover.3}\%$, and $\val{chk.cover.4}\%$ of
 patterns with $\mu=1,2,3,4$ (averaged over all $8!$ orders); the flags must
 supply the rest.  Every schedule of $V_5$ meets Eq.~\eqref{eq:singleblock} with
 equality on between $\val{chk.tight.min}$ and $\val{chk.tight.max}$
-patterns.  This explains why valid schedules are rare: the data order must
-make every pattern that is cheap to complete expensive to create, and the
-flags have a budget of two.
+patterns.  Valid schedules are rare because the data order must give a large toll to
+every pattern with a small completion weight, and the flags add at most two.
 
 \subsection{Flag windows and label symmetries}
 
@@ -266,11 +265,11 @@ $9$.
 
 This observation was computed from the certified lists
 (Fig.~\ref{fig:windows}).  Heuristically (not as a proof), hooks near
-either end of the data-CNOT sequence leave errors that are cheapest to
-complete to a logical operator, so both ends must be guarded by a window;
+either end of the data-CNOT sequence leave errors with the smallest completion
+weights, so a window is needed near both ends;
 the flags alone do not suffice, as the single-flag no-go shows, because the
-data order must also make every unflagged combination of hooks expensive to
-complete.  At $d=9$, the $\val{cert.9.valid}$ valid schedules span
+data order must also give every unflagged combination of hooks a large completion
+weight.  At $d=9$, the $\val{cert.9.valid}$ valid schedules span
 $\val{lists.9.placements}$ placements (the same $\val{lists.7.placements}$
 placements as at $d=7$) and $\val{lists.9.orders}$ data orders, falling
 into $\val{lists.9.classes}$ classes with identical valid order sets

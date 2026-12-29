@@ -1,87 +1,72 @@
 \section{Introduction}\label{sec:intro}
 
-A stabilizer code is only as good as the circuits that measure its checks.
-The cheapest circuit couples one ancilla qubit to all data qubits of a check
-by CNOTs.  Its weakness is the \emph{hook} error: a single fault on the
-ancilla in the middle of the circuit spreads to every data qubit that comes
-later~\cite{Dennis2002TopologicalMemory}.  One fault can then do the damage of
-several, and the code corrects fewer faults than its distance $d$ promises.
-Shor- and Steane-type ancilla states avoid hooks but cost many
-qubits~\cite{Shor1996FT,Steane1997Active}; in the surface code a good CNOT order
-is enough~\cite{TomitaSvore2014}.  \emph{Flag} qubits are a cheap
-alternative~\cite{ChaoReichardt2018TwoExtra,ChamberlandBeverland2018,ChaoReichardt2020AnyCode}.
-A flag is coupled to the ancilla by two CNOTs, and an ancilla fault between
-the two flips the flag, which tells the decoder that a hook may have occurred.
+The distance of a stabilizer code is realized only if the syndrome-extraction
+circuits do not spread a few faults into an uncorrectable data error.  The simplest
+circuit for a check couples one ancilla qubit to all data qubits of the check by CNOTs.
+A single fault on the ancilla during this sequence propagates to every data qubit
+that is coupled later.  Because of such \emph{hook}
+errors~\cite{Dennis2002TopologicalMemory}, fewer than $d$ faults can cause a
+logical error in a code of distance $d$.  Shor- and Steane-type ancilla states avoid hook errors but
+require many additional qubits~\cite{Shor1996FT,Steane1997Active}; in the surface code a
+suitable order of the CNOTs is sufficient~\cite{TomitaSvore2014}.  \emph{Flag} qubits
+have a smaller
+overhead~\cite{ChaoReichardt2018TwoExtra,ChamberlandBeverland2018,ChaoReichardt2020AnyCode}.
+A flag is coupled to the ancilla by two CNOTs, and an ancilla fault between them
+flips the measurement result of the flag, which informs the decoder that a hook error may have
+occurred.
 
-How many flags does a check need?  For color
-codes~\cite{BombinMartinDelgado2006} the answer depends on the lattice.  On the
-hexagonal (6.6.6) lattice all checks have weight at most six, and one flag per check
-preserves the distance for every
+The number of flags that a check needs depends on the code.  In the hexagonal (6.6.6) color
+code~\cite{BombinMartinDelgado2006} all checks have weight at most six, and one flag
+per check preserves the distance for every
 $d$~\cite{ChamberlandKubicaYoderZhu2020,TansuwannontLeung2022Capped}.  The
-square-octagon (4.8.8) lattice needs fewer data
+square-octagon (4.8.8) color code needs fewer data
 qubits~\cite{LandahlAndersonRice2011}, $\val{code.9.n}$ instead of
 $\val{res.9.data666}$ at $d=9$, but its octagons are checks of weight eight.
 Pato, Tansuwannont, and Brown proved that one flag per octagon is not enough:
 for every $d\ge5$ and every CNOT order, fewer than $d$ faults cause an
 undetected logical error~\cite[Appendix~B]{Pato2024ConcatenatedSteane}.  The
 known flag circuits for weight-8 checks use three
-flags~\cite{ChamberlandBeverland2018,LiouLai2025FlagSharing}.  This leaves the
-case in between:
+flags~\cite{ChamberlandBeverland2018,LiouLai2025FlagSharing}.  The remaining question is
+whether two flags per octagon preserve the distance of the 4.8.8 color code, and if so, which
+circuits do so.
 
-\begin{quote}
-\emph{Are two flag qubits per octagon enough to preserve the distance of the
-4.8.8 color code?  If so, which circuits work?}
-\end{quote}
+We answer this question for circuits in which each octagon is measured with one syndrome
+ancilla and two flags of its own, each flag is coupled to the ancilla by two CNOTs, and all octagons
+use the same circuit.  The checks of weight four are always measured with one flag.  Without
+the circuits in which a flag encloses no data CNOT, which never preserve the distance
+(Proposition~\ref{prop:complete}), there are $\val{cert.space}$ possibilities, which we call schedules.  About $2\%$ of them
+preserve the distance at $d=5$ and $0.04\%$ at $d=9$, and the schedules that
+preserve $d=11$ are the same as at $d=9$ (Table~\ref{tab:counts}).
+Equation~\eqref{eq:example} gives a schedule that preserves all four distances.
 
-We answer both questions, with a certificate for $d\le11$ and by uncertified computation up to
-$d=\val{dp.dmax}$, by examining every circuit of the
-natural family: one ancilla, two private flags (not shared between checks)
-with two CNOTs each, and the
-same circuit on every octagon.  Our main findings are:
-\begin{enumerate}
-\item \emph{Two flags are enough at $d=5$, $7$, $9$, and $11$}, but only for a
-small share of the $\val{cert.space}$ circuits: about $2\%$ at $d=5$ and
-$0.04\%$ at $d=9$ and $11$ (Table~\ref{tab:counts}).  Equation~\eqref{eq:example}
-gives one that works at all four distances.
-\item \emph{Two flags are needed on every single octagon.}  If one octagon has
-only one flag, coupled by two CNOTs, the distance is lost, at every odd $d\ge5$
-(Theorem~\ref{thm:oneflag}).
-\item \emph{The same circuits work at every distance from $9$ to $\val{dp.dmax}$.}  What an
-octagon demands of its circuit does not depend on $d$ (Theorem~\ref{thm:types}), so no
-circuit that fails at $d=9$ works at a larger distance.  Conversely, all
-$\val{cert.9.valid}$ circuits that work at $d=9$ still work at every odd distance up to
-$\val{dp.dmax}$ (Sec.~\ref{sec:larger}).  This is certified at $d=11$ and computed, but not
-certified, from $d=13$ on.
-\item \emph{The one-round result carries over to memory experiments.}  A valid
-circuit has circuit distance exactly $d$ for any number of noisy rounds,
-if the $X$- and $Z$-type gadgets are ordered suitably (Theorem~\ref{thm:rounds}).
-\end{enumerate}
+Two flags are also necessary.  If a single octagon has only one
+flag, coupled by two CNOTs, fewer than $d$ faults can cause an undetected logical
+error at every odd $d\ge5$, for any choice of circuits with their own ancilla and flags on the other octagons
+(Theorem~\ref{thm:oneflag}).  For larger codes, we prove that the conditions that a
+single octagon imposes on its circuit do not depend on $d$
+(Theorem~\ref{thm:types}) and that a schedule that does not preserve $d=9$ does not preserve any
+larger distance (Corollary~\ref{cor:contain}).  Conversely, all $\val{cert.9.valid}$ schedules that preserve
+$d=9$ also preserve every larger odd distance up to $\val{dp.dmax}$.  This statement is
+certified at $d=11$ and computed, but not certified, from $d=13$ on
+(Sec.~\ref{sec:larger}).
 
-The key to the classification is a fast exact search.  Because flags are private, the faults
-inside a gadget matter only through the data error they leave, and a table of $256$
-prices summarizes each schedule.  Combining these tables decides all
-$\val{cert.space}$ schedules at $d=9$ in about five seconds.  This is about $\val{trop.factor}$ times faster than the best general-purpose program that we
-tried, and about $\val{search.factor}$ times faster than a plain meet-in-the-middle search
-(estimates, Sec.~\ref{sec:sweep}).  The same tables explain why so few
-schedules work.
+These results are derived for one noisy round.  The circuit distance of a memory experiment is the least number of
+faults that cause an undetected logical error.  We prove that it is exactly $d$, for any number
+of noisy rounds, for every schedule that preserves $d$ if the gate order of the $X$- and $Z$-type checks satisfies the parity
+condition of Eq.~\eqref{eq:crossing} (Theorem~\ref{thm:rounds}).
 
-Counts of this kind are easy to get wrong, so we do not ask the reader to trust
-the program that found them.  Every one of the $\val{cert.space}$ verdicts is
-checked by a separate program (Sec.~\ref{sec:cert}).
+The classification uses a fast exact search.  Because no flag is shared between
+checks, the faults inside the circuit of one check affect the rest of the code only through the data error that they
+leave, and a table of $256$ entries represents each schedule.  Combining these
+tables decides all $\val{cert.space}$ schedules at $d=9$ in about five seconds.  We
+estimate that this is about $\val{trop.factor}$ times faster than the best
+general-purpose program that we tried and about $\val{search.factor}$ times faster
+than a meet-in-the-middle search (Sec.~\ref{sec:sweep}).  Each of the
+$\val{cert.space}$ verdicts is checked by a second program that shares no code with
+the search (Sec.~\ref{sec:cert}).
 
-The results concern distance, not logical error rates at a given noise
-strength.  Section~\ref{sec:performance} shows why the difference matters: the
-additional gates of a two-flag circuit can cost more than its distance gains.
-Section~\ref{sec:discussion} collects the limits of the results.
-
-\paragraph*{How to read this paper.}
-Sections~\ref{sec:setting} and~\ref{sec:results} contain the question and the
-answer.  Section~\ref{sec:search} describes the fast search,
-Sec.~\ref{sec:why} explains the answer, Sec.~\ref{sec:cert} shows how it was checked, and Sec.~\ref{sec:rounds} asks what it means for repeated rounds and
-for logical error rates.  The \SM{} contains the complete proofs, the data, and
-the lists of schedules; numbers with the prefix S and theorems T0--T9 refer to
-it.  The name of a statement tells how it was established.  A \emph{Theorem},
-\emph{Proposition}, or \emph{Corollary} has a written proof there, and any
-computation inside the proof is named.  A \emph{Result} was decided by the checker of
-Sec.~\ref{sec:cert}.  An \emph{Observation} comes from an exhaustive computation
-outside that checker.
+The classification is about circuit distance.  Logical error rates at finite noise
+are treated in Sec.~\ref{sec:performance}.  There the additional gates of a two-flag
+circuit can raise the logical error rate by more than the larger distance lowers it.  Sections~\ref{sec:setting}
+and~\ref{sec:results} state the model and the classification.  Proofs, data, and schedule lists
+are in the \SM{} (numbers with the prefix S and Theorems T0--T9).

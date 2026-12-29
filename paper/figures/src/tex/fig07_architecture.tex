@@ -33,7 +33,7 @@
 \node[item,anchor=north] (w) at ($(cctitle.south)+(0,-0.02)$)
   {failing schedule: the listed faults, fewer than $d$, are propagated and added; the sum must be an undetected logical error\par};
 \node[item,anchor=north] (v) at ($(w.south)+(0,-0.09)$)
-  {valid schedule: no bad set of fewer than $d$ faults; proved by the \emph{block method} and by a \emph{plain search}, which are both required and must agree\par};
+  {valid schedule: no bad set of fewer than $d$ faults; proved by the \emph{block method} and by \emph{meet in the middle}, which are both required and must agree\par};
 \node[item,anchor=north] (cov) at ($(v.south)+(0,-0.09)$)
   {coverage: each of the 38{,}465{,}280 schedules occurs exactly once\par};
 \begin{scope}[on background layer]

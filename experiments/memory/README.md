@@ -313,6 +313,7 @@ $PY d7.py census --procs 5           # d = 7 census, 124 gadgets              6 
 $PY d7.py main --procs 6             # d = 7 representatives                 20 min wall
 $PY bposd_settings.py                # BP+OSD settings scan                   2 min, 1 process
 $PY analyze.py && $PY analyze.py --d 7    # tables, summaries, figures
+$PY matrix_weights.py                # row and column weights of the decoding matrix, seconds
 ```
 
 Wall times were measured on a shared 18-core machine under heavy load from other jobs. No run used more than 6 processes; each process is single-threaded.
@@ -323,6 +324,7 @@ Wall times were measured on a shared 18-core machine under heavy load from other
 |---|---|
 | `memlib.py` | circuit wrapper, per-location fault table, minimum-weight decoder, BP+OSD wrapper, exact and sampled f_w, expansion |
 | `census.py`, `run_main.py`, `d7.py`, `bposd_settings.py`, `validate.py`, `analyze.py` | drivers (see above) |
+| `matrix_weights.py`, `results/matrix_weights.json` | sparsity of the decoding matrix with flags in both types of gadget, odd d = 5 to 17, one to five rounds: at most 11 detectors per effect and 348 effects per detector, constant from three rounds and d = 11 on |
 | `logical_error_rates.pdf` | main figure (d = 5) |
 | `logical_error_rates_d7.pdf` | d = 7, one round |
 | `results/census.csv`, `results/census_d7.csv` | one row per gadget and noise model: schedule, D, N, exact f_1…f_3 (and Monte Carlo f_4 at d = 7), BP+OSD f_1, f_2, check against Stim's DEM |

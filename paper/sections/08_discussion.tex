@@ -5,18 +5,17 @@
 \emph{Three-flag circuits.}  The three-flag circuit of Chamberland and
 Beverland~\cite{ChamberlandBeverland2018} has a stronger property: it is a
 2-flag circuit, meaning that $v\le2$ faults that leave a data error on more than $v$
-qubits (up to the check itself) always raise a flag.  This is a guarantee for one circuit, independent of
-the code.  No circuit in our family has it (Proposition~\smref{prop:cb}).  Our
-circuits do let some dangerous-looking errors pass without a flag, but only
-errors that need many further faults to become logical in this particular
-code.  What the third flag buys is a local guarantee; without it, validity has to
+qubits (up to the check itself) always raise a flag.  No circuit in our family has this
+property (Proposition~\smref{prop:cb}).  In a valid schedule, some errors of weight greater than the number $v$ of faults can occur without a flag, but only
+if completing them to a logical operator requires at least $d-v$ further faults.  The third
+flag gives a guarantee that depends only on the circuit.  Without it, validity has to
 be established for each code.
 
 \emph{Cost.}  If all checks of one type are measured in parallel, the third
 flag costs one more qubit per octagon and a longer circuit (at least $14$ CNOT
 layers instead of $12$).  If checks are measured one after another and
-flags are reused, it costs only one qubit in total, and the case for two flags is
-weaker.  Section~\smref{sec:resources} compares the counts, including those of the
+flags are reused, it costs only one qubit in total, and the advantage of two flags is
+smaller.  Section~\smref{sec:resources} compares the counts, including those of the
 6.6.6 code.
 
 \emph{Circuits without dedicated flags.}  Shutty~\cite{Shutty2026Denser} recently
@@ -36,59 +35,68 @@ and low-degree lattices~\cite{Chamberland2020LowDegree}.
 Reference~\cite{Pato2024OptimizationTools} gives tools to optimize flag circuits
 that preserve distance, Ref.~\cite{TansuwannontLeung2021WeightParity} uses the parity argument of
 Sec.~\ref{sec:codes}, and Ref.~\cite{BeverlandHuangKliuchnikov2024} treats
-circuit distance in general.  A recent audit found several published circuit distances to be
+circuit distance in general.  A recent audit found that several published circuit distances were
 overestimated~\cite{ChengGuoPan2026Certifying}, which is one reason why we certify each
-schedule.
-
-We know of no earlier demonstration that two flags per octagon suffice, and
-of no earlier 4.8.8 circuit with full distance at $d=9$.  This rests on a
-literature search.
+schedule.  We found no earlier demonstration that two flags per octagon suffice, and
+no earlier 4.8.8 circuit with full distance at $d=9$.
 
 \subsection{Limits of the results}\label{sec:limits}
 
-\emph{The family.}  All counts assume one ancilla per check, private flags with two CNOTs each,
+\emph{Circuits.}  All counts assume one ancilla per check, two flags per octagon with two CNOTs each,
 the one-flag gadget on weight-4 checks, and the same schedule on every
 octagon, with the labels of Fig.~\ref{fig:patches}(d).  Another way of carrying the
 labels from octagon to octagon could change the counts for $d\ge7$; we did not compute them.
-Flags coupled more than twice, shared flags, and different schedules on
+Flags coupled more than twice, flags shared between checks, and different schedules on
 different octagons are outside the family.
 
-\emph{The model.}  The classification is about one noisy round with ideal
+\emph{Fault model.}  The classification is about one noisy round with ideal
 readout and independent faults; there is no leakage or
-crosstalk.  Theorem~\ref{thm:rounds} covers repeated rounds.  Distance
-says nothing by itself about error rates at a given $p$
+crosstalk.  One-sided checking is sufficient for the distance because the code is self-dual and the
+$Z$-type gadgets are the duals of the $X$-type gadgets (Sec.~\ref{sec:columns}); self-duality of the code by itself
+would not cover a circuit whose two sectors use different schedules.  Theorem~\ref{thm:rounds} covers repeated rounds.  The
+distance alone does not determine logical error rates at a given $p$
 (Sec.~\ref{sec:performance}), and we did not estimate thresholds.
 
-\emph{The evidence.}  Only $d\le11$ is certified; the results for $13\le d\le\val{dp.dmax}$ rest on two
-independent programs outside the checker.  The checker has been tested but not formally verified,
+\emph{Evidence.}  Only $d\le11$ is certified; the results for $13\le d\le\val{dp.dmax}$ rest on two
+independent programs outside the checker.  The computations inside the proofs of Proposition~\ref{prop:complete} and
+Theorems~\ref{thm:oneflag} and~\ref{thm:types}, and Observation~\ref{obs:local}, on which Corollary~\ref{cor:contain} rests, are also outside the checker.  The checker has been tested but not formally verified,
 and its proofs of correctness are on paper.  The programs and proofs were
 written with substantial help from AI tools (see the disclosure
-below).  The certificate reduces what must be trusted to a short core, but that core
-has to be read.
+below).  The certified claims rest on the inputs listed in Sec.~\ref{sec:trusted}.
 
-\subsection{Open questions}\label{sec:open}
-
-\begin{enumerate}
-\item Do the schedules of $V_9$, which work up to $d=\val{dp.dmax}$, work at every distance?  By
-Theorem~\ref{thm:types} it is enough to show that
-condition~\eqref{eq:single} suffices for all $d$.
-\item Is there a scalable decoder that uses the flags well enough to realize the
-distance?
-\item Do different schedules on boundary and interior octagons allow better
-circuits?
-\item Can one flag with more than two CNOTs, or a flag shared between octagons, replace
-two private ones?
-\item How do two-flag, three-flag, and flag-free circuits compare in logical error
-rate after optimizing their depth under the same idle noise?
-\end{enumerate}
-
-\subsection{Conclusion}\label{sec:conclusion}
+\section{Conclusion and outlook}\label{sec:conclusion}
 
 Two flag qubits per octagon are enough to preserve the distance of the 4.8.8
-color code at $d=5$, $7$, $9$, and $11$, and no octagon can
-do with one flag of this kind.  The
-schedules that work are rare, but they are known completely, and those that work at $d=9$ and
-$11$ are the only candidates at larger distances.  In our computations all of them keep working up to
-$d=\val{dp.dmax}$.  Turning their distance into
-lower logical error rates at realistic noise now depends on two things: a
-decoder that uses the flags, and shorter circuits.
+color code at $d=5$, $7$, $9$, and $11$, and no octagon can be measured with
+only one flag of this kind without losing distance.  We determined all schedules of the family that preserve
+these distances.  Those valid at $d=9$ and $11$ are the only candidates at larger distances, and in our
+computations all of them remain valid up to $d=\val{dp.dmax}$.  Whether these circuits
+reduce logical error rates at realistic noise depends on a decoder that uses the flag
+bits and on reducing the circuit depth.
+
+It is open whether the schedules of $V_9$ are valid at every odd distance $d\ge9$.  By
+Theorem~\ref{thm:types} it is enough to show that condition~\eqref{eq:single} suffices for all
+these $d$, that is, that bad sets on several octagons never decide validity.
+
+A scalable decoder that realizes the distance is still missing.  The check matrix of the decoding problem is a
+low-density parity-check matrix.  A fault affects only detectors near its own gadget, and a detector is affected only by
+faults near it, so the row and column weights are bounded independently of $d$ and of the number of rounds.  For the schedule of
+Eq.~\eqref{eq:example}, with depolarizing and idle noise and flags in both types of gadget, columns have weight at most
+$\val{mem.matrix.col}$ and rows at most $\val{mem.matrix.row}$, and these maxima do not change from $d=11$ to $d=\val{mem.matrix.dmax}$ or
+from three rounds on (Sec.~\smref{sec:memory}).
+
+Exact minimum-weight decoding is unlikely to be efficient for large codes:
+it is NP-hard for the 6.6.6 color code even if only data qubits have errors, and the authors of that
+proof outline an extension to other two-dimensional color codes, including the 4.8.8 code~\cite{WaltersTurner2026NPHard}.
+To realize the distance, however, a decoder only has to correct every set of at most $(d-1)/2$ faults.  Search-based
+decoding~\cite{AghababaieBeni2025Tesseract}, improved belief
+propagation~\cite{Muller2025RelayBP}, and dynamic programming guided by belief
+propagation~\cite{Leverrier2026GuidedFrontier} are candidates that we have not tested on
+these circuits.
+
+Other circuits may need fewer resources.  Boundary and interior octagons impose different conditions
+(Theorem~\ref{thm:types}), so they could use different schedules.  A single flag with more than two CNOTs, or a flag shared
+between octagons, might replace the two flags used here; Theorem~\ref{thm:oneflag} does not exclude either.
+
+A comparison of two-flag, three-flag, and flag-free circuits at finite noise requires
+circuits of all three kinds that are optimized for depth under the same idle noise.

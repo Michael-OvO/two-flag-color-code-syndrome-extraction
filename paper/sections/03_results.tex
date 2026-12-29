@@ -1,8 +1,8 @@
-\section{Results}\label{sec:results}
+\section{Classification}\label{sec:results}
 
-\subsection{Which schedules work}
+\subsection{Valid schedules up to distance 11}
 
-\begin{result}[classification]\label{res:counts}
+\begin{result}[classification, certified]\label{res:counts}
 The numbers of valid schedules are
 \begin{equation*}
 \wt{V_5}=\val{cert.5.valid},\quad
@@ -12,7 +12,10 @@ The numbers of valid schedules are
 The sets are nested, $V_9\subset V_7\subset V_5$, and $V_{11}=V_9$.
 \end{result}
 
-\noindent(Theorem~\smref{thm:T5} and Fact~\smref{fact:eleven}.)
+\noindent(Theorem~\smref{thm:T5} and Fact~\smref{fact:eleven}.)  Certified means that
+every verdict was checked by the separate program described in Sec.~\ref{sec:cert}.
+Table~\ref{tab:counts} gives the corresponding fractions of $\cS$ and the numbers of
+data orders and placements.
 
 \begin{table}
 \caption{\label{tab:counts}Valid two-flag schedules.  The last two rows count
@@ -30,7 +33,7 @@ Placements & \val{lists.5.placements} & \val{lists.7.placements} & \val{lists.9.
 \end{ruledtabular}
 \end{table}
 
-One schedule that works at all four distances is
+One schedule that is valid at all four distances is
 \begin{equation}\label{eq:example}
 \pi=\val{lists.example.pi},\qquad P=\val{lists.example.placement},
 \end{equation}
@@ -39,36 +42,37 @@ flag~1 closes after the third and flag~2 after the seventh.
 Section~\smref{sec:schedules} lists all of $V_9$ through $\val{orbit.9.n}$
 representatives and their symmetries.
 
-The schedules that drop out between two distances fail narrowly:
+The schedules that are valid at one distance but not at the next have smallest bad sets only one or two
+faults below the threshold:
 
-\begin{result}[near misses]\label{res:near}
+\begin{result}[minimum weights between distances, certified]\label{res:near}
 (a)~All $\val{cert.gap.n}$ schedules in $V_7\setminus V_9$ have $\wst=8$ at $d=9$.
 (b)~Of the $\val{cert.diff.n}$ schedules in $V_5\setminus V_7$,
 $\val{cert.diff.six}$ have $\wst=6$ and $\val{cert.diff.five}$ have $\wst=5$ at
 $d=7$.
 \end{result}
 
-\noindent(Facts~\smref{fact:nest97} and~\smref{fact:nest75}.)
+\noindent(Facts~\smref{fact:nest97} and~\smref{fact:nest75}.)  In all of $\cS$, only
+$\val{trop.near9}$ schedules ($\val{trop.near9.percent}\%$) have $\wst=8$ at $d=9$
+(computed, not certified; Sec.~\smref{sec:tropidist}).
 
-Most schedules fail by more: at $d=9$ only $\val{trop.near9}$ of all schedules
-($\val{trop.near9.percent}\%$) have $\wst=8$ (computed, Sec.~\smref{sec:tropidist}).
-
-\subsection{One flag is not enough on any octagon}\label{sec:nogo}
+\subsection{Necessity of two flags}\label{sec:nogo}
 
 \begin{theorem}[necessity]\label{thm:oneflag}
-Let $d\ge5$ be odd.  Suppose that every octagon of $D_d$ is measured with one
-ancilla and private flags, possibly by a different circuit on each octagon.  If at least
+Let $d\ge5$ be odd.  Suppose that every octagon of the 4.8.8 color code of distance $d$ is measured with one
+ancilla and flags of its own, possibly by a different circuit on each octagon.  If at least
 one octagon has at most one flag, coupled by two CNOTs, then fewer than $d$ faults can
 cause an undetected logical error.
 \end{theorem}
 
 \noindent(Corollary~\smref{cor:oneflagall}; the proof uses an exhaustive
-computation at $d=5$.)  When every octagon has one flag, this is the theorem of Pato,
-Tansuwannont, and Brown~\cite{Pato2024ConcatenatedSteane}.  What is new is that
-the second flag cannot be saved even on a single octagon, whatever circuits the
-others use.
+computation at $d=5$.)  Pato, Tansuwannont, and
+Brown~\cite{Pato2024ConcatenatedSteane} proved the case in which every octagon has
+one flag.  Theorem~\ref{thm:oneflag} also covers the case in which only one octagon
+has a single flag, for any circuits on the other octagons.  Section~\ref{sec:types}
+gives the idea of the proof.
 
-\subsection{Larger distances}\label{sec:larger}
+\subsection{Distances above 11}\label{sec:larger}
 
 \begin{corollary}[no new schedules]\label{cor:contain}
 $V_d\subseteq V_9$ for every odd $d\ge9$.
@@ -77,23 +81,13 @@ $V_d\subseteq V_9$ for every odd $d\ge9$.
 \noindent(Corollary~\smref{cor:contain}; it combines Theorem~\ref{thm:types} with
 the exhaustive computation of Observation~\ref{obs:local}.)
 
-\begin{observation}\label{obs:larger}
+\begin{observation}[distances 13 to \val{dp.dmax}, computed]\label{obs:larger}
 $V_d=V_9$ for every odd $d$ with $13\le d\le\val{dp.dmax}$.
 \end{observation}
 
 Together with Result~\ref{res:counts}, the same $\val{cert.9.valid}$ schedules are the valid
 ones at all thirteen odd distances from $9$ to $\val{dp.dmax}$.  The schedule of Eq.~\eqref{eq:example} is one
-of them.
-
-By Corollary~\ref{cor:contain} it only remains to show that the schedules of $V_9$ do not
-fail.  One computation for each $d$ does this for all of them at once.  It uses an imaginary
-gadget that is at least as bad as every schedule of $V_9$: each error pattern gets the
-lowest price that a single octagon tolerates (Sec.~\ref{sec:prices}).  Even
-with these prices no bad set has fewer than $d$ faults.  At $d=\val{dp.dmax}$ the
-minimum over all combinations of octagons took a dynamic program with
-$2^{\val{dp.dmax.bits}}$ states.
-
-This is weaker evidence than Result~\ref{res:counts}, because it was not
-done by the checker of Sec.~\ref{sec:cert}.  It was done twice, however.  The program of Ref.~\cite{ChengGuoPan2026Certifying}, written by others, gave
-the same outcome as ours for every $d\le\val{trop.dmax}$ (Secs.~\smref{sec:beyond} and~\smref{sec:tropidist}).  Whether $V_9$ remains
-valid for $d\ge\val{dp.dnext}$ is open.
+of them.  Observation~\ref{obs:larger} is less well established than Result~\ref{res:counts}, because it was not obtained
+with the checker of Sec.~\ref{sec:cert}.  It
+rests on two computations with independent programs, which are described in Sec.~\ref{sec:beyond}.
+Whether $V_9$ remains valid for $d\ge\val{dp.dnext}$ is open.

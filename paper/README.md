@@ -5,15 +5,20 @@ Michael Wang, Balint Pato, Kenneth R. Brown.
 
 Target: Physical Review A, Regular Article, REVTeX 4.2 (`aps,pra,reprint`). The reasons for
 the venue are in `VENUE.md`. `PLAN.md` is the plan of the first, long version (36 pages). The
-article was shortened on 2026-12-24 to 13 pages; everything else is in the supplement. The fast search
-(Sec. IV) is a main contribution and stays in the article, explained step by step.
+article was shortened on 2026-12-24; everything else is in the supplement. It was restructured and rewritten on
+2026-12-30 after B. Pato's comments (14 pages). The exact search (Sec. IV) is a main contribution and stays in the article.
 
 ## Rules for the text
 
-- The article follows one line: question, answer, why, how it was checked, what it means in
-  practice, limits. Data, proofs, and technical details go to the supplement.
+- The article follows one line: question, classification, search, structure, certification, repeated
+  rounds and error rates, limits, outlook. Data, proofs, and technical details go to the supplement.
+- Ordinary journal prose (B. Pato's comments): no slogans, no questions as display text, no remarks on
+  what the reader should trust or find surprising, no reading guide, no announcement of a fact before the fact.
+- No metaphors for technical terms. A pattern has a *toll*, a *completion weight*, and a *required toll*; there are no
+  prices, demands, or silenced flags. Flags are *not shared between gadgets* (not "private").
+- The article has no symbol for the code; the supplement writes D_d (its \mathcal{C}(S) is the set of columns).
 - Say each thing once. Caveats are collected in Sec. VIII B, not repeated next to every claim.
-- The name of a statement carries its kind of evidence (table below); no further labels in the text.
+- The name of a statement carries its kind of evidence (table below); Results and Observations also say "certified" or "computed".
 - After each statement, name the item of the supplement that contains the proof.
 - Introduce an idea in words before its formula. New terms go into Table I.
 
@@ -38,7 +43,7 @@ Supplemental Material entry.
 |---|---|
 | `main.tex` | preamble, macros, title, the list of inputs; **all items the author must supply are marked `TODO-AUTHOR` at the top** |
 | `shared.tex` | macros used by the article and the supplement: generated numbers, figure files |
-| `sections/00_abstract.tex` ... `09_endmatter.tex` | abstract; I Introduction; II Setting; III Results; IV A fast exact search (the toll-table method); V Why so few schedules work; VI How the counts were checked; VII Beyond one round; VIII Discussion; acknowledgments, data availability, conflicts of interest, AI use disclosure |
+| `sections/00_abstract.tex` ... `09_endmatter.tex` | abstract; I Introduction; II Codes, circuits, and fault model; III Classification; IV Exact search over all schedules (the toll-table method); V Structure of the valid schedules; VI Certification; VII Repeated rounds and logical error rates; VIII Discussion; IX Conclusion and outlook; acknowledgments, data availability, conflicts of interest, AI use disclosure |
 | `refs.bib` | references of the article and of the supplement; every entry cited in the supplement is cited in the article (an APS rule, tested) |
 | `values.tex` | **generated**; every number of the article, printed with `\val{key}` |
 | `scripts/make_values.py` | generator of `values.tex`; reads the repository read-only, writes only `values.tex`, and stops if the result files disagree with each other or with the certified sources |
@@ -85,7 +90,7 @@ Checks done while writing, beyond reading the files:
 - Bombin and Martin-Delgado, Chao and Reichardt (d + 1 extra qubits), Shor and Steane were
   checked on their arXiv abstract pages on 2026-11-30.
 
-## Vocabulary of evidence (used consistently, defined at the end of Sec. I)
+## Vocabulary of evidence (used consistently)
 
 | Kind | Environment | Meaning |
 |---|---|---|
