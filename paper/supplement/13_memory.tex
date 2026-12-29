@@ -90,7 +90,7 @@ coefficients.
 Without idle errors, at $p=10^{-4}$ and $d=5$ the expansion gives the
 representative gadgets with $D=3$ or $4$ a logical error rate
 $\val{mem.noidle.ratio.lo}$ to $\val{mem.noidle.ratio.hi}$ times that of the
-representative from $V_9$.  With idle errors, the valid schedules are at a
+representative from $V_9$.  With idle errors, the $V_9$ representative is at a
 disadvantage at $p\approx10^{-3}$: in direct sampling at $p=10^{-3}$ and
 $d=5$, every representative with $D=3$ or $4$ has a logical error rate
 $\val{mem.idle.ratio.lo}$ to $\val{mem.idle.ratio.hi}$ times that of the
@@ -106,7 +106,8 @@ $D=3$ representative remaining worse up to $p=10^{-3}$.  (Crossovers are
 read off the truncated expansion where its truncation error is below
 $25\%$.)  The cause is the number of fault locations: the extra flag CNOTs
 and longer octagon CNOT sequence add idle locations that inflate the
-leading coefficient.  Layer packing matters as much among valid schedules
+leading coefficient.  Not all of this is due to the flags: at $d=5$ all two-flag circuits have the same number of gates, and
+the $V_9$ representative has the largest $N$ of all circuits in the census ($\val{mem.5.N.V9}$).  Layer packing matters as much among valid schedules
 themselves: at $d=7$, the representative from $V_7\setminus V_9$ ($D=7$,
 $N=\val{mem.7.N.V7}$ vs.\ $\val{mem.7.N.V9}$) has $\val{mem.7.v7.ratio}$
 times the rate of the $V_9$ representative at $p=10^{-3}$.

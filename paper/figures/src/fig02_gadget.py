@@ -109,7 +109,7 @@ def main() -> dict:
         ax.text(x, y_rows[1], ps.tt(PLACEMENT[p]), ha="center", va="center", fontsize=ps.FS, color=colour)
         if kind == "d":
             ax.text(x, y_rows[2], str(index), ha="center", va="center", fontsize=ps.FS_SMALL)
-    for y, text in zip(y_rows, ("position $p$", "placement $P$", r"data order $\pi$")):
+    for y, text in zip(y_rows, ("position $k$", "placement $P$", r"data order $\pi$")):
         ax.text(x0 - 0.7 * DX, y, text, ha="right", va="center", fontsize=ps.FS_SMALL)
     # ---------------------------------------------------------------- (b) weight-4 gadget
     left_b = 4.62

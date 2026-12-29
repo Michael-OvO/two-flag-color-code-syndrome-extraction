@@ -1,0 +1,51 @@
+{
+ "distance": 9,
+ "cpu": "Apple M5 Pro",
+ "checker": "certcheck 2.1",
+ "threads": 1,
+ "runs": 3,
+ "date": "2026-12-30",
+ "load_average_at_start": 6.4,
+ "sweep_d5_s": 14.5,
+ "sweep_d5_s_all": [
+  14.7,
+  14.5,
+  12.8
+ ],
+ "sweep_d7_s": 13.2,
+ "sweep_d7_s_all": [
+  13.0,
+  13.3,
+  13.2
+ ],
+ "sweep_d9_s": 16.4,
+ "sweep_d9_s_all": [
+  16.4,
+  16.5,
+  16.2
+ ],
+ "mitm_per_valid_schedule_s": 0.204,
+ "mitm_per_valid_schedule_s_all": [
+  0.209,
+  0.204,
+  0.199
+ ],
+ "block_per_valid_schedule_ms": 1.7,
+ "block_per_valid_schedule_ms_all": [
+  1.65,
+  1.7,
+  1.75
+ ],
+ "tropidist_kernel_ms": 0.129,
+ "tropidist_kernel_ms_all": [
+  0.773,
+  0.107,
+  0.129
+ ],
+ "tropidist_total_ms": 0.553,
+ "tropidist_total_ms_all": [
+  1.223,
+  0.53,
+  0.553
+ ]
+}

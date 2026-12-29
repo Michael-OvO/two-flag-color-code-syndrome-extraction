@@ -5,20 +5,21 @@ cause an undetected logical error for every $d\ge5$ [Pato, Tansuwannont, and Bro
 \textbf{110}, 032411 (2024)].  We show that two flag qubits per weight-8 check
 suffice at $d=5$, $7$, $9$, and $11$.  We classify all circuits in which each
 weight-8 check has one syndrome ancilla and two flags of its own, each flag is coupled by two
-CNOTs, and all weight-8 checks use the same schedule.  Of these $\val{cert.space}$
+CNOTs with at least one data CNOT between them, and all weight-8 checks use the same schedule.  Of these $\val{cert.space}$
 schedules, exactly $\val{cert.5.valid}$, $\val{cert.7.valid}$, and
 $\val{cert.9.valid}$ preserve $d=5$, $7$, and $9$ in the one-round fault model of the
 earlier work, and those that preserve $d=11$ are the same as at $d=9$.  An exact
 search that represents each schedule by a table of $256$ entries decides all
 schedules in seconds at each distance up to $9$.  A separate program certifies every verdict, with an
 explicit fault set for each failing schedule and two exact searches for each valid
-one.  A further exhaustive computation, repeated with independent software but not
-certified in this way, finds the same $\val{cert.9.valid}$ schedules at every odd
+one.  A further exact computation, repeated with independent software but not
+certified in this way, shows that the same $\val{cert.9.valid}$ schedules are the valid ones at every odd
 distance from $13$ to $\val{dp.dmax}$.  We prove that every weight-8 check needs at
-least two such flags, that the conditions imposed by a single weight-8 check do not depend on $d$, that no other schedule of
-this family preserves any odd distance $d\ge9$, and that valid schedules have circuit distance $d$ for any number of noisy rounds if
-the gate order satisfies a parity condition.  Fault tolerance also requires a
-decoder that uses every flag bit.  In short memory simulations, a minimum-weight decoder
+least two flags of this type and that the conditions that a single weight-8 check imposes on the schedule do not depend on $d$.
+We also prove that no schedule outside these $\val{cert.9.valid}$ preserves any odd distance $d\ge9$, and that a schedule that
+preserves $d$ has circuit distance $d$ for any number of noisy rounds if the gate order satisfies a parity condition.  Fault tolerance also requires a
+suitable decoder, which for many valid schedules has to distinguish the two flags of a check.  In short memory simulations, a minimum-weight decoder
 shows the expected error suppression and standard BP+OSD does not.  With idle
-errors at $p=10^{-3}$, the additional gates outweigh the gain in distance.
+errors at $d=5$ and $p=10^{-3}$, a valid two-flag circuit with many idle locations has a higher logical error rate than
+shorter circuits of distance $3$ and $4$.
 \end{abstract}

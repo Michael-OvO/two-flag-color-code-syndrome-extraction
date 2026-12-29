@@ -8,7 +8,7 @@ Beverland~\cite{ChamberlandBeverland2018} has a stronger property: it is a
 qubits (up to the check itself) always raise a flag.  No circuit in our family has this
 property (Proposition~\smref{prop:cb}).  In a valid schedule, some errors of weight greater than the number $v$ of faults can occur without a flag, but only
 if completing them to a logical operator requires at least $d-v$ further faults.  The third
-flag gives a guarantee that depends only on the circuit.  Without it, validity has to
+flag gives a guarantee that depends only on the circuit.  Without this guarantee, validity has to
 be established for each code.
 
 \emph{Cost.}  If all checks of one type are measured in parallel, the third
@@ -21,7 +21,7 @@ smaller.  Section~\smref{sec:resources} compares the counts, including those of 
 \emph{Circuits without dedicated flags.}  Shutty~\cite{Shutty2026Denser} recently
 proposed 4.8.8 circuits that share ancillas between faces and reports
 full circuit distance at $d=3$, $7$, $11$, and $15$.  Our circuits are therefore not the first with
-full distance at $d=7$.  For the 6.6.6 code, flag-free schedules (with
+full distance at $d=7$, $11$, and $15$.  For the 6.6.6 code, flag-free schedules (with
 some loss of distance at the
 boundary)~\cite{KishonyFowler2026OffTheHook,IssaMartonosi2026Junction} and
 circuits with shared ancillas~\cite{GidneyJones2023ColorCode} are known, and
@@ -44,23 +44,23 @@ no earlier 4.8.8 circuit with full distance at $d=9$.
 
 \emph{Circuits.}  All counts assume one ancilla per check, two flags per octagon with two CNOTs each,
 the one-flag gadget on weight-4 checks, and the same schedule on every
-octagon, with the labels of Fig.~\ref{fig:patches}(d).  Another way of carrying the
-labels from octagon to octagon could change the counts for $d\ge7$; we did not compute them.
+octagon, with the labels of Fig.~\ref{fig:patches}(d).  A different assignment of the
+labels to the qubits of different octagons could change the counts for $d\ge7$; we did not consider other assignments.
 Flags coupled more than twice, flags shared between checks, and different schedules on
 different octagons are outside the family.
 
 \emph{Fault model.}  The classification is about one noisy round with ideal
 readout and independent faults; there is no leakage or
-crosstalk.  One-sided checking is sufficient for the distance because the code is self-dual and the
-$Z$-type gadgets are the duals of the $X$-type gadgets (Sec.~\ref{sec:columns}); self-duality of the code by itself
+crosstalk.  Checking one sector is sufficient for the distance because the code is self-dual and the
+$Z$-type gadgets are the duals of the $X$-type gadgets (Sec.~\ref{sec:columns}).  Self-duality of the code by itself
 would not cover a circuit whose two sectors use different schedules.  Theorem~\ref{thm:rounds} covers repeated rounds.  The
 distance alone does not determine logical error rates at a given $p$
 (Sec.~\ref{sec:performance}), and we did not estimate thresholds.
 
 \emph{Evidence.}  Only $d\le11$ is certified; the results for $13\le d\le\val{dp.dmax}$ rest on two
-independent programs outside the checker.  The computations inside the proofs of Proposition~\ref{prop:complete} and
-Theorems~\ref{thm:oneflag} and~\ref{thm:types}, and Observation~\ref{obs:local}, on which Corollary~\ref{cor:contain} rests, are also outside the checker.  The checker has been tested but not formally verified,
-and its proofs of correctness are on paper.  The programs and proofs were
+independent programs outside the checker.  The checker also does not cover the computations inside the proofs of Proposition~\ref{prop:complete} and
+Theorems~\ref{thm:oneflag} and~\ref{thm:types}, or Observation~\ref{obs:local}, on which Corollary~\ref{cor:contain} rests.  The checker has been tested but not formally verified,
+and the proofs that its methods are exact have not been checked by machine.  The programs and proofs were
 written with substantial help from AI tools (see the disclosure
 below).  The certified claims rest on the inputs listed in Sec.~\ref{sec:trusted}.
 
@@ -75,19 +75,19 @@ reduce logical error rates at realistic noise depends on a decoder that uses the
 bits and on reducing the circuit depth.
 
 It is open whether the schedules of $V_9$ are valid at every odd distance $d\ge9$.  By
-Theorem~\ref{thm:types} it is enough to show that condition~\eqref{eq:single} suffices for all
-these $d$, that is, that bad sets on several octagons never decide validity.
+Theorem~\ref{thm:types}, they satisfy condition~\eqref{eq:single} at all these distances.  It would therefore be enough to prove that a
+schedule that satisfies this condition on every octagon has no bad set of fewer than $d$ faults that uses several octagons.
 
-A scalable decoder that realizes the distance is still missing.  The check matrix of the decoding problem is a
-low-density parity-check matrix.  A fault affects only detectors near its own gadget, and a detector is affected only by
-faults near it, so the row and column weights are bounded independently of $d$ and of the number of rounds.  For the schedule of
-Eq.~\eqref{eq:example}, with depolarizing and idle noise and flags in both types of gadget, columns have weight at most
-$\val{mem.matrix.col}$ and rows at most $\val{mem.matrix.row}$, and these maxima do not change from $d=11$ to $d=\val{mem.matrix.dmax}$ or
-from three rounds on (Sec.~\smref{sec:memory}).
+A scalable decoder that realizes the distance is still missing.  The decoding problem has a
+low-density parity-check matrix, because a fault affects only detectors near its own gadget and a detector is affected only by
+faults near it.  The row and column weights are therefore bounded independently of $d$ and of the number of rounds.  We computed these weights for the schedule of
+Eq.~\eqref{eq:example}, with depolarizing and idle noise and flags in both types of gadget.  Columns have weight at most
+$\val{mem.matrix.col}$ and rows at most $\val{mem.matrix.row}$.  We found the same maxima for every odd $d$ from $11$ to $\val{mem.matrix.dmax}$ and
+for $3$ to $\val{mem.matrix.rounds}$ rounds (Sec.~\smref{sec:memory}).
 
-Exact minimum-weight decoding is unlikely to be efficient for large codes:
-it is NP-hard for the 6.6.6 color code even if only data qubits have errors, and the authors of that
-proof outline an extension to other two-dimensional color codes, including the 4.8.8 code~\cite{WaltersTurner2026NPHard}.
+Exact minimum-weight decoding is unlikely to be efficient for large codes.
+It is NP-hard for the 6.6.6 color code even if only data qubits have errors~\cite{WaltersTurner2026NPHard}.  The authors of that
+proof outline an extension to other two-dimensional color codes, including the 4.8.8 code.
 To realize the distance, however, a decoder only has to correct every set of at most $(d-1)/2$ faults.  Search-based
 decoding~\cite{AghababaieBeni2025Tesseract}, improved belief
 propagation~\cite{Muller2025RelayBP}, and dynamic programming guided by belief

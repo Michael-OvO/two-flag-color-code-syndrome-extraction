@@ -65,6 +65,15 @@ def bad_set(schedule: Schedule, d: int, p: int) -> dict:
             "hook_qubits": [q for q in code.checks[row] if error >> q & 1], "data_faults": list(data)}
 
 
+def row_name(label: str, code) -> str:
+    """The printed name of a fault: ``g7.7`` is the ancilla fault, ``f7.1`` flag 2, ``q9`` data qubit 9."""
+    if label.startswith("q"):
+        return f"qubit {label[1:]}"
+    row, index = label[1:].split(".")
+    assert int(row) == code.r - 1, "the only octagon of the d = 5 code is its last check"
+    return "ancilla" if label[0] == "g" else f"flag {int(index) + 1}"
+
+
 def draw_matrix(ax, result: dict, x0: float, y_top: float, cell: float = 9.4) -> None:
     code = result["code"]
     r, n_flags = code.r, code.n_flags
@@ -78,8 +87,8 @@ def draw_matrix(ax, result: dict, x0: float, y_top: float, cell: float = 9.4) ->
     # headers
     y_head = y_top
     ax.text(x_parity + cell / 2, y_head + 9.5, r"$\ell$", ha="center", va="bottom", fontsize=ps.FS)
-    ax.text(x_syndrome + r * cell / 2, y_head + 9.5, "syndrome $s$", ha="center", va="bottom", fontsize=ps.FS_SMALL)
-    ax.text(x_flags + n_flags * cell / 2, y_head + 9.5, "flags $f$", ha="center", va="bottom",
+    ax.text(x_syndrome + r * cell / 2, y_head + 9.5, "violated checks $s$", ha="center", va="bottom", fontsize=ps.FS_SMALL)
+    ax.text(x_flags + n_flags * cell / 2, y_head + 9.5, "raised flags $f$", ha="center", va="bottom",
             fontsize=ps.FS_SMALL)
     for i in range(r):
         ax.text(x_syndrome + (i + 0.5) * cell, y_head + 1.5, str(i), ha="center", va="bottom", fontsize=ps.FS_TINY)
@@ -102,7 +111,7 @@ def draw_matrix(ax, result: dict, x0: float, y_top: float, cell: float = 9.4) ->
         for x, bit in zip(xs, bits):
             ax.add_patch(Rectangle((x + 0.6, y + 0.6), cell - 1.2, cell - 1.2, lw=0.4, ec="#909090",
                                    fc="#303030" if bit else "white"))
-        text = r"$\sum$" if is_sum else ps.tt(entry["label"])
+        text = r"$\sum$" if is_sum else row_name(entry["label"], code)
         ax.text(x0 - 4, y + cell / 2, text, ha="right", va="center", fontsize=ps.FS_SMALL)
         y -= cell
     result["sum"] = total
@@ -135,7 +144,7 @@ def main() -> dict:
     y_events = g.y_data[7] - 11
     for p, x in enumerate(g.x_event):
         ax.text(x, y_events, str(p), ha="center", va="center", fontsize=ps.FS_TINY)
-    ax.text(x0 - 0.8 * DX, y_events, "position $p$", ha="right", va="center", fontsize=ps.FS_TINY)
+    ax.text(x0 - 0.8 * DX, y_events, "position $k$", ha="right", va="center", fontsize=ps.FS_TINY)
     # ---------------------------------------------------------------- (b)
     y_b = y_events - 12
     ax.text(1, y_b, "(b)", ha="left", va="top", fontsize=ps.FS_PANEL)

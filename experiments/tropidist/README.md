@@ -22,7 +22,7 @@ At d = 5, 7 and 9 every schedule was decided one by one: 794,880, 17,664 and 14,
 
 ## Speed
 
-At d = 9 one schedule takes about 0.6 ms on one thread, of which 0.13 ms is the C kernel and the rest is preparation in Python (`timing.py`, logs/timing.json). Our plain search takes 1.2 s and our block method about 5 ms for a valid schedule; the toll-table sweep of all 38,465,280 schedules takes about 2.5 µs of one thread per schedule.
+At d = 9 one schedule takes about 0.6 ms on one thread, of which 0.13 ms is the C kernel and the rest is Python: building our columns and tropidist's own planning step (`timing.py`, logs/timing.json). On the same laptop and one thread, our plain search takes 0.2 s and our block method 1.7 ms for a valid schedule, and the toll-table search takes 16 s for all 38,465,280 schedules (`paper/scripts/measure_timing.py`, `paper/scripts/search_timing.json`; 2026-12-30). So the toll-table search is about 300 times faster than the kernel alone and 1,300 times faster with the Python steps. The factor 240 given here and in the article before used the sweep time of a loaded machine on 18 threads.
 
 ## Run
 

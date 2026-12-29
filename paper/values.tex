@@ -512,15 +512,17 @@
 \valdef{sweep.tmax}{5.3}
 
 % ----------------------------------------------------------------------------
-% search.*  cost of the fast search at d = 9 (search_numbers.json, sweep and certificate timings)
+% search.*  cost of the fast search (search_numbers.json; times: search_timing.json, one machine, one thread)
 \valdef{search.keys.min}{8}
 \valdef{search.keys.max}{13}
 \valdef{search.direct}{3\times10^{13}}
 \valdef{search.tuples}{2.8\times10^{14}}
 \valdef{search.updates}{31{,}000}
-\valdef{search.us}{4}
-\valdef{search.plain.s}{1.2}
-\valdef{search.block.ms}{5}
+\valdef{search.5.t}{14}
+\valdef{search.7.t}{13}
+\valdef{search.9.t}{16}
+\valdef{search.plain.s}{0.2}
+\valdef{search.block.ms}{1.7}
 \valdef{search.factor}{5\times10^{5}}
 
 % ----------------------------------------------------------------------------
@@ -630,6 +632,7 @@
 \valdef{mem.7.idle.ratio.hi}{0.7}
 \valdef{mem.7.v7.ratio}{0.5}
 \valdef{mem.7.N.V9}{1{,}506}
+\valdef{mem.5.N.V9}{2{,}337}
 \valdef{mem.7.N.V7}{1{,}176}
 \valdef{mem.bp.settings}{11}
 \valdef{mem.matrix.dmax}{17}
@@ -693,5 +696,7 @@
 \valdef{trop.near9.percent}{2.3}
 \valdef{trop.sweep.corehours}{71}
 \valdef{trop.ms}{0.6}
+\valdef{trop.kernel.ms}{0.13}
 \valdef{trop.hours}{6}
-\valdef{trop.factor}{240}
+\valdef{trop.factor}{300}
+\valdef{trop.factor.total}{1{,}300}

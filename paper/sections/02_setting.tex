@@ -3,9 +3,9 @@
 \subsection{The 4.8.8 color code family}\label{sec:codes}
 
 The triangular 4.8.8 color codes~\cite{BombinMartinDelgado2006,LandahlAndersonRice2011} are a family of
-$[[(d^2+2d-1)/2,1,d]]$ self-dual quantum stabilizer codes, one for each odd $d$, where $d$ is the code
-distance under code-capacity noise, that is, for errors on the data qubits alone
-(Fig.~\ref{fig:patches}).  Data qubits sit on the
+$[[(d^2+2d-1)/2,1,d]]$ self-dual quantum stabilizer codes, one for each odd $d$
+(Fig.~\ref{fig:patches}).  Here $d$ is the code distance under code-capacity noise, that is, for errors on
+the data qubits alone.  Data qubits sit on the
 vertices, and every face carries an $X$-type and a $Z$-type check.  The faces are
 octagons (weight 8), squares, and half-octagons at the boundary (both weight 4).  The code of
 distance $d$ has $(d-1)(d-3)/8$ octagons: one at $d=5$, three at $d=7$, six at
@@ -17,7 +17,7 @@ way [Fig.~\ref{fig:patches}(d)].  Section~\smref{sec:codes} lists all faces.
 \paperfig[\textwidth]{\FigPatches}
 \caption{\label{fig:patches}Triangular 4.8.8 color codes of distance (a)~$5$,
 (b)~$7$, and (c)~$9$.  Every face carries an $X$-type and a $Z$-type check.
-Small numbers are qubit numbers.  Full octagons, numbered $b=0,1,\dots$, are measured with two flag qubits and
+Small numbers are qubit numbers, and colored lines mark the three sides of the triangle.  Full octagons, numbered $b=0,1,\dots$, are measured with two flag qubits and
 weight-4 faces with one.  (d)~The labels $0,\dots,7$ used in every octagon.}
 \end{figure*}
 
@@ -43,8 +43,8 @@ reset in every round.
 \caption{\label{fig:gadget}(a)~A two-flag octagon gadget that preserves
 $d=5$, $7$, $9$, and $11$ [Eq.~\eqref{eq:example}].  Shaded bands mark the time
 during which an ancilla fault raises a flag.  (b)~The one-flag gadget used on
-every weight-4 check.  (c)~The order of the data CNOTs around the octagon and the
-span of the two flags.}
+every weight-4 check.  (c)~The order of the data CNOTs around the octagon (arrows) and the
+span of the two flags.  The label $(0,3)$ means that flag~1 opens before the first data CNOT and closes after the third.}
 \end{figure*}
 
 Weight-4 checks always use the one-flag gadget of Fig.~\ref{fig:gadget}(b),
@@ -73,8 +73,8 @@ Let $d\ge5$ be odd.  Every two-flag gadget of the above form that preserves
 distance $d$ is in $\cS$, up to exchanging the names of the flags.
 \end{proposition}
 
-\noindent(Theorem~\smref{thm:T4} and Corollary~\smref{cor:oneflagall}; the proof
-uses an exhaustive computation for gadgets with at most one flag.)
+\noindent The proof (Theorem~\smref{thm:T4} and Corollary~\smref{cor:oneflagall})
+uses an exhaustive computation for gadgets with at most one flag.
 
 \subsection{Distance preservation}\label{sec:model}
 
@@ -90,12 +90,12 @@ in the noisy round causes a logical error while the final readout shows no viola
 check and no flag is raised.
 \end{definition}
 
-Equivalently, any two sets of at most $(d-1)/2$ faults with the same
-checks and flags can be corrected in the same way (Theorem~\smref{thm:T7}).
+Equivalently, any two sets of at most $(d-1)/2$ faults that violate the same
+checks and raise the same flags can be corrected in the same way (Theorem~\smref{thm:T7}).
 This is the distinguishability condition of Tansuwannont and
 Leung~\cite{TansuwannontLeung2022Capped}.  A lookup decoder can therefore correct
 every set of at most $(d-1)/2$ faults, provided that it sees each flag bit.
-Knowing only which octagon raised a flag is not enough (Remark~\smref{rem:coarse}).
+For many valid schedules, knowing only which octagon raised a flag is not enough (Remark~\smref{rem:coarse}).
 
 \subsection{Reduction to fault columns}\label{sec:columns}
 
@@ -131,7 +131,7 @@ the set of $d$-valid schedules.
 A bad set represents an undetected logical error.  Figure~\ref{fig:columns} shows an
 example with five faults: one ancilla fault leaves errors on four data qubits and raises flag~2, a
 flipped measurement cancels the flag, and three data errors complete a logical
-operator.  Because it has $d=5$ faults, it does not make the schedule invalid at $d=5$.
+operator.  Because this set has $d=5$ faults, it does not make the schedule invalid at $d=5$.
 
 \begin{figure}
 \centering
@@ -139,11 +139,11 @@ operator.  Because it has $d=5$ faults, it does not make the schedule invalid at
 \caption{\label{fig:columns}Columns and a bad set, for the schedule of
 Fig.~\ref{fig:gadget} at $d=5$.  (a)~An $X$ fault on the ancilla before the CNOT
 at position $7$ propagates to four data qubits and raises flag~2.  (b)~A smallest bad
-set, one row per fault: this ancilla fault (\texttt{g7.7}: face 7, position 7), a flipped
-measurement of flag~2 (\texttt{f7.1}), and errors on three data qubits (\texttt{q}).
-Faces and qubits are numbered as in Table~\smref{tab:supports}.  The rows show the
-parity of the data error (column $\lgc$), the violated checks $s$, and the
-flags $f$.  In their sum only the parity is nonzero.}
+set.  Each column of the text is printed as one row: the ancilla fault of (a), a flipped
+measurement of flag~2, and errors on data qubits 1, 9, and 14, numbered as in Fig.~\ref{fig:patches}(a).
+A row shows the parity $\lgc$ of the data error, the violated checks $s$, and the raised
+flags $f$.  Check~7 is the octagon, with flags $f_1$ and $f_2$; checks 0 to 6 have weight four and one flag each.  In
+the sum only the parity is nonzero.}
 \end{figure}
 
 \begin{proposition}[columns describe the circuit]\label{prop:column}
@@ -152,7 +152,7 @@ for every way of interleaving the gadgets within the round, and also if the $Z$-
 gadgets run their CNOTs in reversed order.
 \end{proposition}
 
-\noindent(Proposition~\smref{prop:column} and Corollary~\smref{cor:Dws}.)  By
+\noindent The proof is given in Proposition~\smref{prop:column} and Corollary~\smref{cor:Dws}.  By
 Proposition~\ref{prop:column}, it remains to decide which schedules have no bad set
 of fewer than $d$ columns.  Table~\ref{tab:terms} collects the terms used below.
 

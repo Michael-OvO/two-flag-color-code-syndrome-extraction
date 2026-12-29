@@ -116,7 +116,7 @@ prepared in |+> and measured in the X basis, two flag qubits prepared in |0> and
 Z basis, eight CNOTs onto the data qubits and two onto each flag, all controlled on the ancilla.
 The schedule shown, placement P = `12DDD1DDDD2D` and data order pi = (0, 6, 7, 2, 3, 1, 4, 5),
 preserves the distance at d = 5, 7 and 9 (computer-certified). The rows below the circuit give
-the position p of each CNOT, the placement word and the data order; the shaded bands are the
+the position k of each CNOT, the placement word and the data order; the shaded bands are the
 flag windows. The Z-type circuit is its Hadamard dual. (b) The fixed single-flag circuit
 `DFDDFD` of a weight-4 check. (c) The order in which the data CNOTs visit the qubits of the
 octagon (labels as in Fig. 1(d), starting at the filled node), and the flag windows as pairs of
@@ -133,10 +133,10 @@ from `twoflag.columns`; toll from `twoflag.tables`; completing data faults from
 `twoflag.analysis.common.min_weight_data_error`.
 
 **Draft caption.** The column model, for the schedule of Fig. 2 on the octagon of the d = 5
-code. (a) An X fault on the syndrome ancilla just before the CNOT at position 7 is copied onto
+code. (a) An X fault on the syndrome ancilla just before the CNOT at position k = 7 is copied onto
 every later target: the data qubits with local labels 3, 1, 4, 5 and flag 2, whose window
 contains the fault; flag 1 is not flipped. (b) A bad set of five faults: this ancilla fault
-(`g7.7`), a flipped measurement of flag 2 (`f7.1`), and X errors on the data qubits 1, 9 and 14.
+(`g7.7` in the code, printed as "ancilla"), a flipped measurement of flag 2 (`f7.1`, printed as "flag 2"), and X errors on the data qubits 1, 9 and 14.
 Each row shows the logical parity bit l, the eight syndrome bits and the nine flag bits (one per
 weight-4 check, two for the octagon) of one fault; the sum has only the parity bit set. No bad
 set of this schedule has fewer than five faults at d = 5 (computer-certified).

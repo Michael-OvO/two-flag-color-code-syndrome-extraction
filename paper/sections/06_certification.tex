@@ -20,9 +20,10 @@ schedules occurs exactly once.
 \begin{figure*}
 \centering
 \paperfig[\textwidth]{\FigArch}
-\caption{\label{fig:arch}Certification of the counts.  Top: the certificate; the runs at
-$d=11$ follow the same scheme.  Bottom: an independent comparison with distances
-computed from Stim circuits, on which no result rests.}
+\caption{\label{fig:arch}Certification of the counts.  Top: the checker rebuilds the codes, gadgets, and schedules from the
+problem statement and tests every line written by the generator; the runs at
+$d=11$ follow the same scheme.  Bottom: circuit distances computed independently from Stim circuits.  They agree with the
+certified values but are not used to establish them.}
 \end{figure*}
 
 The first method for valid schedules is the meet-in-the-middle search of Sec.~\ref{sec:direct}.  A bad set of
@@ -32,29 +33,30 @@ errors.  The search lists all halves and looks for such a pair.  It uses only th
 bit strings; it does not use the gadget or flag structure (Lemma~\smref{lem:mitm}).
 
 The second method, the \emph{block method}, uses the same gadget decomposition as the search of
-Sec.~\ref{sec:search}, with fewer assumptions.  First, it tabulates which keys can be reached by at most five
-data errors.  Second, for each gadget, it goes through all subsets of its faults ($2^{14}$ for an octagon, $2^7$ for a
-weight-4 check) and keeps those that raise no flag and that cannot be replaced by the
-same number of data errors or fewer.  Third, it tries all combinations of the kept subsets, at most one for each gadget, and tests whether
-few enough data errors complete them.  The method relies on a single property of the circuit, that a flag is
-affected only by faults of its own gadget, and it tests this property on the columns of
+Sec.~\ref{sec:search}, with fewer assumptions.  First, the keys of all sets of at most five
+data errors are tabulated.  Second, all subsets of the faults of each gadget are enumerated ($2^{14}$ for an octagon, $2^7$ for a
+weight-4 check), and a subset is kept if it raises no flag and cannot be replaced by the
+same number of data errors or fewer.  Third, for every combination of kept subsets, at most one for each gadget, the method tests whether
+data errors can complete it to a bad set of fewer than $d$ faults.  The method relies on a single property of the circuit: a flag is
+affected only by faults of its own gadget.  The checker tests this property on the columns of
 every schedule before it gives a verdict (Proposition~\smref{prop:block}).  Unlike the search of Sec.~\ref{sec:search},
 it does not assume that weight-4 gadgets never lower the distance, that data orders only permute the table, or that
-equal tables give equal verdicts.  At $d=9$ it needs about $\val{search.block.ms}$~ms on one thread
-for each valid schedule, compared with $\val{search.plain.s}$~s for the meet-in-the-middle search.
+equal tables give equal verdicts.  At $d=9$ it needs about $\val{search.block.ms}$~ms
+for each valid schedule, compared with $\val{search.plain.s}$~s for the meet-in-the-middle search (one thread of the computer of
+Sec.~\ref{sec:direct}).
 
-All runs passed.  For $d=5$, $7$, and $9$ they take minutes on
+The checker confirmed every verdict.  For $d=5$, $7$, and $9$ the runs take minutes on
 $\val{cert.9.threads}$ threads (Table~\smref{tab:cert}).  At $d=11$ the meet-in-the-middle search
-took about $\val{cert.11.mitm.corehours}$ core-hours.  Result~\ref{res:near} was obtained in the
-same way, with a smaller bound on the number of faults.
+took about $\val{cert.11.mitm.corehours}$ core-hours.  For Result~\ref{res:near}, the same two methods, with a smaller bound on the number of faults, show
+that no smaller bad set exists, and a bad set of the stated size was verified for each schedule.
 
 \subsection{Trusted inputs}\label{sec:trusted}
 
-The certified statements rest on four inputs: the checker (one C++ file of
-$\val{cert.checker.lines}$ lines, including comments and self-tests) with its
-compiler and hardware; the list of faces and the definition of the gadgets written
-in it; the script that compares hashes and counts between runs; and
-Proposition~\ref{prop:column}, which connects columns to circuits.  They do not
+The certified statements rest on four inputs: (i)~the checker, with the proofs that its two search methods are exact (Sec.~\smref{sec:twomethods}), its
+compiler, and the hardware; (ii)~the list of faces and the definition of the gadgets written
+in it; (iii)~the script that compares hashes and counts between runs; and
+(iv)~Proposition~\ref{prop:column}, which connects columns to circuits.  The checker is one C++ file of
+$\val{cert.checker.lines}$ lines, including comments and self-tests.  The certified statements do not
 rest on the generator, on Theorem~\ref{thm:reduction}, or on any Stim
 computation.  The two methods for valid schedules are different searches, but they are part of one program and
 share its description of the faults.  Section~\smref{sec:computation} gives the
@@ -72,6 +74,6 @@ and on every schedule of $V_7$ at $d=11$; it also reproduces Result~\ref{res:nea
 Second, a separate program builds the physical circuits in the stabilizer simulator
 Stim~\cite{Gidney2021Stim}, with depolarizing and idle noise, and computes their exact circuit
 distance~\cite{Derks2025DEM}.  For all $\val{stim.v7.n}$
-schedules in $V_7$ it finds the predicted distance: $7$ at $d=7$; and at $d=9$, $9$ on
-$V_9$ and $8$ on the rest.  The same
-holds with two and three noisy rounds.  Samples of other schedules agree as well (Table~\smref{tab:stim}).
+schedules in $V_7$ it finds the predicted distances.  At $d=7$ the distance is $7$ for all of them; at $d=9$ it is $9$ for
+those in $V_9$ and $8$ for the others.  The same
+holds in the $X$ sector with two and three noisy rounds.  Samples of other schedules agree as well (Table~\smref{tab:stim}).

@@ -362,3 +362,13 @@ Later the same day, on the cluster (reached through the Mac mini; jobs 64899070 
 - **Corrected.** The memory circuits have flags on the X-type gadgets only, and the X-check detectors are dropped before decoding; neither the article nor the supplement said so. The supplement listed the data noise at the start of a round also for the model without idle errors; the runs do not have it.
 - **Reference.** Walters and Turner (arXiv:2603.04234) prove NP-hardness for the 6.6.6 code with data errors only and outline 4.8.8; the article says exactly this.
 - **Not done.** Tesseract, Relay-BP, and Guided Frontier have not been run on these circuits.
+
+## 2026-12-30: last language pass, and speed factors measured on one machine
+
+Owner: do the last pass on the language. Long sentences split; two independent readings (one for changes of meaning against the supplement, code, and data; one as a cold reader) and their points applied. Sentences that B. Pato proposed himself were kept. Labels of Fig. 3(b) are now "ancilla, flag 2, qubit 1, ..." instead of internal names.
+
+Errors that the readings found, all older than the rewrite:
+
+- **Speed.** The factor 5e5 divided a time of a cluster node (16 threads) by a time of the laptop (18 threads, machine loaded). `paper/scripts/measure_timing.py` now measures every program on the same laptop with one thread: all 38,465,280 schedules in 14, 13, and 16 s at d = 5, 7, 9; meet in the middle 0.20 s and block method 1.7 ms per valid schedule at d = 9; tropidist 0.55 ms per schedule, of which 0.13 ms is its compiled kernel. Factors at d = 9: 5e5 against meet in the middle (unchanged, by chance), and about 300 (kernel only) or 1,300 (with its steps in Python) against tropidist. The article said 240.
+- **Idle errors.** The abstract blamed the additional gates. The V9 circuit of the memory figure has as many gates as the invalid two-flag circuits it is compared with, but the most idle locations of all circuits in the census (2,337 fault locations; two-flag circuits have 1,806 to 2,337), because its CNOTs are packed less closely. Text corrected in the article and the supplement.
+- **Smaller corrections.** Shutty's circuits have full distance at d = 7, 11, and 15, not only 7. The runs with two and three noisy rounds on all of V7 cover the X sector only. BP+OSD failures were enumerated with idle errors only. "The decoder must see each flag bit" is shown for many valid schedules (samples), not for all. Larger patches add no new condition on a single octagon; bad sets on several octagons are open. The proofs that the two methods of the checker are exact are now listed among the trusted inputs.

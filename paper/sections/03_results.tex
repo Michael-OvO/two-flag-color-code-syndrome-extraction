@@ -12,8 +12,9 @@ The numbers of valid schedules are
 The sets are nested, $V_9\subset V_7\subset V_5$, and $V_{11}=V_9$.
 \end{result}
 
-\noindent(Theorem~\smref{thm:T5} and Fact~\smref{fact:eleven}.)  Certified means that
-every verdict was checked by the separate program described in Sec.~\ref{sec:cert}.
+\noindent Details are given in Theorem~\smref{thm:T5} and Fact~\smref{fact:eleven}.  \emph{Certified} means that
+every verdict was checked by the separate program described in Sec.~\ref{sec:cert}.  Statements marked
+\emph{computed} rest on exact computations outside this program.
 Table~\ref{tab:counts} gives the corresponding fractions of $\cS$ and the numbers of
 data orders and placements.
 
@@ -42,17 +43,17 @@ flag~1 closes after the third and flag~2 after the seventh.
 Section~\smref{sec:schedules} lists all of $V_9$ through $\val{orbit.9.n}$
 representatives and their symmetries.
 
-The schedules that are valid at one distance but not at the next have smallest bad sets only one or two
-faults below the threshold:
+For a schedule that is valid at $d=5$ or $7$ but not at the next distance, the smallest bad set at the next distance has only one or two
+faults fewer than required:
 
-\begin{result}[minimum weights between distances, certified]\label{res:near}
+\begin{result}[smallest bad sets at the next distance, certified]\label{res:near}
 (a)~All $\val{cert.gap.n}$ schedules in $V_7\setminus V_9$ have $\wst=8$ at $d=9$.
 (b)~Of the $\val{cert.diff.n}$ schedules in $V_5\setminus V_7$,
 $\val{cert.diff.six}$ have $\wst=6$ and $\val{cert.diff.five}$ have $\wst=5$ at
 $d=7$.
 \end{result}
 
-\noindent(Facts~\smref{fact:nest97} and~\smref{fact:nest75}.)  In all of $\cS$, only
+\noindent Details are given in Facts~\smref{fact:nest97} and~\smref{fact:nest75}.  In all of $\cS$,
 $\val{trop.near9}$ schedules ($\val{trop.near9.percent}\%$) have $\wst=8$ at $d=9$
 (computed, not certified; Sec.~\smref{sec:tropidist}).
 
@@ -65,12 +66,11 @@ one octagon has at most one flag, coupled by two CNOTs, then fewer than $d$ faul
 cause an undetected logical error.
 \end{theorem}
 
-\noindent(Corollary~\smref{cor:oneflagall}; the proof uses an exhaustive
-computation at $d=5$.)  Pato, Tansuwannont, and
+\noindent The proof (Corollary~\smref{cor:oneflagall}) uses an exhaustive
+computation at $d=5$; Sec.~\ref{sec:types} gives its idea.  Pato, Tansuwannont, and
 Brown~\cite{Pato2024ConcatenatedSteane} proved the case in which every octagon has
 one flag.  Theorem~\ref{thm:oneflag} also covers the case in which only one octagon
-has a single flag, for any circuits on the other octagons.  Section~\ref{sec:types}
-gives the idea of the proof.
+has a single flag, for any circuits on the other octagons.
 
 \subsection{Distances above 11}\label{sec:larger}
 
@@ -78,16 +78,16 @@ gives the idea of the proof.
 $V_d\subseteq V_9$ for every odd $d\ge9$.
 \end{corollary}
 
-\noindent(Corollary~\smref{cor:contain}; it combines Theorem~\ref{thm:types} with
-the exhaustive computation of Observation~\ref{obs:local}.)
+\noindent The proof (Corollary~\smref{cor:contain}) combines Theorem~\ref{thm:types} with
+the exhaustive computation of Observation~\ref{obs:local}.
 
 \begin{observation}[distances 13 to \val{dp.dmax}, computed]\label{obs:larger}
 $V_d=V_9$ for every odd $d$ with $13\le d\le\val{dp.dmax}$.
 \end{observation}
 
-Together with Result~\ref{res:counts}, the same $\val{cert.9.valid}$ schedules are the valid
-ones at all thirteen odd distances from $9$ to $\val{dp.dmax}$.  The schedule of Eq.~\eqref{eq:example} is one
-of them.  Observation~\ref{obs:larger} is less well established than Result~\ref{res:counts}, because it was not obtained
-with the checker of Sec.~\ref{sec:cert}.  It
-rests on two computations with independent programs, which are described in Sec.~\ref{sec:beyond}.
-Whether $V_9$ remains valid for $d\ge\val{dp.dnext}$ is open.
+Result~\ref{res:counts} and Observation~\ref{obs:larger} together show that the same $\val{cert.9.valid}$ schedules, among
+them that of Eq.~\eqref{eq:example}, are the valid
+ones at all thirteen odd distances from $9$ to $\val{dp.dmax}$.  Observation~\ref{obs:larger} was not obtained
+with the checker of Sec.~\ref{sec:cert}; it
+rests on two computations with independent programs (Sec.~\ref{sec:beyond}).
+Whether the schedules of $V_9$ are valid for $d\ge\val{dp.dnext}$ is open.

@@ -3,9 +3,9 @@
 \subsection{Condition on a single octagon}\label{sec:prices}
 
 A bad set that uses the gadget of a single octagon incurs two costs: the faults that leave an error $E$ on this octagon with no
-flag raised, and the data errors that complete $E$ to a logical operator.  The least number of the former
-is the toll $\kappa_S(E)$, which depends on the schedule but not on the code.  The least number of the latter
-is the \emph{completion weight} $m_d^b(E)=\mu_d(\lgc+\key_b(E))$ on octagon $b$, which depends on the code but not on
+flag raised, and the data errors that complete $E$ to a logical operator.  The least number of such faults
+is the toll $\kappa_S(E)$, which depends on the schedule but not on the code.  The least number of such data errors
+is the \emph{completion weight} $m_d^b(E)=\mu_d(\lgc+\key_b(E))$ of $E$ on octagon $b$, which depends on the code but not on
 the schedule.  Setting all patterns but one to zero in
 Eq.~\eqref{eq:reduction} shows that a valid schedule must satisfy
 \begin{equation}\label{eq:single}
@@ -25,8 +25,8 @@ error patterns by completion weight (horizontal) and toll (vertical), where a pa
 and its complement on the octagon count as one.
 Patterns in the hatched region would give a bad set of fewer than nine faults.
 (a)~The valid schedule of Eq.~\eqref{eq:example}: the region is empty.
-(b)~A schedule in $V_7\setminus V_9$: one pattern on two of the octagons has toll
-$3$ and completion weight $5$, which gives a bad set of eight.  Octagons with the same counts share a panel.}
+(b)~A schedule in $V_7\setminus V_9$: on each of the octagons $b=1$ and $2$, one pattern has toll
+$3$ and completion weight $5$, which gives a bad set of eight faults.  Octagons with the same counts share a panel.}
 \end{figure}
 
 \subsection{Sufficiency at distances 7 and 9}\label{sec:local}
@@ -39,15 +39,16 @@ At $d=7$ and $d=9$, a schedule in $\cS$ is valid if and only if it satisfies
 condition~\eqref{eq:single} on every octagon.
 \end{observation}
 
-\noindent(Fact~\smref{fact:singleblock}.)  This follows from evaluating both sides for
-all of $\cS$, outside the checker of Sec.~\ref{sec:cert}; we have no structural proof.  For many invalid schedules the smallest bad sets
+\noindent We verified this equivalence by evaluating condition~\eqref{eq:single} for every schedule in
+$\cS$ and comparing the result with the certified lists (Fact~\smref{fact:singleblock}).  This computation is not covered by the checker of
+Sec.~\ref{sec:cert}, and we have no structural proof.  For many invalid schedules the smallest bad sets
 do involve several octagons, but each of these schedules also violates
 condition~\eqref{eq:single} on a single octagon.
 
-\subsection{Independence of the distance}\label{sec:types}
+\subsection{Independence from the distance}\label{sec:types}
 
 Condition~\eqref{eq:single} requires that the toll of $E$ is at least $d-m_d^b(E)$ on
-octagon $b$.  We call this number the \emph{required toll}.  It takes only two forms:
+octagon $b$.  We call this number the \emph{required toll}.  As a function of $E$, it takes only two forms:
 
 \begin{theorem}[two types of octagon]\label{thm:types}
 For every odd $d\ge5$, every octagon of the 4.8.8 color code of distance $d$ is of one of two types: a
@@ -56,13 +57,13 @@ For every odd $d\ge5$, every octagon of the 4.8.8 color code of distance $d$ is 
 tolls $d-m_d^b(E)$ depend only on the type, and not on $d$.
 \end{theorem}
 
-\noindent(Theorem~\smref{thm:T9}, by induction on $d$ with finite computations for the
-base and for the shape of the added strip; Fig.~\smref{fig:types} shows both types.)
+\noindent The proof (Theorem~\smref{thm:T9}) is by induction on $d$, with finite computations for the
+base and for the shape of the added strip.  Figure~\smref{fig:types} shows both types.
 
 \emph{Proof sketch.}  The patch of distance $d+2$ arises from a patch of distance $d$ by adding a
 strip of qubits along one side.  A logical operator of the smaller patch ends an odd
 number of times on that side, and each end can be extended through the strip
-with exactly two more qubits.  Hence every completion becomes longer by at least two, and a
+with exactly two more qubits.  Hence every completion of $E$, that is, every data error that turns $E$ into a logical operator, becomes longer by at least two, and a
 shortest completion with a single end on that side becomes longer by exactly two.  So
 $m_d^b(E)$ grows by two when $d$ grows by two, and $d-m_d^b(E)$ stays the same.  For every
 octagon one can choose a side that is far enough away for this argument, except in
@@ -71,10 +72,10 @@ the smallest patches, which are computed.
 Each type occurs in two orientations, which differ by the reflection.  In the same
 orientation, the required toll of an interior octagon is at least that of a boundary
 octagon for every pattern.  At $d=5$ the only octagon is of boundary type.  At $d=7$ there
-are an interior octagon in one orientation and boundary octagons in the other, and far
+is an interior octagon in one orientation and there are boundary octagons in the other, and far
 fewer schedules satisfy the conditions of both.  At $d=9$ interior octagons occur in both
 orientations.  No octagon of any patch imposes a stronger condition than these, so larger patches add no new
-requirement.  A schedule that is valid at some odd $d\ge9$ satisfies the conditions of both
+condition on a single octagon.  A schedule that is valid at some odd $d\ge9$ satisfies the conditions of both
 orientations and is therefore in $V_9$ by Observation~\ref{obs:local}
 (Corollary~\ref{cor:contain}).
 
@@ -86,26 +87,25 @@ matter which circuits measure the other octagons.
 
 \subsection{Distances 13 to \texorpdfstring{\val{dp.dmax}}{33}}\label{sec:beyond}
 
-By Corollary~\ref{cor:contain}, Observation~\ref{obs:larger} requires only that the schedules of
-$V_9$ remain valid.  For each $d$, one computation is enough to show this for all of them.  By
-Theorem~\ref{thm:types}, every schedule of $V_9$ satisfies condition~\eqref{eq:single} at each $d\ge9$, so
-the required tolls are lower bounds on its tolls.  The
+By Corollary~\ref{cor:contain}, it remains to show that the schedules of
+$V_9$ are valid at these distances.  One computation for each $d$ is sufficient for all of them.  By
+Theorem~\ref{thm:types}, every schedule of $V_9$ satisfies condition~\eqref{eq:single} at each odd $d\ge9$, so
+its tolls are at least the required tolls.  The
 computation assigns each error pattern its required toll
-and evaluates the minimum of Eq.~\eqref{eq:reduction} with these values.  The minimum
-cannot decrease when tolls increase.  If it equals $d$, no schedule of $V_9$ has a bad set of fewer than $d$ faults.  This is the case for
+and evaluates the minimum of Eq.~\eqref{eq:reduction} with these values.  Because this minimum
+cannot decrease when tolls increase, a result of $d$ implies that no schedule of $V_9$ has a bad set of fewer than $d$ faults.  The result is $d$ for
 every odd $d$ from $13$ to $\val{dp.dmax}$.  At $d=\val{dp.dmax}$ the evaluation used a
 dynamic program with $2^{\val{dp.dmax.bits}}$ states (Sec.~\smref{sec:beyond}).
 
-We repeated the test with the program of Ref.~\cite{ChengGuoPan2026Certifying}, which was written by others.  Here each pattern
-was assigned the lowest toll of any schedule in $V_9$, so that this version does not use
-Theorem~\ref{thm:types}.  The result is the same for every odd $d$ from $5$ to $\val{trop.dmax}$
+We repeated the test with the independently developed program of Ref.~\cite{ChengGuoPan2026Certifying}.  In this version each pattern
+was assigned the lowest toll that it has in any schedule of $V_9$, so Theorem~\ref{thm:types} is not used.  The result is the same for every odd $d$ from $5$ to $\val{trop.dmax}$
 (Sec.~\smref{sec:tropidist}).
 
 \subsection{Roles of the data order and the flags}\label{sec:roles}
 
 Without flags, the toll of $E$ is the number of times that the sequence of data CNOTs
-switches between qubits outside $E$ and qubits in $E$, starting outside, because each switch requires one
+switches between qubits outside $E$ and qubits in $E$, where a first qubit in $E$ also counts as a switch.  Each switch requires one
 ancilla fault.  Two flags can increase this toll by at most two (Theorem~\smref{thm:T8}).
-In a valid schedule, the data order must therefore supply all but at most two units of the required toll of every
+In a valid schedule, the toll without flags must therefore be at least the required toll minus two for every
 pattern.  In every valid schedule at $d=5$, $7$, or $9$, some flag opens before the second data CNOT
 and some flag closes after the seventh (Observation~\smref{obs:windows}).

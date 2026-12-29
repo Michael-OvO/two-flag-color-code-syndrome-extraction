@@ -21,6 +21,8 @@ article was shortened on 2026-12-24; everything else is in the supplement. It wa
 - The name of a statement carries its kind of evidence (table below); Results and Observations also say "certified" or "computed".
 - After each statement, name the item of the supplement that contains the proof.
 - Introduce an idea in words before its formula. New terms go into Table I.
+- A speed factor compares times of the same machine and the same number of threads (`scripts/measure_timing.py`).
+- After a statement, a full sentence says where the proof is; no bare parentheses.
 
 ## Build
 
@@ -69,7 +71,7 @@ No number is typed in the `.tex` files. `scripts/make_values.py` reads:
 | `ana.*` | `figures/analysis_summary.json`, `figures/report/report_numbers.json` | computer-assisted |
 | `chk.*` | `proof/results/checks_summary.json` (37 scripts, 327 checks) | computer-assisted / corroboration |
 | `trop.*` | `experiments/tropidist/logs` | check with foreign software; corroboration |
-| `search.*` | `paper/scripts/search_numbers.json` (written by `measure_search.py`), sweep and certificate timings | cost of the fast search |
+| `search.*` | `paper/scripts/search_numbers.json` (written by `measure_search.py`) and `search_timing.json` (written by `measure_timing.py`: every program on the same laptop, one thread) | cost of the fast search and speed factors |
 | `sweep.*` | `twoflag/results/d{5,7,9}_summary.json` | untrusted generator |
 | `base.*` | `docs/baseline_comparison.md` (transcribed in the script, each value checked to be present in the note) | record of one measurement |
 | `mem.*` | `experiments/memory/results/` (census CSV files, their meta files, `summary.json`) | numerical corroboration |

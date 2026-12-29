@@ -32,41 +32,43 @@ circuits do so.
 
 We answer this question for circuits in which each octagon is measured with one syndrome
 ancilla and two flags of its own, each flag is coupled to the ancilla by two CNOTs, and all octagons
-use the same circuit.  The checks of weight four are always measured with one flag.  Without
-the circuits in which a flag encloses no data CNOT, which never preserve the distance
-(Proposition~\ref{prop:complete}), there are $\val{cert.space}$ possibilities, which we call schedules.  About $2\%$ of them
+use the same circuit.  The checks of weight four are always measured with one flag.  We exclude
+circuits in which a flag encloses no data CNOT, because they never preserve the distance
+(Proposition~\ref{prop:complete}).  This leaves $\val{cert.space}$ possibilities, which we call schedules.  About $2\%$ of them
 preserve the distance at $d=5$ and $0.04\%$ at $d=9$, and the schedules that
 preserve $d=11$ are the same as at $d=9$ (Table~\ref{tab:counts}).
 Equation~\eqref{eq:example} gives a schedule that preserves all four distances.
 
-Two flags are also necessary.  If a single octagon has only one
+Two flags are also necessary.  If even one octagon has only one
 flag, coupled by two CNOTs, fewer than $d$ faults can cause an undetected logical
-error at every odd $d\ge5$, for any choice of circuits with their own ancilla and flags on the other octagons
-(Theorem~\ref{thm:oneflag}).  For larger codes, we prove that the conditions that a
-single octagon imposes on its circuit do not depend on $d$
-(Theorem~\ref{thm:types}) and that a schedule that does not preserve $d=9$ does not preserve any
+error at every odd $d\ge5$.  This holds for any circuits on the other octagons, provided that each
+has its own ancilla and flags (Theorem~\ref{thm:oneflag}).
+
+For larger codes, we prove two statements.  The conditions that a
+single octagon, considered on its own, imposes on the schedule do not depend on $d$
+(Theorem~\ref{thm:types}), and a schedule that does not preserve $d=9$ does not preserve any
 larger distance (Corollary~\ref{cor:contain}).  Conversely, all $\val{cert.9.valid}$ schedules that preserve
 $d=9$ also preserve every larger odd distance up to $\val{dp.dmax}$.  This statement is
 certified at $d=11$ and computed, but not certified, from $d=13$ on
 (Sec.~\ref{sec:larger}).
 
-These results are derived for one noisy round.  The circuit distance of a memory experiment is the least number of
-faults that cause an undetected logical error.  We prove that it is exactly $d$, for any number
-of noisy rounds, for every schedule that preserves $d$ if the gate order of the $X$- and $Z$-type checks satisfies the parity
+These results are derived for one noisy round.  A memory experiment has many rounds, and its circuit distance is
+the least number of faults that cause an undetected logical error.  We prove that a schedule that preserves $d$ has
+circuit distance exactly $d$ for any number of noisy rounds, if the gate order of the $X$- and $Z$-type checks satisfies the parity
 condition of Eq.~\eqref{eq:crossing} (Theorem~\ref{thm:rounds}).
 
 The classification uses a fast exact search.  Because no flag is shared between
 checks, the faults inside the circuit of one check affect the rest of the code only through the data error that they
-leave, and a table of $256$ entries represents each schedule.  Combining these
-tables decides all $\val{cert.space}$ schedules at $d=9$ in about five seconds.  We
-estimate that this is about $\val{trop.factor}$ times faster than the best
+leave.  Each schedule can therefore be represented by a table of $256$ entries.  Combining these
+tables decides all $\val{cert.space}$ schedules at $d=9$ in about $\val{search.9.t}$ seconds on one thread of a laptop.  We
+estimate that this is about $\val{trop.factor}$ times faster than the compiled kernel of the best
 general-purpose program that we tried and about $\val{search.factor}$ times faster
 than a meet-in-the-middle search (Sec.~\ref{sec:sweep}).  Each of the
 $\val{cert.space}$ verdicts is checked by a second program that shares no code with
 the search (Sec.~\ref{sec:cert}).
 
 The classification is about circuit distance.  Logical error rates at finite noise
-are treated in Sec.~\ref{sec:performance}.  There the additional gates of a two-flag
-circuit can raise the logical error rate by more than the larger distance lowers it.  Sections~\ref{sec:setting}
+are treated in Sec.~\ref{sec:performance}.  With idle errors, a longer two-flag circuit
+can raise the logical error rate by more than the larger distance lowers it.  Sections~\ref{sec:setting}
 and~\ref{sec:results} state the model and the classification.  Proofs, data, and schedule lists
-are in the \SM{} (numbers with the prefix S and Theorems T0--T9).
+are in the \SM{}.  Its sections and numbered statements are cited with the prefix S, and its main theorems as T0--T9.

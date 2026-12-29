@@ -1,6 +1,6 @@
 \section{Exact search over all schedules}\label{sec:search}
 
-This section describes the search that decides all $\val{cert.space}$ schedules in a few
+This section describes the search that decides all $\val{cert.space}$ schedules in
 seconds without approximation.  The tables that it uses are also the basis of the
 analysis in Sec.~\ref{sec:why}.
 
@@ -11,12 +11,12 @@ it is valid, one must exclude every bad set of at most eight columns, and there 
 $\val{search.direct}$ sets of this size.  A \emph{meet-in-the-middle} search reduces this
 number.  It stores the sums of all sets of at most four columns
 ($\val{cert.9.mitmsets}$ of them) and looks for two sums that add up to a logical error.
-Our implementation takes about $\val{search.plain.s}$~s on one thread for a valid
-schedule at $d=9$.  If every schedule took as long, the whole set $\cS$
-would need more than a year on one thread.  The program of Cheng, Guo, and
+Our implementation takes about $\val{search.plain.s}$~s for a valid
+schedule at $d=9$ on one thread of a laptop computer (Apple M5 Pro).  If every schedule took as long, the whole set $\cS$
+would need about three months.  The program of Cheng, Guo, and
 Pan~\cite{ChengGuoPan2026Certifying}, which was written for general codes and circuits, uses a dynamic
-program over the columns.  It needs about $\val{trop.ms}$~ms for a schedule at $d=9$, or an
-estimated $\val{trop.hours}$ core-hours for all of $\cS$ on the computer that we used for our own timings.
+program over the columns.  On the same thread it needs about $\val{trop.ms}$~ms for a schedule at $d=9$, of which $\val{trop.kernel.ms}$~ms are spent in its
+compiled kernel and the rest in Python, for building the input and for the planning step of the program.  This amounts to about $\val{trop.hours}$ hours for all of $\cS$.
 
 Both searches treat each schedule as a separate problem.  The circuits considered here
 have two properties that allow a faster search.  First, no flag is shared between gadgets, so
@@ -55,8 +55,10 @@ two faults, and no single fault leaves $E$ without a raised flag, so $\kappa_S(E
 A data error matters only through its \emph{key}, which consists of the checks that it
 violates and the parity of its weight.  Two errors with the same key differ by a
 stabilizer.  Outside the octagon gadgets, only data errors have to be considered, because faults in a weight-4
-gadget that raise no flag leave an error with the same key as some set of at most as many data errors (Lemma~\smref{lem:w4}).  Let $\mu_d(s)$ be the smallest weight of a data
-error with key $s$.  This second table depends on the code but not on the schedule.  It
+gadget that raise no flag can be replaced by at most as many data errors with the same key (Lemma~\smref{lem:w4}).
+
+Let $\mu_d(s)$ be the smallest weight of a data
+error with key $s$.  These values form a second table, which depends on the code but not on the schedule.  It
 is computed once for each $d$ by a breadth-first search over all keys ($2^{25}$ at $d=9$).
 
 \subsection{Reduction to toll tables}\label{sec:reduction}
@@ -72,15 +74,15 @@ Let $E_b$ range over the patterns on octagon $b$.  Then
 \end{equation}
 \end{theorem}
 
-\noindent(Theorem~\smref{thm:T1}.)  Equation~\eqref{eq:reduction} chooses the error left
+\noindent Equation~\eqref{eq:reduction} chooses the error left
 by each octagon gadget, adds the corresponding tolls, and adds the number of data
 errors needed to complete the total to a logical operator.
 
-\emph{Proof sketch.}  Take any bad set and sort its faults by gadget.  A flag is affected only
+\emph{Proof sketch} (for the proof, see Theorem~\smref{thm:T1})\emph{.}  Take any bad set and sort its faults by gadget.  A flag is affected only
 by the faults of its own gadget.  Since the whole set raises no flag, the faults of each
 gadget alone raise no flag, and gadget $b$ contains at least $\kappa_S(E_b)$ faults, where $E_b$ is
-the error that they leave.  The remaining faults must supply the missing key, which requires at
-least $\mu_d$ of them.  Conversely, minimal choices for the different gadgets and for
+the error that they leave.  The remaining faults must have the total key $\lgc+\sum_b\key_b(E_b)$, so there are at
+least $\mu_d(\lgc+\sum_b\key_b(E_b))$ of them.  Conversely, minimal choices for the different gadgets and for
 the data errors have no fault in common, so together they form a bad set of exactly
 this size.  The argument requires that no flag is shared between gadgets; with a shared flag, the
 tolls of two octagons would not be independent.
@@ -99,8 +101,8 @@ For the valid schedules at $d=9$, between
 $\val{search.keys.min}$ and $\val{search.keys.max}$ of the $255$ nonzero patterns
 survive on each octagon.
 
-\emph{Recursion over octagons.}  The minimum depends only on the total key of the chosen patterns, not on
-the patterns themselves.  Let $R_b(t)$ be the lowest total toll with which the first $b$
+\emph{Recursion over octagons.}  The last term of Eq.~\eqref{eq:reduction} depends on the patterns only through their
+total key, so the octagons can be added one at a time.  Let $R_b(t)$ be the lowest total toll with which the first $b$
 octagons can produce the key $t$.  Then
 \begin{equation}\label{eq:dp}
 \begin{aligned}
@@ -109,35 +111,37 @@ R_{b+1}(t)&=\min_{E}\bigl[R_b\bigl(t+\key_b(E)\bigr)+\kappa_S(E)\bigr],\\
 \end{aligned}
 \end{equation}
 where $B$ is the number of octagons, $R_0(0)=0$, and all other $R_0(t)$ are infinite.
-Entries that reach $d$ are dropped.  For a valid schedule at $d=9$ this takes about
+Entries that reach $d$ are dropped.  For a valid schedule at $d=9$ the recursion takes about
 $\val{search.updates}$ additions on average.  Neither pruning nor dropping entries changes whether
 $\wst(S)\ge d$ (Lemmas~\smref{lem:cap}, \smref{lem:dominance},
 and~\smref{lem:perkey}).
 
 \subsection{Search over all schedules}\label{sec:sweep}
 
-A schedule enters Eq.~\eqref{eq:reduction} only through its toll table, which reduces the work in three ways.
+Three properties reduce the work for the whole set $\cS$.
 First, changing the data order $\pi$ permutes the qubits
 on which the columns act and has no other effect (Theorem~\smref{thm:T2}).  One table is computed
 for each of the $954$ placements, and the tables of all other data orders follow by permuting
-entries.  Second, schedules with equal tables have the same $\wst$, and the $\val{cert.space}$ schedules have only
-$\val{chk.tables.all}$ different tables.  Third, if only one gadget leaves an error,
+entries.  Second, a schedule enters Eq.~\eqref{eq:reduction} only through its toll table, so schedules with equal tables
+have the same $\wst$.  The $\val{cert.space}$ schedules have only
+$\val{chk.tables.all}$ different tables.  Third, for bad sets that use the gadget of only one octagon,
 Eq.~\eqref{eq:reduction} reduces to a comparison of two table entries for each surviving pattern.
 A schedule that fails this comparison is not valid.  At $d=7$ and $9$ this test
 already removes every schedule that is not valid (Sec.~\ref{sec:local}), so the recursion~\eqref{eq:dp}
 is needed only for the valid ones, which have $\val{chk.tables.valid.9}$ tables at $d=9$.
 
-The complete run over $\cS$ takes $\val{sweep.5.t}$, $\val{sweep.7.t}$, and
-$\val{sweep.9.t}$~s at $d=5$, $7$, and $9$ on $\val{sweep.9.threads}$ threads, or
-about $\val{search.us}$ microseconds of one thread for each table.  Compared with the
-estimates of Sec.~\ref{sec:direct}, this is faster than our meet-in-the-middle search by a factor of about
-$\val{search.factor}$ and faster than the program of
-Ref.~\cite{ChengGuoPan2026Certifying} by a factor of about $\val{trop.factor}$.  That program accepts any circuit, whereas
-our search uses the structure of this family.
+The complete run over $\cS$ takes about $\val{search.5.t}$, $\val{search.7.t}$, and
+$\val{search.9.t}$~s at $d=5$, $7$, and $9$ on one thread of the same computer, or
+about one microsecond for each table.  Compared with the
+estimates of Sec.~\ref{sec:direct}, this is faster at $d=9$ than our meet-in-the-middle search by a factor of about
+$\val{search.factor}$.  It is faster than the program of
+Ref.~\cite{ChengGuoPan2026Certifying} by a factor of about $\val{trop.factor}$ if only the compiled kernel of that program is counted, and by about
+$\val{trop.factor.total}$ with the steps in Python.  That program accepts any circuit and returns the exact minimum, whereas
+our search uses the structure of this family and decides only whether $\wst(S)\ge d$.
 
 The method applies to other codes and circuits if no flag is shared between gadgets
 and the checks are small enough to tabulate their error patterns; the gadgets may
-differ from check to check.  It is limited by the size of the table $\mu_d$, which has
+differ from check to check.  The method is limited by the size of the table $\mu_d$, which has
 $2^{(d+1)^2/4}$ entries for the 4.8.8 color code of distance $d$.  At $d=11$ we therefore used a variant that stores only the keys of
 sets of at most five data errors.  It decides all schedules in about $\val{sweep.11.minutes}$ minutes on $\val{sweep.11.threads}$ threads (Fact~\smref{fact:eleven}).
 

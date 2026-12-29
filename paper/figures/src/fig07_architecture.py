@@ -49,7 +49,7 @@ TEMPLATE = r"""\pdfobjcompresslevel=0 % keeps the MediaBox readable for the widt
 \node[untrusted,text width=3.1cm] (gen) at (5.4,2.42)
   {\textbf{Generator} (untrusted)\\[2pt]{\scriptsize decides every schedule by the toll-table reduction; writes one line per schedule: ``valid'' or a bad set\par}};
 \node[font=\footnotesize,align=center,anchor=north] (cctitle) at (10.95,3.45)
-  {\textbf{Checker} \texttt{@CHECKER@} (trusted, own code)};
+  {\textbf{Checker} \texttt{@CHECKER@} (trusted)};
 \node[item,anchor=north] (w) at ($(cctitle.south)+(0,-0.02)$)
   {failing schedule: the listed faults, fewer than $d$, are propagated and added; the sum must be an undetected logical error\par};
 \node[item,anchor=north] (v) at ($(w.south)+(0,-0.09)$)
