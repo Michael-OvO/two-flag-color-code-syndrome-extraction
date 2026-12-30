@@ -604,7 +604,7 @@ inside the same process cannot exercise.
 run}\label{sec:certtrust}
 
 The block method and the sweep of Section~\ref{sec:algorithm} rest on the
-same idea: the flags of a gadget are private to it, so a bad set splits into
+same idea: the flags of a gadget are not shared with other gadgets, so a bad set splits into
 flag-neutral parts of the gadgets, which interact only through the syndrome
 and the parity.  In the language of Section~\ref{sec:reduction}, Lemma~B3 is
 the key-level form of Lemma~\ref{lem:decomp}; for a weight-8 block $b$,

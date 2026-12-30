@@ -67,6 +67,14 @@ certify/build/certcheck --distance 7 --check-list LIST --max-weight 5
 
 # the scripts that accompany the proofs
 python proof/run_all.py
+# critical patterns and classification (d = 5, 7, 9)
+python proof/checks/critical_patterns.py
+# times of the evaluation and of the classification
+python paper/scripts/measure_patterns.py
+# d = 17 to 33 (cluster): hpc/hypdp_*.sbatch, hpc/d19_frontier.sbatch;
+# smaller d and all commands: experiments/beyond_d9/r5/README.md
+# check with tropidist: hpc/tropidist*.sbatch;
+# commands in experiments/tropidist/README.md
 # circuit-level distances
 python -m twoflag_stim.campaign d7valid@9 --exps A,AX,B2 --tag rerun
 # the numbers printed in the article
@@ -203,6 +211,10 @@ Reduction and relabeling (Theorem~\ref{thm:T1},~\ref{thm:T2}) & Written proof & 
 Repeated rounds (Theorem~\ref{thm:T6}) & Written proof & Stim memory determinism and exact distances (1--3 rounds)\\
 Locality, flag windows, symmetries (Sec.~\ref{sec:data}) & Exhaustive computation & Two independent implementations each\\
 Octagon requirements at every $d$ (Theorem~\ref{thm:T9}) & Written proof $+$ finite computations & Direct computation on every octagon for $d\le\val{dp.dmax}$\\
+Critical patterns (Corollary~\ref{cor:critical}) & Written proof from Theorem~\ref{thm:T9} & Enumeration of all logical operators of weight $d$ at $d=5,7,9$\\
+Critical patterns decide validity, $5\le d\le\val{dp.dmax}$ (Fact~\ref{fact:oneevaluation}) & Exhaustive computation for each $d$ & Second program for $d\le27$; certified lists for $d\le11$\\
+$V_d\subseteq V_9$ for all odd $d\ge9$ (Corollary~\ref{cor:contain}) & Theorem~\ref{thm:T9} $+$ exhaustive computation at $d=9$ & Certified lists at $d=9$ and $11$\\
+$V_d=V_9$ for $13\le d\le\val{dp.dmax}$ (Observation~\ref{obs:larger}) & Exhaustive computation for each $d$ & Program of Ref.~\cite{ChengGuoPan2026Certifying} (Sec.~\ref{sec:tropidist})\\
 One flag on any octagon fails (Corollary~\ref{cor:oneflagall}) & Written proof $+$ exhaustive check at $d=5$ & Direct evaluation at $d=7,9$; two implementations; Ref.~\cite{PatoZenodo2024} program on expressible windows\\
 \bottomrule
 \end{tabular}

@@ -1,0 +1,284 @@
+{
+ "figure": "fig16_critical",
+ "operator": {
+  "elsewhere": [
+   6,
+   10,
+   15,
+   34,
+   43
+  ],
+  "on_octagon": [
+   8,
+   9,
+   20,
+   26
+  ]
+ },
+ "other_patterns_below_four": [
+  14,
+  12
+ ],
+ "patterns": {
+  "0123": {
+   "critical_from_d": null,
+   "least_faults": [
+    3,
+    4
+   ]
+  },
+  "0124": {
+   "critical_from_d": 5,
+   "least_faults": [
+    4,
+    4
+   ]
+  },
+  "0125": {
+   "critical_from_d": null,
+   "least_faults": [
+    4,
+    3
+   ]
+  },
+  "0126": {
+   "critical_from_d": 5,
+   "least_faults": [
+    4,
+    4
+   ]
+  },
+  "0127": {
+   "critical_from_d": 7,
+   "least_faults": [
+    4,
+    4
+   ]
+  },
+  "0134": {
+   "critical_from_d": null,
+   "least_faults": [
+    3,
+    3
+   ]
+  },
+  "0135": {
+   "critical_from_d": 7,
+   "least_faults": [
+    4,
+    4
+   ]
+  },
+  "0136": {
+   "critical_from_d": 9,
+   "least_faults": [
+    4,
+    4
+   ]
+  },
+  "0137": {
+   "critical_from_d": 7,
+   "least_faults": [
+    4,
+    4
+   ]
+  },
+  "0145": {
+   "critical_from_d": null,
+   "least_faults": [
+    3,
+    3
+   ]
+  },
+  "0146": {
+   "critical_from_d": 5,
+   "least_faults": [
+    4,
+    4
+   ]
+  },
+  "0147": {
+   "critical_from_d": 7,
+   "least_faults": [
+    4,
+    4
+   ]
+  },
+  "0156": {
+   "critical_from_d": 9,
+   "least_faults": [
+    4,
+    3
+   ]
+  },
+  "0157": {
+   "critical_from_d": 7,
+   "least_faults": [
+    4,
+    4
+   ]
+  },
+  "0167": {
+   "critical_from_d": null,
+   "least_faults": [
+    3,
+    3
+   ]
+  },
+  "0234": {
+   "critical_from_d": null,
+   "least_faults": [
+    4,
+    4
+   ]
+  },
+  "0235": {
+   "critical_from_d": null,
+   "least_faults": [
+    4,
+    4
+   ]
+  },
+  "0236": {
+   "critical_from_d": null,
+   "least_faults": [
+    3,
+    3
+   ]
+  },
+  "0237": {
+   "critical_from_d": null,
+   "least_faults": [
+    3,
+    3
+   ]
+  },
+  "0245": {
+   "critical_from_d": null,
+   "least_faults": [
+    4,
+    4
+   ]
+  },
+  "0246": {
+   "critical_from_d": 5,
+   "least_faults": [
+    4,
+    4
+   ]
+  },
+  "0247": {
+   "critical_from_d": 7,
+   "least_faults": [
+    4,
+    4
+   ]
+  },
+  "0256": {
+   "critical_from_d": null,
+   "least_faults": [
+    3,
+    3
+   ]
+  },
+  "0257": {
+   "critical_from_d": null,
+   "least_faults": [
+    3,
+    3
+   ]
+  },
+  "0267": {
+   "critical_from_d": null,
+   "least_faults": [
+    2,
+    2
+   ]
+  },
+  "0345": {
+   "critical_from_d": null,
+   "least_faults": [
+    4,
+    4
+   ]
+  },
+  "0346": {
+   "critical_from_d": null,
+   "least_faults": [
+    4,
+    4
+   ]
+  },
+  "0347": {
+   "critical_from_d": null,
+   "least_faults": [
+    4,
+    4
+   ]
+  },
+  "0356": {
+   "critical_from_d": 7,
+   "least_faults": [
+    4,
+    4
+   ]
+  },
+  "0357": {
+   "critical_from_d": 5,
+   "least_faults": [
+    4,
+    4
+   ]
+  },
+  "0367": {
+   "critical_from_d": null,
+   "least_faults": [
+    3,
+    3
+   ]
+  },
+  "0456": {
+   "critical_from_d": null,
+   "least_faults": [
+    3,
+    4
+   ]
+  },
+  "0457": {
+   "critical_from_d": null,
+   "least_faults": [
+    3,
+    4
+   ]
+  },
+  "0467": {
+   "critical_from_d": null,
+   "least_faults": [
+    3,
+    3
+   ]
+  },
+  "0567": {
+   "critical_from_d": null,
+   "least_faults": [
+    2,
+    3
+   ]
+  }
+ },
+ "schedules": [
+  {
+   "pi": "06723145",
+   "placement": "12DDD1DDDD2D"
+  },
+  {
+   "pi": "20673415",
+   "placement": "1D2DDD1DDD2D"
+  }
+ ],
+ "sources": [
+  "twoflag/analysis/common.py",
+  "certify/results/d7_valid.txt.gz",
+  "certify/results/d9_valid.txt.gz"
+ ]
+}

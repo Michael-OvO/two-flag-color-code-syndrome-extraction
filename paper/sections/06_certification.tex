@@ -2,13 +2,12 @@
 
 \subsection{The checker}\label{sec:checker}
 
-The classification consists of $\val{cert.space}$ verdicts for each distance, obtained by an optimized program that relies on Theorem~\ref{thm:reduction} and on several further reductions.
-An error in the program or in one of these steps could go unnoticed.  Published circuit distances are not always correct: a recent audit found that several of them had been
-overestimated~\cite{ChengGuoPan2026Certifying}.
+The classification consists of $\val{cert.space}$ verdicts for each distance.  The pattern search finds them in a fraction of a second, but it relies on Theorem~\ref{thm:types}, on Observation~\ref{obs:local}, and on a
+program, and an error in any of them could go unnoticed.  A recent audit found that several published circuit distances had been overestimated~\cite{ChengGuoPan2026Certifying}.
 
-The program that finds the verdicts is not trusted.  A second program, the
-\emph{checker}, shares no code with it and decides from the definitions
-(Fig.~\ref{fig:arch}).  For each schedule the search program, called the generator here, writes one line,
+The certified verdicts therefore rest on a separate program, the \emph{checker}, which shares no code with the programs that find the verdicts and decides from the definitions
+(Fig.~\ref{fig:arch}).  Its input comes from a third program, the \emph{generator}, which does not use the critical patterns: for each of the
+$\val{chk.tables.all}$ different toll tables it tests condition~\eqref{eq:single} for all patterns, and it evaluates Eq.~\eqref{eq:reduction} for the tables that pass (Sec.~\smref{sec:generator}).  For each schedule the generator writes one line,
 which contains either a bad set of fewer than $d$ faults or the claim that none exists.  The checker
 performs three tasks.
 \begin{enumerate}
@@ -30,29 +29,28 @@ $d=11$ follow the same scheme.  Bottom: circuit distances computed independently
 certified values but are not used to establish them.}
 \end{figure*}
 
-The first method for valid schedules is the meet-in-the-middle search of Sec.~\ref{sec:direct}.  A bad set of
+The first method for valid schedules is a \emph{meet-in-the-middle} search.  A bad set of
 at most $d-1$ faults splits into two halves of at most $(d-1)/2$ faults.  The two halves
 violate the same checks, raise the same flags, and differ in the parity of their data
-errors.  The search lists all halves and looks for such a pair.  It uses only the column
+errors.  The search lists all halves ($\val{cert.9.mitmsets}$ of them at $d=9$) and looks for such a pair.  It uses only the column
 bit strings; it does not use the gadget or flag structure (Lemma~\smref{lem:mitm}).
 
-The second method, the \emph{block method}, uses the same gadget decomposition as the search of
-Sec.~\ref{sec:search}, with fewer assumptions.  First, the keys of all sets of at most five
+The second method, the \emph{block method}, uses the same gadget decomposition as the generator, with fewer assumptions.  First, the keys of all sets of at most five
 data errors are tabulated.  Second, all subsets of the faults of each gadget are enumerated ($2^{14}$ for an octagon, $2^7$ for a
 weight-4 check), and a subset is kept if it raises no flag and cannot be replaced by the
 same number of data errors or fewer.  Third, for every combination of kept subsets, at most one for each gadget, the method tests whether
 data errors can complete it to a bad set of fewer than $d$ faults.  The method relies on a single property of the circuit: a flag is
 affected only by faults of its own gadget.  The checker tests this property on the columns of
-every schedule before it gives a verdict (Proposition~\smref{prop:block}).  Unlike the search of Sec.~\ref{sec:search},
+every schedule before it gives a verdict (Proposition~\smref{prop:block}).  Unlike the generator,
 it does not assume that weight-4 gadgets never lower the distance, that data orders only permute the table, or that
 equal tables give equal verdicts.  At $d=9$ it needs about $\val{search.block.ms}$~ms
 for each valid schedule, compared with $\val{search.plain.s}$~s for the meet-in-the-middle search (one thread of the computer of
-Sec.~\ref{sec:direct}).
+Sec.~\ref{sec:sweep}).
 
 The checker confirmed every verdict.  For $d=5$, $7$, and $9$ the runs take minutes on
 $\val{cert.9.threads}$ threads (Table~\smref{tab:cert}).  At $d=11$ the meet-in-the-middle search
-took about $\val{cert.11.mitm.corehours}$ core-hours.  For the values of $\wst$ in Sec.~\ref{sec:counts}, the same two methods, with a smaller bound on the number of faults, show
-that no smaller bad set exists, and a bad set of the stated size was verified for each schedule.
+took about $\val{cert.11.mitm.corehours}$ core-hours.  The checker also certifies the values of $\wst$ in Sec.~\ref{sec:counts}.  For each schedule it verifies a bad set of the stated size, and the two methods, with a smaller bound on the number of faults, show
+that no smaller one exists.
 
 \subsection{Trusted inputs}\label{sec:trusted}
 
@@ -61,7 +59,7 @@ compiler, and the hardware; (ii)~the list of faces and the definition of the gad
 in it; (iii)~the script that compares hashes and counts between runs; and
 (iv)~Proposition~\ref{prop:column}, which connects columns to circuits.  The checker is one C++ file of
 $\val{cert.checker.lines}$ lines, including comments and self-tests.  The certified statements do not
-rest on the generator, on Theorem~\ref{thm:reduction}, or on any Stim
+rest on the generator, on Theorem~\ref{thm:reduction}, on the critical patterns, or on any Stim
 computation.  The two methods for valid schedules are different searches, but they are part of one program and
 share its description of the faults.  Section~\smref{sec:computation} gives the
 details, and Sec.~\smref{sec:repro} the commands to repeat every run.

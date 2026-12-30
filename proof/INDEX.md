@@ -7,7 +7,7 @@ script here: they are tested by the checker's self-test and by `certify/tests`, 
 by their proofs only (second table). This file is the map in both directions.
 
 ```
-.venv/bin/python proof/run_all.py                      # all 37 scripts -> proof/results/checks_summary.json
+.venv/bin/python proof/run_all.py                      # all 38 scripts -> proof/results/checks_summary.json
 .venv/bin/python proof/run_all.py --out FILE name ...  # some scripts, summary written elsewhere
 .venv/bin/python proof/checks/<name>.py                # one script (run it from any directory)
 .venv/bin/python -m pytest proof/tests                 # tests of the helpers and of the driver
@@ -35,7 +35,7 @@ Labels are the `\label`s of `report/proof/*.tex`.
 | Proposition (no gadget of ours is a CB 2-flag circuit) | `prop:cb` | `cb_contrast` |
 | Lemma (extended columns) | `lem:extended` | `extended_columns` |
 | Lemma (subadditivity) | `lem:subadd` | `subadditivity` |
-| Lemma (private-flag decomposition) | `lem:decomp` | `reduction` |
+| Lemma (decomposition by gadgets) | `lem:decomp` | `reduction` |
 | Lemma (the weight-4 gadgets are distance-neutral) | `lem:w4` | `w4_neutral` |
 | Theorem T1 (reduction) | `thm:T1` | `reduction`, `minplus_dp`, `reduction_d9` |
 | Lemma (capping) | `lem:cap` | `reduction` |
@@ -63,7 +63,8 @@ Labels are the `\label`s of `report/proof/*.tex`.
 | Corollary (local criterion for D5) | `cor:d5local` | `d5_local` |
 | Computational fact (single-block sufficiency) | `fact:singleblock` | `single_block` |
 | Theorem T9 (octagon requirements, all odd d >= 5); Lemma (strips); Lemma (charts); Corollary (one flag on one octagon) | `thm:T9`, `lem:strips`, `lem:charts`, `cor:oneflagall` | `all_distances` |
-| Corollary (d-valid implies 9-valid, computer-assisted) | `cor:contain` | `all_distances`, `single_block` |
+| Corollary (critical patterns); Fact (one evaluation decides whether the single-octagon conditions suffice; the script covers d = 5, 7, 9, the logs under `experiments/beyond_d9` all odd d from 5 to 33) | `cor:critical`, `fact:oneevaluation` | `critical_patterns` |
+| Corollary (d-valid implies 9-valid, computer-assisted) | `cor:contain` | `all_distances`, `single_block`, `critical_patterns` |
 | Lemma (lifting); Corollary (nesting into D5) | `lem:lifting`, `cor:nest` | `lifting` |
 | Corollary (nesting D9 in D7, computer-assisted) | `cor:nest97` | `lifting`, `single_block` |
 | Computational fact, certified (the difference D7 minus D9: 3,072 schedules, minimum bad weight exactly 8 at d = 9) | `fact:nest97` | `certificate_summary` (the summary entry and the stage files of both methods); as corroboration `counts_d9`, `reduction_d9` |
@@ -101,6 +102,7 @@ of `results/checks_summary.json`.
 | `code_properties` | check supports | self-duality, rank, exact distance, local labelling; `twoflag.codes.SUPPORTS` | exhaustive: D3, D5, D7, D9 | 0.1 |
 | `counts_crosscheck` | sweep result files | counts of T5; one-block formula over all 954 x 8! schedules of D5; block DP on the D7 list | exhaustive at D5 and on the D7 list; 3,000 sampled D7-invalid | 3.2 |
 | `counts_d9` | sweep result files at D9 | block DP: 14,592 valid schedules have w* = 9; the 3,072 of D7 minus D9 have w* = 8 | exhaustive on both lists | 2.9 |
+| `critical_patterns` | supports of all weight-d logicals; completion weights; one evaluation of the reduction with the smallest tolls that the single-octagon conditions allow | critical patterns from the families of T9; bound min over Y of the distance to Y plus d - 4; controls with one toll lowered; certified valid lists | exhaustive at d = 5, 7, 9: 256 patterns per octagon, 954 x 8! schedules | 14 |
 | `d3_base` | w* of D3 | code table, block DP, column search, Pauli-frame circuit; bare weight-4 gadgets | exhaustive (one code) | 0.1 |
 | `d5_local` | local criterion kappa(E) >= 5 - eta_5(E) | verdict of the block DP; shell coverage; tight patterns | sampled verdicts; exhaustive profiles (8!, 794,880 valid) | 2.9 |
 | `dominance` | objective with a dominated pattern | objective with that pattern set to 0; DP with and without pruning | sampled: D5, D7, D9 | 1.9 |

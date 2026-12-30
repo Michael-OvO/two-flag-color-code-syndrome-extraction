@@ -1,12 +1,12 @@
 {
- "generated_utc": "2026-12-24T06:30:26+00:00",
+ "generated_utc": "2026-12-30T12:57:12+00:00",
  "python": "3.11.15",
  "platform": "macOS-27.0.1-arm64-arm-64bit",
- "n_scripts": 37,
- "n_pass": 37,
- "n_subchecks": 327,
+ "n_scripts": 38,
+ "n_pass": 38,
+ "n_subchecks": 345,
  "all_pass": true,
- "wall_s": 24.54,
+ "wall_s": 14.22,
  "checks": {
   "all_distances": {
    "name": "all_distances",
@@ -2228,6 +2228,107 @@
    "elapsed_s": 2.03,
    "returncode": 0,
    "wall_s": 2.21
+  },
+  "critical_patterns": {
+   "name": "critical_patterns",
+   "pass": true,
+   "n_checks": 18,
+   "checks": [
+    {
+     "label": "D5: critical patterns = 4-sets with eta = d - 4 = the family of Theorem T9",
+     "pass": true,
+     "detail": "families [0]"
+    },
+    {
+     "label": "D5: no logical operator of weight d meets an octagon in more than four qubits",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "D5: d - eta_d(E) = max over critical Y of 4 - |E + Y|",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "D5: critical patterns up to complement",
+     "pass": true,
+     "detail": "5"
+    },
+    {
+     "label": "D5: the reduction theorem with the required tolls gives d; one toll lowered gives d - 1",
+     "pass": true,
+     "detail": "(5, 4)"
+    },
+    {
+     "label": "D5: schedules that pass the critical patterns == valid schedules",
+     "pass": true,
+     "detail": "794880 pass, 56 words of data orders"
+    },
+    {
+     "label": "D7: critical patterns = 4-sets with eta = d - 4 = the family of Theorem T9",
+     "pass": true,
+     "detail": "families [1, 2, 2]"
+    },
+    {
+     "label": "D7: no logical operator of weight d meets an octagon in more than four qubits",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "D7: d - eta_d(E) = max over critical Y of 4 - |E + Y|",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "D7: critical patterns up to complement",
+     "pass": true,
+     "detail": "12"
+    },
+    {
+     "label": "D7: the reduction theorem with the required tolls gives d; one toll lowered gives d - 1",
+     "pass": true,
+     "detail": "(7, 6)"
+    },
+    {
+     "label": "D7: schedules that pass the critical patterns == valid schedules",
+     "pass": true,
+     "detail": "17664 pass, 5040 words of data orders"
+    },
+    {
+     "label": "D9: critical patterns = 4-sets with eta = d - 4 = the family of Theorem T9",
+     "pass": true,
+     "detail": "families [1, 3, 3, 0, 0, 0]"
+    },
+    {
+     "label": "D9: no logical operator of weight d meets an octagon in more than four qubits",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "D9: d - eta_d(E) = max over critical Y of 4 - |E + Y|",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "D9: critical patterns up to complement",
+     "pass": true,
+     "detail": "14"
+    },
+    {
+     "label": "D9: the reduction theorem with the required tolls gives d; one toll lowered gives d - 1",
+     "pass": true,
+     "detail": "(9, 8)"
+    },
+    {
+     "label": "D9: schedules that pass the critical patterns == valid schedules",
+     "pass": true,
+     "detail": "14592 pass, 1260 words of data orders"
+    }
+   ],
+   "info": {},
+   "elapsed_s": 14.12,
+   "returncode": 0,
+   "wall_s": 14.22
   }
  }
 }

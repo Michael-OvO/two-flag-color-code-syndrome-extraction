@@ -1,0 +1,91 @@
+\section{Conditions imposed by the code}\label{sec:critical}
+
+\subsection{Critical patterns}\label{sec:types}
+
+Condition~\eqref{eq:single} has to hold for $256$ patterns on every octagon of every code, but it is enough to check a few of them.  Consider a logical operator of weight $d$ that meets
+an octagon.  It meets the octagon in an even number of qubits, because it violates no check.  This number is at most four; otherwise, multiplication by the octagon check would give a logical operator of
+weight less than $d$.  If it is four, we call the four qubits a \emph{critical pattern} $Y$ of the octagon [Fig.~\ref{fig:critical}(a)].  The other four qubits of the octagon then form a critical pattern too,
+because multiplication by the octagon check exchanges the two.
+
+We say that a set of faults \emph{produces} $Y$ if it leaves an error on exactly the qubits of $Y$ and raises no flag.  Faults in the gadget and errors on the data qubits of the octagon both count here, whereas the
+toll counts only faults in the gadget.  The least number of faults that produce $Y$ is therefore
+\begin{equation}\label{eq:produce}
+\min_E\bigl[\kappa_S(E)+\wt{E\mathbin{\triangle}Y}\bigr],
+\end{equation}
+where $\wt{E\mathbin{\triangle}Y}$ is the number of qubits in which $E$ and $Y$ differ.  It is at most four, because four data errors produce $Y$.
+
+The remaining $d-4$ qubits of the logical operator complete $Y$ to a logical error.  If fewer than four faults produced $Y$, they would form a bad set of fewer than $d$ faults together with these
+$d-4$ data errors.  In a valid schedule, every critical pattern therefore needs four faults.  Condition~\eqref{eq:single} requires nothing else, and at every odd $d\ge9$ the critical patterns are the same.
+
+\begin{figure*}
+\centering
+\paperfig[\textwidth]{\FigCritical}
+\caption{\label{fig:critical}Critical patterns.  (a)~A logical operator of weight nine at $d=9$ (filled circles).  It meets the shaded octagon [$b=1$ in Fig.~\ref{fig:patches}(c)] in the critical pattern $\{0,1,5,6\}$ (orange);
+the other five qubits (blue) complete the pattern to a logical error.  (b)~The $\val{crit.9}$ critical patterns, with the qubit labels of Fig.~\ref{fig:patches}(d), grouped by the distances at which they occur.
+Each drawing stands for a pattern (filled) and its complement (open).  (c)~The other $\val{crit.other}$ divisions of the octagon into two sets of four qubits, which are not critical at any distance.
+The two numbers below a drawing belong to two schedules, that of Eq.~\eqref{eq:example}, which preserves $d=9$, and one that preserves $d=7$ but not $d=9$.  Each number is the least number of faults, in the gadget or on the data
+qubits, that produce the filled or the open set.  A number below four violates the condition in (b) but not in (c).  The only such number in (b) belongs to the pattern of (a).}
+\end{figure*}
+
+\begin{theorem}[critical patterns]\label{thm:types}
+Let $d\ge5$ be odd, and count a pattern and its complement on the octagon as one.
+\begin{enumerate}
+\item[(a)] A schedule satisfies condition~\eqref{eq:single} for all patterns on an octagon if and only if no critical pattern of this octagon is produced by fewer than four faults.
+\item[(b)] Up to a reflection of the labels $0,\dots,7$, the critical patterns of an octagon depend only on whether it is a \emph{boundary} octagon, next to the diagonal side of the triangle, or an
+\emph{interior} octagon.  A boundary octagon has $\val{crit.5}$, and an interior octagon with the same orientation of the labels has these $\val{crit.5}$ and four more.
+\item[(c)] All octagons together have $\val{crit.5}$ critical patterns at $d=5$, $\val{crit.7}$ at $d=7$, and the same $\val{crit.9}$ at every odd $d\ge9$.  Each of these sets contains the preceding one.
+\end{enumerate}
+\end{theorem}
+
+\noindent The proof (Theorem~\smref{thm:T9} and Corollary~\smref{cor:critical}) is by induction on $d$, with finite computations for the
+base and for the shape of the added strip.
+
+\emph{Proof sketch.}  The code of distance $d+2$, drawn as in Fig.~\ref{fig:patches}, arises from that of distance $d$ by adding a
+strip of qubits along one side of the triangle.  A logical operator of the smaller code ends an odd
+number of times on that side, and each end can be extended through the strip
+with exactly two more qubits.  Hence every completion of a pattern $E$ becomes longer by at least two, and a
+shortest completion with a single end on that side becomes longer by exactly two.  So
+$m_d^b(E)$ grows by two when $d$ grows by two, and $d-m_d^b(E)$, the smallest toll that condition~\eqref{eq:single} allows, stays the same.  For every
+octagon one can choose a side that is far enough away for this argument, except in
+the smallest codes, which are computed.  These computations also show that some shortest completion of every pattern $E$ first turns it into a critical pattern.  The completion weight $m_d^b(E)$ is therefore the
+smallest value of $\wt{E\mathbin{\triangle}Y}+d-4$ over the critical patterns $Y$ of the octagon, and with this formula condition~\eqref{eq:single} becomes statement (a).
+
+At $d=5$ the only octagon is a boundary octagon, with $\val{crit.5}$ critical patterns.  At $d=7$ there are an interior octagon, with nine, and two boundary octagons with reflected labels; together they
+have $\val{crit.7}$.  At $d=9$ interior octagons occur with both orientations of the labels.  Together they have $\val{crit.9}$, which include those of the boundary octagons.  Larger codes contain no other kind of octagon,
+so they add no condition on a single octagon.
+
+Figure~\ref{fig:critical}(b) shows the $\val{crit.9}$ critical patterns.  In the schedule of Eq.~\eqref{eq:example}, each of them needs four faults.  Of the $\val{crit.other}$ other divisions in
+Fig.~\ref{fig:critical}(c), $\val{crit.ex.below}$ are reached with two or three faults.  These errors do not reduce the distance, because completing them to a logical operator takes at least $d-2$ data errors.  The
+second schedule in the figure is valid at $d=7$.  At $d=9$ it is not, because three faults produce the critical pattern of
+Fig.~\ref{fig:critical}(a), and with the five remaining qubits of the logical operator they form a bad set of eight faults.
+
+\subsection{Sufficiency of the critical patterns}\label{sec:local}
+
+Condition~\eqref{eq:single} is necessary at every distance.  It need not be sufficient, because
+a bad set could also use several octagons, each of which leaves an error that is not itself logical.  For many invalid schedules such sets are in fact the smallest bad sets.  Whether they can make a schedule invalid that satisfies
+condition~\eqref{eq:single} can be decided for all schedules at once.  In such a schedule, the toll of $E$ on octagon $b$ is at least $d-m_d^b(E)$.  We insert this smallest allowed value for every toll in
+Eq.~\eqref{eq:reduction} and evaluate the minimum.  No schedule appears in this calculation, so it has to be done only once for each code.  Since the minimum cannot decrease when tolls increase, a result of $d$ means that every schedule that
+satisfies condition~\eqref{eq:single} is valid.
+
+\begin{observation}[critical patterns decide validity, computed]\label{obs:local}
+Let $d$ be odd with $5\le d\le\val{dp.dmax}$.  If every pattern $E$ on every octagon $b$ is given the smallest toll $d-m_d^b(E)$ that condition~\eqref{eq:single} allows, the minimum in Eq.~\eqref{eq:reduction} is
+$d$.  A schedule is therefore $d$-valid if and only if no critical pattern of any octagon is produced by fewer than four faults.  The same condition holds if different octagons use different gadgets, each with an ancilla and flags of its own
+and with the dual gadget for the $Z$-type check.
+\end{observation}
+
+\noindent \emph{Computed} means that the statement rests on an exact computation that is not covered by the checker of Sec.~\ref{sec:cert}.
+The computation adds the qubits and octagons of the code one after another.  For each syndrome of the checks that are not yet complete and each parity of the data error, it keeps the least number of faults with this
+result.  These are at most $2^{d+3}$ numbers, $4096$ at $d=9$ and $2^{\val{dp.dmax.bits}}$ at $d=\val{dp.dmax}$.  As a control, a single toll was lowered by one, and the result was $d-1$ at each of these distances.
+A second program, written independently, gives the same minimum for $d\le27$; for $d=29$, $31$, and $33$ it confirmed only the input of the first one (Fact~\smref{fact:oneevaluation} and Sec.~\smref{sec:beyond}).
+We have no proof for all $d$.
+
+\begin{corollary}[larger distances, computed]\label{cor:contain}
+$V_d\subseteq V_9$ for every odd $d\ge9$, and $V_d=V_9$ for every odd $d$ with $9\le d\le\val{dp.dmax}$.
+\end{corollary}
+
+\noindent By Theorem~\ref{thm:types}(c), the conditions on single octagons are the same at every odd $d\ge9$, and they are necessary at every such $d$.  By
+Observation~\ref{obs:local} they are also sufficient at $d=9$, which gives the first statement, and up to $d=\val{dp.dmax}$, which gives the second (Corollary~\smref{cor:contain}).
+We confirmed the inclusion $V_9\subseteq V_d$ with the independently developed program of Ref.~\cite{ChengGuoPan2026Certifying}.  In this test, we give each pattern the lowest toll that occurs in any schedule of $V_9$, and the program
+searches for the smallest bad set under these tolls.  It has $d$ faults for every odd $d$ up to $\val{trop.dmax}$ (Sec.~\smref{sec:tropidist}).  This test does not use Theorem~\ref{thm:types}.
+
+Whether the schedules of $V_9$ are valid for $d\ge\val{dp.dnext}$ is open.  They satisfy condition~\eqref{eq:single} at all these distances, so only bad sets that use the gadgets of several octagons remain to be excluded.

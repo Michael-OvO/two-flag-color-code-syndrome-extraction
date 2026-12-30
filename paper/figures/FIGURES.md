@@ -50,6 +50,7 @@ F7). Single thread; no compiled extension is called.
 | F11 | `fig11_oneflag.pdf` | 3.375 in | `src/fig11_oneflag.py` | `fig:oneflag` |
 | F12 | `fig12_timing.pdf` (removed) | 3.375 in | `src/fig12_timing.py`, `src/collect_scratch_data.py` | not used; PDF deleted and no longer built by `make_all.py` (the timings are in Table `tab:baseline` of the supplement) |
 | F15 | `fig15_search.pdf` | 7.0 in | `src/fig15_search.py` (writes `src/tex/fig15_search.tex`), `src/texbuild.py` | `fig:search` |
+| F16 | `fig16_critical.pdf` | 7.0 in | `src/fig16_critical.py` | `fig:critical` |
 
 Other files: `data/*.numbers.json` (numbers shown, per figure), `data/baseline_comparison.json`
 (durable copy of scratch numbers, F12), `.gitignore` (re-includes `data/*.json`, which the
@@ -386,9 +387,23 @@ d = 11 result is later marked there as proved or exactly computed:
 `experiments/memory/analyze.py` (and `analyze.py --d 7`); they are not made by `make_all.py`.
 After a rerun of the memory experiment, copy them again.
 
-## F15 `fig15_search.pdf`: the fast search
+## F15 `fig15_search.pdf`: the generator (supplement since 2026-12-30)
 
 **Data.** `twoflag/results/d9_summary.json` (schedules, different toll tables, additions of the
 recursion divided by the number of valid tables), `paper/scripts/search_numbers.json` (patterns left
 after pruning, over all valid schedules at d = 9), `certify/results/certificate_summary.json`.
 The upper row holds for valid schedules at d = 9; the lower row for the whole set.
+
+## F16 `fig16_critical.pdf`: critical patterns
+
+**Data.** Completion weights from `twoflag` (d = 5, 7, 9), toll tables of two schedules: Eq. (1) of the
+article and the first schedule of the certified d = 7 list that is not in the d = 9 list (the same as in F6).
+A critical pattern is a set of four qubits with completion weight d - 4 on some octagon.
+
+**Shown.** (a) A logical operator of weight 9 at d = 9 that meets octagon b = 1 in {0, 1, 5, 6}. (b) The 14
+critical patterns, by the distance at which they first occur (5, 7, 2). (c) The other 21 divisions of the
+eight qubits into two sets of four. Under each pattern: least number of faults that leave it or its
+complement with no raised flag, for the two schedules.
+
+**Self-check run.** 5 / 12 / 14 critical patterns at d = 5 / 7 / 9; the schedule of Eq. (1) has at least four
+at every critical pattern; the other one has 3 at exactly one, {0, 1, 5, 6}.

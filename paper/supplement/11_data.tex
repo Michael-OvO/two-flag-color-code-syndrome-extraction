@@ -147,6 +147,22 @@ patterns).  The profiles were computed by two independent programs.  The same tw
 profiles occur at every distance (Theorem~\ref{thm:T9}, whose tables are
 $T_0=5-\mu_{\mathrm{bd}}$ and $T_1=5-\mu_{\mathrm{in}}$).
 
+By Corollary~\ref{cor:critical}, the $256$ conditions of an octagon are equivalent to conditions on its critical patterns.  There are $\val{ana.danger.boundary.1}$ of them, that is, $5$ up to complement,
+on a boundary octagon and $\val{ana.danger.interior.1}$, that is, $9$ up to complement, on an interior one; they are the patterns with $\mu=1$ and four qubits.
+Figure~\ref{fig:toll} shows all patterns of two schedules at $d=9$, sorted by toll and completion weight.
+
+\begin{figure}[htbp]
+\centering
+\paperfig{\FigToll}
+\caption{\label{fig:toll}The condition $\kappa_S(E)+m_d^b(E)\ge d$ at $d=9$.  Each cell counts
+error patterns by completion weight (horizontal) and toll (vertical), where a pattern
+and its complement on the octagon count as one.
+Patterns in the hatched region would give a bad set of fewer than nine faults.
+(a)~The example schedule of the article: the region is empty.
+(b)~The schedule in $V_7\setminus V_9$ that the article compares with it: on each of the octagons $b=1$ and $2$, one pattern has toll
+$3$ and completion weight $5$, which gives a bad set of eight faults.  Octagons with the same counts share a panel.}
+\end{figure}
+
 \begin{figure}[htbp]
 \centering
 \paperfig[\textwidth]{\FigTypes}
@@ -176,6 +192,9 @@ same construction.
 
 \subsection{Distances 13 to \texorpdfstring{$\val{dp.dmax}$}{33}}\label{sec:beyond}
 
+Fact~\ref{fact:oneevaluation} states that the single-octagon conditions suffice for every odd $d$ from $5$ to $\val{dp.dmax}$.  For $d\le11$ the certified lists confirm this for
+the schedules of $\cS$.  This section describes the evidence for larger $d$.
+
 \begin{observation}[distances 13 to $\val{dp.dmax}$; computer-assisted, not certified]\label{obs:larger}
 For every odd $d$ with $13\le d\le\val{dp.dmax}$, the schedules of $\cS$ valid on $D_d$ are
 exactly the $\val{cert.9.valid}$ schedules of $V_9$.
@@ -200,8 +219,8 @@ expected value $d$ has read its input correctly.  For this reason a second
 program was written from the definitions.  It recomputed $m_d^b$ for every
 $d\le\val{dp.dmax}$, reproduced the minimum for $d\le27$, and confirmed
 item by item, for every $d\le\val{dp.dmax}$, the input of the first program.  For
-$d=29$, $31$, and $33$ the minimum itself was confirmed with software written by others
-(Sec.~\ref{sec:tropidist}), which covers every odd $d\le\val{trop.dmax}$.
+$d=29$, $31$, and $33$ the minimum in Fact~\ref{fact:oneevaluation} therefore rests on one program.  Software written by others computed a different minimum, with the lowest tolls that occur in $V_9$, for every odd $d\le\val{trop.dmax}$
+(Sec.~\ref{sec:tropidist}).  It confirms $V_9\subseteq V_d$, but not Fact~\ref{fact:oneevaluation} for other gadgets.
 
 For $d\ge\val{dp.dnext}$ the question whether the schedules of $V_9$ remain valid is
 open.  By Theorem~\ref{thm:T9} it is the question whether single-octagon

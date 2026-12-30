@@ -1,0 +1,36 @@
+{
+ "cpu": "Apple M5 Pro",
+ "threads": 1,
+ "runs": 5,
+ "date": "2026-12-30",
+ "distances": {
+  "5": {
+   "valid": 794880,
+   "data_order_words": 56,
+   "comparisons": 53424,
+   "evaluation_s": 0.0037,
+   "schedules_s": 0.1831
+  },
+  "7": {
+   "valid": 17664,
+   "data_order_words": 5040,
+   "comparisons": 4808160,
+   "evaluation_s": 0.0037,
+   "schedules_s": 0.1881
+  },
+  "9": {
+   "valid": 14592,
+   "data_order_words": 1260,
+   "comparisons": 1202040,
+   "evaluation_s": 0.0044,
+   "schedules_s": 0.1884
+  },
+  "11": {
+   "valid": 14592,
+   "data_order_words": 1260,
+   "comparisons": 1202040,
+   "evaluation_s": 0.005,
+   "schedules_s": 0.1889
+  }
+ }
+}

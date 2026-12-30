@@ -124,6 +124,7 @@ There are three kinds:
 $k$ ($k=0,\dots,11$ for an octagon), which propagates to the data qubits of this and all later CNOTs and raises every flag with exactly one CNOT
 still to come.
 \end{itemize}
+Every other single fault has the same effect on logical $X$ errors as one of these columns, or none (Lemma~\smref{lem:fault}).
 The effect of several faults is the sum of their columns modulo two.
 
 \begin{definition}[bad set, valid schedule]\label{def:columns}
@@ -144,9 +145,9 @@ operator.  Because this set has $d=5$ faults, it does not make the schedule inva
 \caption{\label{fig:columns}Columns and a bad set, for the schedule of
 Fig.~\ref{fig:gadget} at $d=5$.  (a)~An $X$ fault on the ancilla before the CNOT
 at position $7$ propagates to four data qubits and raises flag~2.  (b)~A smallest bad
-set.  Each column of the text is printed as one row: the ancilla fault of (a), a flipped
+set.  The columns of the text are drawn as rows: the ancilla fault of (a), a flipped
 measurement of flag~2, and errors on data qubits 1, 9, and 14, numbered as in Fig.~\ref{fig:patches}(a).
-A row shows the parity $\lgc$ of the data error, the violated checks $s$, and the raised
+A row shows the parity of the data error, the violated checks $s$, and the raised
 flags $f$.  Check~7 is the octagon, with flags $f_1$ and $f_2$; checks 0 to 6 have weight four and one flag each.  In
 the sum only the parity is nonzero.}
 \end{figure}
@@ -159,7 +160,7 @@ gadgets run their CNOTs in reversed order.
 
 \noindent The proof is given in Proposition~\smref{prop:column} and Corollary~\smref{cor:Dws}.  By
 Proposition~\ref{prop:column}, it remains to decide which schedules have no bad set
-of fewer than $d$ columns.  Table~\ref{tab:terms} collects the terms used below.
+of fewer than $d$ columns (see Table~\ref{tab:terms} for the terms used below).
 
 \begin{table}
 \caption{\label{tab:terms}Terms and symbols.}
@@ -175,12 +176,14 @@ bad set & set of faults that causes a logical error, violates no check, and
 raises no flag\\
 $\wst(S)$ & size of the smallest bad set\\
 $V_d$ & valid schedules at distance $d$, that is, $\wst(S)\ge d$\\
-toll\newline$\kappa_S(E)$ & least number of faults in a gadget that leave the data
+pattern $E$ & subset of the eight qubits of an octagon\\
+toll\newline$\kappa_S(E)$ & least number of ancilla faults and flipped flag measurements in a gadget that leave the data
 error $E$ and no raised flag (Sec.~\ref{sec:prices})\\
-key & violated checks and parity of a data error (Sec.~\ref{sec:reduction})\\
 completion weight $m_d^b(E)$ & least number of data errors that turn $E$ on octagon
 $b$ into a logical error (Sec.~\ref{sec:prices})\\
-required toll & $d-m_d^b(E)$, the smallest toll of $E$ that condition~\eqref{eq:single} allows (Sec.~\ref{sec:types})\\
+key & violated checks and parity of a data error (Sec.~\ref{sec:reduction})\\
+critical pattern & set of four qubits in which a logical operator of weight $d$ meets an octagon (Sec.~\ref{sec:types})\\
+produce & leave an error on exactly the given qubits and no raised flag, by faults in the gadget or on the data qubits (Sec.~\ref{sec:types})\\
 \end{tabular}
 \end{ruledtabular}
 \end{table}

@@ -1,76 +1,51 @@
 \section{Introduction}\label{sec:intro}
 
-The triangular 4.8.8 color codes are attractive for fault-tolerant quantum computing.  All encoded Clifford gates can be applied
-transversally~\cite{BombinMartinDelgado2006,LandahlAndersonRice2011}, and for a given distance they need fewer data qubits than the 6.6.6 and 4.6.12 color
-codes~\cite{LandahlAndersonRice2011}: $\val{code.9.n}$ at $d=9$, compared with $\val{res.9.data666}$ for the hexagonal (6.6.6) code.  Their disadvantage is that the octagons carry
-checks of weight eight.  Every check is measured in every round of error correction, so the usefulness of these codes depends on a good circuit for
-the weight-8 checks.
+The distance of a stabilizer code is realized only if the syndrome-extraction circuits do not spread faults.  The simplest circuit for a
+check couples one ancilla qubit to all data qubits of the check by CNOTs.  A single fault on the ancilla then propagates to every data
+qubit that is coupled later.  Because of such \emph{hook} errors~\cite{Dennis2002TopologicalMemory}, fewer than $d$ faults can cause a logical error in a code of
+distance $d$.  In the surface code a suitable order of the CNOTs avoids this loss~\cite{TomitaSvore2014}.  Shor- and Steane-type ancilla states avoid it for general codes, but they
+require many additional qubits~\cite{Shor1996FT,Steane1997Active}.  \emph{Flag} qubits
+need fewer~\cite{ChaoReichardt2018TwoExtra,ChamberlandBeverland2018,ChaoReichardt2020AnyCode}: a flag is coupled to the ancilla by two CNOTs, and an ancilla fault between
+them flips the measurement result of the flag, which informs the decoder that a hook error may have occurred.
 
-Such a circuit must not reduce the distance.  The simplest
-circuit for a check couples one ancilla qubit to all data qubits of the check by CNOTs.
-A single fault on the ancilla during this sequence propagates to every data qubit
-that is coupled later.  Because of such \emph{hook}
-errors~\cite{Dennis2002TopologicalMemory}, fewer than $d$ faults can cause a
-logical error in a code of distance $d$.  Shor- and Steane-type ancilla states avoid hook errors but
-require many additional qubits~\cite{Shor1996FT,Steane1997Active}; in the surface code a
-suitable order of the CNOTs is sufficient~\cite{TomitaSvore2014}.  \emph{Flag} qubits
-have a smaller
-overhead~\cite{ChaoReichardt2018TwoExtra,ChamberlandBeverland2018,ChaoReichardt2020AnyCode}.
-A flag is coupled to the ancilla by two CNOTs, and an ancilla fault between them
-flips the measurement result of the flag, which informs the decoder that a hook error may have
-occurred.
+How many flags a check needs depends on the code.  The triangular 4.8.8 color codes are attractive because all encoded Clifford gates can be applied
+transversally~\cite{BombinMartinDelgado2006,LandahlAndersonRice2011} and because, for a given distance, they need fewer data qubits than the 6.6.6 and 4.6.12 color
+codes~\cite{LandahlAndersonRice2011}.  At $d=9$ they need $\val{code.9.n}$, compared with $\val{res.9.data666}$ for the hexagonal (6.6.6) code.  Their disadvantage is that their octagons carry
+checks of weight eight.  The checks of the 6.6.6 code have weight at most six, and one flag per check
+preserves its distance for every $d$~\cite{ChamberlandKubicaYoderZhu2020,TansuwannontLeung2022Capped}.  For the 4.8.8 code, Pato, Tansuwannont, and Brown
+proved that one flag per octagon is not enough: for every $d\ge5$ and every CNOT order, fewer than $d$ faults cause an undetected
+logical error~\cite[Appendix~B]{Pato2024ConcatenatedSteane}.  The known flag circuits for weight-8 checks use three
+flags~\cite{ChamberlandBeverland2018,LiouLai2025FlagSharing}; circuits without dedicated flags, which share ancillas between faces, were proposed recently~\cite{Shutty2026Denser}.  The remaining question is whether two flags per octagon
+suffice.  If they do, the circuit is shorter than with three flags and needs one qubit fewer for every octagon that is measured in parallel.
 
-The number of flags that a check needs depends on the code.  In the 6.6.6 color
-code all checks have weight at most six, and one flag
-per check preserves the distance for every
-$d$~\cite{ChamberlandKubicaYoderZhu2020,TansuwannontLeung2022Capped}.  For the 4.8.8 code,
-Pato, Tansuwannont, and Brown proved that one flag per octagon is not enough:
-for every $d\ge5$ and every CNOT order, fewer than $d$ faults cause an
-undetected logical error~\cite[Appendix~B]{Pato2024ConcatenatedSteane}.  The
-known flag circuits for weight-8 checks use three
-flags~\cite{ChamberlandBeverland2018,LiouLai2025FlagSharing}.  If all checks of one type are measured in parallel, two flags instead of three save one qubit on every octagon and shorten the
-circuit.  We determine whether two flags are sufficient, for circuits in which each octagon is measured with one syndrome
-ancilla and two flags of its own, each flag is coupled to the ancilla by two CNOTs, and all octagons
-use the same circuit.  The checks of weight four are always measured with one flag.  Circuits in which a flag encloses no data CNOT never preserve the distance
-(Proposition~\ref{prop:complete}).  Without them, $\val{cert.space}$ possibilities remain, which we call schedules.
+The usual criterion for flag circuits does not answer this question.  It considers the circuit alone: a circuit is $t$-flag if any $t$ or fewer faults that leave an error on more
+qubits than their number raise a flag~\cite{ChamberlandBeverland2018}.  None of the two-flag circuits studied here satisfies this criterion for $t=2$ (Proposition~\smref{prop:cb}): in each of them, some set of one or two
+faults leaves a larger error without raising a flag.  Whether this error is harmful depends on the code.  One can also test a circuit together with the code, by an exact search for the smallest set of faults that causes an
+undetected logical error~\cite{ChengGuoPan2026Certifying}.  Such a search treats every circuit and every distance as a separate problem, and it does not
+explain why a circuit works or whether it still works in a larger code.
 
-Two kinds of test are available, and each of them leaves part of this question open.  The first considers the circuit alone.  It requires that a few faults always raise a
-flag if they leave an error on more qubits than their number~\cite{ChamberlandBeverland2018}.  The known three-flag circuit has this property for up to two faults, but none of
-our two-flag circuits has it (Proposition~\smref{prop:cb}).  In each of them, some set of one or two faults leaves a larger error without raising a flag, and whether this
-error is harmful depends on the code.  The second kind of test applies the circuit to the code and searches for the smallest set of faults that causes an undetected logical error.
-At $d=9$, about $\val{search.direct}$ sets of faults have to be excluded for each valid schedule.  Exact programs can do this~\cite{ChengGuoPan2026Certifying}, but they treat every schedule and
-every distance as a separate problem.  The result is a list for one code, which does not explain why a schedule is valid or whether it remains valid for the next larger code.
+We ask whether two flag qubits per octagon preserve the distance, and if so which circuits do so.  Each octagon is measured with one syndrome ancilla and two flags of its own, each flag is
+coupled to the ancilla by two CNOTs, and all octagons use the same circuit.  The checks of weight four are always measured with one flag.  Apart from circuits that never
+preserve the distance (Proposition~\ref{prop:complete}), $\val{cert.space}$ possibilities remain, which we call schedules.
 
-Our approach is to separate the circuit from the code.  An error without a raised flag is harmful only if few further faults complete it
-to a logical operator.  For each error pattern on the eight qubits of an octagon we therefore compare two numbers.  The first is the least number of faults that leave
-this pattern without a raised flag; it depends on the schedule but not on the code.  The second is the least number of data errors that complete the pattern to a logical operator; it depends on
-the code but not on the schedule.  Their sum must be at least $d$.  Because no flag is shared between checks, the separation is also exact when
-faults occur on several octagons (Theorem~\ref{thm:reduction}).  Each schedule is then represented by a table of $256$ numbers.
+Our approach is to separate the circuit from the code.  An error that raises no flag is harmful only if few further faults complete it to a logical operator.  How many faults leave the error depends
+only on the schedule, and how many complete it depends only on the code.  Because no flag is shared between checks, this separation is exact even when faults occur on
+several octagons (Theorem~\ref{thm:reduction}).  For the code, it remains to find the sets of four qubits in which a logical operator of weight $d$ can meet an octagon.  We call
+these sets critical patterns.  If fewer than four faults produce an error on a critical pattern without raising a flag, the other $d-4$ qubits of the operator complete it to a logical error.  Fewer than $d$ faults
+then suffice, and the distance is lost.  Counting a pattern and its complement on the octagon as one, there are $\val{crit.5}$ critical patterns at $d=5$, $\val{crit.7}$ at $d=7$, and the same $\val{crit.9}$ at every odd $d\ge9$
+(Theorem~\ref{thm:types}).
 
-On the circuit side, this makes an exact search over all schedules fast.  Combining tables instead of faults decides all $\val{cert.space}$ schedules at $d=9$ in about
-$\val{search.9.t}$ seconds on one thread of a laptop.  We
-estimate that this is about $\val{trop.factor}$ times faster than the compiled kernel of the best
-general-purpose program that we tried and about $\val{search.factor}$ times faster
-than a meet-in-the-middle search (Sec.~\ref{sec:sweep}).  On the code side, the condition on a single octagon can be analyzed for all distances at once.  We prove that it
-depends only on whether the octagon lies at the boundary or in the interior of the code, and on its orientation, but not on $d$ (Theorem~\ref{thm:types}).
+We find that two flags per octagon suffice at $d=5$, $7$, $9$, and $11$, but only for a small part of the schedules: about $2\%$ at $d=5$ and $0.04\%$ at
+$d=9$ (Table~\ref{tab:counts}).  In our computations, for every odd $d$ from $5$ to $\val{dp.dmax}$, a schedule preserves the distance if and only if at least four faults are
+needed for every critical pattern (Observation~\ref{obs:local}).  This condition classifies all schedules in a fraction of a second.  The $\val{cert.9.valid}$ schedules that preserve $d=9$, among them that of Eq.~\eqref{eq:example}, also preserve every odd distance up to $\val{dp.dmax}$, and no other schedule
+preserves any odd distance $d\ge9$ (Corollary~\ref{cor:contain}).  Two flags are also necessary: if even one octagon has only one flag, coupled by two CNOTs, the distance is lost
+at every odd $d\ge5$ (Theorem~\ref{thm:oneflag}).
 
-We find that two flags are sufficient, but only for a small fraction of the schedules: about $2\%$ of them
-preserve the distance at $d=5$ and $0.04\%$ at $d=9$ (Table~\ref{tab:counts}).  At $d=9$ the conditions on single octagons already exclude every schedule that is not valid, and larger codes impose no new ones.  A schedule that does not
-preserve $d=9$ therefore does not preserve any larger odd distance (Corollary~\ref{cor:contain}).  All $\val{cert.9.valid}$ schedules that preserve $d=9$ also preserve $d=11$ and, in our computations,
-every odd distance up to $\val{dp.dmax}$.  Equation~\eqref{eq:example} gives one of them.  Two flags are also necessary.  If even one octagon has only one
-flag, coupled by two CNOTs, fewer than $d$ faults can cause an undetected logical
-error at every odd $d\ge5$, for any circuits on the other octagons that have
-their own ancillas and flags (Theorem~\ref{thm:oneflag}).
+For $d\le11$ the classification does not rest on the critical patterns.  Each of the $\val{cert.space}$ verdicts is checked by a second program that shares no code with the
+search (Sec.~\ref{sec:cert}).  The results for $d=13$ to $\val{dp.dmax}$ were computed with two independent programs but are not certified in this sense.
 
-The results for $d\le11$ are certified: a second program, which shares no code with
-the search, checks every verdict (Sec.~\ref{sec:cert}).  The result for $d=13$ to $\val{dp.dmax}$ was computed with two independent programs but is not certified in
-this sense.
+The classification is about circuit distance in one noisy round.  A schedule that preserves distance $d$ has circuit distance exactly $d$ for any number of noisy rounds when the $X$- and $Z$-type gadgets satisfy the parity
+condition of Eq.~\eqref{eq:crossing} (Theorem~\ref{thm:rounds}).  Two existing decoders, with suitable settings, correct every set of at most $(d-1)/2$ faults in all circuits that we tested at $d=5$ and
+$7$ (Sec.~\ref{sec:decoders}).  Logical error rates at finite noise also depend on the length of the circuit and are treated in Sec.~\ref{sec:performance}.
 
-The circuit distance is useful only if it persists over many rounds and if a decoder can realize it.  We prove that a schedule that preserves $d$ has
-circuit distance exactly $d$ for any number of noisy rounds, if the gate order of the $X$- and $Z$-type checks satisfies the parity
-condition of Eq.~\eqref{eq:crossing} (Theorem~\ref{thm:rounds}).  Two existing decoders correct every set of at most $(d-1)/2$ faults in all circuits that we tested at $d=5$ and $7$
-(Sec.~\ref{sec:decoders}).  At finite noise the distance is not the only relevant quantity: with idle errors, a longer two-flag circuit
-can raise the logical error rate by more than the larger distance lowers it (Sec.~\ref{sec:performance}).
-
-Proofs, data, and schedule lists
-are in the \SM{}.  Its sections and numbered statements are cited with the prefix S, and its main theorems as T0--T9.
+Sections~\ref{sec:setting}--\ref{sec:results} state the model and the classification.  Proofs, data, and schedule lists are in the \SM{}, whose items have the prefix S or are called Theorems T0--T9.

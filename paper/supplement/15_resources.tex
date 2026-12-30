@@ -3,7 +3,7 @@
 Table~\ref{tab:resources} compares qubit counts, CNOT counts, ancilla
 connectivity degree, and CNOT-layer lower bounds in one fixed resource
 model: every check of one type is measured in parallel by its own syndrome
-ancilla and private flags, with no sharing or reuse within a sub-round and
+ancilla and flags of its own, with no sharing or reuse within a sub-round and
 two CNOTs per flag.  Only in this model is ``two flags instead of three'' a
 saving of one qubit per octagon and sector (reducing maximum ancilla degree
 from $11$ to $10$ and minimum sub-round CNOT layers from $14$ to $12$).
@@ -22,7 +22,7 @@ connectivity.
 
 \begin{table}[htbp]
 \caption{\label{tab:resources}Resources per round in the model stated in
-the text (parallel measurement, private ancillas and flags, no reuse within
+the text (parallel measurement, no sharing of ancillas and flags between checks, no reuse within
 a sub-round, two CNOTs per flag).  ``Ancillas'' counts syndrome ancillas
 and flags for one check type; both types double ancillas and CNOTs unless
 qubits are reused between sub-rounds.  ``Degree'' is the largest number of

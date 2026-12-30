@@ -86,7 +86,7 @@ def draw_matrix(ax, result: dict, x0: float, y_top: float, cell: float = 9.4) ->
     xs = [x_parity] + [x_syndrome + i * cell for i in range(r)] + [x_flags + i * cell for i in range(n_flags)]
     # headers
     y_head = y_top
-    ax.text(x_parity + cell / 2, y_head + 9.5, r"$\ell$", ha="center", va="bottom", fontsize=ps.FS)
+    ax.text(x_parity + cell / 2, y_head + 9.5, "parity", ha="center", va="bottom", fontsize=ps.FS)
     ax.text(x_syndrome + r * cell / 2, y_head + 9.5, "violated checks $s$", ha="center", va="bottom", fontsize=ps.FS_SMALL)
     ax.text(x_flags + n_flags * cell / 2, y_head + 9.5, "raised flags $f$", ha="center", va="bottom",
             fontsize=ps.FS_SMALL)

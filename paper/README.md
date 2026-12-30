@@ -6,16 +6,21 @@ Michael Wang, Balint Pato, Kenneth R. Brown.
 Target: Physical Review A, Regular Article, REVTeX 4.2 (`aps,pra,reprint`). The reasons for
 the venue are in `VENUE.md`. `PLAN.md` is the plan of the first, long version (36 pages). The
 article was shortened on 2026-12-24; everything else is in the supplement. It was restructured and rewritten on
-2026-12-30 after B. Pato's comments (14 pages). The exact search (Sec. IV) is a main contribution and stays in the article.
+2026-12-30 after B. Pato's comments, and on the same day once more around one argument, the critical patterns (15 pages).
 
 ## Rules for the text
 
-- The article follows one line: question, classification, search, structure, certification, repeated
-  rounds and error rates, limits, outlook. Data, proofs, and technical details go to the supplement.
+- The article follows one line: why the question matters; why the existing tests do not answer it; separation of
+  circuit and code; what the code requires (critical patterns); which schedules satisfy it; certification; repeated
+  rounds and error rates; discussion. Data, proofs, and technical details go to the supplement.
+- Each section opens with its finding, and the evidence stands next to the claim.
 - Ordinary journal prose (B. Pato's comments): no slogans, no questions as display text, no remarks on
   what the reader should trust or find surprising, no reading guide, no announcement of a fact before the fact.
-- No metaphors for technical terms. A pattern has a *toll*, a *completion weight*, and a *required toll*; there are no
-  prices, demands, or silenced flags. Flags are *not shared between gadgets* (not "private").
+- No metaphors for technical terms. A pattern has a *toll* and a *completion weight*; a set of four qubits in which a
+  logical operator of weight d meets an octagon is a *critical pattern*. There are no prices, demands, or silenced flags. Faults *produce* a pattern if
+  they leave an error on exactly its qubits and raise no flag; errors on the data qubits count, whereas the toll counts only
+  faults in the gadget. The three programs are the *pattern search*, the *generator*, and the *checker*; "criterion" is
+  only the t-flag criterion of the literature. Flags are *not shared between gadgets* (not "private").
 - The article has no symbol for the code; the supplement writes D_d (its \mathcal{C}(S) is the set of columns).
 - Say each thing once. Caveats are collected in Sec. VIII B, not repeated next to every claim.
 - The name of a statement carries its kind of evidence (table below); Results and Observations also say "certified" or "computed".
@@ -45,7 +50,7 @@ Supplemental Material entry.
 |---|---|
 | `main.tex` | preamble, macros, title, the list of inputs; **all items the author must supply are marked `TODO-AUTHOR` at the top** |
 | `shared.tex` | macros used by the article and the supplement: generated numbers, figure files |
-| `sections/00_abstract.tex` ... `09_endmatter.tex` | abstract; I Introduction; II Codes, circuits, and fault model; III Classification; IV Exact search over all schedules (the toll-table method); V Structure of the valid schedules; VI Certification; VII Repeated rounds and logical error rates; VIII Discussion; IX Conclusion and outlook; acknowledgments, data availability, conflicts of interest, AI use disclosure |
+| `sections/00_abstract.tex` ... `09_endmatter.tex` | abstract; I Introduction; II Codes, circuits, and fault model; III Separation of the circuit from the code; IV Conditions imposed by the code (critical patterns); V Valid schedules; VI Certification; VII Repeated rounds and logical error rates; VIII Discussion; IX Conclusion and outlook; acknowledgments, data availability, conflicts of interest, AI use disclosure |
 | `refs.bib` | references of the article and of the supplement; every entry cited in the supplement is cited in the article (an APS rule, tested) |
 | `values.tex` | **generated**; every number of the article, printed with `\val{key}` |
 | `scripts/make_values.py` | generator of `values.tex`; reads the repository read-only, writes only `values.tex`, and stops if the result files disagree with each other or with the certified sources |
@@ -69,9 +74,10 @@ No number is typed in the `.tex` files. `scripts/make_values.py` reads:
 | `code.*`, `block.*` | the supports parsed from `certify/certcheck.cpp` (the certified source, SHA-256 checked) | problem statement |
 | `stim.*` | `twoflag_stim/results/*.json` | numerical corroboration |
 | `ana.*` | `figures/analysis_summary.json`, `figures/report/report_numbers.json` | computer-assisted |
-| `chk.*` | `proof/results/checks_summary.json` (37 scripts, 327 checks) | computer-assisted / corroboration |
+| `chk.*` | `proof/results/checks_summary.json` (38 scripts, 345 checks) | computer-assisted / corroboration |
 | `trop.*` | `experiments/tropidist/logs` | check with foreign software; corroboration |
-| `search.*` | `paper/scripts/search_numbers.json` (written by `measure_search.py`) and `search_timing.json` (written by `measure_timing.py`: every program on the same laptop, one thread) | cost of the fast search and speed factors |
+| `search.*` | `paper/scripts/search_numbers.json` (written by `measure_search.py`) and `search_timing.json` (written by `measure_timing.py`: every program on the same laptop, one thread) | cost of the fast search and times |
+| `crit.*`, `pat.*` | `figures/data/fig16_critical.numbers.json`, `pattern_timing.json` (written by `measure_patterns.py`, same laptop, one thread), compared with `checks_summary.json` | computer-assisted |
 | `sweep.*` | `twoflag/results/d{5,7,9}_summary.json` | untrusted generator |
 | `base.*` | `docs/baseline_comparison.md` (transcribed in the script, each value checked to be present in the note) | record of one measurement |
 | `dec.*` | `experiments/decoders/results/` (`summary.json`, samples with equal priors) | numerical corroboration |
@@ -107,7 +113,7 @@ Checks done while writing, beyond reading the files:
 `shared.tex` defines the file names once (`\FigPatches` = `fig01_lattice.pdf`, ...,
 `\FigOneFlag` = `fig11_oneflag.pdf`) and includes each with `\paperfig`, which prints a
 framed note when a file is missing, so the build never breaks. Labels are those of
-`figures/FIGURES.md`. The article prints F1-F3, F6, F7, F15 and the d = 5 memory figure; the supplement prints the others.
+`figures/FIGURES.md`. The article prints F1-F3, F16, F7 and the d = 5 memory figure; the supplement prints the others.
 `fig12_timing.pdf` was **removed** (no longer built by `make_all.py`): its two fastest bars are labelled "block
 method (prototype)" 110 microseconds and "toll-table method (prototype)" 70 microseconds,
 whereas `docs/baseline_comparison.md` and Table VIII call the 70-microsecond program the

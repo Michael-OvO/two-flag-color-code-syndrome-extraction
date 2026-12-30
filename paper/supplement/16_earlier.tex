@@ -1,4 +1,81 @@
-\section{Comparison with earlier programs}\label{sec:earlier}
+\section{Search programs}\label{sec:programs}
+
+\subsection{The generator of the certified runs}\label{sec:generator}
+
+\begin{figure}[htbp]
+\centering
+\paperfig[\textwidth]{\FigSearch}
+\caption{\label{fig:search}The generator, with the numbers for $d=9$
+(in the upper row, for valid schedules).
+(a)~One schedule: the faults inside a gadget are replaced by a table with one entry
+for each error pattern on the octagon; most patterns are pruned; the
+remaining ones are combined octagon by octagon.  (b)~All schedules: a schedule enters
+only through its table, so equal tables are decided once, and a test of
+single octagons removes every table that is not valid before octagons are combined.}
+\end{figure}
+
+The pattern search of the article compares words of $35$ bits (Sec.~\ref{sec:alldistances}).  The generator does not use the critical patterns.  For each toll table it tests the conditions on single octagons, evaluates the minimum of
+Theorem~\ref{thm:T1} if they hold, and writes a bad set for each schedule that is not valid.  Section~\ref{sec:algorithm} proves its steps; this section explains them (Fig.~\ref{fig:search}).
+
+At $d=9$ the minimum runs over $256^6\approx\val{search.tuples}$ choices of patterns.  Two reductions make it tractable.
+\emph{Pruning.}  A pattern can be omitted if $\kappa_S(E)\ge\mu_d(\key_b(E))$, because
+replacing it by data errors with the same key does not increase the sum.  It can also be omitted if its toll
+is at least $d$, because the search only has to decide whether $\wst(S)\ge d$.  The surviving patterns are those
+whose toll is smaller than both $d$ and the number of data errors needed to realize the same key.
+A pattern and its complement on the octagon have the same key, and only one with the smaller toll is kept.
+For the valid schedules at $d=9$, between
+$\val{search.keys.min}$ and $\val{search.keys.max}$ of the $255$ nonzero patterns
+survive on each octagon.
+\emph{Recursion over octagons.}  The last term of the minimum depends on the patterns only through their
+total key, so the octagons can be added one at a time.  Let $R_b(t)$ be the lowest total toll with which the first $b$
+octagons can produce the key $t$.  Then
+\begin{equation}\label{eq:dp}
+R_{b+1}(t)=\min_{E}\bigl[R_b\bigl(t+\key_b(E)\bigr)+\kappa_S(E)\bigr],\qquad
+\wst(S)=\min_t\bigl[R_B(t)+\mu_d(\lgc+t)\bigr],
+\end{equation}
+where $B$ is the number of octagons, $R_0(0)=0$, and all other $R_0(t)$ are infinite.
+Entries that reach $d$ are dropped.  For a valid schedule at $d=9$ the recursion takes about
+$\val{search.updates}$ additions on average.  Neither pruning nor dropping entries changes whether
+$\wst(S)\ge d$ (Lemmas~\ref{lem:cap}, \ref{lem:dominance},
+and~\ref{lem:perkey}).
+
+For the whole set $\cS$, one table is computed
+for each of the $954$ placements, and the tables of all other data orders follow by permuting
+entries (Theorem~\ref{thm:T2}).  Schedules with equal tables
+have the same $\wst$, and the $\val{cert.space}$ schedules have only
+$\val{chk.tables.all}$ different tables.  At $d=7$ and $9$ the conditions on single octagons
+already remove every schedule that is not valid, so the recursion~\eqref{eq:dp}
+is needed only for the valid ones, which have $\val{chk.tables.valid.9}$ tables at $d=9$.
+
+The table $\mu_d$ has
+$2^{(d+1)^2/4}$ entries, which limits the generator to $d\le9$.  At $d=11$ a variant was used that stores only the keys of
+sets of at most five data errors.  It decided all schedules in about $\val{sweep.11.minutes}$ minutes on $\val{sweep.11.threads}$ threads (Fact~\ref{fact:eleven}).
+
+\subsection{Times}
+
+\begin{table}[htbp]
+\caption{\label{tab:times}Time to decide all $\val{cert.space}$ schedules with different programs, on one thread of the same laptop computer (Apple M5 Pro).
+The first row includes the toll tables but not the evaluation of Fact~\ref{fact:oneevaluation}, which takes a few milliseconds at these distances.  The times marked $^*$ are the measured time for one schedule multiplied by the number of schedules.
+For the meet-in-the-middle search this was a valid schedule; many schedules that are not valid take less time.}
+\begin{center}\small
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Program & Method & $d=5$ & $d=7$ & $d=9$\\
+\midrule
+\fpath{proof/checks/critical_patterns.py} & critical patterns & $\val{pat.5.t}$~s & $\val{pat.7.t}$~s & $\val{pat.9.t}$~s\\
+\fpath{twoflag/cpp/twoflag.cpp} & generator & $\val{search.5.t}$~s & $\val{search.7.t}$~s & $\val{search.9.t}$~s\\
+tropidist~\cite{ChengGuoPan2026Certifying} & dynamic program over the columns & & & $\val{trop.hours}$~h$^*$\\
+\quad compiled kernel only & & & & $\val{trop.kernel.hours}$~h$^*$\\
+\fpath{certify/certcheck.cpp} & meet in the middle & & & $3$ months$^*$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{table}
+
+Table~\ref{tab:times} compares the programs.  They do not solve the same task: tropidist accepts any circuit and returns the exact minimum, and the checker decides from the
+definitions, whereas the first two programs use the structure of the family and decide only whether $\wst(S)\ge d$.
+
+\subsection{Comparison with earlier programs}\label{sec:earlier}
 
 This work builds on the open-source code and data
 release~\cite{PatoZenodo2024} of Pato, Tansuwannont, and
@@ -84,6 +161,5 @@ search of the earlier checker by a factor of order $10^2$ and than the
 search of the release by a factor of order $10^4$.  At $d=5$ the present
 and the earlier checker are within a factor of about four of one another,
 and the search of the release is one to two orders of magnitude slower
-than the plain search.  The gain of the generator of
-Sec.~\ref{sec:reduction} is of a different kind: it avoids deciding
+than the plain search.  The gain of the generator (Sec.~\ref{sec:generator}) is of a different kind: it avoids deciding
 schedules one at a time.
