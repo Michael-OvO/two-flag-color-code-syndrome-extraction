@@ -1,0 +1,43 @@
+dcc-dhvimdcore-gpu-ferc-s-p15-24
+Wed Dec 30 14:42:25 UTC 2026
+Python 3.11.18
+11.5.0
+c56d9104f5c06e694190712f15b058d6a78cc952f7b0121eb49596881229f340  experiments/sweep/benchmark_compact.py
+e729ce102d059c0b344cff7c7dee9bf8ab9548b629e6d35e9084b03b369b9789  experiments/sweep/benchmark.py
+c7612a688ba658c850abc66cc2645540ad5bf720429d57306ba60126cb1412d8  experiments/sweep/audit_compact.cpp
+47cdfd89ae8f086eefe52e7f6c2f77b5ff653991c8b48c270212ca2af0c1529c  twoflag/cpp/compact_sweep.cpp
+69ab88eb011108e0bad39ac3b6835d0a6d0b1c26f8fe7e7ebb6ee2b3421edf18  twoflag/cpp/fast_sweep.cpp
+850bc13271897bc21864e6675918b29206212d0874da45629f2789986b01d877  twoflag/cpp/twoflag.cpp
+0aac8fd1c5aa4b2968657e163e68fbc9c250552b0b05b7f3ed647045b22f1c93  twoflag/cpp/chain_bound.hpp
+85d6e8a7293648e5fa30357500380eda69428fb167abd1722cca3931ec38c071  twoflag/cpp/extra_weight_bounds.hpp
+cce77bb77a3971f15f2d5fc54010729fbaac9de9fcc1497e08cc947a7bc220d8  twoflag/cpp/frontier_dd.hpp
+cd7e3c267faa056ecfead887c0f16dcc03c73c234abce5d0a72565d0ef9d7089  twoflag/cpp/row_frontier.hpp
+cdebaa9e38f0128d65b02209a0983f5d798fe068e1cabb6b938bddca115f7654  twoflag/cpp/weight_bounds.hpp
+bc834d887b8c83d0088383ebeedb4d883e6b2ef38d0b6bdc9b81445d3ca1a881  hpc/benchmark_compact.sbatch
+OK all 3 x 1024 x 56 lookup decisions
+OK all 954 placements, legacy ids, columns and all safe masks vs. literal 2^12 faults
+OK d=5 all 38465280 listed verdicts
+OK d=5 chain profile and 33 x 8! layouts, n_valid=794880
+OK d=7 all 38465280 listed verdicts
+OK d=7 chain profile and 33 x 8! layouts, n_valid=17664
+OK d=9 all 38465280 listed verdicts
+OK d=9 chain profile and 33 x 8! layouts, n_valid=14592
+d=5 count frontier wall 2.3836 ms total 802.61 us chain wall 2.3209 ms total 738.39 us compact wall 1.6149 ms total 72.417 us
+d=5 list frontier wall 34.534 ms total 32007 us chain wall 33.97 ms total 31486 us compact wall 31.646 ms total 29218 us
+d=5 both frontier wall 26.236 ms total 23741 us chain wall 27.341 ms total 24804 us compact wall 25.598 ms total 23146 us
+d=7 count frontier wall 2.7718 ms total 1210.3 us chain wall 2.6253 ms total 1050.3 us compact wall 1.5981 ms total 83.185 us
+d=7 list frontier wall 3.9481 ms total 2288.3 us chain wall 3.8377 ms total 2114.2 us compact wall 2.4292 ms total 866.16 us
+d=7 both frontier wall 4.4756 ms total 2577.5 us chain wall 4.2524 ms total 2445.3 us compact wall 3.575 ms total 1820.8 us
+d=9 count frontier wall 2.701 ms total 1103.5 us chain wall 2.3022 ms total 784.49 us compact wall 1.5643 ms total 83.609 us
+d=9 list frontier wall 3.5502 ms total 1903 us chain wall 3.2924 ms total 1666.8 us compact wall 2.3058 ms total 688.2 us
+d=9 both frontier wall 3.8127 ms total 2070.9 us chain wall 3.5236 ms total 1807 us compact wall 3.262 ms total 1601.9 us
+d=11 count frontier wall 2.8262 ms total 1271 us chain wall 2.2974 ms total 773.74 us compact wall 1.5685 ms total 82.136 us
+d=11 list frontier wall 3.7136 ms total 2101.3 us chain wall 3.2442 ms total 1670.7 us compact wall 2.288 ms total 685.49 us
+d=11 both frontier wall 3.9653 ms total 2337.7 us chain wall 3.4952 ms total 1817.1 us compact wall 3.2041 ms total 1598.2 us
+d=101 count frontier wall 12.526 ms total 10424 us chain wall 2.8904 ms total 826.01 us compact wall 1.9819 ms total 89.508 us
+d=101 list frontier wall 12.945 ms total 11211 us chain wall 3.291 ms total 1665 us compact wall 2.2925 ms total 682.68 us
+d=101 both frontier wall 13.348 ms total 11536 us chain wall 3.5313 ms total 1737.4 us compact wall 3.2343 ms total 1514.6 us
+d=1000000001 count chain wall 2.3684 ms total 808.03 us compact wall 1.624 ms total 85.648 us
+d=1000000001 list chain wall 3.1712 ms total 1548 us compact wall 2.3426 ms total 732.85 us
+d=1000000001 both chain wall 3.3068 ms total 1719.3 us compact wall 3.091 ms total 1513.9 us
+Wed Dec 30 14:43:17 UTC 2026

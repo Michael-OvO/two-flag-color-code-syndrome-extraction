@@ -1,0 +1,171 @@
+dcc-dhvimdcore-gpu-ferc-s-p15-24
+Wed Dec 30 14:11:46 UTC 2026
+Python 3.11.18
+5ca234860d75dfebf187dd8dc3b3182919984853ccf3d24ef1e5f18eab562288  experiments/sweep/formal/chain_slots.py
+0125e9a5a21c2942ab6fae9e21f41b3bcca5b6ae7fa5c1567f5d450bea426a11  experiments/sweep/formal/reconstruct.py
+2b39feeaed9c85460b392507f4ba24eb0714e36152ecb3dcbec73d3d32cb36c1  experiments/sweep/stim_detectors.py
+dd1a52df645fd98574d6bfe5410f95c727066fd7392a3ce4bfe025dc8f69d2e2  experiments/sweep/crossing_all_d.py
+d09361bbacfa534693343a6f25e9bcbd0eb5d13699cb7c702215290450ba522b  twoflag/family.py
+62b148b9a3af442a64191121b9f4bf0e06d26db95de6fd0bc7484fc056c730ff  hpc/audit_geometry.sbatch
+Verified 103 patches, 5553 chains, max d=503, project=True.
+d=3 qubits=7 rank=3 kernel_dim=4 all basis columns match
+d=5 qubits=17 rank=8 kernel_dim=9 all basis columns match
+d=7 qubits=31 rank=15 kernel_dim=16 all basis columns match
+d=9 qubits=49 rank=24 kernel_dim=25 all basis columns match
+d=11 qubits=71 rank=35 kernel_dim=36 all basis columns match
+d=13 qubits=97 rank=48 kernel_dim=49 all basis columns match
+d=15 qubits=127 rank=63 kernel_dim=64 all basis columns match
+d=17 qubits=161 rank=80 kernel_dim=81 all basis columns match
+d=19 qubits=199 rank=99 kernel_dim=100 all basis columns match
+d=21 qubits=241 rank=120 kernel_dim=121 all basis columns match
+d=23 qubits=287 rank=143 kernel_dim=144 all basis columns match
+d=25 qubits=337 rank=168 kernel_dim=169 all basis columns match
+d=27 qubits=391 rank=195 kernel_dim=196 all basis columns match
+d=29 qubits=449 rank=224 kernel_dim=225 all basis columns match
+d=31 qubits=511 rank=255 kernel_dim=256 all basis columns match
+d=33 qubits=577 rank=288 kernel_dim=289 all basis columns match
+d=35 qubits=647 rank=323 kernel_dim=324 all basis columns match
+d=37 qubits=721 rank=360 kernel_dim=361 all basis columns match
+d=39 qubits=799 rank=399 kernel_dim=400 all basis columns match
+d=41 qubits=881 rank=440 kernel_dim=441 all basis columns match
+d=43 qubits=967 rank=483 kernel_dim=484 all basis columns match
+d=45 qubits=1057 rank=528 kernel_dim=529 all basis columns match
+d=47 qubits=1151 rank=575 kernel_dim=576 all basis columns match
+d=49 qubits=1249 rank=624 kernel_dim=625 all basis columns match
+d=51 qubits=1351 rank=675 kernel_dim=676 all basis columns match
+d=53 qubits=1457 rank=728 kernel_dim=729 all basis columns match
+d=55 qubits=1567 rank=783 kernel_dim=784 all basis columns match
+d=57 qubits=1681 rank=840 kernel_dim=841 all basis columns match
+d=59 qubits=1799 rank=899 kernel_dim=900 all basis columns match
+d=61 qubits=1921 rank=960 kernel_dim=961 all basis columns match
+d=63 qubits=2047 rank=1023 kernel_dim=1024 all basis columns match
+d=65 qubits=2177 rank=1088 kernel_dim=1089 all basis columns match
+d=67 qubits=2311 rank=1155 kernel_dim=1156 all basis columns match
+d=69 qubits=2449 rank=1224 kernel_dim=1225 all basis columns match
+d=71 qubits=2591 rank=1295 kernel_dim=1296 all basis columns match
+d=73 qubits=2737 rank=1368 kernel_dim=1369 all basis columns match
+d=75 qubits=2887 rank=1443 kernel_dim=1444 all basis columns match
+d=77 qubits=3041 rank=1520 kernel_dim=1521 all basis columns match
+d=79 qubits=3199 rank=1599 kernel_dim=1600 all basis columns match
+d=81 qubits=3361 rank=1680 kernel_dim=1681 all basis columns match
+d=83 qubits=3527 rank=1763 kernel_dim=1764 all basis columns match
+d=85 qubits=3697 rank=1848 kernel_dim=1849 all basis columns match
+d=87 qubits=3871 rank=1935 kernel_dim=1936 all basis columns match
+d=89 qubits=4049 rank=2024 kernel_dim=2025 all basis columns match
+d=91 qubits=4231 rank=2115 kernel_dim=2116 all basis columns match
+d=93 qubits=4417 rank=2208 kernel_dim=2209 all basis columns match
+d=95 qubits=4607 rank=2303 kernel_dim=2304 all basis columns match
+d=97 qubits=4801 rank=2400 kernel_dim=2401 all basis columns match
+d=99 qubits=4999 rank=2499 kernel_dim=2500 all basis columns match
+d=101 qubits=5201 rank=2600 kernel_dim=2601 all basis columns match
+d=103 qubits=5407 rank=2703 kernel_dim=2704 all basis columns match
+d=105 qubits=5617 rank=2808 kernel_dim=2809 all basis columns match
+d=107 qubits=5831 rank=2915 kernel_dim=2916 all basis columns match
+d=109 qubits=6049 rank=3024 kernel_dim=3025 all basis columns match
+d=111 qubits=6271 rank=3135 kernel_dim=3136 all basis columns match
+d=113 qubits=6497 rank=3248 kernel_dim=3249 all basis columns match
+d=115 qubits=6727 rank=3363 kernel_dim=3364 all basis columns match
+d=117 qubits=6961 rank=3480 kernel_dim=3481 all basis columns match
+d=119 qubits=7199 rank=3599 kernel_dim=3600 all basis columns match
+d=121 qubits=7441 rank=3720 kernel_dim=3721 all basis columns match
+d=123 qubits=7687 rank=3843 kernel_dim=3844 all basis columns match
+d=125 qubits=7937 rank=3968 kernel_dim=3969 all basis columns match
+d=127 qubits=8191 rank=4095 kernel_dim=4096 all basis columns match
+d=129 qubits=8449 rank=4224 kernel_dim=4225 all basis columns match
+d=131 qubits=8711 rank=4355 kernel_dim=4356 all basis columns match
+d=133 qubits=8977 rank=4488 kernel_dim=4489 all basis columns match
+d=135 qubits=9247 rank=4623 kernel_dim=4624 all basis columns match
+d=137 qubits=9521 rank=4760 kernel_dim=4761 all basis columns match
+d=139 qubits=9799 rank=4899 kernel_dim=4900 all basis columns match
+d=141 qubits=10081 rank=5040 kernel_dim=5041 all basis columns match
+d=143 qubits=10367 rank=5183 kernel_dim=5184 all basis columns match
+d=145 qubits=10657 rank=5328 kernel_dim=5329 all basis columns match
+d=147 qubits=10951 rank=5475 kernel_dim=5476 all basis columns match
+d=149 qubits=11249 rank=5624 kernel_dim=5625 all basis columns match
+d=151 qubits=11551 rank=5775 kernel_dim=5776 all basis columns match
+d=153 qubits=11857 rank=5928 kernel_dim=5929 all basis columns match
+d=155 qubits=12167 rank=6083 kernel_dim=6084 all basis columns match
+d=157 qubits=12481 rank=6240 kernel_dim=6241 all basis columns match
+d=159 qubits=12799 rank=6399 kernel_dim=6400 all basis columns match
+d=161 qubits=13121 rank=6560 kernel_dim=6561 all basis columns match
+d=163 qubits=13447 rank=6723 kernel_dim=6724 all basis columns match
+d=165 qubits=13777 rank=6888 kernel_dim=6889 all basis columns match
+d=167 qubits=14111 rank=7055 kernel_dim=7056 all basis columns match
+d=169 qubits=14449 rank=7224 kernel_dim=7225 all basis columns match
+d=171 qubits=14791 rank=7395 kernel_dim=7396 all basis columns match
+d=173 qubits=15137 rank=7568 kernel_dim=7569 all basis columns match
+d=175 qubits=15487 rank=7743 kernel_dim=7744 all basis columns match
+d=177 qubits=15841 rank=7920 kernel_dim=7921 all basis columns match
+d=179 qubits=16199 rank=8099 kernel_dim=8100 all basis columns match
+d=181 qubits=16561 rank=8280 kernel_dim=8281 all basis columns match
+d=183 qubits=16927 rank=8463 kernel_dim=8464 all basis columns match
+d=185 qubits=17297 rank=8648 kernel_dim=8649 all basis columns match
+d=187 qubits=17671 rank=8835 kernel_dim=8836 all basis columns match
+d=189 qubits=18049 rank=9024 kernel_dim=9025 all basis columns match
+d=191 qubits=18431 rank=9215 kernel_dim=9216 all basis columns match
+d=193 qubits=18817 rank=9408 kernel_dim=9409 all basis columns match
+d=195 qubits=19207 rank=9603 kernel_dim=9604 all basis columns match
+d=197 qubits=19601 rank=9800 kernel_dim=9801 all basis columns match
+d=199 qubits=19999 rank=9999 kernel_dim=10000 all basis columns match
+d=201 qubits=20401 rank=10200 kernel_dim=10201 all basis columns match
+d=203 qubits=20807 rank=10403 kernel_dim=10404 all basis columns match
+d=205 qubits=21217 rank=10608 kernel_dim=10609 all basis columns match
+d=207 qubits=21631 rank=10815 kernel_dim=10816 all basis columns match
+d=209 qubits=22049 rank=11024 kernel_dim=11025 all basis columns match
+d=211 qubits=22471 rank=11235 kernel_dim=11236 all basis columns match
+d=213 qubits=22897 rank=11448 kernel_dim=11449 all basis columns match
+d=215 qubits=23327 rank=11663 kernel_dim=11664 all basis columns match
+d=217 qubits=23761 rank=11880 kernel_dim=11881 all basis columns match
+d=219 qubits=24199 rank=12099 kernel_dim=12100 all basis columns match
+d=221 qubits=24641 rank=12320 kernel_dim=12321 all basis columns match
+d=223 qubits=25087 rank=12543 kernel_dim=12544 all basis columns match
+d=225 qubits=25537 rank=12768 kernel_dim=12769 all basis columns match
+d=227 qubits=25991 rank=12995 kernel_dim=12996 all basis columns match
+d=229 qubits=26449 rank=13224 kernel_dim=13225 all basis columns match
+d=231 qubits=26911 rank=13455 kernel_dim=13456 all basis columns match
+d=233 qubits=27377 rank=13688 kernel_dim=13689 all basis columns match
+d=235 qubits=27847 rank=13923 kernel_dim=13924 all basis columns match
+d=237 qubits=28321 rank=14160 kernel_dim=14161 all basis columns match
+d=239 qubits=28799 rank=14399 kernel_dim=14400 all basis columns match
+d=241 qubits=29281 rank=14640 kernel_dim=14641 all basis columns match
+d=243 qubits=29767 rank=14883 kernel_dim=14884 all basis columns match
+d=245 qubits=30257 rank=15128 kernel_dim=15129 all basis columns match
+d=247 qubits=30751 rank=15375 kernel_dim=15376 all basis columns match
+d=249 qubits=31249 rank=15624 kernel_dim=15625 all basis columns match
+d=251 qubits=31751 rank=15875 kernel_dim=15876 all basis columns match
+d=253 qubits=32257 rank=16128 kernel_dim=16129 all basis columns match
+d=255 qubits=32767 rank=16383 kernel_dim=16384 all basis columns match
+d=257 qubits=33281 rank=16640 kernel_dim=16641 all basis columns match
+d=259 qubits=33799 rank=16899 kernel_dim=16900 all basis columns match
+d=261 qubits=34321 rank=17160 kernel_dim=17161 all basis columns match
+d=263 qubits=34847 rank=17423 kernel_dim=17424 all basis columns match
+d=265 qubits=35377 rank=17688 kernel_dim=17689 all basis columns match
+d=267 qubits=35911 rank=17955 kernel_dim=17956 all basis columns match
+d=269 qubits=36449 rank=18224 kernel_dim=18225 all basis columns match
+d=271 qubits=36991 rank=18495 kernel_dim=18496 all basis columns match
+d=273 qubits=37537 rank=18768 kernel_dim=18769 all basis columns match
+d=275 qubits=38087 rank=19043 kernel_dim=19044 all basis columns match
+d=277 qubits=38641 rank=19320 kernel_dim=19321 all basis columns match
+d=279 qubits=39199 rank=19599 kernel_dim=19600 all basis columns match
+d=281 qubits=39761 rank=19880 kernel_dim=19881 all basis columns match
+d=283 qubits=40327 rank=20163 kernel_dim=20164 all basis columns match
+d=285 qubits=40897 rank=20448 kernel_dim=20449 all basis columns match
+d=287 qubits=41471 rank=20735 kernel_dim=20736 all basis columns match
+d=289 qubits=42049 rank=21024 kernel_dim=21025 all basis columns match
+d=291 qubits=42631 rank=21315 kernel_dim=21316 all basis columns match
+d=293 qubits=43217 rank=21608 kernel_dim=21609 all basis columns match
+d=295 qubits=43807 rank=21903 kernel_dim=21904 all basis columns match
+d=297 qubits=44401 rank=22200 kernel_dim=22201 all basis columns match
+d=299 qubits=44999 rank=22499 kernel_dim=22500 all basis columns match
+d=301 qubits=45601 rank=22800 kernel_dim=22801 all basis columns match
+Stim 1.16.0
+d 5 witnesses per basis 64 controls per basis 64 signatures 256
+d 7 witnesses per basis 256 controls per basis 256 signatures 1024
+d 9 witnesses per basis 448 controls per basis 448 signatures 1792
+d 11 witnesses per basis 640 controls per basis 640 signatures 2560
+d 13 witnesses per basis 832 controls per basis 832 signatures 3328
+d 15 witnesses per basis 1024 controls per basis 1024 signatures 4096
+d 17 witnesses per basis 1216 controls per basis 1216 signatures 4864
+d 19 witnesses per basis 1408 controls per basis 1408 signatures 5632
+d 21 witnesses per basis 1600 controls per basis 1600 signatures 6400
+Wed Dec 30 14:15:50 UTC 2026

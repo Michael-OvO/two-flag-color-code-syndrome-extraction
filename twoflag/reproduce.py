@@ -57,8 +57,10 @@ def run_sweeps(out_dir: Path, threads: int | None) -> dict[int, list[ValidRow]]:
     with tempfile.TemporaryDirectory() as tmp:
         for d in SWEEP_DISTANCES:
             valid_csv = Path(tmp) / f"d{d}.csv"
-            all954 = cppcore.sweep(d, "all", threads, out=valid_csv, counts=out_dir / f"d{d}_counts.csv")
-            legacy714 = cppcore.sweep(d, "legacy714", threads)
+            # The paper uses the original DP update counts from these summaries.
+            all954 = cppcore.sweep(d, "all", threads, out=valid_csv, counts=out_dir / f"d{d}_counts.csv",
+                                   engine="reference")
+            legacy714 = cppcore.sweep(d, "legacy714", threads, engine="reference")
             summary = {"all954": all954, "legacy714": legacy714}
             (out_dir / f"d{d}_summary.json").write_text(json.dumps(summary, indent=1))
             # mtime=0 keeps the gzip header, and so the file, independent of when it was written.

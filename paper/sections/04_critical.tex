@@ -62,30 +62,43 @@ Fig.~\ref{fig:critical}(a), and with the five remaining qubits of the logical op
 \subsection{Sufficiency of the critical patterns}\label{sec:local}
 
 Condition~\eqref{eq:single} is necessary at every distance.  It need not be sufficient, because
-a bad set could also use several octagons, each of which leaves an error that is not itself logical.  For many invalid schedules such sets are in fact the smallest bad sets.  Whether they can make a schedule invalid that satisfies
-condition~\eqref{eq:single} can be decided for all schedules at once.  In such a schedule, the toll of $E$ on octagon $b$ is at least $d-m_d^b(E)$.  We insert this smallest allowed value for every toll in
-Eq.~\eqref{eq:reduction} and evaluate the minimum.  No schedule appears in this calculation, so it has to be done only once for each code.  Since the minimum cannot decrease when tolls increase, a result of $d$ means that every schedule that
-satisfies condition~\eqref{eq:single} is valid.
+a bad set could also use several octagons, each of which leaves an error that is not itself logical.  For many invalid schedules such sets are in fact the smallest bad sets.  However, a schedule that satisfies
+condition~\eqref{eq:single} has no bad set of this kind with fewer than $d$ faults either.
 
-\begin{observation}[critical patterns decide validity, computed]\label{obs:local}
-Let $d$ be odd with $5\le d\le\val{dp.dmax}$.  If every pattern $E$ on every octagon $b$ is given the smallest toll $d-m_d^b(E)$ that condition~\eqref{eq:single} allows, the minimum in Eq.~\eqref{eq:reduction} is
-$d$.  A schedule is therefore $d$-valid if and only if no critical pattern of any octagon is produced by fewer than four faults.  The same condition holds if different octagons use different gadgets, each with an ancilla and flags of its own
+\begin{theorem}[critical patterns decide validity]\label{thm:local}
+Let $d\ge5$ be odd.  A schedule is $d$-valid if and only if no critical pattern of any octagon is produced by fewer than four faults.  The same equivalence holds if different octagons use different gadgets, each with an ancilla and flags of its own
 and with the dual gadget for the $Z$-type check.
-\end{observation}
+\end{theorem}
 
-\noindent \emph{Computed} means that the statement rests on an exact computation that is not covered by the checker of Sec.~\ref{sec:cert}.
-The computation adds the qubits and octagons of the code one after another.  For each syndrome of the checks that are not yet complete and each parity of the data error, it keeps the least number of faults with this
-result.  These are at most $2^{d+3}$ numbers, $4096$ at $d=9$ and $2^{\val{dp.dmax.bits}}$ at $d=\val{dp.dmax}$.  As a control, a single toll was lowered by one, and the result was $d-1$ at each of these distances.
-A second program, written independently, gives the same minimum for $d\le27$; for $d=29$, $31$, and $33$ it confirmed only the input of the first one (Fact~\smref{fact:oneevaluation} and Sec.~\smref{sec:beyond}).
-We have no proof for all $d$.
-
-\begin{corollary}[larger distances, computed]\label{cor:contain}
-$V_d\subseteq V_9$ for every odd $d\ge9$, and $V_d=V_9$ for every odd $d$ with $9\le d\le\val{dp.dmax}$.
+\begin{corollary}[all distances]\label{cor:contain}
+$V_d=V_9$ for every odd $d\ge9$.
 \end{corollary}
 
-\noindent By Theorem~\ref{thm:types}(c), the conditions on single octagons are the same at every odd $d\ge9$, and they are necessary at every such $d$.  By
-Observation~\ref{obs:local} they are also sufficient at $d=9$, which gives the first statement, and up to $d=\val{dp.dmax}$, which gives the second (Corollary~\smref{cor:contain}).
-We confirmed the inclusion $V_9\subseteq V_d$ with the independently developed program of Ref.~\cite{ChengGuoPan2026Certifying}.  In this test, we give each pattern the lowest toll that occurs in any schedule of $V_9$, and the program
-searches for the smallest bad set under these tolls.  It has $d$ faults for every odd $d$ up to $\val{trop.dmax}$ (Sec.~\smref{sec:tropidist}).  This test does not use Theorem~\ref{thm:types}.
+\noindent The corollary follows because the critical patterns are the same at every odd $d\ge9$ [Theorem~\ref{thm:types}(c)].  Since also $V_9\subset V_7\subset V_5$, every schedule of $V_9$ preserves the distance of the whole family of codes.
+The proofs are in Sec.~\smref{sec:sufficiency} (Theorem~\smref{thm:T10} and Corollaries~\smref{cor:local} and~\smref{cor:contain}).
 
-Whether the schedules of $V_9$ are valid for $d\ge\val{dp.dnext}$ is open.  They satisfy condition~\eqref{eq:single} at all these distances, so only bad sets that use the gadgets of several octagons remain to be excluded.
+\emph{Proof sketch.}  Let $T_b(E)=d-m_d^b(E)$ be the smallest toll that condition~\eqref{eq:single} allows.  In a schedule that satisfies this condition every toll is at least $T_b(E)$, so the minimum in Eq.~\eqref{eq:reduction} does not increase if every toll is replaced by this value.  It then has to be shown that
+\begin{equation}\label{eq:simultaneous}
+\sum_bT_b(E_b)+\wt{e}\ge d
+\end{equation}
+for all patterns $E_b$ and all data errors $e$ that complete them to a logical operator.  No schedule appears in this inequality.  It is a statement about the code alone.
+
+The total data error is a logical operator.  Up to the operator that acts on all qubits, it is therefore a product of checks.  Knowing which checks occur in this product, we can write the left side of Eq.~\eqref{eq:simultaneous}
+as a sum of contributions of the octagons, contributions of the qubits, and a contribution of the boundary.  The contribution of a qubit is zero or two.  By Theorem~\ref{thm:types}, $T_b(E)$ is the maximum of $4-\wt{E\triangle Y}$ over the critical patterns $Y$ of the octagon.  The contribution of the octagon is the difference between this maximum and the value for one of the critical patterns, which is
+selected by the squares next to the octagon that occur in the product.  It is therefore never negative, and it is even.  The boundary contributes one, plus two for each check in the product that belongs to a
+certain set of $(d-1)/2$ checks of weight four.  These checks, which we call side checks, lie along the two short sides of the triangle (Fig.~\ref{fig:chains}).
+
+If all side checks occur in the product, the boundary alone contributes $1+2(d-1)/2=d$.  For each side check that does not occur, a contribution of two is missing and must come from elsewhere.  To find it, we follow a chain of octagons from the side check to the diagonal side of the triangle.  Suppose
+that no octagon and no qubit of the chain contributes.  Then the missing side check fixes part of the error on the first octagon and forces a square next to it to occur in the product, and each octagon passes this on to the next one.  At the diagonal side this is impossible, because the last two qubits there belong to no square.  Something on the chain therefore contributes at least two.
+Different chains have no octagon and no qubit in common, so every missing contribution is replaced, and the sum is at least $d$.
+
+\begin{figure}
+\centering
+\paperfig{\FigChains}
+\caption{\label{fig:chains}Chains in the proof of Theorem~\ref{thm:local}, drawn for $d=11$.  Each chain starts at one of the $(d-1)/2$ side checks (yellow) and runs through octagons to a check on the diagonal side (blue).  Filled circles are the qubits that
+consecutive checks of a chain share.  Different chains have no octagon and no qubit in common.}
+\end{figure}
+
+Two computations agree with these results at single distances.  With the tolls $T_b$, an exact evaluation of the minimum in Eq.~\eqref{eq:reduction} gives $d$ for every odd $d$ from $5$ to $\val{dp.dmax}$ (Fact~\smref{fact:oneevaluation}
+and Sec.~\smref{sec:beyond}).  The second computation uses the independently developed program of Ref.~\cite{ChengGuoPan2026Certifying}.  Each pattern is given the lowest toll that occurs in any schedule of $V_9$.  The smallest bad set
+then has $d$ faults for every odd $d$ up to $\val{trop.dmax}$, which confirms that every schedule of $V_9$ is valid at these distances (Sec.~\smref{sec:tropidist}).  Corollary~\ref{cor:contain} and the number $\val{cert.9.valid}$ were also verified formally (Sec.~\ref{sec:formal}).

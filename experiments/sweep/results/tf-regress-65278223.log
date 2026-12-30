@@ -1,0 +1,23 @@
+........................................................................ [ 11%]
+........................................................................ [ 23%]
+........................................................................ [ 35%]
+........................................................................ [ 47%]
+........................................................................ [ 59%]
+........................................................................ [ 71%]
+........................................................................ [ 83%]
+........................................................................ [ 95%]
+.............................                                            [100%]
+============================= slowest 12 durations =============================
+79.13s call     proof/tests/test_block_dp.py::test_equals_reference[9-2-2-False]
+59.53s call     proof/tests/test_recorded_summary.py::test_script_reproduces_its_record[critical_patterns]
+28.06s call     tests/twoflag/test_verify.py::test_decomposition_equals_bruteforce_d7_extended
+27.07s call     certify/tests/test_d11_shards.py::test_generator_stream_reproduces_the_certified_list[7]
+21.80s call     tests/twoflag_stim/test_stim_solver.py::test_dem_search_independent_of_hash
+21.32s call     certify/tests/test_certcheck.py::test_full_d5_certificate
+20.81s call     certify/tests/test_d11_shards.py::test_generator_stream_reproduces_the_certified_list[5]
+17.33s call     proof/tests/test_recorded_summary.py::test_script_reproduces_its_record[single_block]
+16.62s call     proof/tests/test_recorded_summary.py::test_script_reproduces_its_record[all_distances]
+16.58s call     proof/tests/test_recorded_summary.py::test_script_reproduces_its_record[orbit_expansion]
+14.46s call     proof/tests/test_recorded_summary.py::test_script_reproduces_its_record[single_flag_nogo]
+9.88s call     tests/twoflag/test_frontier.py::test_patch_matches_family[5]
+605 passed in 687.25s (0:11:27)

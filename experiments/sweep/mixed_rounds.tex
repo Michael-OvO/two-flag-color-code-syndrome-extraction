@@ -1,0 +1,268 @@
+\documentclass[11pt]{article}
+\usepackage[left=0.96in,right=0.96in,top=0.81in,bottom=0.84in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Changing two-flag schedules across checks and rounds}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\Y}{\mathcal Y}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\X}{\mathop{\bigoplus}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\title{Changing two-flag schedules\\across checks and rounds}
+\author{Research draft for independent verification}
+\date{}
+\begin{document}
+\maketitle
+
+\noindent
+Let $V_d$ be the set of shared schedules preserving distance in one noisy
+round on the triangular $4.8.8$ patch $D_d$. This note uses the simultaneous
+bound and its sharpness in the companion draft \emph{A chain bound for
+simultaneous octagon errors in triangular $4.8.8$ color codes}
+(\texttt{chain.pdf}). It extends the fixed-schedule argument of the
+project's Theorem~T6 to changing schedules.
+
+\begin{theorem}\label{thm:full}
+For every odd $d\ge7$ and every number $R\ge1$ of rounds, choose a schedule
+from $V_d$ independently on each octagon in each round. Every such circuit
+under the assumptions below has distance $d$ in either memory basis.
+Among sets usable interchangeably on every block and round for all odd
+$d\ge5$, $V_9$ is the unique largest, with $14{,}592$ schedules. At $d=5$
+one can even mix all of $V_7$, though mixing all of $V_5$ can lower the distance.
+\end{theorem}
+
+\section{Assumptions and inputs}
+
+A Z memory prepares all data in $\lvert0\rangle$, runs $R$ rounds and
+reads out the data in Z. A fault is an arbitrary Pauli after a preparation
+or gate on the qubits involved, or a measurement flip, at unit cost per
+location. The circuit is fixed before the experiment. Every round measures
+each X and Z check once, with fresh ancillas and private flags. An X-check
+ancilla prepared in $\lvert+\rangle$ controls CNOTs to the data and to flags
+prepared in $\lvert0\rangle$. Read the ancilla in X and flags in Z.
+Use the Hadamard dual for Z checks. Every weight-four check keeps the order
+$D_0 F D_1 D_2 F D_3$. An octagon couples once to each of its eight data
+targets and twice to each of two flags, with the indexing in the chain proof.
+Use the project's schedule space, requiring at least one data target between
+the two couplings of each flag and identifying exchanges of flag names.
+For each X and Z check pair, an even number of shared data qubits must
+see their Z-check CNOT first in that round. This crossing condition permits
+different interleavings in different rounds.
+
+Let $m_t$ be the round-$t$ Z-check outcomes, $m_0=0$, $r$ the data readout
+and $H$ the check matrix. Use detectors $m_t\oplus m_{t-1}$, $Hr\oplus m_R$
+and \emph{each X-check flag bit in every execution}. Circuit distance is
+the least number of faults that flip the parity of $r$ without flipping
+any detector. The X memory is dual. Check each sector with its own schedules.
+
+For an octagon $f$, let $\Y_f$ be its family of four-sets in the chain proof,
+$T_f(E)=\max_{Y\in\Y_f}(2|E\cap Y|-|E|)$, and $\iota_f$ the local embedding.
+Writing $\LL$ for the odd vectors in $\ker H$, the simultaneous bound is
+\[
+ \wt\!\left(y\oplus\X_f \iota_f E_f\right)+\sum_f T_f(E_f)\ge d
+ \qquad(y\in\LL).
+\]
+For every $Y\in\Y_f$ there is a weight-$d$ logical with intersection $Y$
+on $f$. An ancilla suffix toggles the data and flag targets starting at
+a chosen event and continuing to the end of the gadget. A local cost
+$\kappa_s(E)$ is the least number of such suffixes and flag readout
+flips producing $E$ with zero flags under schedule $s$.
+
+\newpage
+\section{An exact test for arbitrary sets of local schedules}
+
+Fix odd $d\ge5$. On each block $f$ allow any nonempty set of schedules,
+the same set available each round. Choices are unrestricted across blocks
+and rounds. A weak triple $A$ has size three and $T_f(A)=1$. Let $W_i(f)$
+consist of weak triples that some allowed schedule on $f$ can produce
+up to complement at local cost at most $i$. Ordinary data flips are separate.
+
+\begin{theorem}\label{thm:local}
+In the tested sector, the circuit distance is $d$ simultaneously for all
+allowed choices, all interleavings and all round counts if and only if both
+conditions hold. (For one fixed interleaving, such as $XZ$ in every round,
+the second condition is sufficient but not necessary.)
+\begin{enumerate}
+\item Each allowed $s$ at each $f$ satisfies $\kappa_s\ge T_f$ pointwise.
+\item No $f$ admits $A\in W_1(f)$ and $B\in W_2(f)$ with $A\oplus B\in\Y_f$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof of sufficiency]
+Each $T=T_f$ is complement invariant, takes values from 0 to 4 with
+the parity of its argument's weight, and equals 4 exactly on its defining
+four-sets. One bit flip changes $T$ by at most one since this holds for
+each score in its maximum. Only the empty and full masks have value zero.
+Indeed $T_0$ uses four-subsets of a designated five-set and their complements.
+Every pair lies in a defining four-set. Every four-set contains a triple in
+a defining four-set, either three from the five-set or at least two from its
+complement. Thus $T_0\ge2$ on weights 2, 4 and 6. Use $T_1\ge T_0$ and
+reflection for the other profiles.
+
+Suppose the conditions hold. On a block sum all its zero-flag contributions
+across rounds by XOR, with result $E$ and total cost $c$. We claim
+$c\ge T(E)$. Ignore empty and full masks by complement invariance.
+For one contribution use condition 1. A cost of at least 4 always suffices.
+All remaining unit-cost masks are odd, so three of them sum to an odd mask
+of threshold at most 3. For two contributions at costs 1 and either 1 or 2,
+a violation requires threshold 4, since in the first case the XOR is even.
+Both masks must then be odd with individual threshold 1. Neither can be
+a singleton up to complement by the single-bit bound. This gives exactly
+the forbidden pair of condition 2.
+
+In the Z memory project each fault onto its X part. By the propagation
+argument of T6 each gives at most one column. Data X errors persist and
+copy only to Z ancillas. X ancilla faults give suffixes on data and flags
+within one execution. A simultaneous X on the CNOT target shifts the start
+of that suffix by one. Target-only faults give data or flag flips. A fault in a Z gadget contributes at most one data flip. Data
+preparation or readout flips count as data flips. The crossing condition
+ensures deterministic detectors in the ideal experiment.
+
+If no detector flips and parity flips, summing the check detectors cancels
+all intermediate outcomes. The net data error $y$ including readout flips
+is in $\LL$. Each execution has zero flag flips separately. Replace weight-four
+gadget contributions by ordinary data flips as in the chain proof, at no
+greater cost and preserving membership in $\LL$. With $E_f$ each block's
+XOR, the remaining data flips cost at least
+$\wt(y\oplus\bigoplus_f\iota_f E_f)$. Apply the block estimate and the
+simultaneous bound. The upper bound uses $d$ data preparation flips on a
+weight-$d$ logical. All checks see its full zero syndrome. The X memory
+is dual.
+\end{proof}
+\newpage
+\noindent\emph{Necessity in Theorem~\ref{thm:local}.}
+If condition 1 fails, sharpness gives a one-round counterexample with
+Z gadgets before all X gadgets. For a failure of condition 2 run two rounds
+in order Z then X, followed by X then Z. Both satisfy crossing. Use the
+two local realizations on $f$ in the respective X executions. Their combined
+mask is $A\oplus B$ or its complement, both in $\Y_f$. By sharpness
+complete that mask to a weight-$d$ logical with $d-4$ data faults outside
+$f$, each after an X-check CNOT targeting its site in the last X subround.
+All these locations are distinct from the local faults. Realize each
+suffix by an ancilla X after the preceding event, or after preparation for
+suffix zero. Flag readout flips use separate measurements. The Z checks see
+either no error or the complete logical, all flags are neutral, the final
+syndrome vanishes and parity flips. This costs at most $1+2+d-4=d-1$.
+In the one-round case put all data corrections at readout, keeping them distinct from gadget faults even on the anchor.
+\hfill$\square$
+
+\section{Mixing all shared valid schedules from distance seven}
+
+Use $U=\max(T_1,T_2)$ at $d=7$ and $U=\max(T_1,T_3)$ above it.
+Every schedule in $V_d$ has $\kappa_s\ge U$. Partition the indices into
+$S=\{0,1\}$, $P=\{2,4\}$, $Q=\{3,5\}$ and $W=\{6,7\}$. A triple has
+$U=1$ exactly when no defining four-set contains it. These weak triples are
+the eight triples meeting $S,P,Q$ once each and the two containing $W$ and
+one element of $S$.
+
+Indeed, the defining four-sets are four-subsets of $S\cup P\cup\{w\}$
+for $w=6,7$ and of $S\cup Q\cup\{w\}$ for $w=7$ at $d=7$ and $w=6,7$
+at higher distances, together with all their complements. None contains
+a listed weak triple. Any triple containing all of $S$, $P$ or $Q$ is
+covered, using a complement for a whole $P$ or $Q$ with one of the
+opposite pair. Also $P\cup W$ and $Q\cup W$ are defining four-sets.
+For triples meeting three pairs and containing a point of $W$, the type
+$S,P,W$ is covered directly. The types $S,Q,W$ and $P,Q,W$ are covered
+by complementing a four-subset of $S\cup P\cup\{w\}$ with $w$ the unused
+point of $W$.
+
+\begin{lemma}
+For odd $d\ge7$ and $s\in V_d$, if a unit-cost zero-flag contribution is a triple up to complement, the
+triple is $\{0,6,7\}$ or $\{1,6,7\}$.
+\end{lemma}
+\begin{proof}
+A nonempty zero-flag unit contribution comes from a suffix. Read the sequence so the triple is the first three data targets. Reversing
+a cut complements its data and preserves its flag pattern, which suffices
+since $U$ is complement invariant. A flag is active at a cut if just one
+coupling precedes it. Some cut after three data targets has no active
+flag. Every cut after two, four or six targets has an active flag, since a
+nontrivial even mask needs at least two units. Thus one flag has both
+couplings before the chosen cut and one has both after it. This second
+flag opens before data target four and closes after target seven, numbering
+from one. Otherwise some cut after four or six data targets would be bare.
+
+Taking the XOR of two cuts keeps exactly the interval between them. The cuts just before target four and just after target six have the same
+active flag. Their XOR realizes targets four through six at cost two.
+Likewise for targets five through seven. The last three targets cost at
+most two by a suffix and at most one flag flip. These give three distinct
+weak triples among the remaining five points. The complement of a triple
+meeting $S,P,Q$ once each contains just two weak triples. This excludes
+that type.
+\end{proof}
+
+\newpage
+\begin{proof}[Proof of Theorem~\ref{thm:full}]
+We show for every unit-cost zero-flag contribution $A$ that
+\[
+                  U(E\oplus A)\le U(E)+1 \qquad\text{for all }E .
+\]
+Only the lemma's two triples need checking, up to complementation. A violation
+requires a jump from 0 to 3 or from 1 to 4 by parity. The former is
+impossible since $U(A)=1$. In the latter case $E$ is a singleton or a weak
+triple up to complement. A singleton changes $U(A)$ by at most one.
+A second triple containing $W$ gives an XOR of size 0 or 2. A triple
+of type $S,P,Q$ gives an XOR of size 6 or a four-set of type $P,Q,W,W$,
+absent from the defining four-sets.
+
+At total cost below 4 there is at most one nonzero contribution of cost
+at least 2. Start from it, or zero, and add the unit contributions in
+turn. Thus the total cost on a block is at least $U$ on its XOR and hence
+at least $T_f$. Apply the detector argument in Theorem~\ref{thm:local}.
+The same proof for a smaller patch works unchanged whenever the chosen $U$
+dominates all its $T_f$. This holds by $T_0\le T_1$ and $T_2\le T_3$.
+Conversely, any set usable at all these distances must allow each of its
+members alone on every block in one round at $d=9$. By condition 1 in
+Theorem~\ref{thm:local}, each such member lies in $V_9$.
+\end{proof}
+
+\section{Two limits of the result}
+
+Use zero-based event numbers. Each row below specifies two schedules
+sharing a placement. The suffix masks are hexadecimal. The flag column gives
+the flag raised in \emph{each} execution.
+\begin{center}
+\small
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+$d$ & Placement & Data orders & Suffix start & Masks & Flag\\
+\midrule
+5 & \texttt{1DDD12DDDD2D} & \texttt{03415267}, \texttt{12305467}
+  & 5 & \texttt{e6}, \texttt{f1} & none\\
+$\ge7$ & \texttt{12DDD1DDDD2D} & \texttt{06743125}, \texttt{16723045}
+  & 7 & \texttt{2e}, \texttt{39} & 2\\
+\bottomrule
+\end{tabular}
+\end{center}
+Each schedule is valid alone. This small check uses all $2^{12}$ subsets
+of suffixes. XOR each subset, charging its size plus the weight of its
+flag pattern, then minimize per mask. At costs $0,1,2,3$ there are
+$(1,3,22,33)$ masks per first-row schedule and $(1,2,21,43)$ per second-row
+schedule. The maxima of $T_0$ on the former classes and $\max(T_1,T_3)$
+on the latter are both $(0,1,2,3)$. See \texttt{check\_mixed.py} for
+the calculation and an optional Stim check.
+
+\paragraph{Switching at $d=5$.}
+Run Z then X, followed by X then Z. Inject an X on the X ancilla after
+event 4 on the octagon in both rounds. The mask XOR is \texttt{17}.
+Add an X on data qubit 12 after its X-check CNOT in row 3 of round two.
+The support $\{2,3,5,9,12\}$ meets the eight rows in $(2,2,2,2,0,0,0,4)$
+sites. Thus $m_1=m_2=0$, both differences and $Hr\oplus m_2$ vanish, no
+flag flips, and parity flips. The Z-memory distance is 3. With at most
+two faults, contributing on at most one octagon execution is excluded
+by its one-round bound. A fault in each execution leaves no data faults.
+An odd support confined to the octagon violates that check.
+
+\paragraph{Cumulative flags under changing schedules.}
+Use the second row at every odd $d\ge7$ and again switch between two rounds.
+Use the cumulative signature from the remark after T7, retaining only a
+perfect final syndrome and the XOR of each flag over rounds. On block $(0,0)$ use one X ancilla
+fault after event 6 each round. Flag 2 flips twice and the mask XOR is
+\texttt{17}. Add $d-4$ data faults as in Theorem~\ref{thm:local} at
+$(5,-12)$ and $(\pm2-10u,-15)$ for $0\le u\le(d-3)/2-2$.
+By the chain proof's seed this gives an odd logical at cost $d-2$.
+Splitting the faults into two sets of size at most $(d-1)/2$ gives equal
+cumulative signatures with different classes. Per-round flags detect both
+flips. The fixed-schedule T7 statement is unaffected.
+\end{document}
+

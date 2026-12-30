@@ -14,7 +14,7 @@ only through its table, so equal tables are decided once, and a test of
 single octagons removes every table that is not valid before octagons are combined.}
 \end{figure}
 
-The pattern search of the article compares words of $35$ bits (Sec.~\ref{sec:alldistances}).  The generator does not use the critical patterns.  For each toll table it tests the conditions on single octagons, evaluates the minimum of
+The pattern search of the article decides a schedule from the critical patterns alone (Sec.~\ref{sec:classification}).  The generator does not use the critical patterns.  For each toll table it tests the conditions on single octagons, evaluates the minimum of
 Theorem~\ref{thm:T1} if they hold, and writes a bad set for each schedule that is not valid.  Section~\ref{sec:algorithm} proves its steps; this section explains them (Fig.~\ref{fig:search}).
 
 At $d=9$ the minimum runs over $256^6\approx\val{search.tuples}$ choices of patterns.  Two reductions make it tractable.
@@ -55,7 +55,7 @@ sets of at most five data errors.  It decided all schedules in about $\val{sweep
 
 \begin{table}[htbp]
 \caption{\label{tab:times}Time to decide all $\val{cert.space}$ schedules with different programs, on one thread of the same laptop computer (Apple M5 Pro).
-The first row includes the toll tables but not the evaluation of Fact~\ref{fact:oneevaluation}, which takes a few milliseconds at these distances.  The times marked $^*$ are the measured time for one schedule multiplied by the number of schedules.
+The first two rows need the same time at every $d\ge9$.  The time of the compiled program includes its start and the writing of the list; the $954$ placements are enumerated when it is compiled.  The times marked $^*$ are the measured time for one schedule multiplied by the number of schedules.
 For the meet-in-the-middle search this was a valid schedule; many schedules that are not valid take less time.}
 \begin{center}\small
 \begin{tabular}{@{}llrrr@{}}
@@ -63,6 +63,7 @@ For the meet-in-the-middle search this was a valid schedule; many schedules that
 Program & Method & $d=5$ & $d=7$ & $d=9$\\
 \midrule
 \fpath{proof/checks/critical_patterns.py} & critical patterns & $\val{pat.5.t}$~s & $\val{pat.7.t}$~s & $\val{pat.9.t}$~s\\
+\fpath{twoflag/cpp/compact_sweep.cpp} & the same, compiled (Sec.~\ref{sec:classification}) & $\val{pat.5.compiled}$~ms & $\val{pat.7.compiled}$~ms & $\val{pat.9.compiled}$~ms\\
 \fpath{twoflag/cpp/twoflag.cpp} & generator & $\val{search.5.t}$~s & $\val{search.7.t}$~s & $\val{search.9.t}$~s\\
 tropidist~\cite{ChengGuoPan2026Certifying} & dynamic program over the columns & & & $\val{trop.hours}$~h$^*$\\
 \quad compiled kernel only & & & & $\val{trop.kernel.hours}$~h$^*$\\
@@ -73,7 +74,7 @@ tropidist~\cite{ChengGuoPan2026Certifying} & dynamic program over the columns & 
 \end{table}
 
 Table~\ref{tab:times} compares the programs.  They do not solve the same task: tropidist accepts any circuit and returns the exact minimum, and the checker decides from the
-definitions, whereas the first two programs use the structure of the family and decide only whether $\wst(S)\ge d$.
+definitions, whereas the first three programs use the structure of the family and decide only whether $\wst(S)\ge d$.
 
 \subsection{Comparison with earlier programs}\label{sec:earlier}
 

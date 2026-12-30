@@ -3,8 +3,7 @@ This work started from the code and data release~\cite{PatoZenodo2024} of
 Ref.~\cite{Pato2024ConcatenatedSteane} by Balint Pato, Theerapat
 Tansuwannont, and Kenneth R.~Brown (software by Balint Pato), which
 supplied the open question, the criterion for distance preservation, and the
-programs used in Sec.~\ref{sec:performance}.  AI tools were used
-substantially in this work, as described in the AI Use Disclosure below.  The larger computations were run on the Duke
+programs used in Sec.~\ref{sec:performance}.  The use of AI tools is described in the AI Use Disclosure below.  The larger computations were run on the Duke
 Compute Cluster.
 % TODO-AUTHOR: add funding here if a grant supported any of the authors for
 % this work (ask K. R. Brown); nothing about funding is stated until then.
@@ -16,8 +15,8 @@ The data that support the findings of this article are openly available at
 \repoURL{}, and an archived release will be deposited at Zenodo (with its
 DOI cited here) on acceptance.  The repository contains the checker and the generator, the
 lists of valid schedules with their SHA-256 digests, the records of all
-certification runs, the scripts that accompany the proofs, and the data and
-scripts of the circuit-level simulations.  Section~\smref{sec:repro} lists the
+certification runs, the scripts that accompany the proofs, the data and
+scripts of the circuit-level simulations, and the formal proofs.  Section~\smref{sec:repro} lists the
 commands that reproduce them.  The earlier release is archived
 separately~\cite{PatoZenodo2024}.
 
@@ -30,20 +29,21 @@ The authors declare no conflicts of interest.
 
 % Sources: model IDs, versions, and dates from the local Claude Code session
 % logs of this project (from 2026-11-29 on); Codex from the pull-request
-% branches of June 2025; earlier Claude use as stated by the owner.
+% branches of June 2025 and from its session logs of 2026-12-30; earlier Claude use as stated by the owner.
 AI tools were used substantially in this work, in every category that the
 publisher's policy asks authors to disclose.  From 29 November 2026 on, the
 tool was Claude Code (Anthropic), versions 2.1.331 to 2.1.358, with the models
 Claude Fable~5.2, Claude Opus~5.5 and~5.6, and Claude Haiku~5.5.  The
 certificate checker, the written proofs of the \SM{}, and this manuscript date
-from this period.  For the exploratory
+from this period.  On 30 December 2026, Codex (OpenAI), version 0.180.0-alpha.5.1 with the model GPT-6.3-astra, was used as well.  For the exploratory
 code of June 2025 to November 2026, earlier versions of Claude (Anthropic) and
 Codex (OpenAI) were used; their exact versions were not recorded.
 
 \emph{What the tools did.}  AI coding assistants wrote or helped write and
 debug the generator, the checker, the Stim pipeline, the memory simulations,
-the analysis and figure scripts, and the tests.  AI tools also drafted and
-revised the written proofs in the \SM{}, carried out the literature search
+the analysis and figure scripts, and the tests.  Codex found the proof of Theorem~\ref{thm:local}, wrote its first formal version, and wrote the compiled pattern search.  Claude checked this proof, wrote the version in the \SM{} and the definitions on which the formal proof rests, and
+tested all three.  AI tools also drafted and
+revised the other written proofs in the \SM{}, carried out the literature search
 and synthesis, and drafted this manuscript and its tables.  All figures are
 deterministic plots and drawings produced by scripts from the recorded
 result files.  During development, further AI agents reviewed the code, the proofs, and the
@@ -63,7 +63,8 @@ The program that proposes the verdicts is not trusted (Sec.~\ref{sec:cert}).
 % trusted core (the statement of the problem and the verification of fault sets in
 % certcheck.cpp, and the proofs of Sec. S-twomethods), the statements of the
 % propositions and theorems, and their proofs.
-The proofs are accompanied by scripts that test the statements on small cases or on samples.
+The proofs are accompanied by scripts that test the statements on small cases or on samples.  The central inequality in the proof of Theorem~\ref{thm:local} was in addition compared with exact computations for every odd $d$ up to $\val{dp.dmax}$, and its
+consequence for one common schedule (Corollary~\ref{cor:contain}) was verified in Lean from definitions that can be read separately (Sec.~\ref{sec:formal}).
 Circuit-level results were obtained by a separate program that shares no
 code with the checker, and bibliographic entries were checked against
 arXiv or publisher metadata.  The authors take full responsibility for the

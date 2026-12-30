@@ -1,0 +1,243 @@
+dcc-dhvimdcore-gpu-ferc-s-p15-24
+Wed Dec 30 13:31:35 UTC 2026
+Python 3.11.18
+g++ (GCC) 11.5.0 20240719 (Red Hat 11.5.0-14)
+Copyright (C) 2021 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+0aac8fd1c5aa4b2968657e163e68fbc9c250552b0b05b7f3ed647045b22f1c93  twoflag/cpp/chain_bound.hpp
+85d6e8a7293648e5fa30357500380eda69428fb167abd1722cca3931ec38c071  twoflag/cpp/extra_weight_bounds.hpp
+cce77bb77a3971f15f2d5fc54010729fbaac9de9fcc1497e08cc947a7bc220d8  twoflag/cpp/frontier_dd.hpp
+cd7e3c267faa056ecfead887c0f16dcc03c73c234abce5d0a72565d0ef9d7089  twoflag/cpp/row_frontier.hpp
+cdebaa9e38f0128d65b02209a0983f5d798fe068e1cabb6b938bddca115f7654  twoflag/cpp/weight_bounds.hpp
+69ab88eb011108e0bad39ac3b6835d0a6d0b1c26f8fe7e7ebb6ee2b3421edf18  twoflag/cpp/fast_sweep.cpp
+df74e770cfd92fe19865b26d6091b17f66756ac47197deb745c608f881f536ae  twoflag/cpp/kdp11.cpp
+850bc13271897bc21864e6675918b29206212d0874da45629f2789986b01d877  twoflag/cpp/twoflag.cpp
+b0f5896759577f96917eb18829389dc13fa309c9daa53c8319a595b0ac981765  experiments/sweep/audit_tables.cpp
+58929a43be590832b5431b66e55d5ee4c79fdcc92e5ad559de83efe0d8a20c18  experiments/sweep/audit_prices.cpp
+0fc2bb743b132bf8a417ab0124a75278d6677cbe20f614e7998be7ad7f9c9450  experiments/sweep/audit_bound.cpp
+76b513c0228c96ce62cb0dc433c3177143ff4a0ffb05527563bc170f765df1b0  experiments/sweep/check_random.cpp
+26ae4d118f58d1c74b1abf6a91d0bf04c0019cfaccedd50597055edbe53e259e  experiments/sweep/audit_chain.py
+0ea8bec11f79cc7f942a92152b1c69aa367f8656289d74b16d5d90bb4a20e6f6  experiments/sweep/anchors.py
+896d18f039f6d9c117e89d26a8ae910ad737c43d3c0eab42bb99fb38c07f74f8  experiments/sweep/all_d_certificate.py
+53e4378c65e77400e233ec630ca3cf6b96ed87e9fcd82b161388503ea77bb0ac  experiments/sweep/exact_tracks.py
+563c01bc6906fdbcd7021427dd6b00fcaca68cc9711001813eff20a4e0190e6a  experiments/sweep/check_strips.py
+566942b8b8a462fc1cfd090b36695498c667943b2a13a374829da486e8c2cf33  experiments/sweep/check_plan.py
+6b96954180be63571863b38d1325c0dd0961450bba2a63566e3ba3b384bb67c2  experiments/sweep/check_profiles.py
+03cc26fea030f101fab7c36d69907270a7649cc7a5d0b6477f1cfa175551b791  experiments/sweep/strip_review/check_strip.py
+954 placements, 714 legacy ids, 1953792 local prices OK
+d=5 547 x 40320 stabilizers and verdicts OK
+d=7 547 x 40320 stabilizers and verdicts OK
+d=9 547 x 40320 stabilizers and verdicts OK
+d=11 547 x 40320 stabilizers and verdicts OK
+d=5 ctrl=0 limit=8 DFS=2184 result=5 OK
+d=5 ctrl=1 limit=8 DFS=1004 result=4 OK
+d=7 ctrl=0 limit=10 DFS=430987 result=7 OK
+d=7 ctrl=1 limit=10 DFS=332237 result=6 OK
+120000 random transfers matched 13687248 dense state values
+d=5 all 127 single-price perturbations attained d-1
+d=7 all 381 single-price perturbations attained d-1
+d=9 all 762 single-price perturbations attained d-1
+d=11 all 1270 single-price perturbations attained d-1
+{"tool": "kdp11", "distance": 5, "n": 17, "r": 8, "blocks": 1, "leader_entries": 512, "mu_lambda": 5, "time_model_s": 0.00}
+d=5 all 256 single-block completion costs matched
+{"tool": "kdp11", "distance": 7, "n": 31, "r": 15, "blocks": 3, "leader_entries": 40010, "mu_lambda": 7, "time_model_s": 0.00}
+d=7 all 768 single-block completion costs matched
+{"tool": "kdp11", "distance": 9, "n": 49, "r": 24, "blocks": 6, "leader_entries": 925250, "mu_lambda": 9, "time_model_s": 0.09}
+d=9 all 1536 single-block completion costs matched
+{"tool": "kdp11", "distance": 11, "n": 71, "r": 35, "blocks": 10, "leader_entries": 8536474, "mu_lambda": 99, "time_model_s": 0.76}
+d=11 all 2560 single-block completion costs matched
+Checked 6144 masks with spins, 4 initial states, 6 reachable bulk states, 4 candidate finals, no exit.
+Negative control deleting the second comparison admits an exit.
+d=5 OK 2 chains 8 edges
+d=7 OK 3 chains 15 edges
+d=9 OK 4 chains 24 edges
+d=11 OK 5 chains 35 edges
+d=13 OK 6 chains 48 edges
+d=15 OK 7 chains 63 edges
+d=17 OK 8 chains 80 edges
+d=19 OK 9 chains 99 edges
+d=21 OK 10 chains 120 edges
+d=23 OK 11 chains 143 edges
+d=25 OK 12 chains 168 edges
+d=27 OK 13 chains 195 edges
+d=29 OK 14 chains 224 edges
+d=31 OK 15 chains 255 edges
+d=33 OK 16 chains 288 edges
+d=35 OK 17 chains 323 edges
+d=37 OK 18 chains 360 edges
+d=39 OK 19 chains 399 edges
+d=41 OK 20 chains 440 edges
+d=43 OK 21 chains 483 edges
+d=45 OK 22 chains 528 edges
+d=47 OK 23 chains 575 edges
+d=49 OK 24 chains 624 edges
+d=51 OK 25 chains 675 edges
+d=53 OK 26 chains 728 edges
+d=55 OK 27 chains 783 edges
+d=57 OK 28 chains 840 edges
+d=59 OK 29 chains 899 edges
+d=61 OK 30 chains 960 edges
+d=63 OK 31 chains 1023 edges
+d=65 OK 32 chains 1088 edges
+d=67 OK 33 chains 1155 edges
+d=69 OK 34 chains 1224 edges
+d=71 OK 35 chains 1295 edges
+d=73 OK 36 chains 1368 edges
+d=75 OK 37 chains 1443 edges
+d=77 OK 38 chains 1520 edges
+d=79 OK 39 chains 1599 edges
+d=81 OK 40 chains 1680 edges
+d=83 OK 41 chains 1763 edges
+d=85 OK 42 chains 1848 edges
+d=87 OK 43 chains 1935 edges
+d=89 OK 44 chains 2024 edges
+d=91 OK 45 chains 2115 edges
+d=93 OK 46 chains 2208 edges
+d=95 OK 47 chains 2303 edges
+d=97 OK 48 chains 2400 edges
+d=99 OK 49 chains 2499 edges
+d=101 OK 50 chains 2600 edges
+All nine seeds verified
+d=5 blocks=1 anchors checked=10
+d=7 blocks=3 anchors checked=38
+d=9 blocks=6 anchors checked=84
+d=11 blocks=10 anchors checked=148
+d=13 blocks=15 anchors checked=230
+d=15 blocks=21 anchors checked=330
+d=17 blocks=28 anchors checked=448
+d=19 blocks=36 anchors checked=584
+d=21 blocks=45 anchors checked=738
+d=23 blocks=55 anchors checked=910
+d=25 blocks=66 anchors checked=1100
+d=27 blocks=78 anchors checked=1308
+d=29 blocks=91 anchors checked=1534
+d=31 blocks=105 anchors checked=1778
+d=33 blocks=120 anchors checked=2040
+d=35 blocks=136 anchors checked=2320
+d=37 blocks=153 anchors checked=2618
+d=39 blocks=171 anchors checked=2934
+d=41 blocks=190 anchors checked=3268
+d=43 blocks=210 anchors checked=3620
+d=45 blocks=231 anchors checked=3990
+d=47 blocks=253 anchors checked=4378
+d=49 blocks=276 anchors checked=4784
+d=51 blocks=300 anchors checked=5208
+All 44 strip minima zero. Verified 12 exact fixed points, state counts [512].
+Verified every allowed cut output. 6 augmented fixed points, (states, subsets) = [(448, 17)].
+d=5 direct minimum 5
+Full T9 prices, checked all strips for L=2..21
+z 0 slope False finite 512 range 0 5 OK
+z 1 slope False finite 512 range 0 5 OK
+z 0 slope True finite 512 range 0 0 OK
+z 1 slope True finite 512 range 0 0 OK
+All four one-entry controls give slack -1
+PASS
+d=7  3 strips, 34 items, 412 nonzero options OK
+d=9  3 strips, 55 items, 811 nonzero options OK
+d=11  5 strips, 81 items, 1341 nonzero options OK
+d=13  5 strips, 112 items, 2002 nonzero options OK
+d=17  7 strips, 189 items, 3717 nonzero options OK
+d=21  9 strips, 286 items, 5956 nonzero options OK
+d=31  15 strips, 616 items, 13846 nonzero options OK
+d=33  15 strips, 697 items, 15817 nonzero options OK
+d=35  17 strips, 783 items, 17919 nonzero options OK
+d=51  25 strips, 1651 items, 39451 nonzero options OK
+d=61  29 strips, 2356 items, 57166 nonzero options OK
+d=81  39 strips, 4141 items, 102421 nonzero options OK
+d=101  49 strips, 6426 items, 160776 nonzero options OK
+d=5 sub items=18 choices=77 OK
+d=5 ctrl items=18 choices=78 OK
+d=5 all items=18 choices=144 OK
+d=7 sub items=34 choices=193 OK
+d=7 ctrl items=34 choices=194 OK
+d=7 all items=34 choices=412 OK
+d=9 sub items=55 choices=355 OK
+d=9 ctrl items=55 choices=356 OK
+d=9 all items=55 choices=811 OK
+d=11 sub items=81 choices=563 OK
+d=11 ctrl items=81 choices=564 OK
+d=11 all items=81 choices=1341 OK
+d=13 sub items=112 choices=817 OK
+d=13 ctrl items=112 choices=818 OK
+d=13 all items=112 choices=2002 OK
+d=15 sub items=148 choices=1117 OK
+d=15 ctrl items=148 choices=1118 OK
+d=15 all items=148 choices=2794 OK
+d=17 sub items=189 choices=1463 OK
+d=17 ctrl items=189 choices=1464 OK
+d=17 all items=189 choices=3717 OK
+d=19 sub items=235 choices=1855 OK
+d=19 ctrl items=235 choices=1856 OK
+d=19 all items=235 choices=4771 OK
+d=21 sub items=286 choices=2293 OK
+d=21 ctrl items=286 choices=2294 OK
+d=21 all items=286 choices=5956 OK
+d=23 sub items=342 choices=2777 OK
+d=23 ctrl items=342 choices=2778 OK
+d=23 all items=342 choices=7272 OK
+d=25 sub items=403 choices=3307 OK
+d=25 ctrl items=403 choices=3308 OK
+d=25 all items=403 choices=8719 OK
+d=27 sub items=469 choices=3883 OK
+d=27 ctrl items=469 choices=3884 OK
+d=27 all items=469 choices=10297 OK
+d=29 sub items=540 choices=4505 OK
+d=29 ctrl items=540 choices=4506 OK
+d=29 all items=540 choices=12006 OK
+d=31 sub items=616 choices=5173 OK
+d=31 ctrl items=616 choices=5174 OK
+d=31 all items=616 choices=13846 OK
+d=33 sub items=697 choices=5887 OK
+d=33 ctrl items=697 choices=5888 OK
+d=33 all items=697 choices=15817 OK
+d=35 sub items=783 choices=6647 OK
+d=35 ctrl items=783 choices=6648 OK
+d=35 all items=783 choices=17919 OK
+d=37 sub items=874 choices=7453 OK
+d=37 ctrl items=874 choices=7454 OK
+d=37 all items=874 choices=20152 OK
+d=39 sub items=970 choices=8305 OK
+d=39 ctrl items=970 choices=8306 OK
+d=39 all items=970 choices=22516 OK
+d=41 sub items=1071 choices=9203 OK
+d=41 ctrl items=1071 choices=9204 OK
+d=41 all items=1071 choices=25011 OK
+d=43 sub items=1177 choices=10147 OK
+d=43 ctrl items=1177 choices=10148 OK
+d=43 all items=1177 choices=27637 OK
+d=45 sub items=1288 choices=11137 OK
+d=45 ctrl items=1288 choices=11138 OK
+d=45 all items=1288 choices=30394 OK
+d=47 sub items=1404 choices=12173 OK
+d=47 ctrl items=1404 choices=12174 OK
+d=47 all items=1404 choices=33282 OK
+d=49 sub items=1525 choices=13255 OK
+d=49 ctrl items=1525 choices=13256 OK
+d=49 all items=1525 choices=36301 OK
+d=51 sub items=1651 choices=14383 OK
+d=51 ctrl items=1651 choices=14384 OK
+d=51 all items=1651 choices=39451 OK
+d=53 sub items=1782 choices=15557 OK
+d=53 ctrl items=1782 choices=15558 OK
+d=53 all items=1782 choices=42732 OK
+d=55 sub items=1918 choices=16777 OK
+d=55 ctrl items=1918 choices=16778 OK
+d=55 all items=1918 choices=46144 OK
+d=57 sub items=2059 choices=18043 OK
+d=57 ctrl items=2059 choices=18044 OK
+d=57 all items=2059 choices=49687 OK
+d=59 sub items=2205 choices=19355 OK
+d=59 ctrl items=2205 choices=19356 OK
+d=59 all items=2205 choices=53361 OK
+d=61 sub items=2356 choices=20713 OK
+d=61 ctrl items=2356 choices=20714 OK
+d=61 all items=2356 choices=57166 OK
+d=81 sub items=4141 choices=36823 OK
+d=81 ctrl items=4141 choices=36824 OK
+d=81 all items=4141 choices=102421 OK
+d=101 sub items=6426 choices=57533 OK
+d=101 ctrl items=6426 choices=57534 OK
+d=101 all items=6426 choices=160776 OK
+Wed Dec 30 13:44:26 UTC 2026

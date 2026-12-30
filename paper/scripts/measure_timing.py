@@ -71,7 +71,7 @@ def main() -> None:
         print(key, result[key + "_all"], flush=True)
 
     for d in (5, 7, D):
-        sweeps = [cppcore.sweep(d, "all", 1, None, None) for _ in range(RUNS)]
+        sweeps = [cppcore.sweep(d, "all", 1, None, None, engine="reference") for _ in range(RUNS)]
         assert all(s["threads"] == 1 and s["n_schedules"] == 38465280 for s in sweeps)
         record(f"sweep_d{d}_s", [s["time_total_s"] for s in sweeps], 1)
     assert all(s["n_valid"] == len(valid) for s in sweeps)

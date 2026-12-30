@@ -35,17 +35,17 @@ these sets critical patterns.  If fewer than four faults produce an error on a c
 then suffice, and the distance is lost.  Counting a pattern and its complement on the octagon as one, there are $\val{crit.5}$ critical patterns at $d=5$, $\val{crit.7}$ at $d=7$, and the same $\val{crit.9}$ at every odd $d\ge9$
 (Theorem~\ref{thm:types}).
 
-We find that two flags per octagon suffice at $d=5$, $7$, $9$, and $11$, but only for a small part of the schedules: about $2\%$ at $d=5$ and $0.04\%$ at
-$d=9$ (Table~\ref{tab:counts}).  In our computations, for every odd $d$ from $5$ to $\val{dp.dmax}$, a schedule preserves the distance if and only if at least four faults are
-needed for every critical pattern (Observation~\ref{obs:local}).  This condition classifies all schedules in a fraction of a second.  The $\val{cert.9.valid}$ schedules that preserve $d=9$, among them that of Eq.~\eqref{eq:example}, also preserve every odd distance up to $\val{dp.dmax}$, and no other schedule
-preserves any odd distance $d\ge9$ (Corollary~\ref{cor:contain}).  Two flags are also necessary: if even one octagon has only one flag, coupled by two CNOTs, the distance is lost
+We prove that two flags per octagon suffice at every odd $d\ge5$, but only for a small part of the schedules: about $2\%$ at $d=5$ and $0.04\%$ at every odd
+$d\ge9$ (Table~\ref{tab:counts}).  A schedule preserves the distance if and only if at least four faults are
+needed for every critical pattern (Theorem~\ref{thm:local}).  Because the critical patterns are the same from $d=9$ on, so are the schedules.  The $\val{cert.9.valid}$ schedules that preserve $d=9$, among them that of Eq.~\eqref{eq:example}, preserve every odd distance, and no other schedule
+preserves any odd distance $d\ge9$ (Corollary~\ref{cor:contain}).  The condition also makes the search fast: it classifies all schedules in milliseconds, whereas methods that treat them one by one would need hours to months (Sec.~\ref{sec:sweep}).  Two flags are also necessary: if even one octagon has only one flag, coupled by two CNOTs, the distance is lost
 at every odd $d\ge5$ (Theorem~\ref{thm:oneflag}).
 
-For $d\le11$ the classification does not rest on the critical patterns.  Each of the $\val{cert.space}$ verdicts is checked by a second program that shares no code with the
-search (Sec.~\ref{sec:cert}).  The results for $d=13$ to $\val{dp.dmax}$ were computed with two independent programs but are not certified in this sense.
+We checked the classification in two further ways.  For $d\le11$, each of the $\val{cert.space}$ verdicts is confirmed by a second program that shares no code with the
+search and does not use the critical patterns (Sec.~\ref{sec:cert}).  The statement about all distances and the number $\val{cert.9.valid}$ were verified in the proof assistant Lean (Sec.~\ref{sec:formal}).
 
 The classification is about circuit distance in one noisy round.  A schedule that preserves distance $d$ has circuit distance exactly $d$ for any number of noisy rounds when the $X$- and $Z$-type gadgets satisfy the parity
 condition of Eq.~\eqref{eq:crossing} (Theorem~\ref{thm:rounds}).  Two existing decoders, with suitable settings, correct every set of at most $(d-1)/2$ faults in all circuits that we tested at $d=5$ and
 $7$ (Sec.~\ref{sec:decoders}).  Logical error rates at finite noise also depend on the length of the circuit and are treated in Sec.~\ref{sec:performance}.
 
-Sections~\ref{sec:setting}--\ref{sec:results} state the model and the classification.  Proofs, data, and schedule lists are in the \SM{}, whose items have the prefix S or are called Theorems T0--T9.
+Sections~\ref{sec:setting}--\ref{sec:results} state the model and the classification.  Proofs, data, and schedule lists are in the \SM{}, whose items have the prefix S or are called Theorems T0--T11.

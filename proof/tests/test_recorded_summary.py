@@ -15,9 +15,10 @@ RECORDED = json.loads((Path(__file__).resolve().parents[1] / "results" / "checks
 # certificate_summary compares the certificate with the current sources of certify/ and twoflag/, so its
 # record changes whenever those are edited; it is run by run_all.py, not pinned here.
 NOT_PINNED = {"certificate_summary"}
-SLOW = {"certificates", "coarse_flags", "counts_crosscheck", "counts_d9", "critical_patterns", "d5_local", "dominance", "duality",
-        "lifting", "minplus_dp", "multiround", "orbit_expansion", "reduction", "reduction_d9", "reversal",
-        "all_distances", "sector_reduction", "single_block", "single_flag_nogo", "subadditivity", "tl_equivalence", "w4_neutral"}
+SLOW = {"ancilla_subsets", "certificates", "changing_schedules", "coarse_flags", "counts_crosscheck", "counts_d9",
+        "critical_patterns", "d5_local", "dominance", "duality", "lifting", "minplus_dp", "multiround", "orbit_expansion",
+        "reduction", "reduction_d9", "reversal", "all_distances", "sector_reduction", "single_block", "single_flag_nogo",
+        "subadditivity", "tl_equivalence", "w4_neutral"}
 TIMEOUT_S = 170
 COMPARED = ("name", "pass", "n_checks", "checks", "info")
 

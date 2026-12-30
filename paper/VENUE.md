@@ -4,6 +4,14 @@ Compiled 2026-11-30. Every external fact below was read on the page whose URL is
 Section 9 on that date, unless it is marked *not verified*. Journal references of related
 papers were taken from the arXiv export API on the same date (Section 2).
 
+**Update, 2026-12-30.** The condition named at the end of Section 1 is met: the classification is proved for every odd
+d >= 9 and verified in Lean, and the article has a study of logical error rates and decoders. Weaknesses 1 and 2 of
+Section 7 no longer hold in that form (one code family and one kind of gadget remain). Physical Review A stays a safe
+choice; PRX Quantum is now the suggested first choice (the closest papers of
+this line appeared there; it asks for a popular summary of at most 150 words and charges for publication, Section 6),
+Quantum the second. The owner and the co-authors decide. The article is
+set in REVTeX. `scripts/make_submission.py` packs the sources.
+
 ## 1. Recommendation
 
 | | Journal | Article type | Why |

@@ -1,0 +1,495 @@
+\documentclass[11pt]{article}
+\usepackage[left=0.96in,right=0.96in,top=0.81in,bottom=0.84in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={A chain bound for simultaneous octagon errors in triangular 4.8.8 color codes}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\Y}{\mathcal Y}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\X}{\mathop{\bigoplus}}
+\newcommand{\leg}{\mathrm{leg}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\title{A chain bound for simultaneous octagon errors\\in triangular 4.8.8 color codes}
+\author{Research draft for independent verification}
+\date{}
+\begin{document}
+\maketitle
+
+\noindent
+For each odd $d\ge5$, local octagon requirements suffice even when all
+octagons contribute errors at once. The argument splits the cost into signed
+face contributions and nonnegative penalties at qubits. The two legs and one
+endpoint contribute a baseline. Each missing pair of units in that baseline
+forces a penalty along a distinct chain ending at the hypotenuse.
+In the one-round model this yields $V_d=V_9$ for every odd $d\ge9$.
+
+\section{Statement}
+
+Use the indexing of Theorem~T9 of the accompanying project proof, with
+$(a,b)=(-i,-j)$ so the row is $\ell=a+b$. Fix an odd $d\ge5$ and
+$L=(d-3)/2$. An octagon $f=(a,b)$ has centre $-10(a,b)$ and local
+vertices numbered $0,\ldots,7$ in the order
+\[
+ (5,2),\ (2,5),\ (5,-2),\ (-2,5),\ (2,-5),\ (-5,2),\ (-2,-5),\ (-5,-2)
+\]
+relative to its centre. The patch $D_d$ has the following faces.
+\begin{itemize}
+\item The full octagons or \emph{blocks} have $a,b\ge0$ and $\ell<L$.
+The hypotenuse faces have $a,b\ge0$, $\ell=L$, and indices $0,1,2,3$.
+\item The top and right leg faces are the truncated octagons
+$A_a=(a,-1)$ for odd $a$ and $B_b=(-1,b)$ for even $b$, with the varying
+index in $[0,L]$. Their index sets are $\{2,4,6,7\}$ and $\{3,5,6,7\}$,
+respectively.
+\item The squares $S_{ab}$ for $a,b\ge0$ and $\ell\le L$ have vertices
+$-10(a,b)+\{(2,5),(5,2),(8,5),(5,8)\}$.
+\end{itemize}
+Qubits are the vertices of the listed faces. Let $H$ be the binary
+face-by-qubit incidence matrix. Write $\mathcal L$ for the odd-weight
+vectors in $\ker H$. Let $\iota_f$ embed an eight-bit mask on block $f$
+into the qubits of the patch. We identify a binary mask with its support,
+use $\oplus$ for binary addition, and use ordinary integer arithmetic for
+costs, sums and comparisons of bit values.
+
+Let $\Y_0$ contain the four-subsets of $\{0,1,2,4,6\}$ and their complements
+in $\{0,\ldots,7\}$. Set $\tau=(6\,7)$ and $\rho=(0\,1)(2\,3)(4\,5)(6\,7)$.
+Define
+\[
+ \Y_1=\Y_0\cup\tau\Y_0,\qquad
+ \Y_2=\rho\Y_0,\qquad \Y_3=\rho\Y_1,\qquad
+ T_j(t)=\max_{Y\in\Y_j} \left(2|Y\cap t|-|t|\right).
+\]
+The toll $T_f$ of a block means $T_1$ for even $\ell$ and $T_3$ for odd
+$\ell$, except that row $L-1$ uses $T_0$ for even $\ell$ and $T_2$ for odd
+$\ell$.
+
+\begin{theorem}[Simultaneous block bound, SUB]\label{thm:sub}
+For all $y\in\mathcal L$ and arbitrary masks $t_f$ on all blocks,
+\begin{equation}\label{eq:sub}
+ \wt\!\left(y\oplus\X_f \iota_f t_f\right)+\sum_f T_f(t_f)\ \ge\ d.
+\end{equation}
+Equality is attained for zero masks and the hypotenuse logical. After reflection
+$(x,y)\mapsto(y,x)$ the same statement holds with each $T_f$ replaced by
+$T_f\circ\rho$ on its reflected block.
+\end{theorem}
+
+\section{Incidences and binary variables}
+
+Complete each physical qubit to its two incident octagons in the infinite tiling.
+The truncated faces already present carry their actual supports. Treat all
+other octagons incident to the patch as \emph{virtual}, with just their physical
+incidences. For a face $F$ write $F.i$ for its incidence at index $i$.
+At a square $S_{ab}$, put
+\[
+ U=(a,b),\qquad V=(a-1,b),\qquad W=(a,b-1),\qquad Z=(a-1,b-1).
+\]
+Its four vertices give the pairs of incidences
+\[
+ U.0\!-\!V.5,\qquad U.1\!-\!W.4,\qquad W.2\!-\!Z.7,\qquad V.3\!-\!Z.6.
+\]
+The squares are disjoint. For each hypotenuse face $F=(a,b)$ its other
+vertices are $F.2\!-\!(a-1,b).7$ and $F.3\!-\!(a,b-1).6$.
+One more vertex is $B_L.6\!-\!B_{L+1}.3$ for even $L$ or
+$A_L.7\!-\!A_{L+1}.2$ for odd $L$. These lists follow by substituting
+the offsets and cover all vertices. In particular exactly
+$2(L+1)+1=d$ vertices lie outside the squares.
+
+\begin{lemma}\label{lem:spins}
+Each $y\in\mathcal L$ can be written at every vertex $q$ as
+$y_q=\delta_q\oplus x_f\oplus x_g$, where $f,g$ are its two octagons.
+Here $x_f$ is a bit assigned to each actual octagon, truncated or full,
+and is zero on every virtual one. The value $\delta_q$ is the chosen bit
+of the unique square containing $q$ or is $1$ if there is no such square.
+\end{lemma}
+\begin{proof}
+The rows of $H$ have even weights and pairwise even overlaps. Indeed,
+adjacent faces share the two ends of their common side, and the listed
+truncations keep these ends together for any two actual faces.
+There are $N=2(L+1)(L+2)+d$ qubits and $(N-1)/2$ rows.
+
+To see row independence, suppose a binary sum of the faces vanishes.
+Extend its octagon coefficients by zero on virtual octagons. At each square
+the four adjacent XORs of octagon coefficients all equal the square
+coefficient. Thus $x_U=x_Z$ and $x_V=x_W$. The second equality connects every
+row $\ell=-1,\ldots,L-1$ from $B_{\ell+1}$ to $A_{\ell+1}$ by using all
+squares $S_{ab}$ with $a+b=\ell+1$. Exactly one end is virtual, so each
+such row is zero. The first equality connects row $L$ to row $L-2$,
+which is also zero. All square coefficients then vanish.
+
+Consequently the row space is exactly the even-weight part of $\ker H$,
+since the all-ones vector has odd weight and belongs to $\ker H$. Each
+$y\in\mathcal L$ is the all-ones vector plus a sum of rows. Absorb the
+constant $1$ on each square into its coefficient, giving the stated
+$\delta_q$. In particular the indicator of the $d$ nonsquare sites is in
+$\mathcal L$.
+\end{proof}
+
+Give every nonblock octagon the zero mask and zero toll. For an incidence
+$i$ of $f$ at $q$, set
+\[
+ \beta_{f,i}=(\ell\bmod2)\oplus
+    [i\in\{0,1,6,7\}](1\oplus\delta_q),\qquad
+ v_{f,i}=x_f\oplus t_{f,i},\qquad z_{f,i}=v_{f,i}\oplus\beta_{f,i}.
+\]
+At a qubit the two octagons have opposite row parities and exactly one
+of its two indices lies in $\{0,1,6,7\}$. Thus the two $\beta$ bits XOR
+to $\delta_q$. Let $z_{\mathrm e}(q)$ and $z_{\mathrm o}(q)$ denote the
+two $z$ bits at the even and odd local indices, respectively. The
+contribution of $q$ to the weight in \eqref{eq:sub} is
+$z_{\mathrm e}(q)\oplus z_{\mathrm o}(q)$.
+
+Define the signed face cost and the qubit penalty by
+\[
+ R_f=T_f(t_f)+\sum_{i\ \mathrm{even}} z_{f,i}
+                 -\sum_{i\ \mathrm{odd}} z_{f,i},\qquad
+ P_q=2z_{\mathrm o}(q)(1-z_{\mathrm e}(q)).
+\]
+Use just the physical incidences in $R_f$. Since for bits
+$u\oplus v=u-v+2v(1-u)$, the left side of \eqref{eq:sub} equals exactly
+\begin{equation}\label{eq:sum}
+                        \sum_f R_f+\sum_q P_q ,
+\end{equation}
+including the virtual faces. A qubit with $P_q=0$ satisfies
+$z_{\mathrm o}(q)\le z_{\mathrm e}(q)$.
+
+\section{Nonnegative full-face costs and boundary terms}
+
+For a block $(a,b)$ write $m$ for the bit of $S_{ab}$ at $0,1$.
+For each block and real leg $(a,b)$ let $n$ be the common $\delta$ at
+$6,7$, the bit of $S_{a+1,b+1}$ if present and $1$ otherwise.
+Write $F_i=z_{F,i}$ for a face $F$.
+
+\begin{lemma}\label{lem:local}
+For every block $F$, $R_F$ is a nonnegative even integer. If $m=0$ and
+$R_F=0$, the following implications hold.
+\[
+\begin{array}{lll}
+ \ell\ \mathrm{even},\ F_0=1 &\Longrightarrow F_2=F_4=0
+                     &\text{and if }n=1,\ F_6=0,\\
+ \ell\ \mathrm{odd},\ F_1=0  &\Longrightarrow F_3=F_5=1
+                     &\text{and if }n=1,\ F_7=1.
+\end{array}
+\]
+\end{lemma}
+\begin{proof}
+First suppose the row is even. We have $T_F(v_F)=T_F(t_F)$ by
+complement symmetry. Expanding the sums gives
+\[
+ \sum_{i\ \mathrm{odd}} F_i-\sum_{i\ \mathrm{even}} F_i
+    = 2|Y\cap v_F|-|v_F|,\qquad Y=\{m,3,5,6+n\}.
+\]
+The complement of $Y$ is a four-subset of $\{0,1,2,4,6\}$ when $n=1$
+and of $\{0,1,2,4,7\}$ when $n=0$. In the second case the block is
+necessarily off the last row. Thus $Y$ is an allowed shape in both cases.
+All shape scores have the same parity, giving the nonnegative even cost.
+
+If $m=0$ and $F_0=1$, then $v_{F,0}=0$. Replacing $0$ in $Y$ by either
+$2$ or $4$ leaves an allowed shape and gains $2F_2$ or $2F_4$ in the score.
+When $n=1$ we may also replace it by $6$ and gain $2F_6$. For $R_F=0$
+none of these gains can be positive.
+
+For odd rows use the even-row calculation after permuting the mask
+by $\rho$. The transformed bits are $1-F_{\rho(i)}$, since $\rho$
+preserves the pairs $0,1$ and $6,7$ and the row parity has changed.
+The permutation exchanges even and odd indices, so complementing all
+bits as well leaves the signed sum unchanged. The toll is unchanged by
+the definition of $T_2,T_3$, proving the second implication.
+\end{proof}
+
+\begin{lemma}\label{lem:boundary}
+The contribution of the nonblock octagons is
+\begin{equation}\label{eq:legs}
+                   \sum_{f\ \mathrm{nonblock}} R_f
+                    =1+2\sum_{f\ \mathrm{real\ leg}} x_f.
+\end{equation}
+\end{lemma}
+\begin{proof}
+On a hypotenuse face the pairs $0,1$ and $2,3$ cancel. On the virtual
+corner $(-1,-1)$ the pair $6,7$ cancels. For $0\le a,b\le L$, the generic
+leg terms, including virtual faces, follow from cancellation of $6,7$.
+\[
+\begin{array}{@{}llrl@{}}
+\toprule
+ f&\text{indices}&R_f&\text{condition}\\
+\midrule
+ A_a&2,4,6,7&2x_f & a\ \mathrm{odd\ (real)}\\
+ A_a&2,4,6,7&2 & a\ \mathrm{even\ (virtual)}\\
+ B_b&3,5,6,7&-2(1-x_f)& b\ \mathrm{even\ (real)}\\
+ B_b&3,5,6,7&0 & b\ \mathrm{odd\ (virtual)}\\
+\bottomrule
+\end{array}
+\]
+The constant terms in this table sum to zero. For even $L$ the virtual
+$A_L$ lacks $7$ and contributes an extra $1$ at $6$, while $B_{L+1}$
+has only $3$ with bit zero. For odd $L$ the virtual $B_L$ lacks $6$ and
+has bit zero at $7$, while $A_{L+1}$ has only $2$ with bit one.
+The correction is $+1$ in both cases.
+\end{proof}
+
+\medskip\noindent
+\begin{minipage}[c]{0.43\linewidth}
+\centering
+\begin{tikzpicture}[x=0.46cm,y=0.44cm, font=\footnotesize]
+\draw[black!35, densely dashed] (-4.6,-4)--(4.6,-4);
+\draw[very thick,blue!55!black] (-4,-2)--(-3,-3)--(-4,-4)
+    (-2,0)--(-1,-1)--(-2,-2)--(-1,-3)--(-2,-4)
+    (1,1)--(0,0)--(1,-1)--(0,-2)--(1,-3)--(0,-4)
+    (3,-1)--(2,-2)--(3,-3)--(2,-4) (5,-3)--(4,-4);
+\foreach \x/\y in {-3/-3,-1/-1,-2/-2,-1/-3,0/0,1/-1,0/-2,1/-3,2/-2,3/-3}
+   \draw[fill=white,thick] (\x,\y) circle[radius=2.4pt];
+\foreach \x/\y/\lab in {-4/-2/A_3,-2/0/A_1,1/1/B_0,3/-1/B_2,5/-3/B_4}{
+    \fill (\x,\y) ++(-2.6pt,-2.6pt) rectangle ++(5.2pt,5.2pt);
+    \node[above=1pt] at (\x,\y) {$\lab$};}
+\foreach \x in {-4,-2,0,2,4}
+    \fill[blue!55!black] (\x,-4) circle[radius=2.7pt];
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.54\linewidth}
+\small
+\textbf{The five chains at $d=11$.} Each square marker
+denotes a real leg face. Follow its path down through the full octagons
+(open circles) to the hypotenuse (filled circles). The last chain from
+$B_4$ has no intervening block. The drawing uses coordinates
+$(b-a,-\ell)$ and omits the predecessor pairs.
+\end{minipage}
+
+\newpage
+\section{A penalty for each zero leg bit}
+
+Start a chain at each real leg face and proceed until row $L$.
+From an even-row face $E=(a,b)$ move to the odd-row face $O=(a,b+1)$.
+From an odd-row face $O=(a,b)$ move to the even-row face $E=(a+1,b)$.
+Thus $A_a$ goes to $(a,0)$ and $B_b$ to $(0,b)$.
+The value
+\[
+                     k=b-a+[\ell\ \mathrm{even}]
+\]
+is constant along a chain. It equals $-a$ on a real $A_a$ and $b+1$ on
+a real $B_b$, so all chains are disjoint. Consider the following pairs
+of incidences along each chain.
+\[
+\begin{array}{ccc}
+ E\to O & E.4\!-\!O.1 & E.6\!-\!O.3\\
+ O\to E & O.5\!-\!E.0 & O.7\!-\!E.2
+\end{array}
+\]
+Also include the one predecessor pair $A_{a-1}.7\!-\!A_a.2$ or
+$B_{b-1}.6\!-\!B_b.3$ of the starting leg, using the virtual corner for
+$B_{-1}$. Every such pair is a physical qubit, and both its octagons
+have the same $k$. Across the chains, no qubit or block is used twice.
+
+Suppose the starting leg has $x_f=0$. Assume for a contradiction that
+all indicated qubits have zero penalty and every block of the chain
+has $R=0$. For each face after the leg, let $m$ be its northeast square
+bit, including on the hypotenuse. We will propagate
+\begin{equation}\label{eq:signal}
+      m=0,\qquad E_0=1\text{ on even rows},\qquad
+                    O_1=0\text{ on odd rows}.
+\end{equation}
+For a top start the bit $(A_a)_2=0$ and the predecessor bit
+$(A_{a-1})_7=m$, where $m$ is on the first face after the leg.
+The predecessor pair forces $m=0$ and $(A_a)_4=0$ forces $O_1=0$.
+For a right start we have $(B_b)_3=1$ and $(B_{b-1})_6=1-m$, forcing
+$m=0$, and $(B_b)_5=1$ forces $E_0=1$.
+
+If \eqref{eq:signal} holds on a block, Lemma~\ref{lem:local} and the
+zero penalties give the following implications.
+\begin{itemize}
+\item On an even row, $E_2=E_4=0$. The next face has $O_1=0$ and the
+preceding face has $O_7=0$.
+\item On an odd row, $O_3=O_5=1$. The next face has $E_0=1$ and the
+preceding face has $E_6=1$.
+\end{itemize}
+In both cases the preceding face's southwest bit $n$ is the next
+face's northeast bit $m$, since the two faces differ by $(1,1)$.
+If the preceding face is full, it already satisfies \eqref{eq:signal}.
+The conclusion $O_7=0$ or $E_6=1$ forces $n=0$ by Lemma~\ref{lem:local}.
+If it is the starting leg, $(B_b)_7=n$ or $(A_a)_6=1-n$ gives the
+same conclusion. This proves the propagation.
+
+At the final hypotenuse face $m=0$. The indices $0,1$ have the opposite
+$\beta$ bit to $2,3$, and the mask is zero. Hence
+$E_2=1-E_0=0$ or $O_3=1-O_1=1$. Once more the preceding face has
+$O_7=0$ or $E_6=1$, forcing its $n=0$. But its indices $6,7$ lie outside
+the squares, so $n=1$. This includes the case where the leg itself
+immediately precedes the hypotenuse. The contradiction proves that
+each chain starting at a zero leg bit contributes at least two units
+in block costs or qubit penalties.
+
+There are $L+1$ real leg faces, one for each index $0,\ldots,L$.
+Combining \eqref{eq:sum} and \eqref{eq:legs} with the disjoint chain
+bounds gives
+\[
+ 1+2\sum_{\leg}x_f+2\sum_{\leg}(1-x_f)=1+2(L+1)=d
+\]
+as a lower bound. The equality example follows from
+Lemma~\ref{lem:spins}. Reflection sends every local index $i$ to
+$\rho(i)$, preserves Hamming weights and permutes the incidences.
+Applying the bound after reflection proves the mirrored statement
+of Theorem~\ref{thm:sub}. \hfill$\square$
+
+\newpage
+\section{Distance preservation in the one-round model}
+
+Work in one CSS sector with one noisy round, a perfect later syndrome
+and the fixed weight-four order $d_0,F,d_1,d_2,F,d_3$. The same argument applies
+to the other sector with same-order Hadamard dual gadgets.
+A data fault flips a single qubit. A location fault in a gadget
+toggles the data and flag targets in the suffix starting at that location,
+with repeats cancelled modulo two. A flag readout fault toggles just that
+flag. Each fault costs one. A bad set has all flags zero and its net data
+error belongs to $\mathcal L$.
+
+Let $\kappa_f(E)$ be the fewest gadget faults producing the block mask
+$E$ with zero residual flags. For a choice of locations this cost is the
+number of locations plus the number of odd flag bits they leave.
+Flags are private to their own gadget. Let $w^*$ denote the minimum
+size of a bad set.
+
+\begin{corollary}[Local criterion and stabilization]\label{cor:vd}
+For every odd $d\ge5$, allowing different octagon gadgets on different blocks,
+\[
+ w^*=d \quad\Longleftrightarrow\quad
+ \kappa_f(E)\ge T_f(E)\quad\text{for every block $f$ and mask $E$}.
+\]
+For a common schedule $S$ with the same local indexing on all blocks,
+let $V_d$ be the set of schedules preserving distance $d$. Then
+\[
+ \boxed{\ V_d=V_9\quad\text{for every odd }d\ge9.\ }
+\]
+\end{corollary}
+\begin{proof}
+A flag-neutral fault set with data mask $E$ on a weight-four check costs
+at least $\min(|E|,4-|E|)$. The only weight-two data suffix toggles
+the flag, so weight two requires at least two faults. A nonzero mask
+requires at least one. The cheaper of $E$ and its complement has the
+same syndrome and parity as $E$, since they differ by a check. Thus
+ordinary data faults can replace these gadgets at no greater cost.
+
+By privacy of flags, the remaining gadget costs add. For a prescribed
+net logical $y$ the necessary data correction is precisely the XOR of $y$
+and the chosen gadget patterns. Conversely this correction and optimal
+local realizations always give a bad set. This proves the reduction of
+Theorem~T1 in the project proof,
+\[
+ w^*=\min_{y\in\mathcal L,\,(t_f)}
+   \left(\wt\!\left(y\oplus\X_f\iota_f t_f\right)+\sum_f\kappa_f(t_f)\right).
+\]
+If every threshold holds, Theorem~\ref{thm:sub} gives $w^*\ge d$ and
+the hypotenuse gives equality. If $\kappa_f(E)<T_f(E)$, use that mask
+alone and the logical from Appendix~\ref{app:seeds}. This gives a bad
+set of size $d-T_f(E)+\kappa_f(E)<d$.
+
+For a common schedule the required table is $T_0$ at $d=5$ and
+$\max(T_1,T_2)$ at $d=7$. At every odd $d\ge9$, rows zero and one
+require $T_1,T_3$, and each other table is dominated by one of these.
+The common criterion $\kappa_S\ge\max(T_1,T_3)$ is independent of $d$.
+\end{proof}
+
+\paragraph{Finite count.}
+In the project's two-flag search there are 954 admissible placements up
+to renaming the two flags. Each flag is used twice with at least one
+data target between its uses. Each placement permits $8!$ data orders.
+The certified lists at $d=5,7,9$ supply the finite counts below
+(\texttt{certify/results/certificate\_summary.json}).
+\begin{center}
+\begin{tabular}{@{}lcr@{}}
+\toprule
+Odd distance & Required common table & Valid schedules out of $38{,}465{,}280$\\
+\midrule
+$5$ & $T_0$ & $794{,}880$\\
+$7$ & $\max(T_1,T_2)$ & $17{,}664$\\
+$d\ge9$ & $\max(T_1,T_3)$ & $14{,}592$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Corollary~\ref{cor:vd} carries the same $d=9$ list to every larger odd
+distance. This step is analytical. A single-block violation certifies
+failure but need not give a globally shortest bad set.
+
+\newpage
+\appendix
+\section{Sharpness at any prescribed block}\label{app:seeds}
+
+We prove the single-block formula of Theorem~T9 by constructing a
+weight-$d$ logical meeting a specified block $f$ in any of its shapes. On the infinite tiling call a
+face \emph{open} if it meets our support oddly. Write $\varepsilon=0$ for
+the standard patch and $\varepsilon=1$ for its reflection. Use the invariant
+that the only open faces are
+\[
+ A_\alpha,\quad B_\gamma,\quad S_{uv},\qquad
+ \begin{gathered}
+ -1\le\alpha,\gamma\le L,\quad
+ \alpha\equiv\varepsilon,\quad \gamma\equiv1-\varepsilon\pmod2,\\
+ u,v\ge0,\qquad u+v=L+1 .
+ \end{gathered}
+\]
+Here $A_{-1}=B_{-1}=(-1,-1)$ is the virtual corner. All three open faces
+are absent as checks. Actual truncated checks contain every physical
+incidence of their octagon, so odd weight and this invariant imply logicality.
+
+\paragraph{Seeds.}
+On the standard patch use the four vertices of $(0,0)$ indicated
+by the hexadecimal mask (bit $i$ means vertex $i$) and the extra points.
+The offsets give the listed openings with $\alpha=0$.
+\begin{center}
+\small
+\begin{tabular}{@{}rcrcl@{}}
+\toprule
+$d_0$ & mask & $\gamma$ & $(u,v)$ & extra points\\
+\midrule
+5 & \texttt{17} & 1 & $(0,2)$ & $(5,-12)$ \\
+5 & \texttt{47} & 1 & $(1,1)$ & $(5,-8)$ \\
+5 & \texttt{53} & 1 & $(1,1)$ & $(8,-5)$ \\
+5 & \texttt{55} & $-1$ & $(1,1)$ & $(5,8)$ \\
+5 & \texttt{56} & $-1$ & $(1,1)$ & $(8,5)$ \\
+\midrule
+7 & \texttt{69} & $-1$ & $(1,2)$ & $(-8,-5),(-5,-12),(8,5)$ \\
+7 & \texttt{6a} & $-1$ & $(1,2)$ & $(-8,-5),(-5,-12),(5,8)$ \\
+7 & \texttt{6c} & 1 & $(1,2)$ & $(-8,-5),(-5,-12),(8,-5)$ \\
+7 & \texttt{78} & 1 & $(1,2)$ & $(-8,-5),(-5,-12),(5,-8)$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Growth.}
+Each step increases $L$ by one and adds two points, preserving the anchor
+intersection and the invariant. To grow at the hypotenuse keep the old
+support and add indices $1,3$ of the new hypotenuse face $(u,v)$. We do
+this only with $v>0$. Both points are new slots $4,6$ of the old hypotenuse
+face $(u,v-1)$. They toggle both incident octagons twice, closing $S_{uv}$
+and opening $S_{u+1,v}$.
+
+For a first-coordinate step, translate by $(-10,0)$ and switch orientation.
+Every old square, block and hypotenuse check maps to a check of the same
+kind. Every real $A_i$ maps to a real $A_{i+1}$ by the parity switch.
+Each real $B_j$ enters a full block $(0,j)$ since $j\le L$. This covers
+all old vertices. The openings translate to
+$A_{\alpha+1},(0,\gamma),S_{u+1,v}$. Add sites $6,7$ of $B_\gamma$.
+These are vertices of the complete square $S_{0,\gamma+1}$ because
+$-1\le\gamma\le L$. Their first coordinates $8,5$ exceed the translated
+maximum $-2$. They toggle $B_\gamma$ and the square twice, closing
+$(0,\gamma)$ and opening $B_{\gamma+1}$. This applies both to a new
+real leg $B_\gamma$ for $\gamma\ge0$ and the corner case $\gamma=-1$
+with sites $(8,5),(5,8)$. Thus both leg indices increase by one.
+Reflection gives the second-coordinate step using $(0,-10)$ and
+sites $6,7$ of $A_\alpha$.
+
+\paragraph{Assembly.}
+For target $(a,b)$ on the standard patch set $\ell=a+b$. First grow
+at the hypotenuse to parameter $L-\ell$. For $L-\ell=1$ use the first
+five seeds, otherwise use all nine. Together with complements these
+masks give exactly $\Y_0$ or $\Y_1$, respectively. Reflect if $\ell$ is
+odd, swapping the two leg openings, swapping $u,v$, and applying $\rho$
+to the mask. Then perform $a$ first-coordinate and $b$ second-coordinate
+steps, ending in the standard orientation. Adding the anchor check
+complements the mask without changing weight because the intersection
+has size four. This realizes every required $Y$ on $f$. Thus for each
+$E$, choosing a maximizing $Y$ gives
+$\wt(y\oplus\iota_f E)=d+|E|-2|Y\cap E|=d-T_f(E)$.
+The reverse inequality for every logical follows from \eqref{eq:sub}.
+
+
+\end{document}

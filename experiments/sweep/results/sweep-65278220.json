@@ -1,0 +1,192 @@
+{
+  "host": "dcc-core-ferc-u-ab25-3-7",
+  "cpu": "INTEL(R) XEON(R) PLATINUM 8562Y+",
+  "job": "65278220",
+  "compiler": "g++ (GCC) 11.5.0 20240719 (Red Hat 11.5.0-14)",
+  "flags": [
+    "-std=c++20",
+    "-O3",
+    "-pthread"
+  ],
+  "utc": "2026-12-30T13:31:35Z",
+  "sources": {
+    "chain_bound.hpp": "0aac8fd1c5aa4b2968657e163e68fbc9c250552b0b05b7f3ed647045b22f1c93",
+    "extra_weight_bounds.hpp": "85d6e8a7293648e5fa30357500380eda69428fb167abd1722cca3931ec38c071",
+    "frontier_dd.hpp": "cce77bb77a3971f15f2d5fc54010729fbaac9de9fcc1497e08cc947a7bc220d8",
+    "row_frontier.hpp": "cd7e3c267faa056ecfead887c0f16dcc03c73c234abce5d0a72565d0ef9d7089",
+    "weight_bounds.hpp": "cdebaa9e38f0128d65b02209a0983f5d798fe068e1cabb6b938bddca115f7654",
+    "benchmark.py": "e729ce102d059c0b344cff7c7dee9bf8ab9548b629e6d35e9084b03b369b9789",
+    "twoflag.cpp": "850bc13271897bc21864e6675918b29206212d0874da45629f2789986b01d877",
+    "fast_sweep.cpp": "69ab88eb011108e0bad39ac3b6835d0a6d0b1c26f8fe7e7ebb6ee2b3421edf18",
+    "kdp11.cpp": "df74e770cfd92fe19865b26d6091b17f66756ac47197deb745c608f881f536ae"
+  },
+  "runs": 3,
+  "fast_runs": 11,
+  "cases": [
+    {
+      "distance": 11,
+      "mode": "text",
+      "threads": 8,
+      "comparison_sha256": "d9a6ef0a3221dd72217eb639e76be7b3dc563ba9f2e4d62df92c5c9955323aef",
+      "comparison": "certified",
+      "n_schedules": 38465280,
+      "n_valid": 14592,
+      "metrics": {
+        "frontier": {
+          "lower_bound": 11,
+          "bound_method": "diagram",
+          "requirement_classes": 1260,
+          "frontier_bits": 14,
+          "peak_nodes": 53,
+          "peak_subproblems": 92,
+          "dp_ops": 2161,
+          "chain_cases": 0,
+          "chain_states": 0
+        },
+        "chain": {
+          "lower_bound": 11,
+          "bound_method": "chain",
+          "requirement_classes": 1260,
+          "frontier_bits": 0,
+          "peak_nodes": 0,
+          "peak_subproblems": 0,
+          "dp_ops": 0,
+          "chain_cases": 6144,
+          "chain_states": 6
+        }
+      },
+      "reference": [
+        {
+          "wall_s": 197.843377436
+        },
+        {
+          "wall_s": 195.563927943
+        },
+        {
+          "wall_s": 196.081676798
+        }
+      ],
+      "frontier": [
+        {
+          "wall_s": 0.008181912,
+          "internal_s": 0.003208712,
+          "model_s": 0.000539736
+        },
+        {
+          "wall_s": 0.006530349,
+          "internal_s": 0.002924364,
+          "model_s": 0.000494058
+        },
+        {
+          "wall_s": 0.007016201,
+          "internal_s": 0.003103634,
+          "model_s": 0.000538886
+        },
+        {
+          "wall_s": 0.007173827,
+          "internal_s": 0.003137988,
+          "model_s": 0.000525947
+        },
+        {
+          "wall_s": 0.006794757,
+          "internal_s": 0.00301047,
+          "model_s": 0.000526698
+        },
+        {
+          "wall_s": 0.00566196,
+          "internal_s": 0.0020974,
+          "model_s": 0.0005202
+        },
+        {
+          "wall_s": 0.00722653,
+          "internal_s": 0.0029855,
+          "model_s": 0.0004986
+        },
+        {
+          "wall_s": 0.006350001,
+          "internal_s": 0.002905198,
+          "model_s": 0.000487462
+        },
+        {
+          "wall_s": 0.006565798,
+          "internal_s": 0.002988815,
+          "model_s": 0.000544247
+        },
+        {
+          "wall_s": 0.006473268,
+          "internal_s": 0.002837197,
+          "model_s": 0.000497665
+        },
+        {
+          "wall_s": 0.006236807,
+          "internal_s": 0.002308225,
+          "model_s": 0.000433233
+        }
+      ],
+      "chain": [
+        {
+          "wall_s": 0.006774488,
+          "internal_s": 0.002765512,
+          "model_s": 3.9675e-05
+        },
+        {
+          "wall_s": 0.006523673,
+          "internal_s": 0.002734203,
+          "model_s": 4.0342e-05
+        },
+        {
+          "wall_s": 0.006537413,
+          "internal_s": 0.002641086,
+          "model_s": 4.0049e-05
+        },
+        {
+          "wall_s": 0.006471444,
+          "internal_s": 0.002662157,
+          "model_s": 4.0533e-05
+        },
+        {
+          "wall_s": 0.005323067,
+          "internal_s": 0.001629067,
+          "model_s": 4.0686e-05
+        },
+        {
+          "wall_s": 0.005988759,
+          "internal_s": 0.002504337,
+          "model_s": 3.9467e-05
+        },
+        {
+          "wall_s": 0.005726755,
+          "internal_s": 0.002424829,
+          "model_s": 4.5415e-05
+        },
+        {
+          "wall_s": 0.006225833,
+          "internal_s": 0.002652772,
+          "model_s": 4.1225e-05
+        },
+        {
+          "wall_s": 0.005831368,
+          "internal_s": 0.002523001,
+          "model_s": 4.0077e-05
+        },
+        {
+          "wall_s": 0.005729308,
+          "internal_s": 0.002456648,
+          "model_s": 3.883e-05
+        },
+        {
+          "wall_s": 0.004529133,
+          "internal_s": 0.00180616,
+          "model_s": 3.1898e-05
+        }
+      ],
+      "median_wall_s": {
+        "reference": 196.081676798,
+        "frontier": 0.006565798,
+        "chain": 0.005988759,
+        "speedup_frontier": 29864.10437817307,
+        "speedup_chain": 32741.620893076513
+      }
+    }
+  ]
+}

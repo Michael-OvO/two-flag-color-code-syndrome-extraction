@@ -1,0 +1,35 @@
+dcc-dhvimdcore-gpu-ferc-s-p15-24
+Wed Dec 30 14:38:46 UTC 2026
+Python 3.11.18
+11.5.0
+7796f9e2ede3c6e3e798205eb02f64c3de794b77888627502332e96e20c1cc72  experiments/sweep/run_21.py
+117fe7121b861f653c3079af8b7c1b1864d935b7d67f8e28dff007a4da23213a  experiments/sweep/verify_21.py
+35b68011128ed6afd51b982cd6131491cf0f7e9ea5e4e23ec3918e5ea3ad422c  experiments/sweep/twentyone.cpp
+e164333f50eca5425353c31ad4c69c7f26f6a73d2a805d447963fba5d6e818dd  experiments/sweep/results/common_witnesses.tsv
+ab294370c89df1cbb43c9c7219168960b51deccfd90aced61da8c16fe579b276  hpc/audit_minimal.sbatch
+a2911a150a327dd61b7a539739a9b96405acbaa80c4e046a5945c8290daba56b  certify/results/certificate_summary.json
+d024655e6a6cc6be547e85001ddf9d18cfc3705261a9a0c0473a8841098b5501  certify/results/d5_valid.txt.gz
+9831cdb55a90e75dc3ed6ce24871a9f6ac77e144519a58792a0fde4485153f3e  certify/results/d7_valid.txt.gz
+e390e068bb9c1e1ce9f374ef258eae1568c1b7f8d5ead2f3af25092c94a00599  certify/results/d9_valid.txt.gz
+d5 groups=56 signatures=3754 valid=794880 seconds=0.00451 incl_setup=0.01750
+mandatory 54ad5aab55 (21), missing 3 5 7 9 2-6 2-8 2-10 3-7 3-9 4-8 4-10 5-9 6-10 2-5-8 2-5-10 2-6-9 2-7-10 3-6-10 4-7-10 
+residual 0
+d5 isolated_full=21 overlap=0
+d5 299 vs 40 vs 21 OK 0.00726s
+d7 groups=5040 signatures=14232 valid=17664 seconds=0.09163 incl_setup=0.11918
+mandatory 54ad5aab55 (21), missing 3 5 7 9 2-6 2-8 2-10 3-7 3-9 4-8 4-10 5-9 6-10 2-5-8 2-5-10 2-6-9 2-7-10 3-6-10 4-7-10 
+residual 0
+d7 isolated_full=21 overlap=0
+d7 299 vs 40 vs 21 OK 0.24671s
+d9 groups=1260 signatures=12867 valid=14592 seconds=0.02714 incl_setup=0.04455
+mandatory 54ad5aab55 (21), missing 3 5 7 9 2-6 2-8 2-10 3-7 3-9 4-8 4-10 5-9 6-10 2-5-8 2-5-10 2-6-9 2-7-10 3-6-10 4-7-10 
+residual 0
+d9 isolated_full=21 overlap=0
+d9 299 vs 40 vs 21 OK 0.06910s
+21 common witnesses
+21 common witnesses x 3 threshold tables x 4096 toggle sets verified
+d5_valid.txt 794880 418f3cd9fcf53c9399ff5251e2b8134e9e8aa23f29bcd776b13c366637254f1b OK
+d7_valid.txt 17664 f28b3a49af42391ed734f110870bd8e2b6c030699c17e67391dadffc7ac6cd44 OK
+d9_valid.txt 14592 d9a6ef0a3221dd72217eb639e76be7b3dc563ba9f2e4d62df92c5c9955323aef OK
+Common isolated witnesses match
+Wed Dec 30 14:38:50 UTC 2026

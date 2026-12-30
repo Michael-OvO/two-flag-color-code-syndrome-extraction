@@ -43,6 +43,7 @@ FIGURES = [
     ("fig11_oneflag", ps.COL, "one flag against two at d = 5"),
     ("fig15_search", ps.DBL, "the generator (TikZ)"),
     ("fig16_critical", ps.DBL, "critical patterns"),
+    ("fig17_chains", ps.COL, "chains of octagons in the sufficiency proof"),
     # fig12_timing (time per schedule of six checkers) is no longer built: the article does
     # not use it (see FIGURES.md, F12); run `python fig12_timing.py` to draw it anyway.
 ]

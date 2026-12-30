@@ -9,28 +9,40 @@
    "data_order_words": 56,
    "comparisons": 53424,
    "evaluation_s": 0.0037,
-   "schedules_s": 0.1831
+   "schedules_s": 0.1867,
+   "compiled_count_s": 0.00305,
+   "compiled_list_s": 0.015582,
+   "compiled_inside_s": 3e-05
   },
   "7": {
    "valid": 17664,
    "data_order_words": 5040,
    "comparisons": 4808160,
-   "evaluation_s": 0.0037,
-   "schedules_s": 0.1881
+   "evaluation_s": 0.0038,
+   "schedules_s": 0.1914,
+   "compiled_count_s": 0.002613,
+   "compiled_list_s": 0.002817,
+   "compiled_inside_s": 2.8e-05
   },
   "9": {
    "valid": 14592,
    "data_order_words": 1260,
    "comparisons": 1202040,
-   "evaluation_s": 0.0044,
-   "schedules_s": 0.1884
+   "evaluation_s": 0.0039,
+   "schedules_s": 0.187,
+   "compiled_count_s": 0.003144,
+   "compiled_list_s": 0.003164,
+   "compiled_inside_s": 3.3e-05
   },
   "11": {
    "valid": 14592,
    "data_order_words": 1260,
    "comparisons": 1202040,
    "evaluation_s": 0.005,
-   "schedules_s": 0.1889
+   "schedules_s": 0.1886,
+   "compiled_count_s": 0.003009,
+   "compiled_list_s": 0.003361,
+   "compiled_inside_s": 3.4e-05
   }
  }
 }

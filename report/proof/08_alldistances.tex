@@ -1,10 +1,9 @@
 \section{Octagon requirements at every distance}\label{sec:alldistances}
 
 This section determines the single-block conditions of $D_d$ for every odd
-$d\ge5$ (Theorem~T9).  Consequences: a gadget with at most one flag on any
-one octagon loses the distance at every $d$, and the $d$-valid sets for
-$d\ge9$ are contained in the $9$-valid set.  Whether equality holds for all
-$d$ is not proved here.
+$d\ge5$ (Theorem~T9).  A consequence is that a gadget with at most one flag on any
+one octagon loses the distance at every $d$.  Section~\ref{sec:sufficiency} proves that the
+conditions are also sufficient.
 
 \subsection{The patches}
 
@@ -287,49 +286,6 @@ $D_5$, whose only block has table $T_0$.  The proof of Theorem~T4(a) uses the
 restriction on $d$ only through this bound; (b) and the first sentence of (c) use Theorem~T1 on $D_d$ and
 the symmetry of the toll tables, which do not depend on $d$.
 \end{proof}
-
-\begin{fact}[single blocks suffice; computer-assisted]\label{fact:oneevaluation}
-For every odd $d$ with $5\le d\le33$,
-\begin{equation}\label{eq:oneevaluation}
-\min_{(E_b)}\Bigl[\sum_b\bigl(d-\eta_d(E_b;b)\bigr)+\mu_d\Bigl(\lgc+\sum_b\key_b(E_b)\Bigr)\Bigr]=d .
-\end{equation}
-Hence, if the blocks of $D_d$ are measured with single-ancilla gadgets with flags of their own, possibly different ones, then
-$\wst\ge d$ iff every block satisfies its single-block conditions $\kappa_b(E)\ge d-\eta_d(E;b)$.
-\end{fact}
-\noindent The left side of~\eqref{eq:oneevaluation} involves no schedule, so it is one number for each $d$.  The consequence follows from
-Theorem~T1: the conditions are necessary (one nonzero $E_b$), and if they hold, the minimum in Theorem~T1 is at least
-the left side of~\eqref{eq:oneevaluation}, because it cannot decrease when tolls increase.  For $d=5$, $7$, and $9$ the left side was
-computed with a full table over the keys (\mcfile{critical_patterns}); for every odd $d$ from $5$ to $33$ it was computed with a
-dynamic program over the checks on a moving frontier (\fpath{experiments/beyond_d9/}).  As a control, one toll was
-lowered by one, and the minimum was $d-1$ in every case.  On $\cS$ the fact contains
-Fact~\ref{fact:singleblock}, which was obtained by comparison with the certified lists.
-\mc{critical_patterns}
-
-\paragraph{Classification by the critical patterns.}
-For $5\le d\le33$, Corollary~\ref{cor:critical} and Fact~\ref{fact:oneevaluation} reduce the classification of $\cS$ to the critical patterns.  The set $[8]$ has $35$
-divisions $\{Z,Z+\one\}$ into two $4$-subsets.  For a placement $P$ let $A_P$ be the set of divisions for which
-$\min_E\bigl(\kappa_{\mathrm{id},P}(E)+\wt{E+Z'}\bigr)<4$ for $Z'=Z$ or $Z'=Z+\one$.  For a data order $\pi$ let $C_\pi$ be the set of
-divisions for which $\Pi_\pi Z$ is critical on some block; its complement is then critical too.  By Theorem~T2(a),
-$(\pi,P)$ is $d$-valid iff $A_P\cap C_\pi=\emptyset$.  Both sets are stored as words of $35$ bits.  The $8!$ data orders have
-$56$ different words $C_\pi$ at $d=5$, $5{,}040$ at $d=7$, and $1{,}260$ at $d\ge9$, so at $d\ge9$ all of $\cS$ is decided by
-$954\cdot1{,}260=1{,}202{,}040$ comparisons.  The schedules found in this way are exactly the certified lists for $d=5$, $7$, and $9$.
-\mc{critical_patterns}
-
-\begin{corollary}[one direction for all $d$; computer-assisted]\label{cor:contain}
-For every odd $d\ge9$, every $d$-valid schedule of $\cS$ is $9$-valid.
-\end{corollary}
-\begin{proof}
-For $d\ge9$, rows $0$ and $1$ of $D_d$ are not the last row, so a $d$-valid $S$ has
-$\kappa_S\ge T_1$ and $\kappa_S\ge T_3$.  The blocks of $D_9$ have the tables $T_1$, $T_3$
-and $T_0\le T_1$.  So $S$ passes every single-block condition of $D_9$, and
-by Fact~\ref{fact:oneevaluation} (or Fact~\ref{fact:singleblock}) it is $9$-valid.
-\end{proof}
-
-\begin{remark}
-The converse, $V_9\subseteq V_d$, is certified for $d=11$ (Fact~\ref{fact:eleven}).  For odd
-$13\le d\le33$ it is the result of a computation outside the checker, described in \providecommand{\beyondplace}{the Supplemental Material of the article}\beyondplace
-and in \fpath{experiments/beyond_d9/}.  It is open for $d\ge35$.  Theorem~T9 reduces it to the statement that~\eqref{eq:oneevaluation} holds at $d$.
-\end{remark}
 
 \subsection{Proof of Lemma~\ref{lem:strips}}\label{sec:stripsproof}
 

@@ -1,5 +1,7 @@
 # Beyond d = 9: octagon requirements at every distance, and V_d = V_9 for d ≤ 33
 
+**Update (2026-12-30).** V_9 ⊆ V_d is proved for every odd d ≥ 9 (Theorem T10, `report/proof/09_sufficiency.tex`), so Conjecture SUB is settled. The computations below are an independent check of it for d ≤ 33.
+
 **Status (2026-12-24).**
 
 - *Octagon requirements for all odd d ≥ 5* (four oriented tables T0..T3), and hence V_d ⊆ V_9 for odd d ≥ 9: proved. The proof to read is `report/proof/08_alldistances.tex` (Theorem T9), with the finite checks in `proof/checks/all_distances.py`. It replaces the notes below and in `r5/README.md`, whose argument for Lemma L had a gap.

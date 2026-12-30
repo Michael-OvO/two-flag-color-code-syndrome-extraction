@@ -1,11 +1,11 @@
-\section{Certification}\label{sec:cert}
+\section{Certification and formal verification}\label{sec:cert}
 
 \subsection{The checker}\label{sec:checker}
 
-The classification consists of $\val{cert.space}$ verdicts for each distance.  The pattern search finds them in a fraction of a second, but it relies on Theorem~\ref{thm:types}, on Observation~\ref{obs:local}, and on a
+The classification consists of $\val{cert.space}$ verdicts for each distance.  The pattern search finds them in milliseconds, but it relies on Theorems~\ref{thm:types} and~\ref{thm:local} and on a
 program, and an error in any of them could go unnoticed.  A recent audit found that several published circuit distances had been overestimated~\cite{ChengGuoPan2026Certifying}.
 
-The certified verdicts therefore rest on a separate program, the \emph{checker}, which shares no code with the programs that find the verdicts and decides from the definitions
+The certified verdicts for $d\le11$ therefore rest on a separate program, the \emph{checker}, which shares no code with the programs that find the verdicts and decides from the definitions
 (Fig.~\ref{fig:arch}).  Its input comes from a third program, the \emph{generator}, which does not use the critical patterns: for each of the
 $\val{chk.tables.all}$ different toll tables it tests condition~\eqref{eq:single} for all patterns, and it evaluates Eq.~\eqref{eq:reduction} for the tables that pass (Sec.~\smref{sec:generator}).  For each schedule the generator writes one line,
 which contains either a bad set of fewer than $d$ faults or the claim that none exists.  The checker
@@ -64,6 +64,16 @@ computation.  The two methods for valid schedules are different searches, but th
 share its description of the faults.  Section~\smref{sec:computation} gives the
 details, and Sec.~\smref{sec:repro} the commands to repeat every run.
 % TODO-AUTHOR: if the author has read and checked the trusted core in person, say so here.
+
+\subsection{Formal verification for all distances}\label{sec:formal}
+
+The checker treats one distance at a time.  The statement about all distances was verified in the proof assistant Lean~4 (Sec.~\smref{sec:lean}), which accepts a theorem only if every step of its proof follows from the definitions by the rules of logic.
+The codes, the gadgets, and the faults are defined there directly, without tolls, keys, or critical patterns, in a file of $\val{lean.spec.lines}$ lines.  The model is one noisy round with one type of data error, that is, the situation after the reduction of Sec.~\ref{sec:columns}, and all octagons use the same schedule.  For these definitions the following is proved.
+A schedule has circuit distance $d$ at every odd $d\ge3$ if and only if it has circuit distance $9$ at $d=9$.  The schedule of Eq.~\eqref{eq:example} has this property, and exactly $\val{cert.9.valid}$ of the $\val{cert.space}$ schedules have it.
+
+A formal proof excludes gaps in the argument but not errors in the definitions.  We therefore compared the effects of the errors on the ancilla and on the targets of the CNOTs in the gadget of Eq.~\eqref{eq:example} with Stim and the $\val{cert.9.valid}$ schedules with the certified list, and found no difference.  We also changed the definitions in \val{lean.mutants} ways, one at a time.  Each time the proofs were
+rejected.  Not part of the formal proof are the reduction to one type of error (Proposition~\ref{prop:column}), the completeness of the set of schedules (Proposition~\ref{prop:complete}), different gadgets on different octagons, the
+counts at $d=5$ and $7$, Theorem~\ref{thm:oneflag}, and the results of Sec.~\ref{sec:rounds}.
 
 \subsection{Independent comparisons}\label{sec:stim}
 

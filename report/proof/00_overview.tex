@@ -2,7 +2,7 @@
 
 We study flagged syndrome extraction for the self-dual 4.8.8 color codes
 $D_3,D_5,D_7,D_9$ of distance $d\in\{3,5,7,9\}$, the code $D_{11}$
-(Section~\ref{sec:eleven}), and the triangular patches $D_d$ of every odd distance (Section~\ref{sec:alldistances}).  Every weight-4 check uses a
+(Section~\ref{sec:eleven}), and the triangular patches $D_d$ of every odd distance (Sections~\ref{sec:alldistances} and~\ref{sec:sufficiency}).  Every weight-4 check uses a
 fixed single-flag gadget; every weight-8 check uses one syndrome ancilla and
 two flag qubits, each flag coupled by exactly two CNOTs.  A \emph{schedule}
 $S=(\pi,P)$ fixes the order $\pi\in S_8$ of the eight data CNOTs and the
@@ -27,6 +27,8 @@ T6 & Multi-round memory: $\dcirc(R)\ge\wst(S)$ for every interleaving satisfying
 T7 & $\wst(S)\ge d$ $\iff$ distinguishability of the one-round $F_t$ (Pato / Tansuwannont--Leung; also for several rounds, Remark~\ref{rem:TLmulti}). & proof \\
 T8 & Boundary-kernel structure of $\kappa$; $D_7$- and $D_9$-valid $\subseteq$ $D_5$-valid. & proof + finite check \\
 T9 & Single-block conditions of $D_d$ for every odd $d\ge5$, equivalent to conditions on at most $14$ critical patterns; one flag on any one block fails at every $d$. & proof + finite check \\
+T10 & These conditions are sufficient at every odd $d\ge5$, also for different gadgets on different blocks; the valid schedules are the same at every odd $d\ge9$ (for one schedule on all blocks also verified in Lean). & proof \\
+T11 & For odd $d\ge7$ the valid schedules can be mixed freely between blocks and rounds. & proof + finite check \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -35,7 +37,7 @@ T9 & Single-block conditions of $D_d$ for every odd $d\ge5$, equivalent to condi
 computer-assisted (Corollary~\ref{cor:nest97}): it combines an exhaustive
 lifting inequality with the computational fact that the single-block
 conditions are sufficient on $\cS$ (Fact~\ref{fact:singleblock}); it also
-follows from the certified lists.  The $3{,}072$ schedules that are $D_7$-
+follows from the certified lists and, without computation on schedules, from Theorems~T9 and~T10 (Corollary~\ref{cor:contain}).  The $3{,}072$ schedules that are $D_7$-
 but not $D_9$-valid have minimum bad weight exactly $8$ at $d=9$
 (Fact~\ref{fact:nest97}).  One step down this fails: of the $777{,}216$
 schedules that are $D_5$- but not $D_7$-valid, $507{,}456$ have minimum bad

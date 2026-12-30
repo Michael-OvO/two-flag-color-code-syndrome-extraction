@@ -1,12 +1,12 @@
 {
- "generated_utc": "2026-12-30T12:57:12+00:00",
+ "generated_utc": "2026-12-30T15:50:18+00:00",
  "python": "3.11.15",
  "platform": "macOS-27.0.1-arm64-arm-64bit",
- "n_scripts": 38,
- "n_pass": 38,
- "n_subchecks": 345,
+ "n_scripts": 41,
+ "n_pass": 41,
+ "n_subchecks": 369,
  "all_pass": true,
- "wall_s": 14.22,
+ "wall_s": 19.2,
  "checks": {
   "all_distances": {
    "name": "all_distances",
@@ -55,9 +55,69 @@
     }
    ],
    "info": {},
-   "elapsed_s": 14.16,
+   "elapsed_s": 9.16,
    "returncode": 0,
-   "wall_s": 14.3
+   "wall_s": 9.24
+  },
+  "ancilla_subsets": {
+   "name": "ancilla_subsets",
+   "pass": true,
+   "n_checks": 9,
+   "checks": [
+    {
+     "label": "number of subsets by size",
+     "pass": true,
+     "detail": "21 subsets"
+    },
+    {
+     "label": "the 21 subsets mark the same divisions as all 4096",
+     "pass": true,
+     "detail": "954 placements x 35 divisions"
+    },
+    {
+     "label": "d = 5: the 21 subsets give the certified list",
+     "pass": true,
+     "detail": "794880 schedules"
+    },
+    {
+     "label": "d = 5: the allowed triples give the same schedules",
+     "pass": true,
+     "detail": "1 triples for each data order"
+    },
+    {
+     "label": "d = 7: the 21 subsets give the certified list",
+     "pass": true,
+     "detail": "17664 schedules"
+    },
+    {
+     "label": "d = 7: the allowed triples give the same schedules",
+     "pass": true,
+     "detail": "3 triples for each data order"
+    },
+    {
+     "label": "d = 9: the 21 subsets give the certified list",
+     "pass": true,
+     "detail": "14592 schedules"
+    },
+    {
+     "label": "d = 9: the allowed triples give the same schedules",
+     "pass": true,
+     "detail": "4 triples for each data order"
+    },
+    {
+     "label": "one octagon: as many schedules for a family as for its reflection",
+     "pass": true,
+     "detail": "[794880, 96768, 794880, 96768]"
+    }
+   ],
+   "info": {
+    "different_words_of_placements": 55,
+    "schedules_boundary_octagon": 794880,
+    "schedules_interior_octagon": 96768
+   },
+   "elapsed_s": 1.9,
+   "returncode": 0,
+   "wall_s": 1.97
   },
   "boundary_kernel": {
    "name": "boundary_kernel",
@@ -97,9 +157,9 @@
      "2": 489
     }
    },
-   "elapsed_s": 0.56,
+   "elapsed_s": 0.14,
    "returncode": 0,
-   "wall_s": 0.73
+   "wall_s": 0.19
   },
   "cb_contrast": {
    "name": "cb_contrast",
@@ -134,9 +194,9 @@
      "flag+hook": 2
     }
    },
-   "elapsed_s": 0.02,
+   "elapsed_s": 0.01,
    "returncode": 0,
-   "wall_s": 0.14
+   "wall_s": 0.06
   },
   "certificate_summary": {
    "name": "certificate_summary",
@@ -311,9 +371,9 @@
     "D5: supplementary minimum witnesses verified by the current checker source": true,
     "D7: supplementary minimum witnesses verified by the current checker source": true
    },
-   "elapsed_s": 5.58,
+   "elapsed_s": 2.34,
    "returncode": 0,
-   "wall_s": 6.11
+   "wall_s": 2.59
   },
   "certificates": {
    "name": "certificates",
@@ -347,9 +407,106 @@
     }
    ],
    "info": {},
-   "elapsed_s": 6.25,
+   "elapsed_s": 3.11,
    "returncode": 0,
-   "wall_s": 6.39
+   "wall_s": 3.18
+  },
+  "chain_bound": {
+   "name": "chain_bound",
+   "pass": true,
+   "n_checks": 7,
+   "checks": [
+    {
+     "label": "patch, squares, rank, incidences (d = 5..31)",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "octagon costs: every mask, square value, parity and table",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "regrouping, boundary term and chains on random instances (d = 5..61)",
+     "pass": true,
+     "detail": "1360 instances"
+    },
+    {
+     "label": "chains from a top side face with x = 0: exact minimum over all lengths",
+     "pass": true,
+     "detail": "minimum 2; the states repeat after 3 octagons"
+    },
+    {
+     "label": "chains from a top side face with x = 1: exact minimum over all lengths",
+     "pass": true,
+     "detail": "minimum 0; the states repeat after 3 octagons"
+    },
+    {
+     "label": "chains from a right side face with x = 0: exact minimum over all lengths",
+     "pass": true,
+     "detail": "minimum 2; the states repeat after 3 octagons"
+    },
+    {
+     "label": "chains from a right side face with x = 1: exact minimum over all lengths",
+     "pass": true,
+     "detail": "minimum 0; the states repeat after 3 octagons"
+    }
+   ],
+   "info": {},
+   "elapsed_s": 0.45,
+   "returncode": 0,
+   "wall_s": 0.5
+  },
+  "changing_schedules": {
+   "name": "changing_schedules",
+   "pass": true,
+   "n_checks": 8,
+   "checks": [
+    {
+     "label": "V_7: octagon conditions for every schedule",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "V_7: no conflict between two schedules",
+     "pass": true,
+     "detail": "20 and 36 odd patterns, tables (1, 2)"
+    },
+    {
+     "label": "V_9: octagon conditions for every schedule",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "V_9: no conflict between two schedules",
+     "pass": true,
+     "detail": "20 and 36 odd patterns, tables (0, 1, 2, 3)"
+    },
+    {
+     "label": "V_5: conflicts exist",
+     "pass": true,
+     "detail": "360 pairs"
+    },
+    {
+     "label": "table properties: complement, parity, value at least 2 on even patterns, steps of at most 1",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "both schedules of the example are valid at d = 5",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "three faults in two rounds: no outcome flipped, no violated check, odd data error",
+     "pass": true,
+     "detail": "[2, 3, 5, 9, 12]"
+    }
+   ],
+   "info": {},
+   "elapsed_s": 2.9,
+   "returncode": 0,
+   "wall_s": 2.95
   },
   "coarse_flags": {
    "name": "coarse_flags",
@@ -381,9 +538,9 @@
      "14520367"
     ]
    },
-   "elapsed_s": 3.87,
+   "elapsed_s": 1.06,
    "returncode": 0,
-   "wall_s": 3.98
+   "wall_s": 1.13
   },
   "code_properties": {
    "name": "code_properties",
@@ -585,9 +742,9 @@
      14
     ]
    },
-   "elapsed_s": 0.32,
+   "elapsed_s": 0.03,
    "returncode": 0,
-   "wall_s": 0.64
+   "wall_s": 0.08
   },
   "counts_crosscheck": {
    "name": "counts_crosscheck",
@@ -658,9 +815,9 @@
      "5": 794880
     }
    },
-   "elapsed_s": 6.19,
+   "elapsed_s": 2.95,
    "returncode": 0,
-   "wall_s": 6.4
+   "wall_s": 3.03
   },
   "counts_d9": {
    "name": "counts_d9",
@@ -679,9 +836,110 @@
     }
    ],
    "info": {},
-   "elapsed_s": 5.26,
+   "elapsed_s": 2.73,
    "returncode": 0,
-   "wall_s": 5.56
+   "wall_s": 2.8
+  },
+  "critical_patterns": {
+   "name": "critical_patterns",
+   "pass": true,
+   "n_checks": 18,
+   "checks": [
+    {
+     "label": "D5: critical patterns = 4-sets with eta = d - 4 = the family of Theorem T9",
+     "pass": true,
+     "detail": "families [0]"
+    },
+    {
+     "label": "D5: no logical operator of weight d meets an octagon in more than four qubits",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "D5: d - eta_d(E) = max over critical Y of 4 - |E + Y|",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "D5: critical patterns up to complement",
+     "pass": true,
+     "detail": "5"
+    },
+    {
+     "label": "D5: the reduction theorem with the required tolls gives d; one toll lowered gives d - 1",
+     "pass": true,
+     "detail": "(5, 4)"
+    },
+    {
+     "label": "D5: schedules that pass the critical patterns == valid schedules",
+     "pass": true,
+     "detail": "794880 pass, 56 words of data orders"
+    },
+    {
+     "label": "D7: critical patterns = 4-sets with eta = d - 4 = the family of Theorem T9",
+     "pass": true,
+     "detail": "families [1, 2, 2]"
+    },
+    {
+     "label": "D7: no logical operator of weight d meets an octagon in more than four qubits",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "D7: d - eta_d(E) = max over critical Y of 4 - |E + Y|",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "D7: critical patterns up to complement",
+     "pass": true,
+     "detail": "12"
+    },
+    {
+     "label": "D7: the reduction theorem with the required tolls gives d; one toll lowered gives d - 1",
+     "pass": true,
+     "detail": "(7, 6)"
+    },
+    {
+     "label": "D7: schedules that pass the critical patterns == valid schedules",
+     "pass": true,
+     "detail": "17664 pass, 5040 words of data orders"
+    },
+    {
+     "label": "D9: critical patterns = 4-sets with eta = d - 4 = the family of Theorem T9",
+     "pass": true,
+     "detail": "families [1, 3, 3, 0, 0, 0]"
+    },
+    {
+     "label": "D9: no logical operator of weight d meets an octagon in more than four qubits",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "D9: d - eta_d(E) = max over critical Y of 4 - |E + Y|",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "label": "D9: critical patterns up to complement",
+     "pass": true,
+     "detail": "14"
+    },
+    {
+     "label": "D9: the reduction theorem with the required tolls gives d; one toll lowered gives d - 1",
+     "pass": true,
+     "detail": "(9, 8)"
+    },
+    {
+     "label": "D9: schedules that pass the critical patterns == valid schedules",
+     "pass": true,
+     "detail": "14592 pass, 1260 words of data orders"
+    }
+   ],
+   "info": {},
+   "elapsed_s": 16.52,
+   "returncode": 0,
+   "wall_s": 16.61
   },
   "d3_base": {
    "name": "d3_base",
@@ -737,7 +995,7 @@
    "info": {},
    "elapsed_s": 0.01,
    "returncode": 0,
-   "wall_s": 0.14
+   "wall_s": 0.07
   },
   "d5_local": {
    "name": "d5_local",
@@ -785,9 +1043,9 @@
      23
     ]
    },
-   "elapsed_s": 4.52,
+   "elapsed_s": 2.67,
    "returncode": 0,
-   "wall_s": 4.67
+   "wall_s": 2.74
   },
   "dominance": {
    "name": "dominance",
@@ -821,9 +1079,9 @@
     }
    ],
    "info": {},
-   "elapsed_s": 3.2,
+   "elapsed_s": 1.97,
    "returncode": 0,
-   "wall_s": 3.34
+   "wall_s": 2.04
   },
   "duality": {
    "name": "duality",
@@ -862,9 +1120,9 @@
     }
    ],
    "info": {},
-   "elapsed_s": 1.25,
+   "elapsed_s": 0.84,
    "returncode": 0,
-   "wall_s": 1.37
+   "wall_s": 0.91
   },
   "extended_columns": {
    "name": "extended_columns",
@@ -898,9 +1156,9 @@
     }
    ],
    "info": {},
-   "elapsed_s": 0.86,
+   "elapsed_s": 0.49,
    "returncode": 0,
-   "wall_s": 0.99
+   "wall_s": 0.55
   },
   "fault_mapping": {
    "name": "fault_mapping",
@@ -1059,9 +1317,9 @@
     }
    ],
    "info": {},
-   "elapsed_s": 0.33,
+   "elapsed_s": 0.24,
    "returncode": 0,
-   "wall_s": 0.44
+   "wall_s": 0.31
   },
   "flag_swap": {
    "name": "flag_swap",
@@ -1100,9 +1358,9 @@
     }
    ],
    "info": {},
-   "elapsed_s": 0.61,
+   "elapsed_s": 0.38,
    "returncode": 0,
-   "wall_s": 0.77
+   "wall_s": 0.46
   },
   "gadget_noiseless": {
    "name": "gadget_noiseless",
@@ -1131,9 +1389,9 @@
     }
    ],
    "info": {},
-   "elapsed_s": 0.17,
+   "elapsed_s": 0.13,
    "returncode": 0,
-   "wall_s": 0.39
+   "wall_s": 0.21
   },
   "lemma_a": {
    "name": "lemma_a",
@@ -1173,9 +1431,9 @@
      "2": 18
     }
    },
-   "elapsed_s": 0.3,
+   "elapsed_s": 0.17,
    "returncode": 0,
-   "wall_s": 0.48
+   "wall_s": 0.24
   },
   "lemma_b": {
    "name": "lemma_b",
@@ -1204,9 +1462,9 @@
     }
    ],
    "info": {},
-   "elapsed_s": 0.53,
+   "elapsed_s": 0.29,
    "returncode": 0,
-   "wall_s": 0.67
+   "wall_s": 0.35
   },
   "lifting": {
    "name": "lifting",
@@ -1267,9 +1525,9 @@
      "2+4+6": 75776
     }
    },
-   "elapsed_s": 3.58,
+   "elapsed_s": 2.25,
    "returncode": 0,
-   "wall_s": 3.81
+   "wall_s": 2.35
   },
   "logical_parity": {
    "name": "logical_parity",
@@ -1358,9 +1616,9 @@
     }
    ],
    "info": {},
-   "elapsed_s": 0.09,
+   "elapsed_s": 0.04,
    "returncode": 0,
-   "wall_s": 0.27
+   "wall_s": 0.09
   },
   "minplus_dp": {
    "name": "minplus_dp",
@@ -1384,9 +1642,9 @@
     }
    ],
    "info": {},
-   "elapsed_s": 4.69,
+   "elapsed_s": 2.95,
    "returncode": 0,
-   "wall_s": 4.87
+   "wall_s": 3.04
   },
   "multiround": {
    "name": "multiround",
@@ -1422,9 +1680,9 @@
      "5": 6
     }
    },
-   "elapsed_s": 2.95,
+   "elapsed_s": 2.07,
    "returncode": 0,
-   "wall_s": 3.08
+   "wall_s": 2.12
   },
   "multiround_stim": {
    "name": "multiround_stim",
@@ -1456,9 +1714,9 @@
     },
     "equality d_circ = w* for whole-gadget orders and valid CNOT-level interleavings": "80 of 80"
    },
-   "elapsed_s": 0.96,
+   "elapsed_s": 0.56,
    "returncode": 0,
-   "wall_s": 1.1
+   "wall_s": 0.63
   },
   "orbit_expansion": {
    "name": "orbit_expansion",
@@ -1512,9 +1770,9 @@
     }
    ],
    "info": {},
-   "elapsed_s": 10.61,
+   "elapsed_s": 7.22,
    "returncode": 0,
-   "wall_s": 10.77
+   "wall_s": 7.31
   },
   "placement_census": {
    "name": "placement_census",
@@ -1588,9 +1846,9 @@
     }
    ],
    "info": {},
-   "elapsed_s": 0.03,
+   "elapsed_s": 0.02,
    "returncode": 0,
-   "wall_s": 0.15
+   "wall_s": 0.08
   },
   "reduction": {
    "name": "reduction",
@@ -1634,9 +1892,9 @@
     }
    ],
    "info": {},
-   "elapsed_s": 2.57,
+   "elapsed_s": 1.59,
    "returncode": 0,
-   "wall_s": 2.72
+   "wall_s": 1.65
   },
   "reduction_d9": {
    "name": "reduction_d9",
@@ -1670,9 +1928,9 @@
     }
    ],
    "info": {},
-   "elapsed_s": 10.65,
+   "elapsed_s": 8.27,
    "returncode": 0,
-   "wall_s": 10.85
+   "wall_s": 8.36
   },
   "relabeling": {
    "name": "relabeling",
@@ -1701,9 +1959,9 @@
     }
    ],
    "info": {},
-   "elapsed_s": 0.27,
+   "elapsed_s": 0.16,
    "returncode": 0,
-   "wall_s": 0.4
+   "wall_s": 0.22
   },
   "reversal": {
    "name": "reversal",
@@ -1809,9 +2067,9 @@
    "info": {
     "placements with kappa_{omega,P^R} != kappa_{id,P} pointwise": 915
    },
-   "elapsed_s": 4.65,
+   "elapsed_s": 3.3,
    "returncode": 0,
-   "wall_s": 4.79
+   "wall_s": 3.37
   },
   "sector_reduction": {
    "name": "sector_reduction",
@@ -1947,9 +2205,9 @@
    "info": {
     "d5_cases": 24
    },
-   "elapsed_s": 1.13,
+   "elapsed_s": 0.82,
    "returncode": 0,
-   "wall_s": 1.3
+   "wall_s": 0.89
   },
   "single_block": {
    "name": "single_block",
@@ -2003,9 +2261,9 @@
      "6": 5735048
     }
    },
-   "elapsed_s": 11.11,
+   "elapsed_s": 6.88,
    "returncode": 0,
-   "wall_s": 11.21
+   "wall_s": 6.97
   },
   "single_flag_nogo": {
    "name": "single_flag_nogo",
@@ -2035,9 +2293,9 @@
      "4": 763200
     }
    },
-   "elapsed_s": 5.78,
+   "elapsed_s": 4.27,
    "returncode": 0,
-   "wall_s": 5.95
+   "wall_s": 4.37
   },
   "stim_columns": {
    "name": "stim_columns",
@@ -2073,9 +2331,9 @@
      "7": 3
     }
    },
-   "elapsed_s": 0.95,
+   "elapsed_s": 0.53,
    "returncode": 0,
-   "wall_s": 1.1
+   "wall_s": 0.6
   },
   "subadditivity": {
    "name": "subadditivity",
@@ -2119,9 +2377,9 @@
     }
    ],
    "info": {},
-   "elapsed_s": 1.59,
+   "elapsed_s": 1.17,
    "returncode": 0,
-   "wall_s": 1.76
+   "wall_s": 1.26
   },
   "tl_equivalence": {
    "name": "tl_equivalence",
@@ -2140,9 +2398,9 @@
     }
    ],
    "info": {},
-   "elapsed_s": 5.45,
+   "elapsed_s": 1.96,
    "returncode": 0,
-   "wall_s": 5.59
+   "wall_s": 2.02
   },
   "w4_neutral": {
    "name": "w4_neutral",
@@ -2225,110 +2483,9 @@
      "1111": 1
     }
    },
-   "elapsed_s": 2.03,
+   "elapsed_s": 1.4,
    "returncode": 0,
-   "wall_s": 2.21
-  },
-  "critical_patterns": {
-   "name": "critical_patterns",
-   "pass": true,
-   "n_checks": 18,
-   "checks": [
-    {
-     "label": "D5: critical patterns = 4-sets with eta = d - 4 = the family of Theorem T9",
-     "pass": true,
-     "detail": "families [0]"
-    },
-    {
-     "label": "D5: no logical operator of weight d meets an octagon in more than four qubits",
-     "pass": true,
-     "detail": ""
-    },
-    {
-     "label": "D5: d - eta_d(E) = max over critical Y of 4 - |E + Y|",
-     "pass": true,
-     "detail": ""
-    },
-    {
-     "label": "D5: critical patterns up to complement",
-     "pass": true,
-     "detail": "5"
-    },
-    {
-     "label": "D5: the reduction theorem with the required tolls gives d; one toll lowered gives d - 1",
-     "pass": true,
-     "detail": "(5, 4)"
-    },
-    {
-     "label": "D5: schedules that pass the critical patterns == valid schedules",
-     "pass": true,
-     "detail": "794880 pass, 56 words of data orders"
-    },
-    {
-     "label": "D7: critical patterns = 4-sets with eta = d - 4 = the family of Theorem T9",
-     "pass": true,
-     "detail": "families [1, 2, 2]"
-    },
-    {
-     "label": "D7: no logical operator of weight d meets an octagon in more than four qubits",
-     "pass": true,
-     "detail": ""
-    },
-    {
-     "label": "D7: d - eta_d(E) = max over critical Y of 4 - |E + Y|",
-     "pass": true,
-     "detail": ""
-    },
-    {
-     "label": "D7: critical patterns up to complement",
-     "pass": true,
-     "detail": "12"
-    },
-    {
-     "label": "D7: the reduction theorem with the required tolls gives d; one toll lowered gives d - 1",
-     "pass": true,
-     "detail": "(7, 6)"
-    },
-    {
-     "label": "D7: schedules that pass the critical patterns == valid schedules",
-     "pass": true,
-     "detail": "17664 pass, 5040 words of data orders"
-    },
-    {
-     "label": "D9: critical patterns = 4-sets with eta = d - 4 = the family of Theorem T9",
-     "pass": true,
-     "detail": "families [1, 3, 3, 0, 0, 0]"
-    },
-    {
-     "label": "D9: no logical operator of weight d meets an octagon in more than four qubits",
-     "pass": true,
-     "detail": ""
-    },
-    {
-     "label": "D9: d - eta_d(E) = max over critical Y of 4 - |E + Y|",
-     "pass": true,
-     "detail": ""
-    },
-    {
-     "label": "D9: critical patterns up to complement",
-     "pass": true,
-     "detail": "14"
-    },
-    {
-     "label": "D9: the reduction theorem with the required tolls gives d; one toll lowered gives d - 1",
-     "pass": true,
-     "detail": "(9, 8)"
-    },
-    {
-     "label": "D9: schedules that pass the critical patterns == valid schedules",
-     "pass": true,
-     "detail": "14592 pass, 1260 words of data orders"
-    }
-   ],
-   "info": {},
-   "elapsed_s": 14.12,
-   "returncode": 0,
-   "wall_s": 14.22
+   "wall_s": 1.47
   }
  }
 }

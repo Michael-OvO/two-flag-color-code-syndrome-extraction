@@ -1,0 +1,42 @@
+dcc-dhvimdcore-gpu-ferc-s-p15-24
+Wed Dec 30 13:31:53 UTC 2026
+model name	: Intel(R) Xeon(R) Gold 6252 CPU @ 2.10GHz
+g++ (GCC) 11.5.0 20240719 (Red Hat 11.5.0-14)
+Copyright (C) 2021 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+cce77bb77a3971f15f2d5fc54010729fbaac9de9fcc1497e08cc947a7bc220d8  twoflag/cpp/frontier_dd.hpp
+0fc2bb743b132bf8a417ab0124a75278d6677cbe20f614e7998be7ad7f9c9450  experiments/sweep/audit_bound.cpp
+{"d":5,"mode":"all","control":0,"items":18,"width":8,"peak_nodes":14,"peak_subproblems":31,"subproblems":163,"inequalities":162,"distance":5,"seconds":0.00044704,"rss_KiB":3072}
+{"d":5,"mode":"all","control":1,"items":18,"width":8,"peak_nodes":15,"peak_subproblems":33,"subproblems":175,"inequalities":162,"distance":4,"seconds":0.00041805,"rss_KiB":3072}
+{"d":7,"mode":"all","control":0,"items":34,"width":10,"peak_nodes":25,"peak_subproblems":73,"subproblems":557,"inequalities":446,"distance":7,"seconds":0.00138327,"rss_KiB":3072}
+{"d":7,"mode":"all","control":1,"items":34,"width":10,"peak_nodes":34,"peak_subproblems":106,"subproblems":732,"inequalities":446,"distance":6,"seconds":0.00172703,"rss_KiB":3072}
+{"d":9,"mode":"all","control":0,"items":55,"width":12,"peak_nodes":45,"peak_subproblems":90,"subproblems":1074,"inequalities":866,"distance":9,"seconds":0.00339634,"rss_KiB":3072}
+{"d":9,"mode":"all","control":1,"items":55,"width":12,"peak_nodes":45,"peak_subproblems":90,"subproblems":1090,"inequalities":866,"distance":8,"seconds":0.00321621,"rss_KiB":3072}
+{"d":11,"mode":"all","control":0,"items":81,"width":14,"peak_nodes":56,"peak_subproblems":110,"subproblems":1981,"inequalities":1422,"distance":11,"seconds":0.00656041,"rss_KiB":3072}
+{"d":11,"mode":"all","control":1,"items":81,"width":14,"peak_nodes":67,"peak_subproblems":214,"subproblems":2589,"inequalities":1422,"distance":10,"seconds":0.00717825,"rss_KiB":3072}
+{"d":13,"mode":"all","control":0,"items":112,"width":16,"peak_nodes":71,"peak_subproblems":135,"subproblems":2914,"inequalities":2114,"distance":13,"seconds":0.01114666,"rss_KiB":3840}
+{"d":13,"mode":"all","control":1,"items":112,"width":16,"peak_nodes":87,"peak_subproblems":245,"subproblems":4130,"inequalities":2114,"distance":12,"seconds":0.01387417,"rss_KiB":3840}
+{"d":17,"mode":"all","control":0,"items":189,"width":20,"peak_nodes":107,"peak_subproblems":155,"subproblems":5728,"inequalities":3906,"distance":17,"seconds":0.02578266,"rss_KiB":3840}
+{"d":17,"mode":"all","control":1,"items":189,"width":20,"peak_nodes":107,"peak_subproblems":164,"subproblems":6012,"inequalities":3906,"distance":16,"seconds":0.02498635,"rss_KiB":3840}
+{"d":25,"mode":"all","control":0,"items":403,"width":28,"peak_nodes":179,"peak_subproblems":155,"subproblems":14278,"inequalities":9122,"distance":25,"seconds":0.07685833,"rss_KiB":3840}
+{"d":25,"mode":"all","control":1,"items":403,"width":28,"peak_nodes":242,"peak_subproblems":707,"subproblems":23281,"inequalities":9122,"distance":24,"seconds":0.09815332,"rss_KiB":4608}
+{"d":31,"mode":"all","control":0,"items":616,"width":34,"peak_nodes":226,"peak_subproblems":155,"subproblems":24881,"inequalities":14462,"distance":31,"seconds":0.14095559,"rss_KiB":4608}
+{"d":31,"mode":"all","control":1,"items":616,"width":34,"peak_nodes":248,"peak_subproblems":407,"subproblems":31912,"inequalities":14462,"distance":30,"seconds":0.16053552,"rss_KiB":4608}
+{"d":33,"mode":"all","control":0,"items":697,"width":36,"peak_nodes":251,"peak_subproblems":155,"subproblems":26724,"inequalities":16514,"distance":33,"seconds":0.16960858,"rss_KiB":4608}
+{"d":33,"mode":"all","control":1,"items":697,"width":36,"peak_nodes":434,"peak_subproblems":1832,"subproblems":72398,"inequalities":16514,"distance":32,"seconds":0.29422688,"rss_KiB":6144}
+{"d":35,"mode":"all","control":0,"items":783,"width":38,"peak_nodes":262,"peak_subproblems":155,"subproblems":32647,"inequalities":18702,"distance":35,"seconds":0.20386516,"rss_KiB":4608}
+{"d":35,"mode":"all","control":1,"items":783,"width":38,"peak_nodes":768,"peak_subproblems":2981,"subproblems":184151,"inequalities":18702,"distance":34,"seconds":0.66857380,"rss_KiB":9052}
+{"d":41,"mode":"all","control":0,"items":1071,"width":44,"peak_nodes":323,"peak_subproblems":155,"subproblems":43066,"inequalities":26082,"distance":41,"seconds":0.33829107,"rss_KiB":5376}
+{"d":41,"mode":"all","control":1,"items":1071,"width":44,"peak_nodes":784,"peak_subproblems":3379,"subproblems":243810,"inequalities":26082,"distance":40,"seconds":0.95256996,"rss_KiB":9552}
+{"d":51,"mode":"all","control":0,"items":1651,"width":54,"peak_nodes":406,"peak_subproblems":155,"subproblems":74331,"inequalities":41102,"distance":51,"seconds":0.62445723,"rss_KiB":6144}
+{"d":51,"mode":"all","control":1,"items":1651,"width":54,"peak_nodes":436,"peak_subproblems":707,"subproblems":93960,"inequalities":41102,"distance":50,"seconds":0.66798320,"rss_KiB":6144}
+{"d":61,"mode":"all","control":0,"items":2356,"width":64,"peak_nodes":503,"peak_subproblems":155,"subproblems":100966,"inequalities":59522,"distance":61,"seconds":1.01743606,"rss_KiB":6912}
+{"d":61,"mode":"all","control":1,"items":2356,"width":64,"peak_nodes":1256,"peak_subproblems":3475,"subproblems":529028,"inequalities":59522,"distance":60,"seconds":2.72990032,"rss_KiB":13236}
+{"d":81,"mode":"all","control":0,"items":4141,"width":84,"peak_nodes":683,"peak_subproblems":155,"subproblems":183216,"inequalities":106562,"distance":81,"seconds":2.43842444,"rss_KiB":8312}
+{"d":81,"mode":"all","control":1,"items":4141,"width":84,"peak_nodes":1710,"peak_subproblems":3475,"subproblems":898856,"inequalities":106562,"distance":80,"seconds":6.09399993,"rss_KiB":16432}
+{"d":101,"mode":"all","control":0,"items":6426,"width":104,"peak_nodes":863,"peak_subproblems":155,"subproblems":289816,"inequalities":167202,"distance":101,"seconds":4.60691086,"rss_KiB":10456}
+{"d":101,"mode":"all","control":1,"items":6426,"width":104,"peak_nodes":1964,"peak_subproblems":3486,"subproblems":1126288,"inequalities":167202,"distance":100,"seconds":9.31570601,"rss_KiB":18984}
+{"d":151,"mode":"all","control":0,"items":14326,"width":154,"peak_nodes":1306,"peak_subproblems":389,"subproblems":719831,"inequalities":378302,"distance":151,"seconds":16.52960049,"rss_KiB":16024}
+{"d":151,"mode":"all","control":1,"items":14326,"width":154,"peak_nodes":4070,"peak_subproblems":7193,"subproblems":6077487,"inequalities":378302,"distance":150,"seconds":67.26140866,"rss_KiB":39044}

@@ -25,7 +25,7 @@ include = ["twoflag*", "twoflag_stim*", "certify*"]
 exclude = ["*.tests*", "*.results*", "*.build*"]
 
 [tool.setuptools.package-data]
-twoflag = ["cpp/*.cpp", "results/*"]
+twoflag = ["cpp/*.cpp", "cpp/*.hpp", "results/*"]
 twoflag_stim = ["*.cpp", "results/*"]
 certify = ["*.cpp", "README.md", "results/*", "results/shards/*"]
 

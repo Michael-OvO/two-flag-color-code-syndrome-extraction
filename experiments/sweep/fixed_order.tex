@@ -1,0 +1,411 @@
+\documentclass[11pt]{article}
+\usepackage[left=0.93in,right=0.93in,top=0.84in,bottom=0.86in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,tikz}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Independent octagon schedules with fixed subround order}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\xor}{\oplus}
+\newcommand{\A}{A}
+\newcommand{\D}{D}
+\newcommand{\C}{C}
+\newcommand{\W}{W}
+\setlength{\emergencystretch}{2em}
+\title{Independent octagon schedules\\with fixed subround order}
+\author{Research draft for independent verification}
+\date{}
+\begin{document}
+\maketitle
+
+\noindent
+We use the patch, indices, tolls and signed decomposition of the companion
+note \emph{A chain bound for simultaneous octagon errors in triangular
+4.8.8 color codes} (\texttt{chain.pdf}). The circuit model is that of
+\emph{Changing two-flag schedules across checks and rounds}
+(\texttt{mixed\_rounds.pdf}, first page). The order of the two
+subrounds is now fixed. An intervening measurement lets us enlarge the
+choices on the last row of octagons. We give a local proof with an
+explicit potential. Independent finite checks are described at the end.
+
+\begin{theorem}
+Fix any odd $d\ge5$ and any number $R\ge1$ of rounds. Run complete $X$
+and $Z$ subrounds in the same order in every round, either $XZ$ throughout
+or $ZX$ throughout. In each subround and on each full octagon $f$, one
+may independently choose any of the $954\times8!$ two-flag schedules of
+the project that satisfies
+\[
+                 \kappa_f(E)\ \ge\ T_f(E)\qquad\text{for every local mask }E.
+\]
+The circuit distance in either memory basis is $d$. In the $Z$ memory
+alone it suffices to separate any two $X$ subrounds by a complete $Z$
+subround. For the $X$ memory alone exchange the letters.
+\end{theorem}
+
+Every choice is fixed before the experiment. Use fresh private flags
+with individual detectors, the prescribed weight-four gadgets and unit
+Pauli location costs. The order within a subround may vary. The
+single-round local counts give 794,880 independent choices per block
+next to the hypotenuse and 96,768 per interior block. By the one-round
+sharpness argument these local sets are largest possible if the guarantee
+is required for every round count and either fixed order.
+
+\section{Where measurements enter the lower bound}
+
+Consider an undetected logical fault set in the $Z$ memory. The difference
+detectors start at zero, so every $Z$-check outcome is unchanged. The
+final readout error has zero syndrome and odd weight. Each $X$-flag
+outcome is unchanged. Project to the $X$ components as in Theorem T6 of
+the project. We use three disjoint budgets.
+\begin{itemize}
+\item Group the $X$-gadget suffixes and flag flips by execution, even
+when an individual suffix has no effect on the flags. Each octagon gives
+a flag-neutral mask, called a \emph{pulse}, paid for by these faults.
+Ordinary data columns count as individual points. A weight-four neutral
+mask can be replaced by points at no greater cost, up to adding the
+check. This preserves both parity and syndrome at every $Z$ subround,
+each of which lies wholly before or after that execution.
+\item Each fault in a $Z$ subround that leaves a data error on $q$ pays
+for one ordinary point. Allow arbitrary simultaneous effects on all
+measurements incident to $q$, including that of the ancilla in the faulty
+CNOT. Data preparation, storage and readout errors also pay for points.
+Keep the points as a multiset.
+\item A fault in a $Z$ subround with no projected data error can affect
+at most one measured check. Indeed the ancilla is a target, and a flag
+control couples only to its own ancilla. These faults pay for measurement
+changes.
+\end{itemize}
+
+Call a block \emph{active} for a check if some pulse on it meets that
+check oddly. The activation is an OR over pulses, whereas the net data
+mask is an XOR. If no ordinary point touches a check and exactly one
+block is active for it, charge one measurement change. In fact the
+number of odd pulses on this row is positive and even by the final
+syndrome. Between the first two such pulses a complete $Z$ subround
+sees the toggle. Different charged checks require distinct faults.
+The possibility of this intervening measurement is essential.
+
+\section{Which unit pulses can occur}
+
+Write $L=(d-3)/2$. Reflect across $x=y$ if $L$ is even. Write
+$c=(a+b+\varepsilon)\bmod2$ for the colour of $(a,b)$, where
+$\varepsilon=1$ in the reflected frame and zero otherwise. The last
+block row has colour zero. Reflection permutes indices by
+$\rho=(0\,1)(2\,3)(4\,5)(6\,7)$ and complements the $z$ bits of the
+chain note after this permutation. The signed block sums and qubit
+penalties are unchanged. Real leg faces $A_a,B_b$ have colours zero
+and one respectively.
+
+For the last row set $\A=\{0,1,2,4,6\}$ and $\D=\{3,5,7\}$.
+Every pulse costs at least $T_0$. A nontrivial unit pulse must be a
+singleton or a triple with two labels in $\A$ and one in $\D$, up to
+complement. This follows by testing containment in the defining
+four-sets of $T_0$. All nontrivial even masks have toll at least two.
+A triple of toll one will be called weak.
+
+\begin{lemma}\label{lem:pulses}
+On a colour-one interior block let $\C=\{0,1,3,5\}$ and
+$\W=\{6,7\}$. A nontrivial unit pulse is a singleton or a triple
+$\{i,6,7\}$ with $i\in\C$, up to complement. For any collection of
+pulses the total price is at least $T_3$ of the XOR. The reflected
+statements hold on colour-zero interior blocks.
+\end{lemma}
+\begin{proof}
+Here the two five-sets defining the toll are $\C\cup\{6\}$ and
+$\C\cup\{7\}$. A weak triple thus consists of two points of $\C$
+and one of $\{2,4\}$, or of a point of $\C$ and both of $\W$.
+
+A unit triple corresponds to a cut with no open flag after three or
+five data events. Reverse the order if needed to take three. Reversal
+complements suffix masks and preserves their flag bits. Every cut after
+two, four or six data events must have an open flag, by the even-mask
+bound. So one flag lies entirely on each side of the cut. The second
+flag covers data events four through seven.
+The three windows $456,567,678$ (one-based positions) all cost at most
+two. For the first two use the cuts just before and after the window,
+which have the same flag bits. For the last use a suffix and at most
+one flag flip. They must all be weak, with consecutive windows meeting
+in two points.
+If the initial triple had two points of $\C$ and one of $\{2,4\}$, the
+five remaining labels would permit only three weak triples. One uses
+both remaining points of $\C$ and the remaining point of $\{2,4\}$.
+The other two use one of those points of $\C$ and both of $\W$.
+The first meets each of the others in only one point, a contradiction.
+
+For the aggregate bound it suffices to check total cost below four.
+Remove trivial masks. Singletons change the toll by at most one.
+Three unit triples have odd XOR of toll at most three. A unit triple
+and a second triple of cost at most two are both weak. If both contain
+$\W$ their XOR has size at most two. Otherwise the XOR has exactly
+one of $\{2,4\}$, which rules out every defining four-set and gives
+toll at most two. Finally, pairing a unit triple with a nontrivial
+even mask costs at least three and gives an odd mask. These cases
+exhaust the possibilities.
+\end{proof}
+
+\section{Reducing to two rows of blocks}
+
+Write $H_i=(i,L-i)$ for a hypotenuse face, and $S_i$ for its northeast
+square. Use $F_i=(i,L-1-i)$ for $0\le i<L$ and $I_i=(i,L-2-i)$ for
+$0\le i<L-1$. Their tolls are $T_0,T_3$ respectively. The chain through
+$F_i$ ends at $H_i$. Its predecessor is $I_{i-1}$ if $i>0$ and
+$B_{L-1}$ otherwise. The remaining chain is $A_L\to H_L$.
+
+\begin{center}
+\begin{tikzpicture}[x=1.12cm,y=0.85cm,
+  dot/.style={draw, circle,fill=white,inner sep=2pt,font=\small},
+  leg/.style={draw,fill=black!6,inner sep=2.5pt,font=\small}]
+\foreach \i in {0,1,2} {
+  \draw[black!40,dashed] ({2*\i+2},2)--({2*\i+1},1)--({2*\i+2},0);}
+\draw[blue!55!black,thick] (0,2)--(1,1)--(0,0);
+\foreach \i in {1,2,3} {
+  \draw[blue!55!black,thick] ({2*\i},2)--({2*\i+1},1)--({2*\i},0);}
+\draw[blue!55!black,thick] (9,1)--(8,0);
+\draw[black!40,dashed] (7,1)--(8,0);
+\node[leg] at (0,2) {$B_3$};
+\node[leg] at (9,1) {$A_4$};
+\foreach \i in {0,1,2} \node[dot] at ({2*\i+2},2) {$I_{\i}$};
+\foreach \i in {0,1,2,3} \node[dot] at ({2*\i+1},1) {$F_{\i}$};
+\foreach \i in {0,1,2,3,4} \node[dot] at ({2*\i},0) {$H_{\i}$};
+\end{tikzpicture}
+
+\small The last rows at $L=4$ in the reflected frame. Solid lines are
+chain steps. Dashed lines indicate other contacts across the strip.
+\end{center}
+
+Absorb each ordinary point on an $F_i$ into that block, paying one for
+each occurrence. The $F_i$ have disjoint supports. At every such point
+the two incidence bits $z$ are now equal, since there is no residual
+ordinary correction. Reprice each pulse on $F_i$ by $T_0$ of its mask.
+On $I_i$ keep the actual pulse costs. Earlier interior blocks can be
+priced by the toll of their aggregate by Lemma~\ref{lem:pulses}. This
+last relaxation ensures that their signed costs are even.
+
+In the notation of the chain note, a face with spin $x_f$, net mask
+$t_f$ and price $w_f$ has incidence bits and signed cost
+\begin{align*}
+ v_{f,j}&=x_f\xor t_{f,j},\qquad
+ z_{f,j}=v_{f,j}\xor c_f\xor
+ \begin{cases}1-m_f& j=0,1,\\1-n_f&j=6,7,\\0&\text{otherwise},\end{cases}\\
+ R_f&=w_f+\sum_{j\ {\rm even}}z_{f,j}-\sum_{j\ {\rm odd}}z_{f,j}.
+\end{align*}
+Here $m_f,n_f$ are the northeast and southwest square bits (one outside
+the squares). A qubit has penalty $P_q=2z_{\rm odd}(q)(1-z_{\rm even}(q))$.
+The number of faults minus $d$ is bounded below by
+\[
+ \sum_{\rm blocks} R_f+\sum_q P_q+
+ \sum_{\rm real\ legs}(2x_f-2)+\#\{\text{measurement charges}\}.
+\]
+We may also use the excess multiplicity of remaining ordinary points
+over their parities, since the signed decomposition counts only the net
+ordinary correction.
+
+\paragraph{Prefix of each chain.}
+Before entering $I_i$, count the starting leg term, all earlier blocks
+on that chain, the starting predecessor pair and all chain penalties
+through the two pairs leading into $I_i$. These prefixes are disjoint.
+A negative prefix can only be $-2$. Its starting spin is zero and all
+included block costs and penalties vanish. By the propagation argument
+in the chain note, $m_{I_i}=0$ and $z_{I_i,1}=0$.
+If also $z_{I_i,3}=1$, the preceding colour-zero face has $z_6=1$.
+Its southwest bit must be zero by the local swap lemma, or by the
+starting leg formula. This bit equals $m_{F_{i+1}}$. We may therefore
+lower bound this prefix by $-2\chi$ with
+\[
+ \chi=[m_{I_i}=0,\ z_{I_i,1}=0,\
+            (z_{I_i,3}=0\ \text{or}\ m_{F_{i+1}}=0)] .
+\]
+Brackets denote indicators and commas mean conjunction.
+For the first leg $B_{L-1}$ of spin $x$ the lower bound is
+$-2[x=0,m_{F_0}=0]$, since its predecessor pair pays two if $x=0$
+and $m_{F_0}=1$. Keep the final leg $A_L$ separately.
+All uncounted penalties can be dropped.
+
+\paragraph{Charged rows.}
+For each $0\le i<L$ keep just the checks $F_i,S_{i+1},H_{i+1}$.
+Substitution of the vertex offsets gives the complete contact list.
+The digits in a pair are local indices.
+\[
+\begin{array}{ccl}
+\toprule
+\text{block}&\text{checks}&\text{intersection masks in order}\\
+\midrule
+F_i&F_i,S_i,H_i,S_{i+1},H_{i+1}&
+                    \text{all},24,46,35,57\\
+I_i&F_i,F_{i+1},S_{i+1}&46,57,67\\
+\bottomrule
+\end{array}
+\]
+The two left checks $S_0,H_0$ will be ignored. All points of internal
+$S_i,H_i$ lie on the adjacent $F$ blocks. On a row touched by absorbed
+ordinary points grant the corresponding $F$ blocks arbitrary activation
+bits. If exactly one unaffected block is active, take one free bit to be
+one. Otherwise set them all to zero. Thus every exempt row can avoid
+a singleton charge, independently of every other row.
+
+At a hypotenuse face $H_i$ write $u=z_0=z_1$, $v=z_2=z_3$.
+The square bit is $n=1\xor u\xor v$. At the right end the virtual
+$A_{L-1}$ supplies bits $1,n$ at indices 4 and 6. On the real leg
+$A_L$ the three bits at indices 2, 4, 6 equal its spin $x$. Their
+partners have bits $n,u,v$. The leg plus the penalties there contribute
+$2(1-x)(n+u+v-1)$. The corresponding ordinary parities are
+$x\xor n,x\xor u,x\xor v$. Only these three points outside the $F$
+blocks can exempt the rightmost $S_L,H_L$. They touch, respectively,
+$S_L$, both checks, and $H_L$.
+
+\section{A potential along the boundary}
+
+Scan the blocks $F_i$ in increasing $i$ and write $F=F_i$.
+The left checks are $S_i,H_i$, the right checks $S_{i+1},H_{i+1}$.
+As each tracked contact has even size, complementing any pulse leaves
+its activation bits unchanged. We may use the shorter representative
+when discussing triples and singletons.
+Write
+\[
+ l=(a,z_2,z_4,z_6),\qquad r=(u,z_3,z_5,z_7),\qquad a=z_0,\quad u=z_1,
+\]
+for the even and odd incidence bits of $F$. Let $m$ be its northeast square bit. Let $t$ indicate activation by the incoming interior block against $F$. Let $s\in\{0,1,2\}$ and $e\in\{0,1\}$ be the incoming counts for the left square and hypotenuse check. Set
+\[
+ k=z_2+z_4+z_6,\quad p=2s+e,\qquad
+ B=[m=0,\ a=1,\ k>0],\qquad U=[k=3,\ 0<p<4],
+\]
+\[
+ N=[t=1,\ p>0,\ (l=0000\ \text{or}\ (B=1,\ k=1))],\qquad P=2B+U-N.
+\]
+$P$ is the potential at the entrance to $F$.
+
+It is distinct from the qubit penalties $P_q$. Write $f$ for the activation of $F$ against itself and $s_-,e_-,s_+,e_+$ for its activations against the two squares and hypotenuse checks, respectively on the left and right. These five tests are on all eight indices and the pairs $24,46,35,57$ in that order. Let $\sigma=s_+\lor e_+$. The outgoing interior block $I=I_i$ has activation bits $h,t',j$ on pairs $46,57,67$, against $F,F_{i+1}$ and the outgoing square. Define
+\[
+ M=[f+t+h=1]+[s+s_-=1]+[e+e_-=1],\qquad
+ Q=\sigma\big([r=0000]-(1+h)[r=1111]\big).
+\]
+At the first block take $t=0$ and allow $s,e$ to be either zero or one, choosing them to avoid charges on the two untracked left checks. At the last block set $h=0$. The next potential $P'$ uses $t'$, $s'=s_++j$, $e'=e_+$ and the next even bits and northeast square. Using the prefix bound above, it suffices to prove
+\[
+ R_F+M-P\ge Q,\qquad R_I-2\chi+P'\ge -Q. \tag{1}
+\]
+The first inequality applies to every $F$, the second to every $I$.
+Their sum on an internal step gives $R_F+M+R_I-2\chi\ge P-P'$.
+Consequently the internal potentials cancel.
+
+\section{The last-row block}
+
+Let $A=\{0,1,2,4,6\}$, $D=\{3,5,7\}$ and $K=\{2,4,6\}$. Let $v$ be the net local mask, including the block spin (equivalently an optional full complement). Put $c=|v\cap A|$, $b=|v\cap D|$ and let $w$ be the total repriced cost. On this colour, $v$ agrees with $z$ except that $0,1$ are toggled when $m=0$. Consequently
+\[
+ E:=R_F-2B=w+c-b-2\delta,\qquad
+ \delta=\begin{cases}
+ u&m=1,\\
+ [a=0\ \text{or}\ k>0]&m=0.
+ \end{cases}
+\]
+This is even because every pulse price has its mask's parity. Also $\delta=1$ implies $c>0$. We require $E+M+N\ge U+Q$.
+
+If $E\ge2$ this is automatic. If $E<0$, the only possibility is $c=1,b=3,\delta=1,w=2$. Indeed $b-c+2\delta\le4$. Cost zero gives the empty or full mask. Cost one gives a singleton or a weak triple (two points of $A$ and one of $D$), up to complement, and none has negative signed cost here. The critical mask with $c=1,b=3$ costs four in a single pulse. At cost two it requires two unit weak triples using the same point of $D$ and disjoint pairs in $A$. In particular $f=1$, $\sigma=1$ and at least one of $s_-,e_-$ is one. The latter holds since the four selected points of $A$ include a point of $K$ and no triple contains all of $K$.
+
+Here $u=1$ and either $l=0000$ or $B=1,k=1$, by substitution in $c=1,\delta=1$. Thus $r=1111$, $Q=-1-h$ and $U=0$. We need $h+M+N\ge1$. If $h=0,t=0$, the self check is a singleton. If $h=0,t=1$ and $p>0$, use $N=1$. For $h=0,t=1,p=0$ a left check is a singleton.
+
+It remains to treat $E=0$. If $r=0000$, then $b=0$ and $w+c=2\delta$. A nonzero cost would require $c=1,w=1$ and a singleton in $A$, which cannot activate the right pair tests. Cost zero activates nothing. Thus $Q\le0$ everywhere in this case. Only $U=1$ needs attention. Then $k=3$ and $w=b-c+2\delta\le2$. At cost zero or one neither left test is active. Indeed $v$ contains all three points of $K$, so the small representative of a unit pulse avoids $K$. This also holds for a unit datum. At cost two, equality forces $c=b=3,\delta=1,m=0,u=1$, so $r=1111$ and the net mask up to complement is $\{0,1\}$. A single cost-two pulse cannot activate the left tests. For two unit moves use their representatives of size one or three. Their XOR cannot be the six-point complement since they contain at most two points of $D$ in total. If either touches $K$, both must. They are then weak triples sharing a point in $K$ and the same point in $D$, so $\sigma=1$ and $Q\le-1$. In every remaining case $s_-=e_-=0$ and $0<p<4$ ensures that a left check is a singleton. This proves the first inequality of (1).
+
+Notice that the proof only uses the self check of $F$ for $E<0$, the two-unit conflict case. The left detector charges are used only for $E<0$ or for $E=0,U=1$ with both left tests inactive. These observations describe which charges need separate justification if the circuit ordering assumptions change.
+
+\section{The penultimate block}
+
+Use $Z$ for the eight incidence bits on $I$, $v$ for its aggregate mask including its spin and $w$ for its total price. Now $r=(Z_4,Z_6,x,y)$ and $l'=(Z_5,Z_7,x,y)$, where $x,y$ are the $0,1$ and $2,3$ bit values on the common hypotenuse face, respectively. Write $n=1\oplus x\oplus y$ and let $m_I$ be the northeast square on $I$. The incidence formula is
+\[
+ Z_i=v_i\oplus\begin{cases}
+ m_I&i=0,1,\\
+ 1&i=2,3,4,5,\\
+ n&i=6,7.
+ \end{cases}
+\]
+The relaxed prefix claim is $\chi=[m_I=0,Z_1=0,(m'=0\ \text{or}\ Z_3=0)]$. Put
+\[
+ E=R_I-2\chi+2B'.
+\]
+We always have $E\ge0$. In fact $R_I\ge0$ by the interior cost inequality. If $\chi=1$ and $R_I<2$, the two-unit gains in the local swap argument of the chain note force $Z_3=Z_5=1$ and also $Z_7=1$ when $n=1$. Hence $m'=0$ and $k'=Z_7+x+y>0$, giving $B'=1$. This reasoning does not assume that the actual price has the mask's parity.
+
+We require $E+U'+Q\ge N'$. It remains to check $N'=1$ or $r=1111$. They are disjoint because the latter has $k'\ge2$.
+
+\subsection{When the next potential subtracts one}
+
+We have $t'=1$, $p'>0$, and either $l'=0000$ or $B'=1,k'=1$. Normalize each pulse by complementing it if necessary to make its bit 7 zero. Let $q$ be the XOR of those representatives. In both cases $q_5=q_7=0$. In these representatives $t'$ records whether bit 5 ever occurs and $j$ records whether bit 6 ever occurs. Put
+\[
+ J=|q\cap C|-q_2-q_4-q_6,\qquad C=\{0,1,3,5\}.
+\]
+For $l'=0000$ we have $n=1$, $q=\bar v$, $Z_4=q_4$, $Z_6=q_6$ and $E\ge w-J$. For $B'=1,k'=1$ we have $Z_7=n$, $q=v$ and $E\ge w+J$. To see the first bound, the $0,1$ difference minus $2\chi$ is at least $-q_0-q_1$ since $\chi\le q_1$. For the second bound the $0,1$ difference plus $2-2\chi$ is at least $q_0+q_1$, and $Z_6-Z_7\ge-q_6$. The other signed terms give exactly the displayed bounds.
+
+Since $q_5=0$ but $t'=1$, at least two pulses have bit 5 set. Zero-cost empty or full pulses may be omitted. Since $|J|\le3$, only $w=2,3$ need checking. A unit pulse with bit 5 set is one of
+\[
+ \{5\},\qquad\overline{\{7\}},\qquad
+ \overline{\{i,6,7\}}\quad(i\in C\setminus\{5\}).
+\]
+For two such units $J=0$ except for two distinct pulses of the last type, which give $J=2$. This exception needs attention only for $l'=0000$. There $q_4=q_6=0$ gives $r=0000$. Neither pulse sets bit 6, so $j=0$. Then $p'>0$ implies $\sigma=1$, hence $Q=1$ as required.
+
+At cost three a problem can arise only for $q=\{2,4,6\}$ or $q=C\setminus\{5\}$. In the former case remove any unit pulse with bit 5 set, which must exist. In each of the three displayed cases the remaining mask is a critical four-set of toll four, exceeding the remaining budget of two. In the latter case only $l'=0000$ needs consideration and again $r=0000$. If $j=0$ use $Q=1$ as above. Otherwise at least two pulses have bit 6 set since $q_6=0$. With at most three pulses there must be a unit pulse setting both bits 5 and 6. For two pulses both have both bits set and for three pulses all are units. Such a unit must be $\overline{\{7\}}$. Removing it leaves $\{2,4,5,6\}$, again of toll four. This proves the claim for $N'=1$.
+
+\subsection{When all four outgoing bits are one}
+
+Here $n=1$ and $v_4=v_6=0$. Normalize each pulse at bit 6, so the aggregate is $v$. Then $h,j$ record whether any pulse sets bit 4 or bit 7, respectively. Set $c=|v\cap C|$ and
+\[
+ J=v_2-v_7-c+2[c>0].
+\]
+We have $E\ge w-J$. Indeed the exact expression for $E$ is $w+c-v_2+v_7-2(\lambda+\chi-B')$, where $\lambda=v_0$ if $m_I=1$ and $\lambda=v_1$ otherwise. We have $\lambda+\chi\le1$, and $c=0,\chi=1$ forces $m'=0,Z_5=1$, hence $B'=1$.
+
+We claim $w\ge J+h+j$. Since $J\le2-v_7$ this is automatic at cost four or greater. At cost zero it is immediate. At cost one the unit must avoid bit 4 and is a singleton in $C\cup\{2,7\}$, which suffices. At cost two, if $h=0$ the only extra case to check is $j=1,v_7=0$. It requires two copies of the singleton 7, so $J=0$. If $h=1$ two units must set bit 4. These units are
+\[
+ \{4\},\qquad \overline{\{6\}},\qquad
+ \overline{\{i,6,7\}}\quad(i\in C).
+\]
+Every pair from this list gives $J\le0$.
+
+At cost three the only possible failure requires $h=j=1$ and $J=2$, forcing $v=\{2,i\}$ for $i\in C$. Both bits 4 and 7 must each occur at least twice. As before a unit setting both bits must occur. It is $\overline{\{6\}}$. Removing it leaves the complement of $\{2,6,i\}$, a strong triple of toll three, exceeding the remaining budget of two. This proves $E\ge h+j$.
+
+If $\sigma=0$, then $Q=0$. If $\sigma=1$ and $j=1$, use $E\ge h+1$. If $\sigma=1$ and $j=0$, every normalized pulse avoids bit 7, so $Z_7=1$ and $k'=3$ with $0<p'<4$. Thus $U'=1$. This proves the second inequality of (1).
+
+\section{Endpoints}
+
+At the left end write $x$ for the real starting leg spin and $u,v$ for the two hypotenuse bit values. Then $t=0$ and $l=(1-x,x\oplus n,u,v)$ with $n=1\oplus u\oplus v$. Thus $P\ge0$ and whenever $x=m=0$ we have $B=1$, so $P\ge2$. This pays the only possible negative left contribution.
+
+At the right end $h=0$ and $r=(1,n,u,v)$, so only $r=1111$ can require compensation for $Q$. Its leg contribution is $2(1-x)(n+u+v-1)=4(1-x)$. If $x=0$ this suffices. If $x=1$ the three external bits $x\oplus n,x\oplus u,x\oplus v$ vanish. In the absence of repeated points each active outgoing test is a singleton, supplying at least $\sigma$. If any external coordinate was used a positive even number of times, the two excess units already suffice. This proves both endpoints, including a single last-row block with no interior interface.
+
+The sum over the strip is therefore nonnegative. The value $d$ is
+attained by flipping the final readout at the $d$ sites of the
+hypotenuse logical. Duality gives the $X$ memory.\nobreak\hfill$\square$
+
+\section{Scope and verification}
+
+The number of independently selectable assignments in a subround is
+\[
+  794880^L\,96768^{L(L-1)/2}.
+\]
+There are $L$ blocks next to the hypotenuse and $L(L-1)/2$ others.
+The factors count schedules up to flag relabelling. If a common choice
+is used for both sectors in each round, one may choose any word of
+length $R$ over this alphabet. For example at $d=5$ arbitrary changes
+among all 794,880 schedules are possible with fixed subround order.
+At $d=7$ the two boundary blocks need not agree, and the interior
+block can use its own schedule.
+
+\paragraph{Why the order matters.}
+For $d=5$ take placement \texttt{1DDD12DDDD2D} with data orders
+\texttt{03415267} and \texttt{12305467}. Each passes alone.
+In a two-round $Z$ memory with orders $ZX$ and then $XZ$, the two
+$X$ pulses can occur back to back. Together with one ordinary point
+they produce a silent logical at cost three. See the explicit construction
+in \texttt{mixed\_rounds.pdf}. The singleton charge of Section 1
+would fail in this example. Even when every shared data site keeps its
+relative order across rounds, the CNOTs on the support of a single
+octagon can be partially interleaved. This case has separate timing
+conditions, discussed in \texttt{ROW\_TIMING.md} and
+\texttt{PARTIAL\_ORDER.md}.
+
+\paragraph{Independent checks.}
+\raggedright
+The local argument is independent of distance and round count. The script
+\texttt{audit\_local\_strip.py} checks the two local inequalities
+against 4,096 reachable last-row states and 432 interior states.
+The alternative derivation in \texttt{FIXED\_STRIP.md} uses the minimum cost
+of ending the strip as an alternative potential on 384 states. A separate
+\texttt{independent\_strip.py} uses 576 states with an explicit
+exemption symbol. For $d=5,7,9$ an additional
+fixed-point test on the full syndrome and parity appears in \texttt{fixed\_rounds.cpp}.
+\end{document}

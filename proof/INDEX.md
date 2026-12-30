@@ -7,7 +7,7 @@ script here: they are tested by the checker's self-test and by `certify/tests`, 
 by their proofs only (second table). This file is the map in both directions.
 
 ```
-.venv/bin/python proof/run_all.py                      # all 38 scripts -> proof/results/checks_summary.json
+.venv/bin/python proof/run_all.py                      # all 41 scripts -> proof/results/checks_summary.json
 .venv/bin/python proof/run_all.py --out FILE name ...  # some scripts, summary written elsewhere
 .venv/bin/python proof/checks/<name>.py                # one script (run it from any directory)
 .venv/bin/python -m pytest proof/tests                 # tests of the helpers and of the driver
@@ -63,8 +63,11 @@ Labels are the `\label`s of `report/proof/*.tex`.
 | Corollary (local criterion for D5) | `cor:d5local` | `d5_local` |
 | Computational fact (single-block sufficiency) | `fact:singleblock` | `single_block` |
 | Theorem T9 (octagon requirements, all odd d >= 5); Lemma (strips); Lemma (charts); Corollary (one flag on one octagon) | `thm:T9`, `lem:strips`, `lem:charts`, `cor:oneflagall` | `all_distances` |
-| Corollary (critical patterns); Fact (one evaluation decides whether the single-octagon conditions suffice; the script covers d = 5, 7, 9, the logs under `experiments/beyond_d9` all odd d from 5 to 33) | `cor:critical`, `fact:oneevaluation` | `critical_patterns` |
-| Corollary (d-valid implies 9-valid, computer-assisted) | `cor:contain` | `all_distances`, `single_block`, `critical_patterns` |
+| Corollary (critical patterns); Fact (one evaluation for each distance; the script covers d = 5, 7, 9, the logs under `experiments/beyond_d9` all odd d from 5 to 33) | `cor:critical`, `fact:oneevaluation` | `critical_patterns` |
+| Theorem T10 (simultaneous bound); Lemmas (face variables, cost of a block, boundary, cost of a chain) | `thm:T10`, `lem:spins`, `lem:blockcost`, `lem:boundary`, `lem:chain` | `chain_bound`; Lean, for the same gadget on all blocks: `experiments/formal_spec` |
+| Corollaries (octagon requirements decide validity; valid sets at all distances) | `cor:local`, `cor:contain` | `chain_bound`, `single_block`, `critical_patterns`; Lean, for the same gadget on all blocks: `experiments/formal_spec` |
+| Computational fact (twenty-one subsets); schedules valid on one block | `fact:subsets` | `ancilla_subsets` |
+| Theorem T11 (changing schedules) | `thm:T11` | `changing_schedules` |
 | Lemma (lifting); Corollary (nesting into D5) | `lem:lifting`, `cor:nest` | `lifting` |
 | Corollary (nesting D9 in D7, computer-assisted) | `cor:nest97` | `lifting`, `single_block` |
 | Computational fact, certified (the difference D7 minus D9: 3,072 schedules, minimum bad weight exactly 8 at d = 9) | `fact:nest97` | `certificate_summary` (the summary entry and the stage files of both methods); as corroboration `counts_d9`, `reduction_d9` |
@@ -94,10 +97,13 @@ of `results/checks_summary.json`.
 | script | compares | with | cases | s |
 |---|---|---|---|---:|
 | `all_distances` | strip structure, charts and octagon profiles computed from the tiling | closed formulas of Section 8; tables T_0..T_3 | six strips, odd d = 3..47; profiles over all 2^r logicals at d = 5, 7, 9; 46 gadgets x 8! orders | 9 |
+| `ancilla_subsets` | divisions produced by fewer than four faults, from 21 subsets of the ancilla faults | the same from all 4096 subsets; the certified valid lists | exhaustive: 954 placements, 35 divisions; d = 5, 7, 9 | 1.7 |
 | `boundary_kernel` | toll table kappa | boundary size of the time pattern; minimum over the 16 flag assignments | exhaustive: 954 placements, 256 patterns | 0.2 |
 | `cb_contrast` | Chamberland-Beverland 2-flag condition | explicit violating sets of one or two faults | exhaustive: 2970 strings | 0.1 |
 | `certificate_summary` | `certify/results/certificate_summary.json`; the four stage files of the gap and difference statements | sweep results, source hashes, `certvalues.tex`, checker supports; the differences of the valid lists, formed again | the whole certificate | 2.2 |
 | `certificates` | bad set extracted from the reduction theorem; "no bad set below d" | XOR of independently built columns; meet in the middle over all columns | sampled: D5, D7, D9 invalid; D5, D7 valid | 3.5 |
+| `chain_bound` | the steps of the proof of T10, from the coordinates of the patch | incidences, rank, cost of a block, regrouping, boundary term, disjoint chains, least cost of a chain | structure d = 5..31; block costs and chains exhaustive over all lengths; 1,360 random instances d = 5..61 | 0.5 |
+| `changing_schedules` | pairs of odd patterns that two schedules of V_d leave with one and at most two faults | tables T_0..T_3 (no sum of value 4 for d >= 7); the example with three faults at d = 5 | exhaustive on V_5, V_7, V_9 | 2.8 |
 | `coarse_flags` | pattern-aware criterion | existence of a collision for a decoder that sees only "flagged" | sampled valid schedules, D5 and D7 | 0.9 |
 | `code_properties` | check supports | self-duality, rank, exact distance, local labelling; `twoflag.codes.SUPPORTS` | exhaustive: D3, D5, D7, D9 | 0.1 |
 | `counts_crosscheck` | sweep result files | counts of T5; one-block formula over all 954 x 8! schedules of D5; block DP on the D7 list | exhaustive at D5 and on the D7 list; 3,000 sampled D7-invalid | 3.2 |

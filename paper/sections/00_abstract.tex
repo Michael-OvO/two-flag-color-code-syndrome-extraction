@@ -3,11 +3,11 @@ A single fault in the measurement of a check of a quantum code can spread to sev
 the code.  The triangular 4.8.8 color codes have transversal Clifford gates and need few data qubits, but they contain checks of weight eight.  With one flag per
 weight-8 check, fewer than $d$ faults can cause an undetected logical error at every distance $d\ge5$ [Pato, Tansuwannont, and Brown, Phys.\ Rev.\ A
 \textbf{110}, 032411 (2024)], and the known flag circuits for such checks use three.  The usual criterion for flag circuits considers the circuit alone and does not decide whether two
-flags suffice.  Here we show that they do at $d=5$, $7$, $9$, and $11$.  We separate the circuit from the code by determining the critical patterns, the sets of four qubits in which a logical
-operator of weight $d$ can meet a weight-8 check.  A circuit preserves the distance only if at least four faults are needed to produce a critical pattern without raising a flag.
-We prove that the critical patterns are the same at every odd $d\ge9$, and we find by computation that this condition is also sufficient up to $d=\val{dp.dmax}$.  Of the $\val{cert.space}$ CNOT orders for
-one ancilla and two flags, each flag coupled by two CNOTs, $\val{cert.9.valid}$ preserve $d=9$.  In our computations the same orders preserve every odd distance up to $\val{dp.dmax}$, and no other
-preserves any odd $d\ge9$.  A separate program certifies the classification up to $d=11$.  The distance persists over repeated rounds if the gate order satisfies a parity condition,
+flags suffice.  Here we prove that they do at every odd distance $d\ge5$.  We separate the circuit from the code by determining the critical patterns, the sets of four qubits in which a logical
+operator of weight $d$ can meet a weight-8 check.  A circuit preserves the distance if and only if at least four faults are needed to produce any critical pattern without raising a flag.
+This condition involves one check at a time, and it is the same at every odd $d\ge9$.  A search based on it decides in milliseconds which of the $\val{cert.space}$ CNOT orders for
+one ancilla and two flags, each flag coupled by two CNOTs, preserve the distance.  There are $\val{cert.9.valid}$ orders that do so at $d=9$.  The same orders preserve every odd distance, and no other
+preserves any odd $d\ge9$.  A separate program certifies the classification up to $d=11$, and the statement that the same orders preserve every odd distance is verified in the proof assistant Lean.  The distance persists over repeated rounds if the gate order satisfies a parity condition,
 and with suitable settings two existing decoders correct every set of at most $(d-1)/2$ faults in all circuits that we tested at $d=5$ and $7$.
-The separation of circuit and code applies to other codes whose checks do not share flags.
+The separation of circuit and code applies to other codes if no flag is shared between checks.
 \end{abstract}

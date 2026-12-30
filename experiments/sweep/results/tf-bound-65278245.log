@@ -1,0 +1,44 @@
+dcc-dhvimdcore-gpu-ferc-s-p15-24
+Wed Dec 30 13:31:53 UTC 2026
+model name	: Intel(R) Xeon(R) Gold 6252 CPU @ 2.10GHz
+g++ (GCC) 11.5.0 20240719 (Red Hat 11.5.0-14)
+Copyright (C) 2021 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+cce77bb77a3971f15f2d5fc54010729fbaac9de9fcc1497e08cc947a7bc220d8  twoflag/cpp/frontier_dd.hpp
+0fc2bb743b132bf8a417ab0124a75278d6677cbe20f614e7998be7ad7f9c9450  experiments/sweep/audit_bound.cpp
+{"d":5,"mode":"minimal","control":0,"items":18,"width":8,"peak_nodes":14,"peak_subproblems":29,"subproblems":164,"inequalities":0,"distance":5,"seconds":0.00011818,"rss_KiB":3072}
+{"d":5,"mode":"minimal","control":1,"items":18,"width":8,"peak_nodes":15,"peak_subproblems":30,"subproblems":174,"inequalities":0,"distance":4,"seconds":0.00012350,"rss_KiB":3072}
+{"d":7,"mode":"minimal","control":0,"items":34,"width":10,"peak_nodes":27,"peak_subproblems":61,"subproblems":607,"inequalities":0,"distance":7,"seconds":0.00025283,"rss_KiB":3072}
+{"d":7,"mode":"minimal","control":1,"items":34,"width":10,"peak_nodes":34,"peak_subproblems":68,"subproblems":715,"inequalities":0,"distance":6,"seconds":0.00026226,"rss_KiB":3072}
+{"d":9,"mode":"minimal","control":0,"items":55,"width":12,"peak_nodes":42,"peak_subproblems":91,"subproblems":1180,"inequalities":0,"distance":9,"seconds":0.00040709,"rss_KiB":3072}
+{"d":9,"mode":"minimal","control":1,"items":55,"width":12,"peak_nodes":42,"peak_subproblems":99,"subproblems":1204,"inequalities":0,"distance":8,"seconds":0.00041441,"rss_KiB":3072}
+{"d":11,"mode":"minimal","control":0,"items":81,"width":14,"peak_nodes":53,"peak_subproblems":92,"subproblems":2161,"inequalities":0,"distance":11,"seconds":0.00062061,"rss_KiB":3072}
+{"d":11,"mode":"minimal","control":1,"items":81,"width":14,"peak_nodes":72,"peak_subproblems":138,"subproblems":2594,"inequalities":0,"distance":10,"seconds":0.00066161,"rss_KiB":3072}
+{"d":13,"mode":"minimal","control":0,"items":112,"width":16,"peak_nodes":69,"peak_subproblems":103,"subproblems":3233,"inequalities":0,"distance":13,"seconds":0.00082293,"rss_KiB":3072}
+{"d":13,"mode":"minimal","control":1,"items":112,"width":16,"peak_nodes":89,"peak_subproblems":150,"subproblems":4352,"inequalities":0,"distance":12,"seconds":0.00110343,"rss_KiB":3072}
+{"d":17,"mode":"minimal","control":0,"items":189,"width":20,"peak_nodes":94,"peak_subproblems":103,"subproblems":6356,"inequalities":0,"distance":17,"seconds":0.00151939,"rss_KiB":3072}
+{"d":17,"mode":"minimal","control":1,"items":189,"width":20,"peak_nodes":94,"peak_subproblems":106,"subproblems":6652,"inequalities":0,"distance":16,"seconds":0.00167893,"rss_KiB":3072}
+{"d":21,"mode":"minimal","control":0,"items":286,"width":24,"peak_nodes":119,"peak_subproblems":103,"subproblems":10549,"inequalities":0,"distance":21,"seconds":0.00244681,"rss_KiB":3072}
+{"d":21,"mode":"minimal","control":1,"items":286,"width":24,"peak_nodes":286,"peak_subproblems":519,"subproblems":25862,"inequalities":0,"distance":20,"seconds":0.00506493,"rss_KiB":3072}
+{"d":33,"mode":"minimal","control":0,"items":697,"width":36,"peak_nodes":194,"peak_subproblems":103,"subproblems":29548,"inequalities":0,"distance":33,"seconds":0.00621420,"rss_KiB":3072}
+{"d":33,"mode":"minimal","control":1,"items":697,"width":36,"peak_nodes":398,"peak_subproblems":724,"subproblems":59316,"inequalities":0,"distance":32,"seconds":0.01092886,"rss_KiB":3072}
+{"d":35,"mode":"minimal","control":0,"items":783,"width":38,"peak_nodes":205,"peak_subproblems":103,"subproblems":33925,"inequalities":0,"distance":35,"seconds":0.00631817,"rss_KiB":3072}
+{"d":35,"mode":"minimal","control":1,"items":783,"width":38,"peak_nodes":644,"peak_subproblems":855,"subproblems":129214,"inequalities":0,"distance":34,"seconds":0.02172009,"rss_KiB":3840}
+{"d":51,"mode":"minimal","control":0,"items":1651,"width":54,"peak_nodes":308,"peak_subproblems":103,"subproblems":76501,"inequalities":0,"distance":51,"seconds":0.01371209,"rss_KiB":3840}
+{"d":51,"mode":"minimal","control":1,"items":1651,"width":54,"peak_nodes":361,"peak_subproblems":324,"subproblems":87823,"inequalities":0,"distance":50,"seconds":0.01586934,"rss_KiB":3840}
+{"d":101,"mode":"minimal","control":0,"items":6426,"width":104,"peak_nodes":631,"peak_subproblems":103,"subproblems":319109,"inequalities":0,"distance":101,"seconds":0.05414993,"rss_KiB":5376}
+{"d":101,"mode":"minimal","control":1,"items":6426,"width":104,"peak_nodes":1585,"peak_subproblems":1513,"subproblems":804172,"inequalities":0,"distance":100,"seconds":0.12557644,"rss_KiB":6144}
+{"d":201,"mode":"minimal","control":0,"items":25351,"width":204,"peak_nodes":1281,"peak_subproblems":103,"subproblems":1306684,"inequalities":0,"distance":201,"seconds":0.20771636,"rss_KiB":11520}
+{"d":201,"mode":"minimal","control":1,"items":25351,"width":204,"peak_nodes":1574,"peak_subproblems":859,"subproblems":1474185,"inequalities":0,"distance":200,"seconds":0.23600931,"rss_KiB":11520}
+{"d":301,"mode":"minimal","control":0,"items":56776,"width":304,"peak_nodes":1931,"peak_subproblems":103,"subproblems":2963009,"inequalities":0,"distance":301,"seconds":0.48237452,"rss_KiB":21504}
+{"d":301,"mode":"minimal","control":1,"items":56776,"width":304,"peak_nodes":6040,"peak_subproblems":5544,"subproblems":14583781,"inequalities":0,"distance":300,"seconds":2.10704734,"rss_KiB":23808}
+{"d":501,"mode":"minimal","control":0,"items":157126,"width":504,"peak_nodes":3231,"peak_subproblems":103,"subproblems":8281909,"inequalities":0,"distance":501,"seconds":1.33291896,"rss_KiB":54380}
+{"d":501,"mode":"minimal","control":1,"items":157126,"width":504,"peak_nodes":3517,"peak_subproblems":1994,"subproblems":9031465,"inequalities":0,"distance":500,"seconds":1.43698045,"rss_KiB":54376}
+{"d":751,"mode":"minimal","control":0,"items":352876,"width":754,"peak_nodes":4858,"peak_subproblems":103,"subproblems":18698076,"inequalities":0,"distance":751,"seconds":3.08739132,"rss_KiB":119288}
+{"d":751,"mode":"minimal","control":1,"items":352876,"width":754,"peak_nodes":14315,"peak_subproblems":14097,"subproblems":80515862,"inequalities":0,"distance":750,"seconds":11.95278790,"rss_KiB":119288}
+{"d":1001,"mode":"minimal","control":0,"items":626751,"width":1004,"peak_nodes":6481,"peak_subproblems":103,"subproblems":33282284,"inequalities":0,"distance":1001,"seconds":5.64856644,"rss_KiB":209468}
+{"d":1001,"mode":"minimal","control":1,"items":626751,"width":1004,"peak_nodes":13129,"peak_subproblems":9144,"subproblems":58115516,"inequalities":0,"distance":1000,"seconds":9.39949048,"rss_KiB":209464}
+{"d":2001,"mode":"minimal","control":0,"items":2503501,"width":2004,"peak_nodes":12981,"peak_subproblems":103,"subproblems":133439284,"inequalities":0,"distance":2001,"seconds":24.58158839,"rss_KiB":826628}
+{"d":2001,"mode":"minimal","control":1,"items":2503501,"width":2004,"peak_nodes":39914,"peak_subproblems":36774,"subproblems":640333109,"inequalities":0,"distance":2000,"seconds":96.09437427,"rss_KiB":826444}

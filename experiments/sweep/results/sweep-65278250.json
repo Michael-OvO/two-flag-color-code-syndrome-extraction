@@ -1,0 +1,140 @@
+{
+  "host": "dcc-dhvimdcore-gpu-ferc-s-p15-24",
+  "cpu": "Intel(R) Xeon(R) Gold 6252 CPU @ 2.10GHz",
+  "job": "65278250",
+  "compiler": "g++ (GCC) 11.5.0 20240719 (Red Hat 11.5.0-14)",
+  "flags": [
+    "-std=c++20",
+    "-O3",
+    "-pthread"
+  ],
+  "utc": "2026-12-30T13:31:55Z",
+  "sources": {
+    "chain_bound.hpp": "0aac8fd1c5aa4b2968657e163e68fbc9c250552b0b05b7f3ed647045b22f1c93",
+    "extra_weight_bounds.hpp": "85d6e8a7293648e5fa30357500380eda69428fb167abd1722cca3931ec38c071",
+    "frontier_dd.hpp": "cce77bb77a3971f15f2d5fc54010729fbaac9de9fcc1497e08cc947a7bc220d8",
+    "row_frontier.hpp": "cd7e3c267faa056ecfead887c0f16dcc03c73c234abce5d0a72565d0ef9d7089",
+    "weight_bounds.hpp": "cdebaa9e38f0128d65b02209a0983f5d798fe068e1cabb6b938bddca115f7654",
+    "benchmark.py": "e729ce102d059c0b344cff7c7dee9bf8ab9548b629e6d35e9084b03b369b9789",
+    "twoflag.cpp": "850bc13271897bc21864e6675918b29206212d0874da45629f2789986b01d877",
+    "fast_sweep.cpp": "69ab88eb011108e0bad39ac3b6835d0a6d0b1c26f8fe7e7ebb6ee2b3421edf18"
+  },
+  "runs": 1,
+  "fast_runs": 1,
+  "cases": [
+    {
+      "distance": 3001,
+      "mode": "csv",
+      "threads": 1,
+      "comparison_sha256": "d9a6ef0a3221dd72217eb639e76be7b3dc563ba9f2e4d62df92c5c9955323aef",
+      "comparison": "d9_prediction",
+      "n_schedules": 38465280,
+      "n_valid": 14592,
+      "metrics": {
+        "frontier": {
+          "lower_bound": 3001,
+          "bound_method": "rows",
+          "requirement_classes": 1260,
+          "frontier_bits": 3004,
+          "peak_nodes": 18738,
+          "peak_subproblems": 74922,
+          "dp_ops": 121383057,
+          "chain_cases": 0,
+          "chain_states": 0
+        },
+        "chain": {
+          "lower_bound": 3001,
+          "bound_method": "chain",
+          "requirement_classes": 1260,
+          "frontier_bits": 0,
+          "peak_nodes": 0,
+          "peak_subproblems": 0,
+          "dp_ops": 0,
+          "chain_cases": 6144,
+          "chain_states": 6
+        }
+      },
+      "frontier": [
+        {
+          "wall_s": 8.313374693,
+          "internal_s": 8.286145533,
+          "model_s": 8.223091505
+        }
+      ],
+      "chain": [
+        {
+          "wall_s": 0.006446908,
+          "internal_s": 0.002520398,
+          "model_s": 5.2442e-05
+        }
+      ],
+      "csv_sha256": "e9bedc3b0d1c935e55e4f5d2d0372c1e7c649512e21f1b10deff480d4d285b4e",
+      "counts_sha256": "e555ac5d40ad9451d527d994994f8f345adaf8dbe8dfbad67f3cc4929f272935",
+      "median_wall_s": {
+        "frontier": 8.313374693,
+        "chain": 0.006446908
+      },
+      "median_internal_s": {
+        "frontier": 8.286145533,
+        "chain": 0.002520398
+      }
+    },
+    {
+      "distance": 4001,
+      "mode": "csv",
+      "threads": 1,
+      "comparison_sha256": "d9a6ef0a3221dd72217eb639e76be7b3dc563ba9f2e4d62df92c5c9955323aef",
+      "comparison": "d9_prediction",
+      "n_schedules": 38465280,
+      "n_valid": 14592,
+      "metrics": {
+        "frontier": {
+          "lower_bound": 4001,
+          "bound_method": "rows",
+          "requirement_classes": 1260,
+          "frontier_bits": 4004,
+          "peak_nodes": 24988,
+          "peak_subproblems": 99922,
+          "dp_ops": 215844057,
+          "chain_cases": 0,
+          "chain_states": 0
+        },
+        "chain": {
+          "lower_bound": 4001,
+          "bound_method": "chain",
+          "requirement_classes": 1260,
+          "frontier_bits": 0,
+          "peak_nodes": 0,
+          "peak_subproblems": 0,
+          "dp_ops": 0,
+          "chain_cases": 6144,
+          "chain_states": 6
+        }
+      },
+      "frontier": [
+        {
+          "wall_s": 14.977929405,
+          "internal_s": 14.933061226,
+          "model_s": 14.823481543
+        }
+      ],
+      "chain": [
+        {
+          "wall_s": 0.00680442,
+          "internal_s": 0.002652128,
+          "model_s": 5.6619e-05
+        }
+      ],
+      "csv_sha256": "e9bedc3b0d1c935e55e4f5d2d0372c1e7c649512e21f1b10deff480d4d285b4e",
+      "counts_sha256": "e555ac5d40ad9451d527d994994f8f345adaf8dbe8dfbad67f3cc4929f272935",
+      "median_wall_s": {
+        "frontier": 14.977929405,
+        "chain": 0.00680442
+      },
+      "median_internal_s": {
+        "frontier": 14.933061226,
+        "chain": 0.002652128
+      }
+    }
+  ]
+}

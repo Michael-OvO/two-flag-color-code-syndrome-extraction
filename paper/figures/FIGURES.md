@@ -51,6 +51,7 @@ F7). Single thread; no compiled extension is called.
 | F12 | `fig12_timing.pdf` (removed) | 3.375 in | `src/fig12_timing.py`, `src/collect_scratch_data.py` | not used; PDF deleted and no longer built by `make_all.py` (the timings are in Table `tab:baseline` of the supplement) |
 | F15 | `fig15_search.pdf` | 7.0 in | `src/fig15_search.py` (writes `src/tex/fig15_search.tex`), `src/texbuild.py` | `fig:search` |
 | F16 | `fig16_critical.pdf` | 7.0 in | `src/fig16_critical.py` | `fig:critical` |
+| F17 | `fig17_chains.pdf` | 3.375 in | `src/fig17_chains.py` | `fig:chains` (article and supplement) |
 
 Other files: `data/*.numbers.json` (numbers shown, per figure), `data/baseline_comparison.json`
 (durable copy of scratch numbers, F12), `.gitignore` (re-includes `data/*.json`, which the
@@ -407,3 +408,14 @@ complement with no raised flag, for the two schedules.
 
 **Self-check run.** 5 / 12 / 14 critical patterns at d = 5 / 7 / 9; the schedule of Eq. (1) has at least four
 at every critical pattern; the other one has 3 at exactly one, {0, 1, 5, 6}.
+
+## F17 `fig17_chains.pdf`: the chains of the sufficiency proof
+
+**Data.** Check supports of the d = 11 code (`twoflag/codes.py`), embedded by `src/lattice.py`.
+
+**Shown.** The chains of Theorem T10 (supplement): each starts at one of the (d - 1)/2 = 5 weight-4 checks along the two
+short sides that are not squares, and ends at a check on the diagonal side. Filled qubits are shared by consecutive
+checks of a chain.
+
+**Self-check run.** Five disjoint chains; consecutive checks share two qubits; first and last checks have weight 4, all
+others weight 8.

@@ -2,22 +2,29 @@
 
 \subsection{Search over all schedules}\label{sec:sweep}
 
-The classification uses a fast exact search, which we call the \emph{pattern search}.  By Observation~\ref{obs:local}, a schedule is valid at an odd distance from $5$ to $\val{dp.dmax}$ if and only if no critical pattern is produced by
-fewer than four faults.  The data order $\pi$ and the placement $P$ can be examined separately, because changing $\pi$ only permutes the qubits on which the gadget acts (Theorem~\smref{thm:T2}).
+By Theorem~\ref{thm:local}, a schedule is valid if and only if no critical pattern is produced by
+fewer than four faults.  A search over all sets of faults in the whole code is thus replaced by a test on one octagon with a few patterns, which is the same at every odd $d\ge9$.  The exact search based on this test, which we call the \emph{pattern search}, is fast for three
+reasons.
 
-The eight data CNOTs of a gadget can be divided into two sets of four in $35$ ways.  For each placement we compute the toll table and mark the divisions in which fewer than four faults produce one of the two sets
-[Eq.~\eqref{eq:produce}].  These marks form a word of $35$ bits.  For each data order we mark the divisions that correspond to a critical pattern and its complement, which gives a second word.  The schedule
-$(\pi,P)$ is valid if and only if no bit is set in both words.
+First, the data order $\pi$ and the placement $P$ can be examined separately, because changing $\pi$ only permutes the qubits on which the gadget acts (Theorem~\smref{thm:T2}).
+The eight data CNOTs of a gadget can be divided into two sets of four in $35$ ways.  For each placement we mark the divisions in which fewer than four faults produce one of the two sets
+[Eq.~\eqref{eq:produce}].  For each data order we mark the divisions that correspond to a critical pattern and its complement.  The schedule
+$(\pi,P)$ is valid if and only if no division has both marks.
 
-At $d\ge9$ the $8!$ data orders give only $\val{pat.9.words}$ different words, so $954\times\val{pat.9.words}\approx\val{pat.9.comparisons}$ comparisons decide all $\val{cert.space}$ schedules.  This takes about
-$\val{pat.9.t}$~s, including the toll tables, on one thread of a laptop computer (Apple M5 Pro), and the computation behind Observation~\ref{obs:local} adds a few milliseconds at $d=9$.  Searches that treat the schedules one by one take much longer.
-On the same thread, the program of Cheng, Guo, and Pan~\cite{ChengGuoPan2026Certifying} would need about $\val{trop.hours}$ hours for all schedules at $d=9$, and the meet-in-the-middle search of our checker (Sec.~\ref{sec:cert})
-up to three months (Table~\smref{tab:times}).  The first program accepts any circuit, and the checker decides from the definitions, whereas the pattern search uses the structure of this
+Second, many data orders have the same marks.  At $d\ge9$ the $8!$ data orders have only $\val{pat.9.words}$ different sets of marks, so $954\times\val{pat.9.words}\approx\val{pat.9.comparisons}$ comparisons decide all $\val{cert.space}$ schedules.
+
+Third, few sets of faults have to be examined for each placement.  The ancilla faults before the $12$ CNOTs of a gadget form $2^{12}$ sets, but it is enough to examine $\val{crit.subsets}$ of them.  Each has at most three faults and is completed by the flag and data faults that are needed to produce one
+of the two sets of a division without raising a flag.  An exhaustive computation shows this for all placements (Fact~\smref{fact:subsets}).
+
+The first two steps take $\val{pat.9.t}$~s in a Python program on one thread of a laptop computer (Apple M5 Pro).  A compiled program uses the third step and then, instead of comparing all pairs, constructs the valid data orders of each placement directly (Sec.~\smref{sec:classification}).  It lists all valid schedules at $d=9$ in about
+$\val{pat.9.compiled}$~ms, including its start and the writing of the list.  These times do not increase with $d$.  Searches that treat the schedules one by one take much longer.
+The time for one schedule at $d=9$ multiplied by the number of schedules gives about $\val{trop.hours}$ hours on the same thread for the program of Cheng, Guo, and Pan~\cite{ChengGuoPan2026Certifying}, and up to three months for the
+meet-in-the-middle search of our checker (Sec.~\ref{sec:cert}).  The generator of Sec.~\ref{sec:cert}, which uses the separation of circuit and code but not the critical patterns, needs $\val{search.9.t}$~s (Table~\smref{tab:times}).  The first program accepts any circuit, and the checker decides from the definitions, whereas the pattern search uses the structure of this
 family and decides only whether $\wst(S)\ge d$.
 
 \subsection{Numbers of valid schedules}\label{sec:counts}
 
-Two flags per octagon are sufficient at $d=5$, $7$, $9$, and $11$, but only a small part of the schedules is valid.
+Two flags per octagon are sufficient at every odd $d\ge5$, but only a small part of the schedules is valid.
 
 \begin{result}[classification, certified]\label{res:counts}
 The numbers of valid schedules are
@@ -32,17 +39,17 @@ The sets are nested, $V_9\subset V_7\subset V_5$, and $V_{11}=V_9$.
 \noindent Details are given in Theorem~\smref{thm:T5} and Fact~\smref{fact:eleven}.  \emph{Certified} means that
 every verdict was checked by the separate program described in Sec.~\ref{sec:cert}, which does not use the critical patterns.  The pattern search finds exactly the same schedules.
 Table~\ref{tab:counts} gives the corresponding fractions of $\cS$ and the numbers of
-data orders and placements.  By Corollary~\ref{cor:contain}, the schedules of $V_9$ are also the valid ones at every odd distance from $9$ to $\val{dp.dmax}$; that of Eq.~\eqref{eq:example} is one of them.
+data orders and placements.
 Section~\smref{sec:schedules} lists them through $\val{orbit.9.n}$
 representatives and their symmetries.
 
 \begin{table}
 \caption{\label{tab:counts}Critical patterns and valid two-flag schedules.  A critical pattern and its complement count as one.  The last two rows count
 the different data orders $\pi$ and placements $P$ that occur among the valid schedules, out of
-$8!=40{,}320$ and $954$.  The numbers of schedules are certified for $d\le11$ and computed for larger $d$.}
+$8!=40{,}320$ and $954$.  The numbers of schedules are certified for $d\le11$ and follow from Corollary~\ref{cor:contain} for larger $d$.}
 \begin{ruledtabular}
 \begin{tabular}{lrrr}
- & $d=5$ & $d=7$ & $9\le d\le\val{dp.dmax}$\\
+ & $d=5$ & $d=7$ & odd $d\ge9$\\
 \colrule
 Critical patterns & \val{crit.5} & \val{crit.7} & \val{crit.9}\\
 Valid schedules & \val{cert.5.valid} & \val{cert.7.valid} & \val{cert.9.valid}\\
@@ -63,7 +70,7 @@ $d=7$.  These values are certified (Facts~\smref{fact:nest97} and~\smref{fact:ne
 Without flags, the toll of $E$ is the number of switches between $E$ and its complement in the sequence of data CNOTs, because each switch requires one
 ancilla fault.  A first qubit in $E$ also counts as a switch.  Two flags can increase this toll by at most two (Theorem~\smref{thm:T8}).  The data order alone must therefore give every critical pattern a toll of at least two.  In particular,
 the last four data CNOTs of a valid schedule never act on exactly the four qubits of a critical pattern, because one ancilla fault and at most two flipped flag measurements would produce it.  Since the complement of a critical pattern is
-critical, the same holds for the first four.  In the schedule of Eq.~\eqref{eq:example}, for example, the last four act on $\{1,3,4,5\}$, which is not critical.  In every valid schedule at $d=5$, $7$, or $9$, some flag opens before the second data CNOT
+critical, the same holds for the first four.  In the schedule of Eq.~\eqref{eq:example}, for example, the last four act on $\{1,3,4,5\}$, which is not critical.  In every schedule that is valid at some odd $d\ge5$, some flag opens before the second data CNOT
 and some flag closes after the seventh (Observation~\smref{obs:windows}).
 
 \subsection{Necessity of two flags}\label{sec:nogo}

@@ -1,6 +1,6 @@
 % Supplemental Material of the article in paper/main.tex.
 %
-% The proofs are the files report/proof/00_overview.tex ... 08_alldistances.tex; the data and
+% The proofs are the files report/proof/00_overview.tex ... 09_sufficiency.tex; the data and
 % details are the files 10_codes.tex ... 18_reproducibility.tex in this directory.  Build: `latexmk` in this directory
 % (see latexmkrc); the PDF is paper/two_flag_supplement.pdf.  Afterwards run
 % paper/scripts/make_smrefs.py, which writes the numbers that the article cites.
@@ -26,6 +26,7 @@
 \newtheorem{observation}[lemma]{Observation}
 \newcommand{\codesplace}{Section~\ref{sec:codes}}
 \newcommand{\beyondplace}{Section~\ref{sec:beyond}}
+\newcommand{\chainfigure}{\paperfig[3.4in]{\FigChains}}
 \newcommand{\kwproved}{\emph{proved}}
 \newcommand{\kwcert}{\emph{computer-certified}}
 \newcommand{\kwassist}{\emph{computer-assisted}}
@@ -47,7 +48,7 @@
 \makeatother
 
 \title{Supplemental Material for\\
-``Certified two-flag syndrome extraction for triangular 4.8.8 color codes up to distance 11''}
+``Two flag qubits per octagon preserve the distance of all triangular 4.8.8 color codes''}
 \author{Michael Wang, Balint Pato, and Kenneth R. Brown}
 \date{}
 
@@ -56,14 +57,14 @@
 
 \noindent This document contains the complete list of assumptions, the complete
 proofs of all lemmas, propositions, and theorems of the article, and the description of the
-certificate and of the scripts that accompany the proofs (Secs.~\ref{sec:overview}--\ref{sec:alldistances}).
+certificate and of the scripts that accompany the proofs (Secs.~\ref{sec:overview}--\ref{sec:sufficiency}).
 Sections~\ref{sec:codes}--\ref{sec:repro} contain the codes, further data on the
 schedules, the circuit-level computations and simulations, the comparison with other
-codes and programs, the list of all schedules valid at $d=9$ and $11$, and the instructions to
+codes and programs, the list of all schedules valid at every odd $d\ge9$, and the instructions to
 reproduce the results.  It can be read without the article.
 
 \paragraph{Numbering.}  Sections, assumptions, lemmas, and equations have
-the prefix~S; the main theorems are called T0--T9.  The article names, after each
+the prefix~S; the main theorems are called T0--T11.  The article names, after each
 of its statements, the statement here that contains the proof.
 
 \paragraph{Files.}  File names such as \fpath{proof/checks/reduction.py} are paths in the public
@@ -84,6 +85,7 @@ $D_d$-valid) schedule is one in the set $V_d$ of the article.
 \input{06_computation}
 \input{07_structure}
 \input{08_alldistances}
+\input{09_sufficiency}
 \input{10_codes}
 \input{11_data}
 \input{12_stim}

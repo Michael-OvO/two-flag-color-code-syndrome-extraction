@@ -1,0 +1,280 @@
+\section{Sufficiency at every distance}\label{sec:sufficiency}
+
+Theorem~T9 gives the least toll that each block must have.  This section proves that these tolls are sufficient for every odd
+$d\ge5$, also when the gadgets of many blocks contribute to one bad set (Theorem~T10).  The valid sets are therefore the same at every odd
+$d\ge9$ (Corollary~\ref{cor:contain}).  The section then describes the classification that follows, computations that
+confirm the bound, repeated rounds in which the schedules change (Theorem~T11), and the formal verification.
+
+\subsection{The bound}
+
+\begin{thmT}{T10}[simultaneous bound]\label{thm:T10}
+Let $d\ge5$ be odd, and let $T_b$ be the table of block $b$ of $D_d$ in Theorem~T9.  For every $y\in\cL(D_d)$ and all
+patterns $E_b\subseteq[8]$ on the blocks,
+\begin{equation}\label{eq:simultaneous}
+\wt{y+\sum_b\iota_bE_b}+\sum_bT_b(E_b)\ge d .
+\end{equation}
+\end{thmT}
+
+\begin{corollary}[octagon requirements decide validity]\label{cor:local}
+Let $d\ge5$ be odd, and let the blocks of $D_d$ be measured with single-ancilla gadgets with flags of their own, possibly different ones, with
+toll tables $\kappa_b$.  Then $\wst\ge d$ if and only if $\kappa_b(E)\ge T_b(E)$ for every block $b$ and every pattern $E$, that is, if and only if no
+critical pattern of any block is left with trivial flags by fewer than four faults, counting faults in the gadget and data errors on the block.  In this case $\wst=d$.
+\end{corollary}
+\begin{proof}
+For patterns $(E_b)$ the number $\mu_d(\lgc+\sum_b\key_b(E_b))$ is the minimum of $\wt{y+\sum_b\iota_bE_b}$ over $y\in\cL(D_d)$.  If
+all $\kappa_b\ge T_b$, then Theorem~T1 (for different gadgets see the proof of Proposition~\ref{prop:nogo}) and Theorem~T10 give $\wst\ge d$, and the choice $E_b=\emptyset$ gives $\wst\le\mu_d(\lgc)=d$
+(Corollary~\ref{cor:distall}).  If $\kappa_b(E)<T_b(E)$ for some $b$ and $E$, then this pattern alone gives
+$\wst\le\kappa_b(E)+\mu_d(\key_b(E)+\lgc)=\kappa_b(E)+d-T_b(E)<d$ by Theorem~T9.  The formulation with critical patterns is
+Corollary~\ref{cor:critical}(b).
+\end{proof}
+
+\begin{corollary}[valid sets at all distances]\label{cor:contain}
+A schedule of $\cS$ is $d$-valid if and only if $\kappa_S\ge T_0$ for $d=5$, $\kappa_S\ge\max(T_1,T_2)$ for $d=7$, and
+$\kappa_S\ge\max(T_1,T_3)$ for every odd $d\ge9$.  Hence every $7$-valid schedule is $5$-valid, every $9$-valid schedule is $7$-valid, and
+for every odd $d\ge9$ the $d$-valid schedules are exactly the $9$-valid ones.
+\end{corollary}
+\begin{proof}
+By Theorem~T9 the tables of the blocks are $T_0$ at $d=5$, and $T_1$ and $T_2$ at $d=7$.  For $d\ge9$ rows $0$ and $1$ are not the last row and have the tables $T_1$ and
+$T_3$, and every other table is $T_0\le T_1$, $T_2\le T_3$, $T_1$, or $T_3$.  Insert this into Corollary~\ref{cor:local}.
+\end{proof}
+\noindent With Theorem~T5 there are therefore $14{,}592$ schedules that are $d$-valid for every odd $d\ge5$, and no other schedule is $d$-valid for any odd
+$d\ge9$.
+
+\subsection{Coordinates}
+
+In the proof of Theorem~T10 blocks are denoted by $f$ and $g$.  Put $(a,b)=(-i,-j)$, so that octagon $f=(a,b)$ of the tiling has the vertices $f.k=-10(a,b)+o_k$, $k\in[8]$, and
+the row $\ell_f=a+b$.  The faces of $D_d$, $L=(d-3)/2$, are
+\begin{itemize}[nosep]
+\item the \emph{blocks} $(a,b)$ with $a,b\ge0$, $\ell\le L-1$, and the \emph{diagonal faces} $(a,b)$ with $a,b\ge0$, $\ell=L$, which consist of the vertices $0,1,2,3$;
+\item the \emph{side faces}: with $A_a=(a,-1)$ and $B_b=(-1,b)$ for all integers $a,b\ge-1$, these are $A_a$ for odd $a$ with vertices $2,4,6,7$ and $B_b$ for even $b$ with vertices $3,5,6,7$, where $0\le a,b\le L$.  There is one side face for each value $0,\dots,L$, and so $L+1$ in total;
+\item the squares $S_{ab}$, $a,b\ge0$, $a+b\le L$, with the vertices $-10(a,b)+\{(2,5),(5,2),(8,5),(5,8)\}$.
+\end{itemize}
+The other octagons of the tiling, among them all other $A_a$ and $B_b$, are \emph{absent}: some of their vertices can be qubits of $D_d$, but they are not checks.
+With $U=(a,b)$, $V=(a-1,b)$, $W=(a,b-1)$, and $Z=(a-1,b-1)$ the four qubits of $S_{ab}$ are
+\begin{equation}\label{eq:incidences}
+U.0=V.5,\qquad U.1=W.4,\qquad W.2=Z.7,\qquad V.3=Z.6 .
+\end{equation}
+The squares are disjoint.  The qubits outside the squares are $(a,b).2=(a-1,b).7$ and $(a,b).3=(a,b-1).6$ for the $L+1$ diagonal faces $(a,b)$, and one more, which is
+$B_L.6=B_{L+1}.3$ for even $L$ and $A_L.7=A_{L+1}.2$ for odd $L$.  These are $2(L+1)+1=d$ qubits.  All these identities follow by inserting the $o_k$.  They show that
+at every qubit
+\begin{equation}\label{eq:parities}
+\parbox{0.8\linewidth}{\centering the rows of its two octagons have different parity, its two local indices have different parity, and exactly one of the two indices is in $\{0,1,6,7\}$.}
+\end{equation}
+
+\begin{lemma}[face variables]\label{lem:spins}
+For every $y\in\cL(D_d)$ there are bits $x_f$ for the octagons $f$, with $x_f=0$ if $f$ is absent, and a bit $\delta_q$ for every qubit $q$ such that
+$y_q=\delta_q+x_f+x_g$ in $\F$, where $f$ and $g$ are the two octagons at $q$.  The bit $\delta_q$ is the same for the four qubits of a square, and $\delta_q=1$ for the $d$ qubits outside the squares.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:rankall}, $y+\one$ is a sum of faces.  Let $x_f$ be the coefficient of the face $f$, and let $\delta_q$ be $1$ plus the coefficient of the square at $q$.
+\end{proof}
+
+\subsection{Regrouping of the cost}
+
+Fix $y$ with $x$ and $\delta$ as in Lemma~\ref{lem:spins} and patterns $E_f$ on the blocks.  For octagons that are not blocks put $E_f=\emptyset$ and $T_f(E_f)=0$.  For a qubit $q=f.k$ define
+bits
+\[
+\beta_{f,k}:=\ell_f+[k\in\{0,1,6,7\}](1+\delta_q),\qquad z_{f,k}:=x_f+[k\in E_f]+\beta_{f,k}\qquad\text{in }\F .
+\]
+By~\eqref{eq:parities} the two bits $\beta$ at $q$ have the sum $\delta_q$.  The error $e=y+\sum_f\iota_fE_f$ therefore has $e_q=z_q^{\mathrm{ev}}+z_q^{\mathrm{od}}$ in $\F$, where
+$z_q^{\mathrm{ev}}$ and $z_q^{\mathrm{od}}$ are the bits $z$ at $q$ with even and with odd local index.  From here on the bits are integers $0$ or $1$.  For two bits, $u+v$ modulo $2$ is $u-v+2v(1-u)$, so the left side
+of~\eqref{eq:simultaneous} is
+\begin{equation}\label{eq:regroup}
+\sum_fR_f+\sum_qP_q,\qquad R_f:=T_f(E_f)+\sum_{k\text{ even}}z_{f,k}-\sum_{k\text{ odd}}z_{f,k},\qquad P_q:=2z_q^{\mathrm{od}}(1-z_q^{\mathrm{ev}}).
+\end{equation}
+The first sum is over all octagons with a vertex in $D_d$, and the sums over $k$ are over their vertices in $D_d$.  The cost $P_q$ is $0$ or $2$, and
+\begin{equation}\label{eq:pzero}
+P_q=0\iff z_q^{\mathrm{od}}\le z_q^{\mathrm{ev}} .
+\end{equation}
+
+For a block $f=(a,b)$ let $m_f$ be the value of $\delta$ at $f.0$ and $f.1$, which are qubits of $S_{ab}$, and let $n_f$ be its value at $f.6$ and $f.7$, which are qubits of
+$S_{a+1,b+1}$ or, if $f$ is in the last row, outside the squares.  In the last row $n_f=1$.
+
+\begin{lemma}[cost of a block]\label{lem:blockcost}
+For every block $f$, $R_f$ is even and $R_f\ge0$.  Let $m_f=0$ and $R_f=0$.
+\begin{enumerate}[label=(\alph*),nosep]
+\item If $\ell_f$ is even and $z_{f,0}=1$, then $z_{f,2}=z_{f,4}=0$, and $z_{f,6}=0$ if $n_f=1$.
+\item If $\ell_f$ is odd and $z_{f,1}=0$, then $z_{f,3}=z_{f,5}=1$, and $z_{f,7}=1$ if $n_f=1$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Write $m,n$ for $m_f,n_f$, and let $v\subseteq[8]$ be $E_f$ or its complement, for $x_f=0$ or $1$.  Let $\mathcal Y$ be the family of $f$ in Theorem~T9.  It is closed under complements, so $T_f(v)=T_f(E_f)$.  For
+$Y\in\mathcal Y$ put $s_Y=2\wt{Y\cap v}-\wt v$, which is the sum of $\pm v_k$ with the sign $+$ for $k\in Y$.  All $s_Y$ have the parity of $\wt v$, and $T_f(v)=\max_Ys_Y$.
+
+Let $\ell_f$ be even.  Then $z_{f,k}=v_k$ for $2\le k\le5$, $z_{f,k}=v_k+1+m$ for $k=0,1$, and $z_{f,k}=v_k+1+n$ for $k=6,7$ in $\F$.  If the two bits of a pair are flipped, their difference changes its sign.  Hence
+\[
+\sum_{k\text{ odd}}z_{f,k}-\sum_{k\text{ even}}z_{f,k}=s_Y,\qquad Y=\{m,3,5,6+n\} .
+\]
+The complement of $Y$ is $\{1-m,2,4,7-n\}$.  This is a $4$-subset of $\{0,1,2,4,6\}$ for $n=1$ and of $\{0,1,2,4,7\}$ for $n=0$, and $n=0$ occurs only outside the last row.  So $Y\in\mathcal Y$, and
+$R_f=T_f(v)-s_Y$ is even and nonnegative.
+
+Now let $m=0$, $R_f=0$, and $z_{f,0}=1$, so $v_0=0$.  If $0$ is replaced by $2$ or by $4$ in $Y$, the complement is still a $4$-subset of the same five-element set, and $s_Y$ increases by $2v_2$ or $2v_4$.  Since $s_Y$ is
+already the maximum, $v_2=v_4=0$.  If $n=1$, the same holds for the replacement of $0$ by $6$, and $v_6=0$.  These are the claimed values of $z$.
+
+Let $\ell_f$ be odd.  The table of $f$ is $T\circ\rho$, where $T$ is the table of an even row, the last one if $f$ is in the last row.  The map $\rho$ preserves $\{0,1\}$ and $\{6,7\}$, so $m$ and $n$ do not change.  Put $v'=\rho(v)$ and
+$z'_k=1-z_{f,\rho(k)}$.  Then $z'$ and $v'$ satisfy the formulas for an even row, $T_f(v)=T(v')$, and the difference of the sums over even and odd $k$ is the same for $z'$ and $z_{f,\cdot}$.  The claims follow from
+those for even rows, applied to $z'$.
+\end{proof}
+
+\begin{lemma}[boundary]\label{lem:boundary}
+The octagons that are not blocks contribute
+\[
+\sum_{f\text{ not a block}}R_f=1+2\sum_{f\text{ side face}}x_f .
+\]
+\end{lemma}
+\begin{proof}
+For these octagons $z_{f,k}=x_f+\beta_{f,k}$, and the vertices $0,1$, or $2,3$, or $6,7$ cancel in $R_f$ if both are in $D_d$, because $\beta$ is equal on them.  So $R_f=0$ for the diagonal faces and for $(-1,-1)$, which
+has only the vertices $6,7$ in $D_d$.  All others are $A_a$ and $B_b$ with $a,b\ge0$.  For $a,b\le L-1$ their vertices in $D_d$ are $2,4,6,7$ and $3,5,6,7$, and $6,7$ cancel.  The row of $A_a$ is $a-1$ and that of $B_b$ is $b-1$, so
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+$A_a$, $a$ odd (side face): $R=2x_f$, &\quad& $A_a$, $a$ even (absent): $R=2$,\\
+$B_b$, $b$ even (side face): $R=-2(1-x_f)$, && $B_b$, $b$ odd (absent): $R=0$.
+\end{tabular}
+\end{center}
+This also holds for $a=b=L$ up to the vertices $6$ and $7$.  Without the $x_f$, the constants for $0\le a,b\le L$ add up to zero.  At the ends, let first $L$ be even.  Then
+$A_L$ is absent and has $6$ but not $7$ in $D_d$, with $z=1$, which adds $1$; $B_L$ is a side face and has both; and $B_{L+1}$ has only the vertex $3$, with $z=0$.  If $L$ is odd, then $A_L$ is a side face and has both;
+$B_L$ is absent and has $7$ but not $6$, with $z=0$; and $A_{L+1}$ has only the vertex $2$, with $z=1$, which adds $1$.
+\end{proof}
+
+\subsection{Chains}
+
+The \emph{chain} of a side face starts at this face and continues from an octagon $(a,b)$ in an even row to $(a,b+1)$ and from one in an odd row to $(a+1,b)$, until it reaches a diagonal face
+(Fig.~\ref{fig:chains}).  Every step raises the row by one, a side face has row at most $L-1$, and all later octagons have $a,b\ge0$, so the chain passes only through blocks before it ends in row $L$.  Two consecutive octagons, $E$ in an even and $O$ in an odd row, share two qubits.  By~\eqref{eq:incidences} they are
+\begin{equation}\label{eq:links}
+E.4=O.1,\ E.6=O.3\quad\text{from $E$ to $O$},\qquad O.5=E.0,\ O.7=E.2\quad\text{from $O$ to $E$}.
+\end{equation}
+We assign these qubits to the chain, and in addition the qubit $A_a.2=A_{a-1}.7$ for a chain that starts at $A_a$ and $B_b.3=B_{b-1}.6$ for one that starts at $B_b$, where $A_{a-1}$ and $B_{b-1}$ are absent.
+The number $b-a+[\ell\text{ even}]$ is constant along a chain.  It is $-a$ for the chain of $A_a$ and $b+1$ for that of $B_b$, and the two octagons at each qubit of a chain have the same value of it.  These values are different for different side faces.  Hence no block and no qubit belongs to two chains.
+
+\begin{lemma}[cost of a chain]\label{lem:chain}
+If $x_f=0$ for a side face $f$, then the costs $R$ of the blocks and $P$ of the qubits of its chain add up to at least $2$.
+\end{lemma}
+\begin{proof}
+All these costs are even and nonnegative, so we have to exclude that all are zero.  Suppose they are.  Let $f_0=f,f_1,\dots,f_r$ be the octagons of the chain, where $f_r$ is a diagonal face and $f_1,\dots,f_{r-1}$ are blocks, $r\ge1$.  For $i\ge1$ let
+$m_i$ be the value of $\delta$ at $f_i.0$ and $f_i.1$.  For $i<r$ let $n_i$ be its value at $f_i.6$ and $f_i.7$.  Since $f_{i+1}=f_{i-1}+(1,1)$, these are the same square and $n_{i-1}=m_{i+1}$ for $1\le i<r$.  We show by induction that for $1\le i\le r$
+\begin{equation}\label{eq:signal}
+m_i=0,\qquad z_{f_i,0}=1\text{ if the row of $f_i$ is even},\qquad z_{f_i,1}=0\text{ if it is odd}.
+\end{equation}
+
+\emph{Start.}  If $f_0=A_a$, then its row is even and $z=0$ at its vertices $2$ and $4$.  The qubit $A_a.2=A_{a-1}.7$ is in the square of $f_1.0$, and $z=m_1$ there for $A_{a-1}$.  By~\eqref{eq:pzero} $m_1\le0$, and at $A_a.4=f_1.1$
+also $z_{f_1,1}\le0$.  If $f_0=B_b$, then its row is odd and $z=1$ at its vertices $3$ and $5$.  At $B_b.3=B_{b-1}.6$ the bit of $B_{b-1}$ is $1-m_1$, so $1\le1-m_1$, and at $B_b.5=f_1.0$ also $1\le z_{f_1,0}$.
+
+\emph{Step.}  Let~\eqref{eq:signal} hold for $f_i$ with $i<r$, and also for $f_{i-1}$ if $i\ge2$.  If the row of $f_i$ is even, Lemma~\ref{lem:blockcost}(a) gives $z_{f_i,2}=z_{f_i,4}=0$.  By~\eqref{eq:links} and~\eqref{eq:pzero},
+$z_{f_{i+1},1}\le z_{f_i,4}=0$, as claimed, and $z_{f_{i-1},7}\le z_{f_i,2}=0$.  This excludes $n_{i-1}=1$: for $i\ge2$ by Lemma~\ref{lem:blockcost}(b) for $f_{i-1}$, and for $i=1$ because $z_{f_0,7}=n_0$ for $f_0=B_b$ with $x_{f_0}=0$.  So
+$m_{i+1}=n_{i-1}=0$.  If the row of $f_i$ is odd, Lemma~\ref{lem:blockcost}(b) gives $z_{f_i,3}=z_{f_i,5}=1$.  Then $z_{f_{i+1},0}\ge z_{f_i,5}=1$, and $z_{f_{i-1},6}\ge z_{f_i,3}=1$, which excludes
+$n_{i-1}=1$: for $i\ge2$ by Lemma~\ref{lem:blockcost}(a), and for $i=1$ because $z_{f_0,6}=1-n_0$ for $f_0=A_a$ with $x_{f_0}=0$.
+
+\emph{End.}  For the diagonal face $f_r$, $E=\emptyset$ and $m_r=0$, so its bits $z$ at $2$ and $3$ are the opposite of those at $0$ and $1$.  If its row is even, then $z_{f_r,2}=0$ and hence $z_{f_{r-1},7}=0$; if it is odd, then $z_{f_r,3}=1$ and hence
+$z_{f_{r-1},6}=1$.  As in the step, both exclude $n_{r-1}=1$.  But $f_{r-1}$ is in row $L-1$, its vertices $6$ and $7$ lie outside the squares, and $n_{r-1}=1$.  This is a contradiction.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\chainfigure
+\caption{\label{fig:chains}The chains at $d=11$.  Each chain starts at one of the $L+1=(d-1)/2$ side faces, which lie along the two short sides of the triangle, and runs through full octagons to a face on the diagonal side.  Filled circles are the qubits shared by consecutive faces of a chain; the additional qubit at each side face is not marked.  No octagon and no qubit belongs to two chains.}
+\end{figure}
+
+\begin{proof}[Proof of Theorem~T10]
+By~\eqref{eq:regroup} the left side of~\eqref{eq:simultaneous} is the sum of the costs of the octagons and qubits.  The octagons that are not blocks contribute $1+2\sum_fx_f$, with the sum over the side faces (Lemma~\ref{lem:boundary}).  The blocks and qubits of the chains
+contribute at least $2\sum_f(1-x_f)$, because the chains are disjoint (Lemma~\ref{lem:chain}).  All other costs are nonnegative, those of blocks by Lemma~\ref{lem:blockcost} and $P_q$ by definition.  There are $L+1$ side faces, so the sum is at least $1+2(L+1)=d$.
+\end{proof}
+\mc{chain_bound}
+
+\subsection{Classification by the critical patterns}\label{sec:classification}
+
+By Corollaries~\ref{cor:critical} and~\ref{cor:local} the critical patterns decide the validity of a schedule.  The set $[8]$ has $35$
+divisions $\{Z,Z+\one\}$ into two $4$-subsets.  For a placement $P$ let $A_P$ be the set of divisions for which
+$\min_E\bigl(\kappa_{\mathrm{id},P}(E)+\wt{E+Z'}\bigr)<4$ for $Z'=Z$ or $Z'=Z+\one$.  For a data order $\pi$ let $C_\pi$ be the set of
+divisions for which $\Pi_\pi Z$ is critical on some block; its complement is then critical too.  By Theorem~T2(a),
+$(\pi,P)$ is $d$-valid iff $A_P\cap C_\pi=\emptyset$.  Both sets are stored as words of $35$ bits.  The $8!$ data orders have
+$56$ different words $C_\pi$ at $d=5$, $5{,}040$ at $d=7$, and $1{,}260$ at $d\ge9$, so at $d\ge9$ all of $\cS$ is decided by
+$954\cdot1{,}260=1{,}202{,}040$ comparisons.  The schedules found in this way are exactly the certified lists for $d=5$, $7$, and $9$.
+\mc{critical_patterns}
+
+\begin{fact}[twenty-one subsets; exhaustive]\label{fact:subsets}
+Number the $12$ CNOTs of a gadget $0,\dots,11$ in time order, and for a set $J$ of them let $E(J)\subseteq[8]$ (positions of the data CNOTs in time order) and $F(J)$ be the data error and the raised flags after one X error on the ancilla before each CNOT in $J$.  There are
+$21$ nonempty sets $J\subseteq\{2,\dots,10\}$ whose elements differ pairwise by at least $3$ and which contain an odd number of even numbers: $5$ with one element, $12$ with two, and $4$ with three.  For every placement $P$ and every division $\{Z,Z+\one\}$, the division is in $A_P$ if and
+only if $\wt J+\wt{F(J)}+\wt{E(J)+Z'}<4$ for one of these $21$ sets and $Z'=Z$ or $Z'=Z+\one$.
+\end{fact}
+\noindent Without this fact one has to consider all $298$ nonempty sets $J$ with at most three elements.  The computation covers all $954\cdot35$ pairs of a placement and a division.  The $954$ placements have only $55$ different sets $A_P$.  A schedule is therefore $d$-valid if and only if $21$ sets of
+at most three ancilla faults, each completed by flag and data faults, do not leave a critical pattern with fewer than four faults.  A program that uses these sets reproduces the certified lists for $d=5$, $7$, and $9$.
+
+\paragraph{Direct construction of the data orders.}  The program \fpath{twoflag/cpp/compact_sweep.cpp} does not compare the words $A_P$ and $C_\pi$.  The families $\mathcal Y_m$ of Theorem~T9 consist of the $4$-subsets of one or two five-element sets and their complements.  The complement of a $4$-subset of a
+five-element set $C$ contains the three-element set $[8]\setminus C$.  Call a set of three CNOT positions \emph{allowed} for $P$ if it is contained in neither half of any division in $A_P$.  Then $(\pi,P)$ is $d$-valid if and only if the positions $\pi^{-1}(B)$ are allowed for
+\[
+B=\{3,5,7\}\ (d\ge5),\qquad B=\{3,5,6\},\{2,4,6\}\ (d\ge7),\qquad B=\{2,4,7\}\ (d\ge9).
+\]
+For each placement the program stores the allowed sets as a word of $56$ bits.  It then runs through the pairs of allowed sets with two common elements, which are the possible positions of $\{3,5,6\}$ and $\{3,5,7\}$, and completes each pair to all valid data orders.  At $d=5$ one allowed set gives $3!\,5!$ data orders.
+
+If the schedule may depend on the block, Corollary~\ref{cor:local} applies to each block separately.  Then $794{,}880$ schedules of $\cS$ satisfy $\kappa_S\ge T_b$ on a block $b$ of the last row and $96{,}768$ on every other block.
+\mc{ancilla_subsets}
+
+\subsection{Computations that confirm the bound}
+
+\begin{fact}[one evaluation for each distance; computer-assisted]\label{fact:oneevaluation}
+For every odd $d$ with $5\le d\le33$, exact computation gives
+\begin{equation}\label{eq:oneevaluation}
+\min_{(E_b)}\Bigl[\sum_bT_b(E_b)+\mu_d\Bigl(\lgc+\sum_b\key_b(E_b)\Bigr)\Bigr]=d .
+\end{equation}
+\end{fact}
+\noindent This is Theorem~T10 for these $d$; the computations are older than the proof and do not use it.  For $d=5$, $7$, and $9$ the left side was
+computed with a full table over the keys (\mcfile{critical_patterns}); for every odd $d$ from $5$ to $33$ it was computed with a
+dynamic program over the checks on a moving frontier (\fpath{experiments/beyond_d9/}).  As a control, one toll was
+lowered by one, and the minimum was $d-1$ in every case.  \providecommand{\beyondplace}{the Supplemental Material of the article}The programs are described in \beyondplace.
+\mc{critical_patterns}
+
+\subsection{Changing schedules between rounds}
+
+Theorem~T6 assumes the same schedule in every round.  By Theorem~T10 the schedules of $V_d$, the set of $d$-valid schedules, can also be mixed.
+
+\begin{thmT}{T11}[changing schedules]\label{thm:T11}
+Let $d\ge7$ be odd.  In the $R$-round memory experiment of Theorem~T6 let every X- and Z-check gadget of every block in every round use a schedule of $V_d$, chosen independently, and let the interleaving of every round satisfy the crossing condition of
+Assumption~\ref{as:rounds}.  Then the circuit distance is $d$ in both memory bases, for every $R\ge1$.  For $d=5$ this is false.
+\end{thmT}
+\begin{proof}
+We treat the Z-memory experiment; the other one is its Hadamard dual.  The upper bound is that of Corollary~\ref{cor:roundsvalid}.  Let $F$ be a set of faults that flips $O$ and no detector.  The proof of Theorem~T6(a)
+shows that the residual data error $x_F$ is in $\cL(D_d)$ and that the flag flips cancel in every gadget execution separately; neither step uses that the schedules agree.  By Lemma~\ref{lem:propagation}(iii) every fault acts as a data column or as a location or flag column of one gadget execution.  We count the former, for instance an X error on the data target of a CNOT, as data errors and assign
+the latter to their execution.  The faults assigned to one execution on block $b$ with schedule $S$ leave a pattern $E$ on $b$ with trivial flags, so there are at least $\kappa_S(E)$ of them.  Those assigned to one execution on a weight-4 check leave a pattern $E'$, and there are at least
+$\kappa_4(E')\ge\min(\wt{E'},4-\wt{E'})$ of them (proof of Lemma~\ref{lem:w4}).  We replace them by at most as many data errors that leave $E'$ or $E'+\one_4$.  This changes $x_F$ only by rows of $H$, so it stays in $\cL(D_d)$.  Let $E_b$ be the sum of the patterns
+left on $b$ in all rounds and $c_b$ the number of faults assigned to these executions.  We show $c_b\ge T_b(E_b)$.  Then the remaining faults leave the data error $x_F+\sum_b\iota_bE_b$, and Theorem~T10 gives $\wt F\ge d$.
+
+The tables $T=T_b$ have the following properties: $0\le T(E)\le4$; $T(E)\equiv\wt E$ modulo $2$; $T(E+\one)=T(E)$; and $T(E)\ge2$ if $\wt E\in\{2,4,6\}$.  For the last property let $N=\{0,1,2,4,6\}$.  Since $T\ge T_0$ or $T\ge T_0\circ\rho$, it suffices to treat $T_0$.  If $T_0(E)=0$, every $4$-subset of $N$ meets $E$ in $\wt E/2$ elements, so $E\cap N$ is $\emptyset$ or $N$, and $\wt E$ is $0$ or $8$.  Suppose $c_b<T(E_b)$, so $c_b\le3$.  Executions that leave $\emptyset$ or $[8]$ can be dropped, since this does not change $T(E_b)$.
+Every other execution contains at least one fault, and at least $T(E)$ faults by Corollary~\ref{cor:local}.  An execution with a single fault therefore leaves an odd pattern.  If there is only one execution, then $c_b\ge T(E_b)$.  If there are three, each has one fault, $E_b$ is odd, and $T(E_b)\le3=c_b$.  If there are two, let
+$A$ and $B$ be their patterns, with one fault for $A$ and at most two for $B$.  If $B$ is even, it needs two faults, $E_b$ is odd, and $T(E_b)\le3=c_b$.  If $B$ is odd, $E_b=A+B$ is even, and $T(E_b)=4$.  An exhaustive computation excludes this case: no two schedules of $V_7$, equal or different, leave
+odd patterns $A$ and $B$ with trivial flags, one fault, and at most two faults such that $T(A+B)=4$ for $T=T_1$ or $T_2$, and no two schedules of $V_9$, equal or different, do so for any of $T_0,\dots,T_3$.  By Corollary~\ref{cor:contain}, $V_d=V_9$ for $d\ge9$.
+
+At $d=5$ take $P=\texttt{1DDD12DDDD2D}$, two rounds with the orders Z, X and X, Z of the sub-rounds, and on the octagon the data orders $03415267$ in the first and $12305467$ in the second round.  Both schedules are $5$-valid.  An X error on the ancilla of the octagon after its fifth CNOT in both rounds
+raises no flag and leaves the patterns $\{1,2,5,6,7\}$ and $\{0,4,5,6,7\}$, whose sum is the critical pattern $\{0,1,2,4\}$.  Together with an X error on qubit $12$ after its CNOT in the X-check gadget of $\{8,9,12,13\}$ in the second round they flip no detector and leave an error on the qubits $2,3,5,9,12$, which is a logical operator.
+So three faults suffice.  The numbers of the qubits are those of Assumption~\ref{as:code}.  In this example the order of the sub-rounds changes as well; with the same order in both rounds these three faults are detected.
+\end{proof}
+\mc{changing_schedules}
+
+\begin{remark}[schedules that depend only on the block]\label{rem:fixedassignment}
+If the gadget may differ from block to block but is the same in every round, Theorem~T6(a) holds with the column set of this assignment in place of $\cC(S)$: its proof adds the columns of all rounds, and the sum is a bad set of the one-round circuit with the same assignment.  With
+Corollary~\ref{cor:local} the circuit distance is then $d$ for every odd $d\ge5$ and every $R\ge1$ if every block satisfies $\kappa_b\ge T_b$ and every round satisfies the crossing condition.  This includes $d=5$.
+\end{remark}
+
+\subsection{Formal verification}\label{sec:lean}
+
+The statement that a schedule is valid at every distance was formally verified in the proof assistant Lean~4 (version 4.24.0, without additional libraries).  The verification has two parts.
+The files in \fpath{experiments/sweep/formal/} contain the proof of the bound of Theorem~T10 for one toll table that is the same on all blocks and is at least every $T_b$, which is the case of one schedule for all blocks, and of its consequences.  The files in \fpath{experiments/formal_spec/} contain the definitions that the reader has to trust (\fpath{Spec.lean}, $125$ lines) and the
+connection of these definitions to the proof.  The two parts were written with different AI systems.
+
+\paragraph{Specification.}  \fpath{Spec.lean} uses no other file.  It lists the qubits and checks of the patch with $L=(d-3)/2$ by their coordinates, as in Section~\ref{sec:alldistances}, and defines a gadget as a sequence of CNOTs of the ancilla with data qubits and flags.  A set of faults consists of data errors and of at
+most one faulty run of the gadget of every octagon and of every check of weight four; the qubits of the latter may be listed in any order.  At every location (preparation of the ancilla or of a flag, each CNOT, readout of a flag) the error may flip the ancilla, the target, or both after a CNOT, at the cost of one fault.  A set is bad if all flags read zero, the resulting data error violates no check, and its weight is odd.
+The definition \texttt{Distance S order L d} says that no bad set has fewer than $d$ faults and that one with $d$ faults exists.  As in Section~\ref{sec:model}, this is the X sector of one noisy round, followed by a noiseless measurement of the checks.  Faults in the $Z$-check gadgets enter only as data errors, and readout errors of the ancilla have no effect in this sector (Lemma~\ref{lem:fault}(v),(vi)); that one
+sector suffices is shown in Propositions~\ref{prop:sector} and~\ref{prop:duality}.  These steps are not part of \fpath{Spec.lean}.
+
+\paragraph{Theorems.}  The following are proved for these definitions.
+\begin{enumerate}[label=(\alph*),nosep]
+\item A schedule has distance $2L+3$ for every $L\ge0$ if and only if it has distance $9$ for $L=3$ (\fpath{every_distance}), and for $L\ge3$ it has distance $2L+3$ if and only if it has distance $9$ for $L=3$ (\fpath{same_from_nine}).
+\item The schedule of Eq.~(1) of the article has distance $2L+3$ for every $L\ge0$ (\fpath{article_every_distance}).
+\item There are $38{,}465{,}280$ admissible schedules up to the names of the flags (\fpath{total}), and exactly $14{,}592$ of them have distance $2L+3$ for every $L\ge0$ (\fpath{count}).
+\item Some schedule has distance $7$ at $L=2$ but not distance $2L+3$ for any $L\ge3$ (\fpath{seven_separates}).
+\end{enumerate}
+The case $L=0$ is the Steane code, which has no octagon.  The proofs use only the three standard axioms of Lean (propositional extensionality, the axiom of choice, and the soundness of quotients).
+
+\paragraph{Checks of the verification.}  A formal proof excludes gaps in the argument but not errors in the definitions.  The script \fpath{experiments/formal_spec/check.py} therefore compiles the $68$ modules on which the theorems depend, confirms the list of axioms, and passes the compiled declarations to the Lean kernel a second time.  For the gadget of Eq.~(1) it compares the effect of an X error at the ancilla preparation and of the three X-type errors after every CNOT with Stim, and it compares the
+$14{,}592$ schedules with the certified list for $d=9$: both are the same, and the $3{,}072$ schedules of $V_7\setminus V_9$ are rejected.  It also changes the specification in ten ways, one at a time, for example flag faults without cost, a CNOT fault that counts twice, or violated checks that are allowed.  With each of them the proofs no longer
+compile.  This shows that the proofs depend on each of these parts of the definitions, not that every changed statement is false; a CNOT fault that counts twice, for example, does not change the distance.
+The version of Theorem~T10 with a separate table for every block, and with it Corollary~\ref{cor:local} for different gadgets on different blocks, Theorems~T6 and~T11 (repeated rounds), the counts at $d=5$ and $7$, and the certificate of Section~\ref{sec:certificate} are not part of this verification.

@@ -1,0 +1,15 @@
+ok     68 modules compiled; axioms: [propext, Classical.choice, Quot.sound]
+ok     every single fault of the Eq. (1) gadget spreads as in Stim
+ok     the 14,592 schedules are the certified list for d = 9
+ok     wrong specification rejected: square misplaced
+ok     wrong specification rejected: boundary checks at the wrong parity
+ok     wrong specification rejected: flag readout faults for free
+ok     wrong specification rejected: a CNOT that flips both qubits costs 2
+ok     wrong specification rejected: target flips for free
+ok     wrong specification rejected: flags ignored
+ok     wrong specification rejected: even errors count as logical
+ok     wrong specification rejected: weight-4 gadget without flag
+ok     wrong specification rejected: octagons measured more than once
+ok     wrong specification rejected: checks may be violated
+ok     kernel accepts the declarations again, no axiom added: [26, 7, 630, 24, 3911]
+ALL PASSED

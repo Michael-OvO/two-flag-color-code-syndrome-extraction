@@ -39,6 +39,10 @@ If the $X$- and $Z$-type gadgets run in separate
 halves of the round, the circuit distance equals $\wst(S)$ for invalid schedules
 too (Theorem~\smref{thm:T6}).
 
+For $d\ge7$ the schedule does not have to be the same in every round or on every octagon.  If every gadget on an octagon uses some schedule of $V_d$ and every round satisfies condition~\eqref{eq:crossing}, the circuit distance is
+$d$ for any number of rounds (Theorem~\smref{thm:T11}).  This freedom may help to arrange the gates of neighboring checks in fewer time steps.  At $d=5$ this is not true.  In a circuit with two rounds that use two different schedules of $V_5$, three faults can cause an undetected
+logical error.  If every octagon keeps its own schedule in all rounds, the condition of Theorem~\ref{thm:local} is enough at every odd $d\ge5$ (Remark~\smref{rem:fixedassignment}).
+
 \subsection{Decoding up to half the distance}\label{sec:decoders}
 
 A circuit distance $D$ guarantees that every set of at most $\lfloor(D-1)/2\rfloor$ faults can be corrected, but not that a given decoder does so.  We say that a decoder \emph{realizes} the distance if it

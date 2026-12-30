@@ -22,10 +22,9 @@ family.  Its table is the output of ``twoflag.family.rows(11)``, written out
 here as a literal (as the others are); ``tests/twoflag/test_family.py`` checks
 that the generator reproduces D3-D9 above exactly and D11, and that every
 weight-8 row lists its octagon's vertices in the same geometric order.  The
-``twoflag`` sweep itself (``twoflag/cpp/twoflag.cpp`` and the Python tables)
-supports only ``SWEEP_DISTANCES``: its dense tables over 2^(r+1) syndrome
-values do not fit at d = 11 (2^36 entries).  D11 is used by the checker
-(``certify/certcheck.cpp`` has its own literal copy) and by the tests.
+reference sweep and Python tables are limited to d <= 9 (2^36 keys at
+d = 11). The frontier sweep builds the geometry directly and handles
+larger odd distances without allocating the dense key space.
 """
 from __future__ import annotations
 
@@ -33,6 +32,8 @@ from dataclasses import dataclass
 from functools import cached_property
 
 import numpy as np
+
+from . import DENSE_DISTANCES
 
 _D3_ROWS = ((0, 1, 2, 3), (0, 2, 4, 5), (2, 3, 5, 6))
 
@@ -82,9 +83,8 @@ SUPPORTS: dict[int, tuple[int, tuple[tuple[int, ...], ...]]] = {
 
 # Every distance with a check table.
 ALL_DISTANCES = tuple(sorted(SUPPORTS))
-# The distances the twoflag sweep (Python tables and twoflag/cpp/twoflag.cpp)
-# supports; its command line offers only these.
-DISTANCES = (3, 5, 7, 9)
+# Distances offered by the original Python commands and dense verifier.
+DISTANCES = DENSE_DISTANCES
 
 
 @dataclass(frozen=True)

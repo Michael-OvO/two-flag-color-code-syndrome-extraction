@@ -1,0 +1,197 @@
+dcc-dhvimdcore-gpu-ferc-s-p15-24
+Wed Dec 30 13:31:35 UTC 2026
+Python 3.11.18
+g++ (GCC) 11.5.0 20240719 (Red Hat 11.5.0-14)
+Copyright (C) 2021 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+69ab88eb011108e0bad39ac3b6835d0a6d0b1c26f8fe7e7ebb6ee2b3421edf18  twoflag/cpp/fast_sweep.cpp
+df74e770cfd92fe19865b26d6091b17f66756ac47197deb745c608f881f536ae  twoflag/cpp/kdp11.cpp
+850bc13271897bc21864e6675918b29206212d0874da45629f2789986b01d877  twoflag/cpp/twoflag.cpp
+0aac8fd1c5aa4b2968657e163e68fbc9c250552b0b05b7f3ed647045b22f1c93  twoflag/cpp/chain_bound.hpp
+85d6e8a7293648e5fa30357500380eda69428fb167abd1722cca3931ec38c071  twoflag/cpp/extra_weight_bounds.hpp
+cce77bb77a3971f15f2d5fc54010729fbaac9de9fcc1497e08cc947a7bc220d8  twoflag/cpp/frontier_dd.hpp
+cd7e3c267faa056ecfead887c0f16dcc03c73c234abce5d0a72565d0ef9d7089  twoflag/cpp/row_frontier.hpp
+cdebaa9e38f0128d65b02209a0983f5d798fe068e1cabb6b938bddca115f7654  twoflag/cpp/weight_bounds.hpp
+7190419fe078a2e1559bd36bd7bd7e7eb1ac1ec77cf6412d74dedb6bb45e8746  experiments/sweep/check_extra.cpp
+8704a550705bab5388e498610b755dbe95fb975ffb58e7d106bbd044c312608b  experiments/sweep/check_identity.cpp
+3ebe6db9b060fb71775b41aa3b8294a974ea75e52e03f96a6f009ee420710b61  experiments/sweep/fixed_rounds.cpp
+d19f3e40499368883b2503fd6d5e6819c1a1818b853a6227457bcd2eaad5f0e2  experiments/sweep/symbolic_geometry.py
+1845aa32c8ffdccf175ba3585dc62cc05142af79db295d6963c01efe802e72de  experiments/sweep/motifs.py
+7c01b4f0711aeb3c0d062346dac264c6e486746295af66f6ae69ef368754b78a  experiments/sweep/local_menus.py
+058f367f62384a9c4c6d22149e91bf36d942bdf646e68609367f0aac31365946  experiments/sweep/fixed_d5.py
+d753b290b159c74368068d522486acc2a69d9120c016e61f28a8a970db229924  experiments/sweep/check_mixed.py
+dc0f5c8b6a19b91812f4600838e2639e50c22e77afb0be4be6b84d0685cbf815  experiments/sweep/check_memory.py
+e729ce102d059c0b344cff7c7dee9bf8ab9548b629e6d35e9084b03b369b9789  experiments/sweep/benchmark.py
+3fe0d52f529521302e2db3a7a33247f1f300cd7be7be247967eed52b9e6946b2  experiments/sweep/compare_patterns.py
+bebdc193ae3258bc939ef3916c9b43f0b885fd26ba8e4f3717aedf1d7af6688f  paper/scripts/measure_patterns.py
+926a690fc5607b4aeec2d14ebc50b44fdfcd989eb18595b6bdedf247f1fdddaa  proof/checks/critical_patterns.py
+b6523d775364ecf9072b69e73d7fd080937cd801f0585da6117d2616d879dadb  experiments/beyond_d9/scripts/ft1.cpp
+9bc2f44ae296912dc25a04b781ee781b759da7288e6b821e75b043babb152250  experiments/beyond_d9/r5/logs/plan_hyp_5_sub.txt
+65ce3328f3aa5131229885f19d7d6aa83749c55ac9c852c165deaed96c7e3cc3  experiments/beyond_d9/r5/logs/plan_hyp_7_sub.txt
+d70494a6729fd18c7e96e95ca6f890b518980e70e033d47c9fb470cb7e44d588  experiments/beyond_d9/r5/logs/plan_hyp_9_sub.txt
+020d46b75b3a883b5dd8fe7c3108bf25b81f1096450819cd9347d28aa2923c1d  experiments/beyond_d9/r5/logs/plan_hyp_11_sub.txt
+4200 assignments, 890400 verified data sites
+d=11 pid=0 setup=0.000059 method=2 lower=7 cost=0.0004704 w=7 calls=84 ref=7 time=0.0006188 speed=1.32
+d=11 pid=21 setup=0.000059 method=3 lower=7 cost=0.0005063 w=7 calls=0 ref=7 time=0.0010072 speed=1.99
+d=11 pid=264 setup=0.000059 method=0 lower=9 cost=0.0003568 abstain ref=10 time=0.0006008
+d=11 pid=306 setup=0.000059 method=1 lower=11 cost=0.0003207 w=11 calls=0 ref=11 time=0.0004941 speed=1.54
+d=11 pid=34 setup=0.000059 method=1 lower=11 cost=0.0003366 w=11 calls=0 ref=11 time=0.0005279 speed=1.57
+d=11 pid=723 setup=0.000059 method=1 lower=6 cost=0.0006309 w=6 calls=0 ref=6 time=0.0005832 speed=0.92
+d=21 pid=0 setup=0.000088 method=1 lower=11 cost=0.0006593 w=11 calls=0 ref=11 time=0.0093037 speed=14.11
+d=21 pid=21 setup=0.000088 method=3 lower=13 cost=0.0010471 w=13 calls=0 ref=13 time=0.0112831 speed=10.78
+d=21 pid=264 setup=0.000088 method=0 lower=16 cost=0.0007037 abstain ref=20 time=0.0059894
+d=21 pid=306 setup=0.000088 method=1 lower=21 cost=0.0006522 w=21 calls=0 ref=21 time=0.0026267 speed=4.03
+d=21 pid=34 setup=0.000088 method=1 lower=21 cost=0.0006555 w=21 calls=0 ref=21 time=0.0033507 speed=5.11
+d=21 pid=723 setup=0.000088 method=1 lower=11 cost=0.0014524 w=11 calls=0 ref=11 time=0.0055341 speed=3.81
+d=31 pid=0 setup=0.000139 method=2 lower=17 cost=0.0016355 w=17 calls=2454 ref=17 time=0.0240366 speed=14.70
+d=31 pid=21 setup=0.000139 method=3 lower=17 cost=0.0015923 w=17 calls=0 ref=17 time=0.0751331 speed=47.18
+d=31 pid=264 setup=0.000139 method=0 lower=24 cost=0.0010444 abstain ref=30 time=0.0236867
+d=31 pid=306 setup=0.000139 method=1 lower=31 cost=0.0009765 w=31 calls=0 ref=31 time=0.0099180 speed=10.16
+d=31 pid=34 setup=0.000139 method=1 lower=31 cost=0.0009834 w=31 calls=0 ref=31 time=0.0122776 speed=12.48
+d=31 pid=723 setup=0.000139 method=1 lower=16 cost=0.0020313 w=16 calls=0 ref=16 time=0.0173026 speed=8.52
+d=35 pid=0 setup=0.000189 method=2 lower=19 cost=0.0021327 w=19 calls=3620 ref=19 time=0.0413751 speed=19.40
+d=35 pid=21 setup=0.000189 method=3 lower=19 cost=0.0020138 w=19 calls=0 ref=19 time=0.1368720 speed=67.97
+d=35 pid=264 setup=0.000189 method=0 lower=27 cost=0.0014132 abstain ref=34 time=0.0356009
+d=35 pid=306 setup=0.000189 method=1 lower=35 cost=0.0013512 w=35 calls=0 ref=35 time=0.0144148 speed=10.67
+d=35 pid=34 setup=0.000189 method=1 lower=35 cost=0.0013551 w=35 calls=0 ref=35 time=0.0186113 speed=13.73
+d=35 pid=723 setup=0.000189 method=1 lower=18 cost=0.0027333 w=18 calls=0 ref=18 time=0.0255959 speed=9.36
+d=51 pid=0 setup=0.000272 method=2 lower=27 cost=0.0044597 w=27 calls=11924 ref=27 time=0.2306768 speed=51.73
+d=51 pid=21 setup=0.000272 method=3 lower=27 cost=0.0031048 w=27 calls=0 ref=27 time=0.7211378 speed=232.27
+d=51 pid=264 setup=0.000272 method=0 lower=39 cost=0.0017646 abstain ref=50 time=0.0696253
+d=51 pid=306 setup=0.000272 method=1 lower=51 cost=0.0016868 w=51 calls=0 ref=51 time=0.0233785 speed=13.86
+d=51 pid=34 setup=0.000272 method=1 lower=51 cost=0.0016445 w=51 calls=0 ref=51 time=0.0336310 speed=20.45
+d=51 pid=723 setup=0.000272 method=1 lower=26 cost=0.0034576 w=26 calls=0 ref=26 time=0.0739600 speed=21.39
+d=101 pid=0 setup=0.000555 method=1 lower=51 cost=0.0033593 w=51 calls=0
+d=101 pid=21 setup=0.000555 method=3 lower=53 cost=0.0100400 w=53 calls=0
+d=101 pid=264 setup=0.000555 method=0 lower=76 cost=0.0037181 abstain ref=100 time=0.3091861
+d=101 pid=306 setup=0.000555 method=1 lower=101 cost=0.0032524 w=101 calls=0
+d=101 pid=34 setup=0.000555 method=1 lower=101 cost=0.0031658 w=101 calls=0
+d=101 pid=723 setup=0.000555 method=1 lower=51 cost=0.0068750 w=51 calls=0
+d=151 pid=0 setup=0.001281 method=2 lower=77 cost=0.0534277 w=77 calls=340774
+d=151 pid=21 setup=0.001281 method=3 lower=77 cost=0.0139223 w=77 calls=0
+d=151 pid=264 setup=0.001281 method=0 lower=114 cost=0.0049621 abstain
+d=151 pid=306 setup=0.001281 method=1 lower=151 cost=0.0047584 w=151 calls=0
+d=151 pid=34 setup=0.001281 method=1 lower=151 cost=0.0046632 w=151 calls=0
+d=151 pid=723 setup=0.001281 method=1 lower=76 cost=0.0100532 w=76 calls=0
+d=201 pid=0 setup=0.001599 method=1 lower=101 cost=0.0065273 w=101 calls=0
+d=201 pid=21 setup=0.001599 method=3 lower=103 cost=0.0332453 w=103 calls=0
+d=201 pid=264 setup=0.001599 method=0 lower=151 cost=0.0074910 abstain
+d=201 pid=306 setup=0.001599 method=1 lower=201 cost=0.0072025 w=201 calls=0
+d=201 pid=34 setup=0.001599 method=1 lower=201 cost=0.0070414 w=201 calls=0
+d=201 pid=723 setup=0.001599 method=1 lower=101 cost=0.0151104 w=101 calls=0
+d=301 pid=0 setup=0.003196 method=1 lower=151 cost=0.0092480 w=151 calls=0
+d=301 pid=21 setup=0.003196 method=3 lower=153 cost=0.0759816 w=153 calls=0
+d=301 pid=264 setup=0.003196 method=0 lower=226 cost=0.0105532 abstain
+d=301 pid=306 setup=0.003196 method=1 lower=301 cost=0.0099617 w=301 calls=0
+d=301 pid=34 setup=0.003196 method=1 lower=301 cost=0.0101449 w=301 calls=0
+d=301 pid=723 setup=0.003196 method=1 lower=151 cost=0.0202272 w=151 calls=0
+d=5 n=500 checked=500 skipped=0 all=500 old=366 newly=134 method_chain=500 method_labels=0 method_slack=0 elapsed=0.03013 ref=0.02451
+d=7 n=500 checked=500 skipped=0 all=383 old=271 newly=112 method_chain=220 method_labels=14 method_slack=149 elapsed=0.12577 ref=0.08394
+d=9 n=500 checked=500 skipped=0 all=243 old=155 newly=88 method_chain=113 method_labels=11 method_slack=119 elapsed=0.21831 ref=0.20595
+d=11 n=500 checked=500 skipped=0 all=107 old=67 newly=40 method_chain=46 method_labels=11 method_slack=50 elapsed=0.23949 ref=0.44396
+d=13 n=500 checked=500 skipped=0 all=88 old=41 newly=47 method_chain=63 method_labels=10 method_slack=15 elapsed=0.26459 ref=0.87237
+d=15 n=500 checked=500 skipped=0 all=83 old=45 newly=38 method_chain=38 method_labels=13 method_slack=32 elapsed=0.32559 ref=1.62107
+d=17 n=500 checked=500 skipped=0 all=86 old=40 newly=46 method_chain=61 method_labels=10 method_slack=15 elapsed=0.34908 ref=2.72468
+d=31 n=500 checked=83 skipped=0 all=83 old=45 newly=38 method_chain=38 method_labels=13 method_slack=32 elapsed=0.67787 ref=5.50526
+d=35 n=500 checked=83 skipped=0 all=83 old=45 newly=38 method_chain=38 method_labels=13 method_slack=32 elapsed=0.75453 ref=10.69302
+d=51 n=500 checked=83 skipped=0 all=83 old=45 newly=38 method_chain=38 method_labels=13 method_slack=32 elapsed=1.11173 ref=96.09108
+Symbolic geometry for all L >= 1, 206 charts {'V': 33, 'B': 14, 'F': 125, 'H': 24, 'A': 10}
+vertices,edges,seven,nine (0, 0, 0, 0) placements 742 example 0
+vertices,edges,seven,nine (2, 1, 0, 0) placements 60 example 21
+vertices,edges,seven,nine (4, 2, 0, 0) placements 24 example 45
+vertices,edges,seven,nine (6, 6, 12, 3) placements 80 example 34
+vertices,edges,seven,nine (7, 6, 12, 2) placements 24 example 136
+vertices,edges,seven,nine (10, 11, 36, 7) placements 12 example 214
+vertices,edges,seven,nine (10, 12, 44, 7) placements 12 example 205
+{"totals": {"placements": 954, "vertices": 1104, "edges": 1008, "seven": 2208, "nine": 456}, "local_bulk": 96768, "valid": {"5": 794880, "7": 17664, "9": 14592}}
+matched 5 418f3cd9fcf53c9399ff5251e2b8134e9e8aa23f29bcd776b13c366637254f1b
+matched 7 f28b3a49af42391ed734f110870bd8e2b6c030699c17e67391dadffc7ac6cd44
+matched 9 d9a6ef0a3221dd72217eb639e76be7b3dc563ba9f2e4d62df92c5c9955323aef
+cost1 cost2 vertices edges placements
+0 2 10 11 12
+0 2 10 12 12
+0 3 7 6 24
+0 4 4 2 24
+0 4 6 6 72
+0 6 2 1 60
+1 3 6 6 8
+empty graphs 742
+boundary 794880 no unit triples 760320 others 34560
+one neighbour 91584 all neighbours 249408
+interior 96768
+Weak triples by syndrome weight {3: 4, 4: 8, 5: 11, 6: 6, 7: 1}
+Critical pairs by syndrome intersection size {2: 2, 3: 13, 4: 18, 5: 10, 6: 2}
+Two examples in Z memory, ZX then XZ 3 4
+d=5 states=512 consecutive=3 direct=97224
+pass=1 visits=1032 violations=0 fixed=5
+d=7 states=65536 consecutive=5 direct=338459799
+pass=1 visits=124230 violations=0 fixed=7
+d=9 states=33554432 consecutive=7
+pass=1 visits=16884603 violations=5 lowered=21
+pass=2 visits=16789098 violations=0 fixed=9
+d=7 weak=10 triples from window test=[193, 194]
+d=9 weak=10 triples from window test=[193, 194]
+d=5 pi=03415267 one-round minimum=5 columns=80
+d=5 pi=12305467 one-round minimum=5 columns=80
+d=5 support=[2, 3, 5, 9, 12] faults=3 raised=0 cumulative=0 checks=0 final=0 observable=1 stim=True
+d=7 support=[2, 3, 5, 9, 13, 19, 26] faults=5 raised=2 cumulative=0 checks=0 final=0 observable=1 stim=True
+d=9 support=[2, 3, 5, 9, 13, 19, 26, 35, 43] faults=7 raised=2 cumulative=0 checks=0 final=0 observable=1 stim=True
+d=11 support=[2, 3, 5, 9, 13, 19, 26, 35, 44, 55, 66] faults=9 raised=2 cumulative=0 checks=0 final=0 observable=1 stim=True
+d=17 support=[2, 3, 5, 9, 13, 19, 26, 35, 44, 55, 66, 79, 92, 107, 122, 139, 155] faults=15 raised=2 cumulative=0 checks=0 final=0 observable=1 stim=True
+d=31 support=[2, 3, 5, 9, 13, 19, 26, 35, 44, 55, 66, 79, 92, 107, 122, 139, 156, 175, 194, 215, 236, 259, 282, 307, 332, 359, 386, 415, 444, 475, 506] faults=29 raised=2 cumulative=0 checks=0 final=0 observable=1 stim=True
+{"d": 5, "basis": "Z", "orders": ["XZ", "XZ"], "schedules": [["1DDD12DDDD2D", "03415267"], ["1DDD12DDDD2D", "12305467"]], "noise": "depolarize", "stagger": false, "detectors": 68, "d_circuit": 5, "witness": []}
+{"d": 5, "basis": "Z", "orders": ["XZ", "XZ"], "schedules": [["1DDD12DDDD2D", "12305467"], ["1DDD12DDDD2D", "03415267"]], "noise": "depolarize", "stagger": false, "detectors": 68, "d_circuit": 5, "witness": []}
+{"d": 5, "basis": "Z", "orders": ["XZ", "XZ"], "schedules": [["1DDD12DDDD2D", "03145267"], ["12DD1DDDDD2D", "05132476"]], "noise": "depolarize", "stagger": false, "detectors": 68, "d_circuit": 5, "witness": []}
+{"d": 5, "basis": "Z", "orders": ["XZ", "XZ"], "schedules": [["12DDD1DDDD2D", "06743125"], ["12DDD1DDDD2D", "16723045"]], "noise": "depolarize", "stagger": false, "detectors": 68, "d_circuit": 5, "witness": []}
+{"d": 5, "basis": "Z", "orders": ["XZ", "ZX"], "schedules": [["1DDD12DDDD2D", "03415267"], ["1DDD12DDDD2D", "12305467"]], "noise": "depolarize", "stagger": false, "detectors": 68, "d_circuit": 5, "witness": []}
+{"d": 5, "basis": "Z", "orders": ["XZ", "ZX"], "schedules": [["1DDD12DDDD2D", "12305467"], ["1DDD12DDDD2D", "03415267"]], "noise": "depolarize", "stagger": false, "detectors": 68, "d_circuit": 5, "witness": []}
+{"d": 5, "basis": "Z", "orders": ["XZ", "ZX"], "schedules": [["1DDD12DDDD2D", "03145267"], ["12DD1DDDDD2D", "05132476"]], "noise": "depolarize", "stagger": false, "detectors": 68, "d_circuit": 5, "witness": []}
+{"d": 5, "basis": "Z", "orders": ["XZ", "ZX"], "schedules": [["12DDD1DDDD2D", "06743125"], ["12DDD1DDDD2D", "16723045"]], "noise": "depolarize", "stagger": false, "detectors": 68, "d_circuit": 5, "witness": []}
+{"d": 5, "basis": "Z", "orders": ["ZX", "XZ"], "schedules": [["1DDD12DDDD2D", "03415267"], ["1DDD12DDDD2D", "12305467"]], "noise": "depolarize", "stagger": false, "detectors": 68, "d_circuit": 3, "witness": ["tick 20: DEPOLARIZE2[31, 32] -> X31  symptoms ['D26', 'D27', 'D28', 'D29', 'D31', 'D33', 'L0']", "tick 35: DEPOLARIZE2[31, 32] -> X31  symptoms ['D26', 'D27', 'D28', 'D31', 'D33', 'L0']", "tick 5: DEPOLARIZE2[12, 40] -> X12  symptoms ['D29', 'L0']"]}
+{"d": 5, "basis": "Z", "orders": ["ZX", "XZ"], "schedules": [["1DDD12DDDD2D", "12305467"], ["1DDD12DDDD2D", "03415267"]], "noise": "depolarize", "stagger": false, "detectors": 68, "d_circuit": 3, "witness": ["tick 36: DEPOLARIZE2[31, 32] -> X31  symptoms ['D26', 'D27', 'D28', 'D29', 'D31', 'D33', 'L0']", "tick 22: DEPOLARIZE2[31, 32] -> X31  symptoms ['D26', 'D27', 'D28', 'D31', 'D33', 'L0']", "tick 5: DEPOLARIZE2[12, 40] -> X12  symptoms ['D29', 'L0']"]}
+{"d": 5, "basis": "Z", "orders": ["ZX", "XZ"], "schedules": [["1DDD12DDDD2D", "03145267"], ["12DD1DDDDD2D", "05132476"]], "noise": "depolarize", "stagger": false, "detectors": 68, "d_circuit": 4, "witness": ["tick 36: DEPOLARIZE2[31, 3] -> X31  symptoms ['D27', 'D31', 'D32', 'D33', 'D42', 'L0']", "tick 20: DEPOLARIZE2[31, 32] -> X31  symptoms ['D27', 'D31', 'D33', 'L0']", "tick 5: DEPOLARIZE2[12, 40] -> X12  symptoms ['D29', 'L0']", "tick 39: DEPOLARIZE2[31, 9] -> X31  symptoms ['D29', 'D32', 'D42']"]}
+{"d": 5, "basis": "Z", "orders": ["ZX", "XZ"], "schedules": [["12DDD1DDDD2D", "06743125"], ["12DDD1DDDD2D", "16723045"]], "noise": "depolarize", "stagger": false, "detectors": 68, "d_circuit": 5, "witness": []}
+{"d": 5, "basis": "Z", "orders": ["ZX", "ZX"], "schedules": [["1DDD12DDDD2D", "03415267"], ["1DDD12DDDD2D", "12305467"]], "noise": "depolarize", "stagger": false, "detectors": 68, "d_circuit": 5, "witness": []}
+{"d": 5, "basis": "Z", "orders": ["ZX", "ZX"], "schedules": [["1DDD12DDDD2D", "12305467"], ["1DDD12DDDD2D", "03415267"]], "noise": "depolarize", "stagger": false, "detectors": 68, "d_circuit": 5, "witness": []}
+{"d": 5, "basis": "Z", "orders": ["ZX", "ZX"], "schedules": [["1DDD12DDDD2D", "03145267"], ["12DD1DDDDD2D", "05132476"]], "noise": "depolarize", "stagger": false, "detectors": 68, "d_circuit": 5, "witness": []}
+{"d": 5, "basis": "Z", "orders": ["ZX", "ZX"], "schedules": [["12DDD1DDDD2D", "06743125"], ["12DDD1DDDD2D", "16723045"]], "noise": "depolarize", "stagger": false, "detectors": 68, "d_circuit": 5, "witness": []}
+{"d": 5, "basis": "Z", "orders": ["ZX", "XZ"], "schedules": [["1DDD12DDDD2D", "03415267"]], "noise": "depolarize", "stagger": false, "detectors": 68, "d_circuit": 5, "witness": []}
+{"d": 5, "basis": "Z", "orders": ["ZX", "XZ"], "schedules": [["1DDD12DDDD2D", "12305467"]], "noise": "depolarize", "stagger": false, "detectors": 68, "d_circuit": 5, "witness": []}
+{"d": 5, "basis": "Z", "orders": ["XZ", "XZ", "XZ"], "schedules": [["1DDD12DDDD2D", "03415267"], ["1DDD12DDDD2D", "12305467"]], "noise": "depolarize", "stagger": false, "detectors": 102, "d_circuit": 5, "witness": []}
+{"d": 5, "basis": "Z", "orders": ["ZX", "ZX", "ZX"], "schedules": [["1DDD12DDDD2D", "03415267"], ["1DDD12DDDD2D", "12305467"]], "noise": "depolarize", "stagger": false, "detectors": 102, "d_circuit": 5, "witness": []}
+{"d": 5, "basis": "X", "orders": ["XZ", "XZ"], "schedules": [["1DDD12DDDD2D", "03415267"], ["1DDD12DDDD2D", "12305467"]], "noise": "depolarize", "stagger": false, "detectors": 68, "d_circuit": 5, "witness": []}
+{"d": 5, "basis": "X", "orders": ["XZ", "XZ"], "schedules": [["1DDD12DDDD2D", "12305467"], ["1DDD12DDDD2D", "03415267"]], "noise": "depolarize", "stagger": false, "detectors": 68, "d_circuit": 5, "witness": []}
+{"d": 5, "basis": "X", "orders": ["XZ", "XZ"], "schedules": [["1DDD12DDDD2D", "03145267"], ["12DD1DDDDD2D", "05132476"]], "noise": "depolarize", "stagger": false, "detectors": 68, "d_circuit": 5, "witness": []}
+{"d": 5, "basis": "X", "orders": ["XZ", "XZ"], "schedules": [["12DDD1DDDD2D", "06743125"], ["12DDD1DDDD2D", "16723045"]], "noise": "depolarize", "stagger": false, "detectors": 68, "d_circuit": 5, "witness": []}
+{"d": 5, "basis": "X", "orders": ["XZ", "ZX"], "schedules": [["1DDD12DDDD2D", "03415267"], ["1DDD12DDDD2D", "12305467"]], "noise": "depolarize", "stagger": false, "detectors": 68, "d_circuit": 3, "witness": ["tick 20: DEPOLARIZE2[49, 48] -> Y48  symptoms ['D33', 'D43', 'D44', 'D45', 'D46', 'D48', 'D50', 'L0']", "tick 35: DEPOLARIZE2[49, 48] -> Y48  symptoms ['D33', 'D43', 'D44', 'D45', 'D48', 'D50', 'L0']", "tick 5: DEPOLARIZE2[23, 12] -> Z12  symptoms ['D46', 'L0']"]}
+{"d": 5, "basis": "X", "orders": ["XZ", "ZX"], "schedules": [["1DDD12DDDD2D", "12305467"], ["1DDD12DDDD2D", "03415267"]], "noise": "depolarize", "stagger": false, "detectors": 68, "d_circuit": 3, "witness": ["tick 36: DEPOLARIZE2[49, 48] -> Y48  symptoms ['D33', 'D43', 'D44', 'D45', 'D46', 'D48', 'D50', 'L0']", "tick 22: DEPOLARIZE2[49, 48] -> Y48  symptoms ['D33', 'D43', 'D44', 'D45', 'D48', 'D50', 'L0']", "tick 5: DEPOLARIZE2[23, 12] -> Z12  symptoms ['D46', 'L0']"]}
+{"d": 5, "basis": "X", "orders": ["XZ", "ZX"], "schedules": [["1DDD12DDDD2D", "03145267"], ["12DD1DDDDD2D", "05132476"]], "noise": "depolarize", "stagger": false, "detectors": 68, "d_circuit": 4, "witness": ["tick 36: DEPOLARIZE2[3, 48] -> Y48  symptoms ['D33', 'D44', 'D48', 'D49', 'D50', 'D59', 'L0']", "tick 39: DEPOLARIZE2[9, 48] -> Y48  symptoms ['D33', 'D46', 'D49', 'D59']", "tick 20: DEPOLARIZE2[49, 48] -> Z48  symptoms ['D44', 'D48', 'D50', 'L0']", "tick 5: DEPOLARIZE2[23, 12] -> Z12  symptoms ['D46', 'L0']"]}
+{"d": 5, "basis": "X", "orders": ["XZ", "ZX"], "schedules": [["12DDD1DDDD2D", "06743125"], ["12DDD1DDDD2D", "16723045"]], "noise": "depolarize", "stagger": false, "detectors": 68, "d_circuit": 5, "witness": []}
+{"d": 5, "basis": "X", "orders": ["ZX", "XZ"], "schedules": [["1DDD12DDDD2D", "03415267"], ["1DDD12DDDD2D", "12305467"]], "noise": "depolarize", "stagger": false, "detectors": 68, "d_circuit": 5, "witness": []}
+{"d": 5, "basis": "X", "orders": ["ZX", "XZ"], "schedules": [["1DDD12DDDD2D", "12305467"], ["1DDD12DDDD2D", "03415267"]], "noise": "depolarize", "stagger": false, "detectors": 68, "d_circuit": 5, "witness": []}
+{"d": 5, "basis": "X", "orders": ["ZX", "XZ"], "schedules": [["1DDD12DDDD2D", "03145267"], ["12DD1DDDDD2D", "05132476"]], "noise": "depolarize", "stagger": false, "detectors": 68, "d_circuit": 5, "witness": []}
+{"d": 5, "basis": "X", "orders": ["ZX", "XZ"], "schedules": [["12DDD1DDDD2D", "06743125"], ["12DDD1DDDD2D", "16723045"]], "noise": "depolarize", "stagger": false, "detectors": 68, "d_circuit": 5, "witness": []}
+{"d": 5, "basis": "X", "orders": ["ZX", "ZX"], "schedules": [["1DDD12DDDD2D", "03415267"], ["1DDD12DDDD2D", "12305467"]], "noise": "depolarize", "stagger": false, "detectors": 68, "d_circuit": 5, "witness": []}
+{"d": 5, "basis": "X", "orders": ["ZX", "ZX"], "schedules": [["1DDD12DDDD2D", "12305467"], ["1DDD12DDDD2D", "03415267"]], "noise": "depolarize", "stagger": false, "detectors": 68, "d_circuit": 5, "witness": []}
+{"d": 5, "basis": "X", "orders": ["ZX", "ZX"], "schedules": [["1DDD12DDDD2D", "03145267"], ["12DD1DDDDD2D", "05132476"]], "noise": "depolarize", "stagger": false, "detectors": 68, "d_circuit": 5, "witness": []}
+{"d": 5, "basis": "X", "orders": ["ZX", "ZX"], "schedules": [["12DDD1DDDD2D", "06743125"], ["12DDD1DDDD2D", "16723045"]], "noise": "depolarize", "stagger": false, "detectors": 68, "d_circuit": 5, "witness": []}
+{"d": 5, "basis": "X", "orders": ["XZ", "ZX"], "schedules": [["1DDD12DDDD2D", "03415267"]], "noise": "depolarize", "stagger": false, "detectors": 68, "d_circuit": 5, "witness": []}
+{"d": 5, "basis": "X", "orders": ["XZ", "ZX"], "schedules": [["1DDD12DDDD2D", "12305467"]], "noise": "depolarize", "stagger": false, "detectors": 68, "d_circuit": 5, "witness": []}
+{"d": 5, "basis": "X", "orders": ["XZ", "XZ", "XZ"], "schedules": [["1DDD12DDDD2D", "03415267"], ["1DDD12DDDD2D", "12305467"]], "noise": "depolarize", "stagger": false, "detectors": 102, "d_circuit": 5, "witness": []}
+{"d": 5, "basis": "X", "orders": ["ZX", "ZX", "ZX"], "schedules": [["1DDD12DDDD2D", "03415267"], ["1DDD12DDDD2D", "12305467"]], "noise": "depolarize", "stagger": false, "detectors": 102, "d_circuit": 5, "witness": []}
+{"d": 7, "basis": "Z", "orders": ["ZX", "XZ"], "schedules": [["12DDD1DDDD2D", "06743125"], ["12DDD1DDDD2D", "16723045"]], "noise": "x", "stagger": false, "detectors": 132, "d_circuit": 7, "witness": []}
+{"d": 7, "basis": "Z", "orders": ["ZX", "XZ", "ZX"], "schedules": [["12DDD1DDDD2D", "06743125"], ["12DDD1DDDD2D", "16723045"]], "noise": "x", "stagger": true, "detectors": 198, "d_circuit": 7, "witness": []}
+{"d": 7, "basis": "X", "orders": ["XZ", "ZX"], "schedules": [["12DDD1DDDD2D", "06743125"], ["12DDD1DDDD2D", "16723045"]], "noise": "z", "stagger": false, "detectors": 132, "d_circuit": 7, "witness": []}
+{"d": 7, "basis": "X", "orders": ["XZ", "ZX", "XZ"], "schedules": [["12DDD1DDDD2D", "06743125"], ["12DDD1DDDD2D", "16723045"]], "noise": "z", "stagger": true, "detectors": 198, "d_circuit": 7, "witness": []}
+{"d": 7, "basis": "Z", "orders": ["ZX", "XZ"], "schedules": [["12DDD1DDDD2D", "06743125"], ["12DDD1DDDD2D", "16723045"]], "noise": "depolarize", "stagger": true, "detectors": 132, "d_circuit": 7, "witness": []}
+{"d": 9, "basis": "Z", "orders": ["ZX", "XZ"], "schedules": [["12DDD1DDDD2D", "06743125"], ["12DDD1DDDD2D", "16723045"]], "noise": "x", "stagger": false, "detectors": 216, "d_circuit": 9, "witness": []}
+{"d": 9, "basis": "Z", "orders": ["ZX", "XZ", "ZX"], "schedules": [["12DDD1DDDD2D", "06743125"], ["12DDD1DDDD2D", "16723045"]], "noise": "x", "stagger": true, "detectors": 324, "d_circuit": 9, "witness": []}
+{"d": 9, "basis": "X", "orders": ["XZ", "ZX"], "schedules": [["12DDD1DDDD2D", "06743125"], ["12DDD1DDDD2D", "16723045"]], "noise": "z", "stagger": false, "detectors": 216, "d_circuit": 9, "witness": []}
+{"d": 9, "basis": "X", "orders": ["XZ", "ZX", "XZ"], "schedules": [["12DDD1DDDD2D", "06743125"], ["12DDD1DDDD2D", "16723045"]], "noise": "z", "stagger": true, "detectors": 324, "d_circuit": 9, "witness": []}
+5 794880 {'evaluation': 0.003507045, 'classify': 0.762113012, 'article': 0.766286683, 'frontier': 0.003044955, 'chain': 0.002507917} {'frontier': 251.65780216784816, 'chain': 305.5470667490192}
+7 17664 {'evaluation': 0.004178442, 'classify': 0.776536375, 'article': 0.780714817, 'frontier': 0.003536473, 'chain': 0.002945266} {'frontier': 220.76085891225523, 'chain': 265.0744676372185}
+9 14592 {'evaluation': 0.004695589, 'classify': 0.745118092, 'article': 0.749974166, 'frontier': 0.003411902, 'chain': 0.002681401} {'frontier': 219.81116866779877, 'chain': 279.69489308014727}
+11 14592 {'evaluation': 0.007698831, 'classify': 0.742021386, 'article': 0.749516258, 'frontier': 0.003529746, 'chain': 0.002499328} {'frontier': 212.3428309005804, 'chain': 299.8871128559357}
+Wed Dec 30 13:36:02 UTC 2026

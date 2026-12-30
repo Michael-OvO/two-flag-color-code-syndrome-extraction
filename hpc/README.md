@@ -13,6 +13,22 @@ and run locally.
 | `certify_d11.sbatch` | `python -m certify.d11_shards run --method METHOD --shard $SLURM_ARRAY_TASK_ID --nshards N` (certcheck on the D9-valid list at d = 11, by one method per submission; both are needed) |
 | `stim_campaign.sbatch` | `python -m twoflag_stim.campaign SET --exps ...` (one campaign per job) |
 | `decoders.sbatch`, `decoders_all.sh` | the decoder tests of `experiments/decoders/`; `bash hpc/decoders_all.sh STAGE` submits one stage |
+| `benchmark_sweep.sbatch` | Same-node cold-process timings, with exact comparisons of all requested outputs |
+| `benchmark_compact.sbatch` | Compare frontier, chain and compact on one CPU, separating counts, valid lists and full CSV output |
+| `audit_minimal.sbatch` | Cross-check 299, 40 and 21 tests at all three distance profiles and verify 21 isolated witnesses |
+| `audit_sweep.sbatch`, `audit_algorithms.sbatch`, `audit_extensions.sbatch` | Independent threshold, weight, symbolic, combinatorial and circuit checks |
+| `audit_repeated.sbatch` | Verify strip inductions, timing-mask criteria, repeated-round distances and gate-level controls with Stim |
+| `audit_geometry.sbatch` | Cross-check the chain coordinates, recover the binary kernel basis, and verify deterministic Stim signatures in both bases |
+| `audit_rows.sbatch`, `audit_bidirectional.sbatch` | Compare row batches and two-ended scans with full transfers and randomized dense cases |
+| `benchmark_bound.sbatch`, `benchmark_sparse.sbatch`, `benchmark_separator.sbatch` | Explicit joint lower bound and independent polynomial-space experiments |
+
+The new sweep jobs use one node on Duke's `common` partition with
+`brownlab` as the default account. Override both with your own Slurm
+settings when needed. Submit from the repository root with `PYTHON` set
+to an absolute Python 3.11+ interpreter with the project dependencies.
+The [sweep report](../experiments/sweep/README.md) includes commands,
+source hashes and measured results. These jobs leave the stored certificates
+unchanged.
 
 ## Before you submit
 

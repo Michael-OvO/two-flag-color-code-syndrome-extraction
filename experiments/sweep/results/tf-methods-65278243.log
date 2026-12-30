@@ -1,0 +1,120 @@
+dcc-core-ferc-u-ab39-5-2
+Wed Dec 30 13:31:53 UTC 2026
+Python 3.11.18
+g++ (GCC) 11.5.0 20240719 (Red Hat 11.5.0-14)
+Copyright (C) 2021 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+69ab88eb011108e0bad39ac3b6835d0a6d0b1c26f8fe7e7ebb6ee2b3421edf18  twoflag/cpp/fast_sweep.cpp
+df74e770cfd92fe19865b26d6091b17f66756ac47197deb745c608f881f536ae  twoflag/cpp/kdp11.cpp
+850bc13271897bc21864e6675918b29206212d0874da45629f2789986b01d877  twoflag/cpp/twoflag.cpp
+0aac8fd1c5aa4b2968657e163e68fbc9c250552b0b05b7f3ed647045b22f1c93  twoflag/cpp/chain_bound.hpp
+85d6e8a7293648e5fa30357500380eda69428fb167abd1722cca3931ec38c071  twoflag/cpp/extra_weight_bounds.hpp
+cce77bb77a3971f15f2d5fc54010729fbaac9de9fcc1497e08cc947a7bc220d8  twoflag/cpp/frontier_dd.hpp
+cd7e3c267faa056ecfead887c0f16dcc03c73c234abce5d0a72565d0ef9d7089  twoflag/cpp/row_frontier.hpp
+cdebaa9e38f0128d65b02209a0983f5d798fe068e1cabb6b938bddca115f7654  twoflag/cpp/weight_bounds.hpp
+e39eced6e6080f43949aedcf4c59dac399e1a5546fe800c294b02c7dead63af5  twoflag/cppcore.py
+fdc33c526e67e2d62fc7caf944ed1381cfcd739d074ee5e0bb64c1d8a3c3b404  twoflag/linear_witness.py
+2d2c2f1a48dd7e48b402264c766d509b8cd2d01d2f392e05e08e751a9aa64f8a  twoflag/sparse_check.py
+06d58f7f6cf37d07f85e57e477f9608d41c70ebe0983d97aec1b598e60d5031a  experiments/sweep/audit_bounds.cpp
+7136ef1095d7bd393a14780fff87be1c5a11f518472f6c9e8f5fc9f0a45d9d2c  experiments/sweep/strip_review/snapshot.cpp
+09ddbeb4b0d25100aea550bd613270e833aff2416ac875caacf038993c490617  experiments/sweep/strip_review/verify_direct.py
+53e4378c65e77400e233ec630ca3cf6b96ed87e9fcd82b161388503ea77bb0ac  experiments/sweep/exact_tracks.py
+53e02454fa5ea32eb908512abfee1f35d0c490242de64505505e3dd8ca3a1e95  experiments/sweep/exact_width.py
+30f2ac9f00cf1aa736cf817809b0664302782d452dd023ded4aa21a0663ec93c  experiments/sweep/constant_width.py
+93852f6334e4bc0a1b563225e16e26ef0b0aa5833a6639966e4f66f5c770bf6c  experiments/sweep/partial_query.py
+81786c9d0d122ff8a8a9479707df17d349c10835a710854c728fc3c39128219b  experiments/sweep/direct_dd.py
+f6ebc399ca95926e964cd1a9f4a48887ee12a4f492075d0d691b4f3e7e9b4625  experiments/sweep/toll_bounds.py
+a3ee5d877b0ed162d29842811cfb855d8edec163c2212794229c8985007afa07  experiments/sweep/check_weights.py
+30dade25cb0fd14950ace1697d2eb2f3f355877f0551406cda29b4e4af1a4a28  experiments/sweep/check_separator.py
+084908eedefe71fbeee2a7dae4ee60a0651da916f9c15e95e6e6caa3bf8ac261  experiments/sweep/check_sparse_toy.py
+c2231f1c9caafc13ac64ddd4674428df076528476807655618b1a7f537119e5c  experiments/sweep/sparse_separator.py
+4bba1deb51d4f0fe657d83ea29c4de965387359d18a26e50ace770a7304d104f  experiments/sweep/hybrid_weights.py
+acad462b050bd09d20dd91d499e6a5ed3e354390fd7453adfda09fa6fd8aece9  experiments/sweep/check_hybrid_weights.py
+d5: 421/500 certified, 418 negatives, 0.051619s
+d7: 389/500 certified, 500 negatives, 0.162564s
+d9: 224/500 certified, 499 negatives, 0.350623s
+d11: 171/500 certified, 500 negatives, 0.681466s
+d13: 98/500 certified, 499 negatives, 1.210845s
+d15: 46/150 certified, 150 negatives, 0.659095s
+d17: 23/150 certified, 150 negatives, 1.030942s
+d19: 50/150 certified, 150 negatives, 1.731927s
+d21: 30/150 certified, 150 negatives, 2.562269s
+All 24 price tables, odd d from 5 to 1001, 11976 matches.
+{"d": 5, "case": "34/06723145", "raw": false, "optimum": 5, "reference": 5, "cuts": 0, "assignments": 0, "compositions": 0}
+{"d": 5, "case": "0/01234567", "raw": false, "optimum": 3, "reference": 3, "cuts": 0, "assignments": 0, "compositions": 0}
+{"d": 5, "case": "33/01234567", "raw": false, "optimum": 4, "reference": 4, "cuts": 0, "assignments": 0, "compositions": 0}
+{"d": 5, "case": "412/56743012", "raw": false, "optimum": 4, "reference": 4, "cuts": 0, "assignments": 0, "compositions": 0}
+{"d": 5, "case": "per-block positive costs", "raw": false, "optimum": 2, "reference": 2, "cuts": 0, "assignments": 0, "compositions": 0}
+{"d": 5, "case": "per-block positive costs", "raw": true, "optimum": 2, "reference": 2, "cuts": 0, "assignments": 0, "compositions": 0}
+{"d": 7, "case": "34/06723145", "raw": false, "optimum": 7, "reference": 7, "cuts": 177, "assignments": 22, "compositions": 132}
+{"d": 7, "case": "0/01234567", "raw": false, "optimum": 5, "reference": 5, "cuts": 221, "assignments": 50, "compositions": 300}
+{"d": 7, "case": "33/01234567", "raw": false, "optimum": 5, "reference": 5, "cuts": 97, "assignments": 11, "compositions": 66}
+{"d": 7, "case": "412/56743012", "raw": false, "optimum": 5, "reference": 5, "cuts": 166, "assignments": 0, "compositions": 0}
+{"d": 7, "case": "per-block positive costs", "raw": false, "optimum": 6, "reference": 6, "cuts": 81, "assignments": 0, "compositions": 0}
+{"d": 7, "case": "per-block positive costs", "raw": true, "optimum": 6, "reference": 6, "cuts": 81, "assignments": 0, "compositions": 0}
+{"random_subproblems": 1500, "cuts": 244520}
+{"n": 8, "m": 6, "optimum": 7, "oracle": 7, "cuts": 0, "assignments": 0, "compositions": 0}
+{"n": 11, "m": 11, "optimum": 20, "oracle": 20, "cuts": 3718, "assignments": 2539, "compositions": 2124}
+{"n": 12, "m": 11, "optimum": 23, "oracle": 23, "cuts": 5057, "assignments": 3348, "compositions": 7274}
+{"d": 5, "weights": [5, 3, 4, 4], "reference": "frontier"}
+{"d": 7, "weights": [7, 5, 5, 5], "reference": "frontier"}
+{"d": 9, "weights": [9, 5, 6, 7], "reference": "frontier"}
+{"d": 11, "weights": [11, 7, 7, 8], "reference": "frontier"}
+{"d": 13, "weights": [13, 7, 8, 9], "reference": "frontier"}
+{"d": 15, "weights": [15, 9, 9, 11], "reference": "frontier"}
+{"d": 5, "per_block_cases": 100, "reference": "dense"}
+{"d": 7, "per_block_cases": 25, "reference": "dense"}
+{"distance": 7, "optimum": 7, "events": 49, "visits": 0, "separator": true, "seconds": 0.044750441098585725}
+{"distance": 9, "optimum": 9, "cuts": 906, "assignments": 283138, "compositions": 264348}
+All 44 strip minima zero. Verified 12 exact fixed points, state counts [512].
+Verified every allowed cut output. 6 augmented fixed points, (states, subsets) = [(448, 17)].
+minimal peak vector counts by phase [80, 52, 196, 340]
+sub peak vector counts by phase [80, 40, 196, 340]
+all peak vector counts by phase [32, 24, 120, 92]
+Verified 24 constant-width fixed points.
+minimal d=7..17 [8, 8, 8, 8, 8, 8], d>=19 8, 547 forward and 1641 backward states
+sub d=7..17 [8, 8, 8, 8, 8, 8], d>=19 8, 547 forward and 1641 backward states
+all d=7..17 [6, 8, 8, 12, 12, 12], d>=19 12, 466 forward and 1398 backward states
+7 minimal 34 2882 8 27 0.101
+7 sub 34 2882 8 27 0.115
+7 all 34 2882 6 25 0.203
+9 minimal 55 15898 8 42 0.423
+9 sub 55 15898 8 42 0.515
+9 all 55 15898 8 45 0.615
+11 minimal 81 85826 8 53 0.773
+11 sub 81 85826 8 53 1.347
+11 all 81 85826 8 56 1.725
+13 minimal 112 410138 8 69 2.17
+13 sub 112 410138 8 69 2.966
+13 all 112 410138 12 71 2.588
+15 minimal 148 1994562 8 80 2.891
+15 sub 148 1994562 8 80 3.826
+15 all 148 1994562 12 82 4.223
+17 minimal 189 9044506 8 94 3.531
+17 sub 189 9044506 8 94 4.871
+17 all 189 9044506 12 107 3.983
+19 minimal 235 41840450 8 105 4.095
+19 sub 235 41840450 8 105 5.573
+19 all 235 41840450 12 118 5.425
+21 minimal 286 184418842 8 119 4.858
+21 sub 286 184418842 8 119 6.345
+21 all 286 184418842 12 143 5.092
+item=(0, 0) variables=10002 nodes=52500 width=7 zero=0 parity=10001
+central data move=1
+{"d": 5, "rows": 1344, "replayed": 943, "weight_counts": {"4": 575, "3": 329, "2": 39, "5": 401}, "multiple_blocks_better": 0, "weights_sha256": "af9727960d58aa200ea7e0acae6a37bec47a563ccca0579b2ce878cfd414e77e"}
+{"d": 7, "rows": 1344, "replayed": 1081, "weight_counts": {"4": 245, "5": 582, "6": 235, "3": 19, "7": 263}, "multiple_blocks_better": 303, "weights_sha256": "f561ccb58f474ed3e5868437771f324cd76fd5c43e8f1a2f12e9c3b806a4246a"}
+{"d": 9, "rows": 1344, "replayed": 1103, "weight_counts": {"5": 256, "6": 364, "7": 318, "4": 32, "8": 121, "3": 12, "9": 241}, "multiple_blocks_better": 806, "weights_sha256": "8ab87220c095a7d47058961a4f430ecbf8908fba1cc2e3ba4635291e7f86c1f4"}
+{"d": 11, "rows": 1344, "replayed": 1103, "weight_counts": {"6": 196, "5": 48, "7": 385, "8": 214, "9": 200, "4": 6, "10": 54, "11": 241}, "multiple_blocks_better": 1009, "weights_sha256": "bcaedb273a707890c71a5993ca8b02e5d2027544cfe3055db6be7945dada37af"}
+{"d": 13, "exact": [7, 9, 12, 13, 13, 7], "best_single": [11, 11, 12, 13, 13, 11], "stats": {"engine": "frontier", "distance": 13, "n_schedules": 6, "distinct_tables": 6, "n_valid": 2, "exact_minimum": true, "threads": 1, "peak_nodes": 194, "fallbacks": 0, "bounded_tables": 0, "by_chain_bound": 0, "by_label_bound": 0, "by_slack": 0, "by_threshold": 0, "time_model_s": 0.000216768, "time_check_s": 0.00474428, "check_time_per_distinct_table_ms": 0.790713}}
+{"d": 17, "exact": [9, 11, 16, 17, 17, 9], "best_single": [15, 15, 16, 17, 17, 15], "stats": {"engine": "frontier", "distance": 17, "n_schedules": 6, "distinct_tables": 6, "n_valid": 2, "exact_minimum": true, "threads": 1, "peak_nodes": 374, "fallbacks": 0, "bounded_tables": 0, "by_chain_bound": 0, "by_label_bound": 0, "by_slack": 0, "by_threshold": 0, "time_model_s": 0.000172808, "time_check_s": 0.012088341, "check_time_per_distinct_table_ms": 2.014723}}
+{"d": 21, "exact": [11, 13, 20, 21, 21, 11], "best_single": [19, 19, 20, 21, 21, 19], "stats": {"engine": "frontier", "distance": 21, "n_schedules": 6, "distinct_tables": 6, "n_valid": 2, "exact_minimum": true, "threads": 1, "peak_nodes": 646, "fallbacks": 0, "bounded_tables": 0, "by_chain_bound": 0, "by_label_bound": 0, "by_slack": 0, "by_threshold": 0, "time_model_s": 0.000169879, "time_check_s": 0.02618098, "check_time_per_distinct_table_ms": 4.363497}}
+{"d": 31, "exact": [17, 17, 30, 31, 31, 16], "best_single": [29, 29, 30, 31, 31, 29], "stats": {"engine": "frontier", "distance": 31, "n_schedules": 6, "distinct_tables": 6, "n_valid": 2, "exact_minimum": true, "threads": 1, "peak_nodes": 551, "fallbacks": 0, "bounded_tables": 5, "by_chain_bound": 1, "by_label_bound": 1, "by_slack": 1, "by_threshold": 2, "time_model_s": 0.002706111, "time_check_s": 0.019572662, "check_time_per_distinct_table_ms": 3.26211}}
+{"d": 35, "exact": [19, 19, 34, 35, 35, 18], "best_single": [33, 33, 34, 35, 35, 33], "stats": {"engine": "frontier", "distance": 35, "n_schedules": 6, "distinct_tables": 6, "n_valid": 2, "exact_minimum": true, "threads": 1, "peak_nodes": 648, "fallbacks": 0, "bounded_tables": 5, "by_chain_bound": 1, "by_label_bound": 1, "by_slack": 1, "by_threshold": 2, "time_model_s": 0.002659941, "time_check_s": 0.02430752, "check_time_per_distinct_table_ms": 4.051253}}
+{"d": 51, "exact": [27, 27, 50, 51, 51, 26], "best_single": [49, 49, 50, 51, 51, 49], "stats": {"engine": "frontier", "distance": 51, "n_schedules": 6, "distinct_tables": 6, "n_valid": 2, "exact_minimum": true, "threads": 1, "peak_nodes": 1036, "fallbacks": 0, "bounded_tables": 5, "by_chain_bound": 1, "by_label_bound": 1, "by_slack": 1, "by_threshold": 2, "time_model_s": 0.003219063, "time_check_s": 0.048942518, "check_time_per_distinct_table_ms": 8.157086}}
+{"d": 100001, "block": [13171, 17189], "bad_set_weight": 99999, "peak_odd_checks": 5, "replay_s": 0.2232348150573671}
+{"d": 100001, "block": [24138, 25137], "bad_set_weight": 100000, "peak_odd_checks": 5, "replay_s": 0.22704560705460608}
+{"d": 100001, "block": [20001, 29997], "bad_set_weight": 99999, "peak_odd_checks": 5, "replay_s": 0.22937836684286594}
+{"d": 1000001, "block": [247021, 251227], "bad_set_weight": 999999, "peak_odd_checks": 5, "replay_s": 2.272276923060417}
+Wed Dec 30 13:35:41 UTC 2026

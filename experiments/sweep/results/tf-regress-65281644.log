@@ -1,0 +1,34 @@
+dcc-core-ferc-u-ab39-2-1
+Wed Dec 30 14:50:35 UTC 2026
+56ead95d3334834ed895be6d23830c56f76f3fd5fb92596c5845d7b27887d42a  twoflag/__init__.py
+da22b8f1b9d88c7492210dbad9f8278bc9663fc2ac71bdfce7cd71e8c325a74f  twoflag/__main__.py
+c2966da443d650454407e173ab7be3e4861aeaf5749259c3b3f35f15ddf31254  twoflag/cppcore.py
+a127c2e87c61b7f457720bf9beba8e87d3f4b99279e03c5d69c7c326845ed141  twoflag/linear_witness.py
+47cdfd89ae8f086eefe52e7f6c2f77b5ff653991c8b48c270212ca2af0c1529c  twoflag/cpp/compact_sweep.cpp
+d819acb2e23c2ef1599101708d886d66d4ae6e6e381190bd72a46e4edf5c2621  tests/twoflag/test_frontier.py
+30b3ecd70acb94ea3139803b6f2a8d415979c77c9215280f5ced6860679fb80b  tests/twoflag/test_linear_witness.py
+078c9d78ed234777d035f124c79bcdb5866c7778800346bef4930ff0c22c3b1d  tests/twoflag/test_cpp.py
+........................................................................ [ 11%]
+........................................................................ [ 23%]
+........................................................................ [ 34%]
+........................................................................ [ 46%]
+........................................................................ [ 57%]
+........................................................................ [ 69%]
+........................................................................ [ 80%]
+........................................................................ [ 92%]
+...............................................                          [100%]
+============================= slowest 12 durations =============================
+109.10s call     proof/tests/test_block_dp.py::test_equals_reference[9-2-2-False]
+104.16s call     proof/tests/test_recorded_summary.py::test_script_reproduces_its_record[critical_patterns]
+77.50s call     certify/tests/test_d11_shards.py::test_generator_stream_reproduces_the_certified_list[7]
+61.59s call     certify/tests/test_certcheck.py::test_full_d5_certificate
+50.28s call     certify/tests/test_d11_shards.py::test_generator_stream_reproduces_the_certified_list[5]
+47.10s call     tests/twoflag/test_verify.py::test_decomposition_equals_bruteforce_d7_extended
+41.29s call     tests/twoflag_stim/test_stim_solver.py::test_dem_search_independent_of_hash
+28.29s call     proof/tests/test_recorded_summary.py::test_script_reproduces_its_record[single_block]
+26.34s call     proof/tests/test_recorded_summary.py::test_script_reproduces_its_record[all_distances]
+24.81s call     proof/tests/test_recorded_summary.py::test_script_reproduces_its_record[single_flag_nogo]
+24.58s call     proof/tests/test_recorded_summary.py::test_script_reproduces_its_record[orbit_expansion]
+14.76s call     tests/twoflag/test_frontier.py::test_independent_checks[audit_tables]
+623 passed in 1142.87s (0:19:02)
+Wed Dec 30 15:09:41 UTC 2026

@@ -1,0 +1,34 @@
+dcc-dhvimdcore-gpu-ferc-s-p15-24
+Wed Dec 30 13:31:55 UTC 2026
+model name	: Intel(R) Xeon(R) Gold 6252 CPU @ 2.10GHz
+g++ (GCC) 11.5.0 20240719 (Red Hat 11.5.0-14)
+Copyright (C) 2021 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+cce77bb77a3971f15f2d5fc54010729fbaac9de9fcc1497e08cc947a7bc220d8  twoflag/cpp/frontier_dd.hpp
+e95f0c8902cdd5ed570fdedca315b4abb3bc12805b823f4a0bcb829c2fc969d4  experiments/sweep/separator.cpp
+{"d":5,"control":0,"cache_bits":6,"tile_limit":2,"geometric_cuts":7,"sites":10,"max_port":6,"max_join":3,"max_sum":6,"entries":143,"uncached":0,"calls":244,"terms":128,"misses":61,"value":5,"seconds":0.0002170,"rss_KiB":2304}
+{"d":7,"control":0,"cache_bits":8,"tile_limit":2,"geometric_cuts":8,"sites":14,"max_port":11,"max_join":6,"max_sum":13,"entries":839,"uncached":2,"calls":21728,"terms":11191,"misses":3293,"value":7,"seconds":0.0010130,"rss_KiB":2304}
+{"d":9,"control":0,"cache_bits":8,"tile_limit":1,"geometric_cuts":18,"sites":19,"max_port":12,"max_join":8,"max_sum":14,"entries":2083,"uncached":3,"calls":32423,"terms":66889,"misses":15089,"value":9,"seconds":0.0018127,"rss_KiB":2304}
+{"d":11,"control":0,"cache_bits":12,"tile_limit":20,"geometric_cuts":1,"sites":25,"max_port":11,"max_join":10,"max_sum":15,"entries":10731,"uncached":0,"calls":1,"terms":154352,"misses":9421,"value":11,"seconds":0.0030534,"rss_KiB":2304}
+{"d":13,"control":0,"cache_bits":12,"tile_limit":20,"geometric_cuts":1,"sites":32,"max_port":13,"max_join":12,"max_sum":21,"entries":25455,"uncached":3,"calls":66425709,"terms":39046137,"misses":4210562,"value":13,"seconds":0.3812824,"rss_KiB":2304}
+{"d":15,"control":0,"cache_bits":14,"tile_limit":24,"geometric_cuts":1,"sites":40,"max_port":15,"max_join":14,"max_sum":23,"entries":132467,"uncached":2,"calls":1909704,"terms":203131600,"misses":1173008,"value":15,"seconds":0.2041569,"rss_KiB":2304}
+{"d":17,"control":0,"cache_bits":16,"tile_limit":96,"geometric_cuts":0,"sites":49,"max_port":17,"max_join":17,"max_sum":25,"entries":404471,"uncached":3,"calls":70209937,"terms":342961381,"misses":2750771,"value":17,"seconds":0.6402415,"rss_KiB":2304}
+{"d":19,"control":0,"cache_bits":19,"tile_limit":96,"geometric_cuts":0,"sites":59,"max_port":19,"max_join":6,"max_sum":24,"entries":4768509,"uncached":0,"calls":1,"terms":131653362,"misses":4763855,"value":19,"seconds":0.1442014,"rss_KiB":3840}
+{"d":21,"control":0,"cache_bits":21,"tile_limit":96,"geometric_cuts":0,"sites":70,"max_port":21,"max_join":6,"max_sum":26,"entries":21568385,"uncached":0,"calls":1,"terms":607125746,"misses":21562575,"value":21,"seconds":0.5971275,"rss_KiB":7296}
+{"d":23,"control":0,"cache_bits":23,"tile_limit":128,"geometric_cuts":0,"sites":82,"max_port":23,"max_join":6,"max_sum":28,"entries":99668101,"uncached":0,"calls":1,"terms":2857951986,"misses":99661007,"value":23,"seconds":2.7043421,"rss_KiB":23704}
+{"d":25,"control":0,"cache_bits":25,"tile_limit":128,"geometric_cuts":0,"sites":95,"max_port":25,"max_join":6,"max_sum":30,"entries":438905353,"uncached":0,"calls":1,"terms":12720276722,"misses":438896847,"value":25,"seconds":19.5566017,"rss_KiB":134916}
+{"d":27,"control":0,"cache_bits":27,"tile_limit":128,"geometric_cuts":0,"sites":109,"max_port":27,"max_join":6,"max_sum":32,"entries":1970331661,"uncached":0,"calls":1,"terms":57753003762,"misses":1970321615,"value":27,"seconds":87.7775469,"rss_KiB":544700}
+{"d":5,"control":1,"cache_bits":6,"tile_limit":2,"geometric_cuts":7,"sites":10,"max_port":6,"max_join":3,"max_sum":6,"entries":143,"uncached":0,"calls":245,"terms":128,"misses":61,"value":4,"seconds":0.0001918,"rss_KiB":2304}
+{"d":7,"control":1,"cache_bits":8,"tile_limit":2,"geometric_cuts":8,"sites":14,"max_port":11,"max_join":6,"max_sum":13,"entries":839,"uncached":2,"calls":21728,"terms":11191,"misses":3293,"value":6,"seconds":0.0009843,"rss_KiB":2304}
+{"d":9,"control":1,"cache_bits":8,"tile_limit":1,"geometric_cuts":18,"sites":19,"max_port":12,"max_join":8,"max_sum":14,"entries":2083,"uncached":3,"calls":32405,"terms":66889,"misses":15089,"value":8,"seconds":0.0016823,"rss_KiB":2304}
+{"d":11,"control":1,"cache_bits":12,"tile_limit":20,"geometric_cuts":1,"sites":25,"max_port":11,"max_join":10,"max_sum":15,"entries":10731,"uncached":0,"calls":1,"terms":154352,"misses":9421,"value":10,"seconds":0.0029684,"rss_KiB":2304}
+{"d":13,"control":1,"cache_bits":12,"tile_limit":20,"geometric_cuts":1,"sites":32,"max_port":13,"max_join":12,"max_sum":21,"entries":25455,"uncached":3,"calls":66404769,"terms":39035369,"misses":4209528,"value":12,"seconds":0.3511127,"rss_KiB":2304}
+{"d":15,"control":1,"cache_bits":14,"tile_limit":24,"geometric_cuts":1,"sites":40,"max_port":15,"max_join":14,"max_sum":23,"entries":132467,"uncached":2,"calls":1908990,"terms":203103088,"misses":1172774,"value":14,"seconds":0.1857263,"rss_KiB":2304}
+{"d":17,"control":1,"cache_bits":16,"tile_limit":96,"geometric_cuts":0,"sites":49,"max_port":17,"max_join":17,"max_sum":25,"entries":404471,"uncached":3,"calls":70208845,"terms":342960613,"misses":2750768,"value":16,"seconds":0.6045231,"rss_KiB":2304}
+{"d":19,"control":1,"cache_bits":19,"tile_limit":96,"geometric_cuts":0,"sites":59,"max_port":19,"max_join":6,"max_sum":24,"entries":4768509,"uncached":0,"calls":1,"terms":131653362,"misses":4763855,"value":18,"seconds":0.1421281,"rss_KiB":3840}
+{"d":21,"control":1,"cache_bits":21,"tile_limit":96,"geometric_cuts":0,"sites":70,"max_port":21,"max_join":6,"max_sum":26,"entries":21568385,"uncached":0,"calls":1,"terms":607125746,"misses":21562575,"value":20,"seconds":0.5511558,"rss_KiB":7300}
+{"d":23,"control":1,"cache_bits":23,"tile_limit":128,"geometric_cuts":0,"sites":82,"max_port":23,"max_join":6,"max_sum":28,"entries":99668101,"uncached":0,"calls":1,"terms":2857951986,"misses":99661007,"value":22,"seconds":2.5366348,"rss_KiB":23784}
+{"d":25,"control":1,"cache_bits":25,"tile_limit":128,"geometric_cuts":0,"sites":95,"max_port":25,"max_join":6,"max_sum":30,"entries":438905353,"uncached":0,"calls":1,"terms":12720276722,"misses":438896847,"value":24,"seconds":19.1457927,"rss_KiB":134412}
+{"d":27,"control":1,"cache_bits":27,"tile_limit":128,"geometric_cuts":0,"sites":109,"max_port":27,"max_join":6,"max_sum":32,"entries":1970331661,"uncached":0,"calls":1,"terms":57753003762,"misses":1970321615,"value":26,"seconds":83.3673382,"rss_KiB":544192}

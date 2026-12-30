@@ -1,15 +1,15 @@
 \section{Discussion}\label{sec:discussion}
 
-Two flags per octagon preserve the distance of the 4.8.8 color code at $d=5$, $7$, $9$, and $11$, and in our computations up to $d=\val{dp.dmax}$, although none of the circuits satisfies the $t$-flag criterion for $t=2$.
-That criterion restricts all errors that are larger than the number of faults behind them.  For the 4.8.8 code only the critical patterns matter (Observation~\ref{obs:local}): in the schedule of Eq.~\eqref{eq:example} each of them needs four faults, while many
+Two flags per octagon preserve the distance of the 4.8.8 color code at every odd $d\ge5$, although none of the circuits satisfies the $t$-flag criterion for $t=2$.
+That criterion restricts every error that acts on more qubits than the number of faults that cause it.  For the 4.8.8 code only the critical patterns matter (Theorem~\ref{thm:local}): in the schedule of Eq.~\eqref{eq:example} each of them needs four faults, while many
 other errors of weight four occur with two or three [Fig.~\ref{fig:critical}(c)].  Two flags therefore suffice if the schedule is chosen for the logical operators of the code.
 
 \subsection{Relation to other circuits}\label{sec:related}
 
 \emph{Three-flag circuits.}  The three-flag circuit of Chamberland and
-Beverland~\cite{ChamberlandBeverland2018} is a $2$-flag circuit.  The third
-flag gives a guarantee that depends only on the circuit.  Without this guarantee, validity has to
-be established for each code, here through the critical patterns.  The saving depends on how the checks are scheduled.
+Beverland~\cite{ChamberlandBeverland2018} is a $2$-flag circuit.  At $d=5$, where $t=2$, the third
+flag therefore gives a guarantee that depends only on the circuit.  At $d\ge7$ the criterion requires more than a $2$-flag circuit.  Where it does not apply, validity has to
+be established for the code, here through the critical patterns.  The saving depends on how the checks are scheduled.
 If all checks of one type are measured in parallel, the third
 flag costs one more qubit per octagon and a longer circuit (at least $14$ CNOT
 layers instead of $12$).  If checks are measured one after another and
@@ -20,8 +20,8 @@ smaller.  Section~\smref{sec:resources} compares the counts, including those of 
 \emph{Circuits without dedicated flags.}  Shutty~\cite{Shutty2026Denser} recently
 proposed 4.8.8 circuits that share ancillas between faces and reports
 full circuit distance at $d=3$, $7$, $11$, and $15$.  Our circuits are therefore not the first with
-full distance at $d=7$, $11$, and $15$.  We found no earlier demonstration that two flags per octagon suffice, and
-no earlier 4.8.8 circuit with full distance at $d=9$.  For the 6.6.6 code, flag-free schedules (with
+full distance at $d=7$, $11$, and $15$.  Among flag circuits and circuits with shared ancillas for the 4.8.8 code, we found no earlier demonstration that two flags per octagon suffice,
+none with full distance at $d=9$, and no proof of full distance for all $d$.  The general methods of Refs.~\cite{Shor1996FT,Steane1997Active,ChaoReichardt2020AnyCode} apply to this code at every distance but need more ancilla qubits.  For the 6.6.6 code, flag-free schedules (with
 some loss of distance at the
 boundary)~\cite{KishonyFowler2026OffTheHook,IssaMartonosi2026Junction} and
 circuits with shared ancillas~\cite{GidneyJones2023ColorCode} are known, and
@@ -38,10 +38,10 @@ Ref.~\cite{TansuwannontLeung2021WeightParity}.  Optimization tools for flag circ
 
 \emph{Circuits.}  All counts assume one ancilla per check, two flags per octagon with two CNOTs each,
 the one-flag gadget on weight-4 checks, and the same schedule on every
-octagon, with the labels of Fig.~\ref{fig:patches}(d).  A different assignment of the
-labels to the qubits of different octagons could change the counts for $d\ge7$; we did not consider other assignments.
-Flags coupled more than twice, flags shared between checks, and different schedules on
-different octagons are outside the family.
+octagon, with the labels of Fig.~\ref{fig:patches}(d).  With another assignment of the
+labels to the qubits of different octagons, the counts for $d\ge7$ could be different.
+If the schedule may differ from octagon to octagon, Theorem~\ref{thm:local} applies to each octagon separately.  A boundary octagon then admits the $\val{cert.5.valid}$ schedules of $V_5$, up to the reflection of the labels, and an
+interior octagon admits $\val{crit.interior.schedules}$ schedules (Sec.~\smref{sec:classification}).  Flags coupled more than twice and flags shared between checks are not considered.
 
 \emph{Fault model.}  The classification is about one noisy round with ideal
 readout and independent faults; there is no leakage or
@@ -51,24 +51,21 @@ would not cover a circuit whose two sectors use different schedules.  Theorem~\r
 distance alone does not determine logical error rates at a given $p$
 (Sec.~\ref{sec:performance}), and we did not estimate thresholds in the limit of large $d$.
 
-\emph{Evidence.}  Only $d\le11$ is certified.  The result $V_d=V_9$ for $13\le d\le\val{dp.dmax}$ was obtained with two
-independent programs outside the checker, and Observation~\ref{obs:local} for different gadgets at $d=29$, $31$, and $33$ with only one.  The checker also does not cover Observation~\ref{obs:local}, on which Corollary~\ref{cor:contain} rests, or the computations inside the proofs of
-Proposition~\ref{prop:complete} and Theorems~\ref{thm:types} and~\ref{thm:oneflag}.  The checker has been tested but not formally verified,
+\emph{Evidence.}  The checker covers $d\le11$.  For larger $d$ the results rest on the proofs of Theorems~\ref{thm:types} and~\ref{thm:local}.  Corollary~\ref{cor:contain} and the number of valid schedules are also verified in Lean, for one schedule common to all octagons.  The computations inside the proofs of
+Proposition~\ref{prop:complete} and Theorems~\ref{thm:types} and~\ref{thm:oneflag} are covered by neither.  The checker itself has been tested but not formally verified,
 and the proofs that its methods are exact have not been checked by machine.  The programs and proofs were
 written with substantial help from AI tools (see the disclosure
 below).  The certified claims rest on the inputs listed in Sec.~\ref{sec:trusted}.
 
 \section{Conclusion and outlook}\label{sec:conclusion}
 
-One flag, coupled by two CNOTs, is not enough to measure a weight-8 check of the 4.8.8 color code without losing distance.  We have shown that two flags are enough at $d=5$, $7$, $9$, and $11$.  A two-flag circuit can preserve the
-distance only if at least four faults are needed for each critical pattern, that is, for each set of four qubits in which a logical operator of weight $d$ can meet an octagon.  For odd $d$ from $5$ to $\val{dp.dmax}$, our computations show that
-this condition is also sufficient.  Since there are the same $\val{crit.9}$ critical patterns at every odd $d\ge9$, the $\val{cert.9.valid}$ schedules that are valid at $d=9$ are the only candidates at larger distances, and all of them
-remain valid up to $d=\val{dp.dmax}$.
+One flag, coupled by two CNOTs, is not enough to measure a weight-8 check of the 4.8.8 color code without losing distance.  We have proved that two flags are enough at every odd distance $d\ge5$.  A two-flag circuit preserves the
+distance if and only if at least four faults are needed for each critical pattern, that is, for each set of four qubits in which a logical operator of weight $d$ can meet an octagon.  This turns a question about
+all sets of faults in a code of any size into a test on a single octagon.  Since there are the same $\val{crit.9}$ critical patterns at every odd $d\ge9$, the $\val{cert.9.valid}$ schedules that are valid at $d=9$ are valid at every odd distance.
 
-It is open whether they are valid at every odd distance.  They satisfy the conditions on single octagons at all distances, so it would be enough to prove that these conditions also exclude every bad set of fewer than $d$ faults that
-uses several octagons.  Within the 4.8.8 code, two extensions are possible.  Boundary octagons have fewer critical patterns than interior ones and could use different schedules; Observation~\ref{obs:local} covers this case.
+The proof allows different circuits on different octagons.  Boundary octagons have fewer critical patterns than interior ones, so they admit many more schedules, which could be used to shorten the round if each octagon keeps its schedule in every round.
 A single flag with more than two CNOTs, or a flag shared
-between octagons, might replace the two flags used here; Theorem~\ref{thm:oneflag} does not exclude either, but a shared flag would require a different method.
+between octagons, might replace the two flags used here.  Theorem~\ref{thm:oneflag} does not exclude either, but a shared flag would require a different method.
 
 Whether these circuits
 reduce logical error rates at realistic noise depends on a decoder that uses the flag
@@ -82,3 +79,4 @@ circuits of all three kinds that are optimized for depth under the same idle noi
 The separation of circuit and code is not specific to the 4.8.8 color code.  It applies to other codes and circuits if no flag is shared between gadgets
 and the checks are small enough to tabulate their patterns; the gadgets may
 differ from check to check.  For each such code, the completion weights give a necessary condition on every gadget.  If the minimum in Eq.~\eqref{eq:reduction} with the smallest allowed tolls equals $d$, this condition is also sufficient.
+For a single code this can be computed.  For a family of codes it needs a proof, for which the chains of Fig.~\ref{fig:chains} may serve as a model.

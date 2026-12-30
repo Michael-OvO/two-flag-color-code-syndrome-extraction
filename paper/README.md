@@ -1,12 +1,13 @@
 # paper/: the journal article
 
-"Certified two-flag syndrome extraction for triangular 4.8.8 color codes up to distance 11",
+"Two flag qubits per octagon preserve the distance of all triangular 4.8.8 color codes",
 Michael Wang, Balint Pato, Kenneth R. Brown.
 
 Target: Physical Review A, Regular Article, REVTeX 4.2 (`aps,pra,reprint`). The reasons for
 the venue are in `VENUE.md`. `PLAN.md` is the plan of the first, long version (36 pages). The
 article was shortened on 2026-12-24; everything else is in the supplement. It was restructured and rewritten on
-2026-12-30 after B. Pato's comments, and on the same day once more around one argument, the critical patterns (15 pages).
+2026-12-30 after B. Pato's comments, and on the same day once more around one argument, the critical patterns (15 pages), and
+in the night of 2026-12-30 the theorem for all distances and its formal verification were added (16 pages).
 
 ## Rules for the text
 
@@ -54,8 +55,9 @@ Supplemental Material entry.
 | `refs.bib` | references of the article and of the supplement; every entry cited in the supplement is cited in the article (an APS rule, tested) |
 | `values.tex` | **generated**; every number of the article, printed with `\val{key}` |
 | `scripts/make_values.py` | generator of `values.tex`; reads the repository read-only, writes only `values.tex`, and stops if the result files disagree with each other or with the certified sources |
-| `supplement/` | the Supplemental Material: title and introduction in `supplement.tex`; S1-S9 are the proofs, `report/proof/0*.tex`; S10-S18 are the data and details, `supplement/1*.tex` |
+| `supplement/` | the Supplemental Material: title and introduction in `supplement.tex`; S1-S10 are the proofs, `report/proof/0*.tex`; S11-S19 are the data and details, `supplement/1*.tex` |
 | `smrefs.tex`, `scripts/make_smrefs.py` | **generated** numbers of the supplement, printed with `\smref{label}`, and their generator |
+| `scripts/make_submission.py` | packs the sources for a journal or arXiv into `build/two_flag_submission.tar.gz` and checks that they compile alone |
 | `latexmkrc`, `.gitignore` | build configuration |
 | `figures/` | **not written by the text author**: figure PDFs, their scripts and `FIGURES.md` |
 | `two_flag_paper.pdf` | the built article |
@@ -74,10 +76,11 @@ No number is typed in the `.tex` files. `scripts/make_values.py` reads:
 | `code.*`, `block.*` | the supports parsed from `certify/certcheck.cpp` (the certified source, SHA-256 checked) | problem statement |
 | `stim.*` | `twoflag_stim/results/*.json` | numerical corroboration |
 | `ana.*` | `figures/analysis_summary.json`, `figures/report/report_numbers.json` | computer-assisted |
-| `chk.*` | `proof/results/checks_summary.json` (38 scripts, 345 checks) | computer-assisted / corroboration |
+| `chk.*` | `proof/results/checks_summary.json` (41 scripts, 369 checks) | computer-assisted / corroboration |
 | `trop.*` | `experiments/tropidist/logs` | check with foreign software; corroboration |
 | `search.*` | `paper/scripts/search_numbers.json` (written by `measure_search.py`) and `search_timing.json` (written by `measure_timing.py`: every program on the same laptop, one thread) | cost of the fast search and times |
 | `crit.*`, `pat.*` | `figures/data/fig16_critical.numbers.json`, `pattern_timing.json` (written by `measure_patterns.py`, same laptop, one thread), compared with `checks_summary.json` | computer-assisted |
+| `lean.*` | `experiments/formal_spec/` (`Spec.lean`, `recorded_run.txt`) | formally verified |
 | `sweep.*` | `twoflag/results/d{5,7,9}_summary.json` | untrusted generator |
 | `base.*` | `docs/baseline_comparison.md` (transcribed in the script, each value checked to be present in the note) | record of one measurement |
 | `dec.*` | `experiments/decoders/results/` (`summary.json`, samples with equal priors) | numerical corroboration |
@@ -113,7 +116,7 @@ Checks done while writing, beyond reading the files:
 `shared.tex` defines the file names once (`\FigPatches` = `fig01_lattice.pdf`, ...,
 `\FigOneFlag` = `fig11_oneflag.pdf`) and includes each with `\paperfig`, which prints a
 framed note when a file is missing, so the build never breaks. Labels are those of
-`figures/FIGURES.md`. The article prints F1-F3, F16, F7 and the d = 5 memory figure; the supplement prints the others.
+`figures/FIGURES.md`. The article prints F1-F3, F16, F17, F7 and the d = 5 memory figure; the supplement prints the others.
 `fig12_timing.pdf` was **removed** (no longer built by `make_all.py`): its two fastest bars are labelled "block
 method (prototype)" 110 microseconds and "toll-table method (prototype)" 70 microseconds,
 whereas `docs/baseline_comparison.md` and Table VIII call the 70-microsecond program the

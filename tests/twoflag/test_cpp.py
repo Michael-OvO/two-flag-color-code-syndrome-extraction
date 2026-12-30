@@ -9,7 +9,13 @@ from known_schedules import D9_VALID_ID34
 
 from twoflag import cppcore
 from twoflag.codes import DISTANCES, get_code
-from twoflag.schedule import N_PERMS, Schedule, all_placements, canonical_to_legacy, lehmer_rank
+from twoflag.schedule import (
+    N_PERMS,
+    Schedule,
+    all_placements,
+    canonical_to_legacy,
+    lehmer_rank,
+)
 from twoflag.verify import Verifier
 
 pytestmark = pytest.mark.skipif(cppcore.compiler() is None, reason="no C++ compiler")
@@ -69,7 +75,7 @@ def _valid_rows(path) -> list[list[str]]:
 
 def test_d5_sweep_reproduces_legacy_exactly(tmp_path, legacy_d5_valid):
     out = tmp_path / "v.csv"
-    summary = cppcore.sweep(5, "legacy714", out=out)
+    summary = cppcore.sweep(5, "legacy714", out=out, engine="reference")
     assert summary["n_valid"] == 679_680 and summary["n_schedules"] == 714 * N_PERMS
     rows = _valid_rows(out)
     config_indices = np.array(sorted(int(config_index) for _, config_index, _ in rows))
@@ -82,7 +88,7 @@ def test_d5_sweep_reproduces_legacy_exactly(tmp_path, legacy_d5_valid):
 
 def test_d7_sweep_reproduces_legacy_exactly(tmp_path, legacy_d7_valid):
     out = tmp_path / "v.csv"
-    summary = cppcore.sweep(7, "all", out=out)
+    summary = cppcore.sweep(7, "all", out=out, engine="reference")
     rows = _valid_rows(out)
     assert summary["n_valid"] == len(rows)
     config_indices = np.array(sorted(int(config_index) for _, config_index, _ in rows if config_index))
@@ -110,7 +116,7 @@ def test_schedules_mode_rejects_bad_input(tmp_path, line, message):
     src = tmp_path / "in.csv"
     src.write_text(line + "\n")
     proc = subprocess.run([str(cppcore.ensure_built()), "--distance", "5", "--schedules", str(src)],
-                          capture_output=True, text=True)
+                          capture_output=True, text=True, check=False)
     assert proc.returncode == 2 and message in proc.stderr, (proc.returncode, proc.stderr)
 
 
@@ -126,5 +132,5 @@ def test_schedules_mode_accepts_both_row_formats(tmp_path):
 
 def test_witness_stream_flags_parse():
     proc = subprocess.run([str(cppcore.ensure_built()), "--distance", "4", "--witness-stream"],
-                          capture_output=True, text=True)
+                          capture_output=True, text=True, check=False)
     assert proc.returncode == 2

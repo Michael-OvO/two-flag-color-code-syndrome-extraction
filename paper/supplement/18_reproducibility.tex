@@ -69,8 +69,13 @@ certify/build/certcheck --distance 7 --check-list LIST --max-weight 5
 python proof/run_all.py
 # critical patterns and classification (d = 5, 7, 9)
 python proof/checks/critical_patterns.py
-# times of the evaluation and of the classification
+# compiled classification: --text --out LIST writes the valid schedules
+c++ -std=c++20 -O3 -pthread twoflag/cpp/compact_sweep.cpp -o compact_sweep
+./compact_sweep --distance 9
+# times of the classification
 python paper/scripts/measure_patterns.py
+# formal verification (Lean 4.24.0): all proofs, the count, controls
+python experiments/formal_spec/check.py --count --lean PATH_TO_LEAN
 # d = 17 to 33 (cluster): hpc/hypdp_*.sbatch, hpc/d19_frontier.sbatch;
 # smaller d and all commands: experiments/beyond_d9/r5/README.md
 # check with tropidist: hpc/tropidist*.sbatch;
@@ -204,7 +209,7 @@ Distinguishability (Theorem~\ref{thm:T7}) & Written proof & Machine check on sam
 Completeness of $\cS$ (Theorem~\ref{thm:T4}) & Written proof + single-flag check & Four independent placement enumerations; exhaustive empty-window check\\
 Exact valid counts (Theorem~\ref{thm:T5}) & Certificate (block + plain) & Untrusted generator; independent exhaustive recount ($d=5$); per-octagon check ($d=7,9$); Stim pipeline on all of $V_7$\\
 $V_{11}=V_9$ (Fact~\ref{fact:eleven}) & Certificate (block + plain; stream) & Frontier dynamic program (Sec.~\ref{sec:data}); separate per-octagon computation\\
-Nesting $V_9\subseteq V_7$ (Corollary~\ref{cor:nest97}) & Certified list comparison & Single-octagon lifting derivation\\
+Nesting $V_9\subseteq V_7$ (Corollary~\ref{cor:nest97}) & Certified list comparison & Theorems~\ref{thm:T9} and~\ref{thm:T10}; single-octagon lifting derivation\\
 $\wst=8$ on $V_7\setminus V_9$ (Fact~\ref{fact:nest97}) & Certificate (block + plain) & Theorem~\ref{thm:T1} and Stim pipeline on all $\val{cert.gap.n}$ schedules\\
 $\wst\in\{5,6\}$ on $V_5\setminus V_7$ (Fact~\ref{fact:nest75}) & Certificate (block + plain) & Theorem~\ref{thm:T1} via generator\\
 Reduction and relabeling (Theorem~\ref{thm:T1},~\ref{thm:T2}) & Written proof & Exhaustive column and Stim DEM searches ($d=3$ to $9$)\\
@@ -212,9 +217,10 @@ Repeated rounds (Theorem~\ref{thm:T6}) & Written proof & Stim memory determinism
 Locality, flag windows, symmetries (Sec.~\ref{sec:data}) & Exhaustive computation & Two independent implementations each\\
 Octagon requirements at every $d$ (Theorem~\ref{thm:T9}) & Written proof $+$ finite computations & Direct computation on every octagon for $d\le\val{dp.dmax}$\\
 Critical patterns (Corollary~\ref{cor:critical}) & Written proof from Theorem~\ref{thm:T9} & Enumeration of all logical operators of weight $d$ at $d=5,7,9$\\
-Critical patterns decide validity, $5\le d\le\val{dp.dmax}$ (Fact~\ref{fact:oneevaluation}) & Exhaustive computation for each $d$ & Second program for $d\le27$; certified lists for $d\le11$\\
-$V_d\subseteq V_9$ for all odd $d\ge9$ (Corollary~\ref{cor:contain}) & Theorem~\ref{thm:T9} $+$ exhaustive computation at $d=9$ & Certified lists at $d=9$ and $11$\\
-$V_d=V_9$ for $13\le d\le\val{dp.dmax}$ (Observation~\ref{obs:larger}) & Exhaustive computation for each $d$ & Program of Ref.~\cite{ChengGuoPan2026Certifying} (Sec.~\ref{sec:tropidist})\\
+Critical patterns decide validity at every odd $d\ge5$ (Theorem~\ref{thm:T10}, Corollary~\ref{cor:local}) & Written proof & Lean proof for the schedules of $\cS$ (Sec.~\ref{sec:lean}); exhaustive computation for each $d\le\val{dp.dmax}$; certified lists for $d\le11$\\
+$V_d=V_9$ for all odd $d\ge9$ (Corollary~\ref{cor:contain}) & Theorems~\ref{thm:T9} and~\ref{thm:T10} & Lean proof, which also counts the $\val{cert.9.valid}$ schedules; program of Ref.~\cite{ChengGuoPan2026Certifying} for $d\le\val{trop.dmax}$ (Sec.~\ref{sec:tropidist})\\
+$21$ subsets decide a schedule (Fact~\ref{fact:subsets}) & Exhaustive computation & Certified lists at $d=5$, $7$, and $9$\\
+Changing schedules between rounds (Theorem~\ref{thm:T11}) & Written proof $+$ finite computation & \\
 One flag on any octagon fails (Corollary~\ref{cor:oneflagall}) & Written proof $+$ exhaustive check at $d=5$ & Direct evaluation at $d=7,9$; two implementations; Ref.~\cite{PatoZenodo2024} program on expressible windows\\
 \bottomrule
 \end{tabular}

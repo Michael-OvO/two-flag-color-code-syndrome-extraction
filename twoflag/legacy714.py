@@ -24,13 +24,15 @@ valid sets of the earlier search at d = 5 and d = 7.
 from __future__ import annotations
 
 import gzip
-from functools import lru_cache
+from functools import cache
 from pathlib import Path
-
-import numpy as np
+from typing import TYPE_CHECKING
 
 from .permutations import N_PERMS
 from .placements import N_DATA, placement_id
+
+if TYPE_CHECKING:
+    import numpy as np
 
 N_GAPS = N_DATA + 1
 NO_TWIST = -1
@@ -42,7 +44,7 @@ DATA_DIR = Path(__file__).resolve().parent / "data" / "legacy714"
 GapInterval = tuple[int, int]
 
 
-@lru_cache(maxsize=None)
+@cache
 def legacy_pairs() -> tuple[tuple[GapInterval, GapInterval, int], ...]:
     """The 714 triples ``(flag 1 interval, flag 2 interval, twist gap)``; twist gap -1 if untwisted."""
     intervals = [(a, b) for a in range(N_GAPS) for b in range(a + 1, N_GAPS)]
@@ -67,13 +69,13 @@ def legacy_sequence(pair: int) -> str:
     return "".join(events)
 
 
-@lru_cache(maxsize=None)
+@cache
 def legacy_to_canonical() -> tuple[int, ...]:
     """Placement id of every legacy pair index (0..713)."""
     return tuple(placement_id(legacy_sequence(pair)) for pair in range(len(legacy_pairs())))
 
 
-@lru_cache(maxsize=None)
+@cache
 def canonical_to_legacy() -> dict[int, int]:
     """Legacy pair index of each of the 714 covered placement ids."""
     pair_of: dict[int, int] = {}
@@ -90,6 +92,8 @@ def legacy_valid_indices(d: int) -> np.ndarray:
     The files are gzipped ``numpy.packbits`` bitsets over all 714 * 40320
     config indices.
     """
+    import numpy as np
+
     packed = gzip.decompress((DATA_DIR / f"legacy_d{d}_valid_bitset.bin.gz").read_bytes())
     bits = np.unpackbits(np.frombuffer(packed, dtype=np.uint8))[:N_LEGACY714_SCHEDULES]
     return np.flatnonzero(bits)

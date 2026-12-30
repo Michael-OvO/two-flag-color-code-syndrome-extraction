@@ -37,14 +37,12 @@ every interleaving that satisfies the crossing condition and equality under
 sub-rounds.  Whether equality holds for every such interleaving is open,
 although it held in every tested case.
 
-\paragraph{Larger distances.}  We decided $d=5,7,9$ only.  The type
-decomposition (claim C22, supported) suggests that the required tolls do not
-depend on $d$, and that $D_9$-valid schedules, which satisfy two interior
-conditions, might remain valid for $d\ge11$ if all octagons there are of
-the two types already present.  Both parts are conjectures: the boundary of a larger
-patch could in principle create new block types or new multi-block bad sets,
-and nothing here rules that out.  The reduction makes $d=11$ computationally
-feasible, but neither the sweep nor the certificate has been run there.
+\paragraph{Larger distances.}  When this part was written (30 November 2026), only
+$d=5,7,9$ had been decided.  Since then the conditions on single octagons
+have been proved for every odd $d\ge5$ (Theorem~T9 of Part~II), they have been
+proved sufficient (Theorem~T10), so that the $14{,}592$ schedules valid at
+$d=9$ are the valid ones at every odd $d\ge9$, and the counts have been certified
+at $d=11$ as well.
 
 \paragraph{Structural proofs of computer-assisted facts.}  The inclusion
 $V_9\subseteq V_7$ and the sufficiency of the single-block conditions are

@@ -2,12 +2,13 @@
 
 This project asks when **two flag qubits per weight-8 stabilizer** are enough
 for distance-preserving syndrome extraction in the 4.8.8 (square-octagon)
-color codes. The answer is exact, and it is certified by a computer.
+color codes. They are, at every odd distance d ≥ 5, if the gates are applied in a suitable order.
 
 Pato, Tansuwannont and Brown ([arXiv:2403.09978](https://arxiv.org/abs/2403.09978),
 App. B) proved that **one** flag per octagon cannot preserve the distance for
-any d ≥ 5. This repository settles the next case. It finds which two-flag
-gadget schedules preserve d = 5, 7 and 9, and it counts all of them.
+any d ≥ 5. This repository settles the next case. It proves that two flags
+suffice at every odd d ≥ 5, determines which gadget schedules preserve each distance, and certifies the
+counts at d = 5, 7, 9 and 11 by computer.
 
 A schedule (P, π) is chosen once and used on every weight-8 check:
 
@@ -30,6 +31,17 @@ its assumptions; `docs/GLOSSARY.md` defines every term.
 | 7 | **17,664** | 8,832 | 16,128 |
 | 9 | **14,592** | 7,296 | 13,056 |
 
+**All odd distances.** In the one-round model the same **14,592** shared
+schedules are the valid ones at every odd distance from 9 onward. Each of them also
+works at 5 and 7. At 3 there is no octagon. For example, use
+`12DDD1DDDD2D` with data order `06723145`. The proof is Theorem T10 in
+`report/proof/09_sufficiency.tex` (first version: [chain proof](experiments/sweep/chain.pdf)). It
+is verified in Lean 4: [`Spec.lean`](experiments/formal_spec/README.md) states the theorem and the count
+from the definitions of the article, and the [Lean modules](experiments/sweep/formal/README.md) contain the proof. See [21 fixed tests](experiments/sweep/MINIMAL.md) and
+[Duke experiments](experiments/sweep/README.md). For repeated rounds see Theorems T6 and T11
+(schedules that change between rounds, d ≥ 7). A draft on [fixed subrounds](experiments/sweep/fixed_order.pdf)
+has not been reviewed.
+
 - **The counts are certified.** `certify/` decides every one of the
   38,465,280 schedules at each d on its own. An invalid schedule gets an
   explicit bad fault set, which the checker verifies. A valid schedule is
@@ -45,10 +57,9 @@ its assumptions; `docs/GLOSSARY.md` defines every term.
   have a smallest bad set of 5 faults at d = 7 and 507,456 one of 6 faults
   (also certified, by both methods).
 - **At d = 11 nothing more is lost:** the valid schedules are exactly the
-  14,592 of d = 9, certified by the same checker (`certify/results/d11/`). An
-  uncertified computation, repeated with software written by others (`experiments/tropidist/`), finds the
-  same set at every odd d from 13 to 33 (`experiments/beyond_d9/`). For every odd d ≥ 9 no schedule
-  outside these 14,592 is valid, and for every odd d ≥ 5 one flag on a single
+  14,592 of d = 9, certified by the same checker (`certify/results/d11/`). For larger d this is the theorem above.
+  Independent computations, one of them with software written by others (`experiments/tropidist/`), find the
+  same set at every odd d up to 33 (`experiments/beyond_d9/`). For every odd d ≥ 5 one flag on a single
   octagon loses the distance (`report/proof/08_alldistances.tex`).
 - **What is trusted.** Only the C++ checker, the bookkeeping of its driver
   (including the SHA-256 equalities its rule uses), the compiler and the
@@ -63,7 +74,7 @@ its assumptions; `docs/GLOSSARY.md` defines every term.
   only 714 of the 954 placements. The 240 placements it missed add valid
   schedules but no new CNOT orders.
 
-`RESEARCH_LOG.md` records the status and evidence of every claim (C1 to C30),
+`RESEARCH_LOG.md` records the status and evidence of every claim (C1 to C38),
 including the earlier claims that turned out to be wrong. The last column of
 the table is claim C25, recomputed from the certified lists.
 
@@ -81,6 +92,8 @@ the table is claim C25, recomputed from the certified lists.
 │   ├── placements.py permutations.py legacy714.py schedule.py    the schedule space
 │   ├── columns.py tables.py verify.py bruteforce.py              fault model, toll tables, verdicts
 │   ├── cpp/twoflag.cpp   dependency-free C++ core and witness generator (compiled on first use)
+│   ├── cpp/fast_sweep.cpp   joint frontier and all-distance chain sweeps
+│   ├── cpp/compact_sweep.cpp   21-test generator and graph count
 │   ├── analysis/         structure / symmetry / literature analyses, figure generation
 │   └── results/          d{5,7,9}_valid.csv.gz, per-placement counts, summaries
 ├── certify/              the certificate (trusted): certcheck.cpp + driver run_certification.py
@@ -115,9 +128,9 @@ source .venv/bin/activate
 Stim is pinned to 1.16.0, the version that produced the stored
 `twoflag_stim` results. Every Python command that runs in parallel takes
 `--threads N`; without it, the environment variable `TWOFLAG_THREADS` sets
-the number of threads. The compiled programs (for example `certcheck` run by
-hand) do not read `TWOFLAG_THREADS` and use all cores unless given
-`--threads N`.
+the number of threads. Direct native invocations ignore `TWOFLAG_THREADS`.
+The fast sweeps default to one thread. The reference generator and
+`certcheck` use all cores unless given `--threads N`.
 
 ## Run the tests
 
@@ -139,9 +152,19 @@ python -m twoflag codes --distance 9      # validate the code: CSS, k = 1, exact
 python -m twoflag count                   # 954 placements (714 legacy), 38,465,280 schedules
 python -m twoflag check --distance 9 --placement-id 34 --pi 06723145   # one schedule -> "preserves": true
 python -m twoflag check --distance 9 --placement-id 34 --pi 01234567   # -> min bad weight 7, "preserves": false
-python -m twoflag sweep --distance 9 --out d9_valid.csv                # full sweep, a few seconds
+python -m twoflag sweep --distance 9 --out d9_valid.csv                # full sweep
+python -m twoflag sweep --distance 101 --counts d101_counts.csv        # explicit joint minimum
+python -m twoflag sweep --distance 1000001 --engine chain              # apply the chain argument
+python -m twoflag sweep --distance 1000001 --engine compact            # count with 21 tests
+python -m twoflag sweep --distance 9 --engine reference                # original per-table solver
 python -m twoflag.reproduce --out-dir /tmp/twoflag_results             # all d + legacy714 comparison
 ```
+
+The default sweep uses the frontier. For a single schedule, `check`
+reports an exact capped minimum by default. On failure `--engine compact`
+reports the first witness and `--engine chain` reports a best single-block
+witness. Both can exceed the global minimum. See the
+[worked example](experiments/sweep/WITNESSES.md).
 
 `python -m twoflag <command> --help` lists every option. Without `--out-dir`,
 `twoflag.reproduce` rewrites the tracked files in `twoflag/results/`.

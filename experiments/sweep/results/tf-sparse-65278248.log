@@ -1,0 +1,24 @@
+dcc-dhvimdcore-gpu-ferc-s-p15-24
+Wed Dec 30 13:31:53 UTC 2026
+model name	: Intel(R) Xeon(R) Gold 6252 CPU @ 2.10GHz
+g++ (GCC) 11.5.0 20240719 (Red Hat 11.5.0-14)
+Copyright (C) 2021 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+cce77bb77a3971f15f2d5fc54010729fbaac9de9fcc1497e08cc947a7bc220d8  twoflag/cpp/frontier_dd.hpp
+ea2165755e7b88627cd8b31ef9216e6deaa9868d6c5ee166b92f644c06f41fa0  experiments/sweep/sparse.cpp
+{"d":5,"uniform":0,"moves":47,"pairs":198,"dominated_pairs":448,"counterexample":0,"ctrl_found":1,"ctrl_cost":4,"visits":3,"ctrl_visits":3,"setup_s":0.000075,"solve_s":0.000014,"ctrl_s":0.000008,"rss_KiB":2304}
+{"d":7,"uniform":0,"moves":107,"pairs":3078,"dominated_pairs":1603,"counterexample":0,"ctrl_found":1,"ctrl_cost":6,"visits":23,"ctrl_visits":5,"setup_s":0.000267,"solve_s":0.000065,"ctrl_s":0.000053,"rss_KiB":2304}
+{"d":9,"uniform":0,"moves":187,"pairs":12295,"dominated_pairs":3431,"counterexample":0,"ctrl_found":1,"ctrl_cost":8,"visits":199,"ctrl_visits":28,"setup_s":0.000680,"solve_s":0.000918,"ctrl_s":0.000383,"rss_KiB":3072}
+{"d":11,"uniform":0,"moves":287,"pairs":33237,"dominated_pairs":5344,"counterexample":0,"ctrl_found":1,"ctrl_cost":10,"visits":4783,"ctrl_visits":12,"setup_s":0.001643,"solve_s":0.003066,"ctrl_s":0.001836,"rss_KiB":3840}
+{"d":13,"uniform":0,"moves":407,"pairs":71292,"dominated_pairs":7954,"counterexample":0,"ctrl_found":1,"ctrl_cost":12,"visits":78995,"ctrl_visits":1592,"setup_s":0.003281,"solve_s":0.017353,"ctrl_s":0.008529,"rss_KiB":4608}
+{"d":15,"uniform":0,"moves":547,"pairs":134428,"dominated_pairs":10493,"counterexample":0,"ctrl_found":1,"ctrl_cost":14,"visits":1652913,"ctrl_visits":182637,"setup_s":0.005870,"solve_s":0.190674,"ctrl_s":0.036180,"rss_KiB":8420}
+{"d":17,"uniform":0,"moves":707,"pairs":230061,"dominated_pairs":13945,"counterexample":0,"ctrl_found":1,"ctrl_cost":16,"visits":39532824,"ctrl_visits":1369445,"setup_s":0.011334,"solve_s":5.030526,"ctrl_s":0.210925,"rss_KiB":7800}
+{"d":19,"uniform":0,"moves":887,"pairs":368991,"dominated_pairs":17110,"counterexample":0,"ctrl_found":1,"ctrl_cost":18,"visits":813665267,"ctrl_visits":35393665,"setup_s":0.014934,"solve_s":124.088375,"ctrl_s":5.112575,"rss_KiB":12844}
+{"d":9,"uniform":1,"moves":109,"pairs":4658,"dominated_pairs":958,"counterexample":0,"ctrl_found":1,"ctrl_cost":8,"visits":300,"ctrl_visits":54,"setup_s":0.000244,"solve_s":0.000317,"ctrl_s":0.000187,"rss_KiB":2304}
+{"d":11,"uniform":1,"moves":171,"pairs":12430,"dominated_pairs":1655,"counterexample":0,"ctrl_found":1,"ctrl_cost":10,"visits":4135,"ctrl_visits":13,"setup_s":0.000817,"solve_s":0.001785,"ctrl_s":0.001042,"rss_KiB":2304}
+{"d":13,"uniform":1,"moves":247,"pairs":27172,"dominated_pairs":2534,"counterexample":0,"ctrl_found":1,"ctrl_cost":12,"visits":45511,"ctrl_visits":3471,"setup_s":0.001127,"solve_s":0.007122,"ctrl_s":0.003629,"rss_KiB":3072}
+{"d":15,"uniform":1,"moves":337,"pairs":52076,"dominated_pairs":3595,"counterexample":0,"ctrl_found":1,"ctrl_cost":14,"visits":680742,"ctrl_visits":72376,"setup_s":0.002240,"solve_s":0.064371,"ctrl_s":0.015740,"rss_KiB":3840}
+{"d":17,"uniform":1,"moves":441,"pairs":90922,"dominated_pairs":4838,"counterexample":0,"ctrl_found":1,"ctrl_cost":16,"visits":9554015,"ctrl_visits":646456,"setup_s":0.004162,"solve_s":0.996101,"ctrl_s":0.087598,"rss_KiB":4608}
+{"d":19,"uniform":1,"moves":559,"pairs":148078,"dominated_pairs":6263,"counterexample":0,"ctrl_found":1,"ctrl_cost":18,"visits":135792051,"ctrl_visits":6764174,"setup_s":0.006200,"solve_s":16.582040,"ctrl_s":0.912648,"rss_KiB":8428}

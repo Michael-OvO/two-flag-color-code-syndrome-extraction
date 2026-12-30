@@ -38,6 +38,33 @@ none of the four stacks uses it.
   `placement_census.py`: same placement list). `proof/checks/lib/results.py`
   reads the valid lists of `twoflag/results/` as data.
 
+### Fast sweeps and research proofs
+
+`twoflag.cppcore.sweep` builds `cpp/fast_sweep.cpp` by default. The
+`frontier` engine obtains a joint lower bound on the actual patch.
+`chain` uses the [all-distance argument](../experiments/sweep/chain.pdf),
+with a finite local check independent of the patch size. Both classify
+the 954 placements and their data orders using the same local thresholds.
+`compact` builds `cpp/compact_sweep.cpp` and uses [21 selections](../experiments/sweep/MINIMAL.md)
+per placement to generate a 56-bit set of allowed triples. It needs the
+full price tables only for historical orbit metadata. Its normal count
+and list runs read no stored verdicts. The [Lean check](../experiments/sweep/formal/README.md)
+independently computes all three counts by packing the permutations and
+proves equivalence to single-round Pauli-frame propagation, for the definitions
+in its own files. [`experiments/formal_spec`](../experiments/formal_spec/README.md)
+states the definitions separately and connects the result for d >= 9 to them.
+
+`linear_witness.py` generates a one-block failure and `sparse_check.py`
+replays it. Finding the smallest possible failure across multiple blocks
+is a separate problem. For that problem a missed shortcut always sends the
+schedule to the unrestricted solver.
+
+The original native generator remains available as `--engine reference`.
+`twoflag.reproduce` and the historical paper timing script select it
+explicitly. Neither the new sweeps nor the drafts in
+[`experiments/sweep`](../experiments/sweep/README.md) enter the
+`certcheck` trust boundary.
+
 ## 2. What has to be trusted
 
 For the **certified counts** (claim C11) and the two **statements about

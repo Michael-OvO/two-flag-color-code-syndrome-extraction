@@ -1,0 +1,116 @@
+dcc-dhvimdcore-gpu-ferc-s-p15-24
+Wed Dec 30 13:52:10 UTC 2026
+Python 3.11.18
+stim 1.16.0
+073061f5e387a86673e923b9429cf556dc14941b51c73e664ab001b23cff2fc3  experiments/sweep/fixed_strip.py
+31bb7a16a56cadd340d4e624fc0a0837bd717c7ea8d528b65cc0ae161c206fb0  experiments/sweep/independent_strip.py
+f56d96223d349d1feddbfbc0b07ca017ff4c5706ca1308e1a43e043e259b2464  experiments/sweep/strip_geometry.py
+d2ffb8ccf9fb1f659b2aff1eb4278140a4125aad43b657acbe5df01d56fc19e6  experiments/sweep/audit_local_strip.py
+5870f19477d3c1561f82ee95aa7aadb642fb3d3304ce38829f7f9857dae06387  experiments/sweep/audit_three_shapes.py
+55ba5d3870c38ab196576f77e7ae1bdd1a9d186c6aab940755d177888c979a97  experiments/sweep/crossing_counterexample.py
+d931a3e98dc5960ef40ed151dc29852a8e2811949da50e167cbd0876244625f8  experiments/sweep/crossing_family.py
+dd1a52df645fd98574d6bfe5410f95c727066fd7392a3ce4bfe025dc8f69d2e2  experiments/sweep/crossing_all_d.py
+9d462ef7b5b1b430df2708c84e6cced8dc142425b6463cdad8a4f60ab854a530  experiments/sweep/audit_static_K.py
+f198a23747a0612dbec537ad9e1b4cd6472ad4ddc84520ee7971b10f68ccd7bf  experiments/sweep/timing_masks.py
+af815a3030a44d47e428e2e598e4b46a8668dca71a964f48a9afd0c3aa92c764  experiments/sweep/check_timing_masks.py
+d753b290b159c74368068d522486acc2a69d9120c016e61f28a8a970db229924  experiments/sweep/check_mixed.py
+058f367f62384a9c4c6d22149e91bf36d942bdf646e68609367f0aac31365946  experiments/sweep/fixed_d5.py
+d19f3e40499368883b2503fd6d5e6819c1a1818b853a6227457bcd2eaad5f0e2  experiments/sweep/symbolic_geometry.py
+0ea8bec11f79cc7f942a92152b1c69aa367f8656289d74b16d5d90bb4a20e6f6  experiments/sweep/anchors.py
+26ae4d118f58d1c74b1abf6a91d0bf04c0019cfaccedd50597055edbe53e259e  experiments/sweep/audit_chain.py
+e414e3771956220a75db9d7963450aca875979f3eb798275d47e48c58b0e4eb2  experiments/sweep/timed_d5.py
+bb6d224fb0169889d884649cc64d5259d0faaebbbc2a5903a2b105bbdeb627aa  experiments/sweep/check_timed_d5.py
+2fc82dc18799367ae70b57210bf08e2d7fd0d34b7f3649947bfc393e64ef34b4  experiments/sweep/changing_k.py
+d09361bbacfa534693343a6f25e9bcbd0eb5d13699cb7c702215290450ba522b  twoflag/family.py
+d69cabc08523bff9a4ea37294573467e908ddde19e266d1aeb1768e547ecda02  twoflag/schedule.py
+45092f680b9669fab702b263f273dbda57ebec0b4ff3a10fc4a8ab95db670712  twoflag/tables.py
+5d52c291b0ba82fa69963525988c6cd941e7163f30c2a521044461e044b8b54c  hpc/audit_repeated.sbatch
+strip_geometry
+All 16 symbolic strip charts passed.
+fixed_strip
+lift True states 384 entries 4096 432
+potential {-1: 10, 0: 234, 1: 56, 2: 72, 3: 11, 4: 1}
+minimum initial slack 0 minimum step slack 0
+lift False states 384 entries 4096 432
+potential {-1: 10, 0: 234, 1: 56, 2: 72, 3: 11, 4: 1}
+minimum initial slack 0 minimum step slack -2
+independent_strip
+Final 11944 attained states, maximum cost 6
+Interior 864 attained states, maximum cost 5
+Final trials 107496
+Potential [(-1, 16), (0, 364), (1, 76), (2, 106), (3, 13), (4, 1)]
+Interior trials 373248
+Final trials 429984
+Inductive excess [(0, 576)]
+Left end excess [(0, 16)]
+audit_local_strip
+F reachable local states 4096
+F inequality 393216 tight 36074
+I reachable local states 432
+I inequality 55296 tight 3352
+endpoint checks 320
+audit_three_shapes
+F reachable local states 4096
+F inequality 393216 tight 31500
+I reachable local states 648
+I inequality 82944 tight 3783
+endpoint checks 320
+extra first-block checks 288
+changing_k
+d=5 pi=01325467 one-round minimum=5 columns=80
+d=5 pi=34605127 one-round minimum=5 columns=80
+d=5 pi=01723465 one-round minimum=5 columns=80
+d=5 pi=46703125 one-round minimum=5 columns=80
+Ordered pairs of even masks by (Z guarantee, both guarantees) {(True, True): 2048, (False, False): 11008, (True, False): 3328}
+All four witness orders and 16,384 mask pairs agree, count recurrence agrees through R=100
+check_timed_d5
+Exact gate comparisons by (rounds, distance) {(1, 5): 1, (2, 3): 92, (2, 4): 6, (2, 5): 39, (3, 3): 1, (3, 4): 2, (3, 5): 29, (4, 3): 2, (4, 4): 6, (4, 5): 25}
+audit_static_K
+distance 5 witnesses and controls 64
+distance 7 witnesses and controls 256
+distance 9 witnesses and controls 448
+distance 11 witnesses and controls 640
+distance 13 witnesses and controls 78
+distance 17 witnesses and controls 114
+distance 21 witnesses and controls 150
+distance 31 witnesses and controls 240
+check_timing_masks
+Static precedence tests 7936 replayed witnesses with controls 22
+d=5 pi=34605127 one-round minimum=5 columns=80
+d=5 pi=01325467 one-round minimum=5 columns=80
+d=5 pi=45627103 one-round minimum=5 columns=80
+Second 01325467 control False data [2, 3, 4, 9, 13] flipped []
+Columns including zero=184 distinct pair sums=14955 distance=4
+Second 01325467 control True data [2, 3, 4, 9, 13] flipped [('check', 1, 7)]
+Columns including zero=184 distinct pair sums=14927 distance=5
+Second 45627103 control False data [4, 5, 6, 10, 14] flipped []
+Columns including zero=184 distinct pair sums=14961 distance=4
+Second 45627103 control True data [4, 5, 6, 10, 14] flipped [('check', 1, 7)]
+Columns including zero=184 distinct pair sums=14930 distance=5
+XOR 17 counts by g=1..5 [0, 4, 6, 6, 2]
+XOR 47 counts by g=1..5 [0, 8, 8, 2, 0]
+XOR 53 counts by g=1..5 [4, 2, 8, 4, 0]
+XOR 55 counts by g=1..5 [0, 4, 6, 6, 2]
+XOR 56 counts by g=1..5 [0, 8, 8, 2, 0]
+Two-round cases at distance 4 and 5 {4: 64, 5: 64}
+Stim baseline and injected circuits agree in both orders
+Ordered conflicts 90 tight 4 extractions [28, 16, 26, 16, 18]
+d 5 fixed-order witnesses 192 plus one four-round witness
+d 7 fixed-order witnesses 192 plus one four-round witness
+d 9 fixed-order witnesses 192 plus one four-round witness
+d 11 fixed-order witnesses 192 plus one four-round witness
+d 13 fixed-order witnesses 6 plus one four-round witness
+d 15 fixed-order witnesses 6 plus one four-round witness
+d 21 fixed-order witnesses 6 plus one four-round witness
+d 31 fixed-order witnesses 6 plus one four-round witness
+d 51 fixed-order witnesses 6 plus one four-round witness
+d 101 fixed-order witnesses 6 plus one four-round witness
+d 5 anchors 1 witnesses and controls 64 faults 4 Stim False
+d 7 anchors 2 witnesses and controls 256 faults 6 Stim False
+d 9 anchors 3 witnesses and controls 448 faults 8 Stim False
+d 11 anchors 4 witnesses and controls 640 faults 10 Stim False
+d 5 anchors 1 witnesses and controls 2 faults 4 Stim True
+d 7 anchors 2 witnesses and controls 8 faults 6 Stim True
+d 9 anchors 3 witnesses and controls 14 faults 8 Stim True
+d 11 anchors 4 witnesses and controls 20 faults 10 Stim True
+Wed Dec 30 13:52:55 UTC 2026

@@ -1,5 +1,7 @@
 # Two-flag schedules at d = 11 (and a first look at d = 13)
 
+**Update (2026-12-30).** V11 = V9 is certified (`certify/results/d11/`), and V_d = V9 is proved for every odd d ≥ 9 (Theorem T10, `report/proof/09_sufficiency.tex`).
+
 **Status: unrefereed research notes. Not certified.** One research agent produced this on 2026-11-30. It finished its computations, but it hit a model usage limit while writing up. No independent referee has checked it, and certcheck does not cover d = 11.
 
 ## Headline (as the notes state it)
