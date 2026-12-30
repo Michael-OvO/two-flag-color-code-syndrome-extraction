@@ -129,8 +129,68 @@ separate valid from invalid schedules [Fig.~\ref{fig:memory}(d)].  A scan
 of $\val{mem.bp.settings}$ settings (priors, OSD method and order,
 iterations, product-sum instead of min-sum) on one valid schedule removed
 none of these failures; the scan was not repeated on other schedules.
-Whether a scalable decoder designed for flagged color-code circuits
-realizes order $\lceil D/2\rceil$ was not tested.
+
+\paragraph{Tesseract, Frontier, and Relay-BP.}
+We tested three more decoders on the same detectors and fault mechanisms: Tesseract~\cite{AghababaieBeni2025Tesseract}
+(\code{tesseract-decoder} 0.1.1.dev20260822020007), Frontier and its version guided by belief
+propagation~\cite{Leverrier2026GuidedFrontier} (\code{guided-frontier} 1.1.2), and
+Relay-BP~\cite{Muller2025RelayBP} (\code{relay-bp} 0.3.0).  The circuits are those of
+Eq.~(1) of the article and of the valid schedules sampled above, with and without idle errors: $\val{dec.5.schedules}$ schedules and
+$\val{dec.5.circuits}$ circuits at $d=5$ with three rounds, $\val{dec.7.schedules}$ schedules and $\val{dec.7.circuits}$ circuits at $d=7$ with one
+round.  We ran each of them twice, with flags on the $X$-type gadgets only and with flags on both types.  For each circuit we decoded the
+syndrome of every set of at most $(d-1)/2$ faults and counted the sets that are decoded wrongly.  These counts are exact.  For Relay-BP, which is slower, the
+sets of three faults at $d=7$ were decoded for Eq.~(1) of the article only.
+Table~\ref{tab:decoders} gives the number of circuits without any such set.
+
+\begin{table}[htbp]
+\centering
+\caption{Number of circuits on which a decoder corrects every set of at most $(d-1)/2$ faults.  In each entry the first number is
+for flags on the $X$-type gadgets only and the second for flags on both types.  Equal priors: every mechanism has the same prior
+probability.  Entries marked $^*$ were computed for the schedule of Eq.~(1) of the article only.}\label{tab:decoders}
+\begin{tabular}{llcc}
+\toprule
+Decoder and settings & Priors & $d=5$ (of $\val{dec.5.circuits}$) & $d=7$ (of $\val{dec.7.circuits}$)\\
+\midrule
+BP+OSD & equal & $0$, $0$ & $0$, $0$\\
+Relay-BP, default (at most 5 solutions) & $p=10^{-5}$ & $\val{dec.5.own.relay.default}$, $\val{dec.5.XZ.relay.default}$ & $0$, $0$ of $2^*$\\
+Relay-BP, at most 100 solutions & $p=10^{-5}$ & $\val{dec.5.own.relay}$, $\val{dec.5.XZ.relay}$ & $0$, $0$ of $2^*$\\
+Tesseract, default & equal & $\val{dec.5.own.tess.default}$, $\val{dec.5.XZ.tess.default}$ & $\val{dec.7.own.tess.default}$, $\val{dec.7.XZ.tess.default}$\\
+Tesseract, long beam & $p=10^{-5}$ & $\val{dec.5.own.tess.small}$, $\val{dec.5.XZ.tess.small}$ & $\val{dec.7.own.tess.small}$, $\val{dec.7.XZ.tess.small}$\\
+Tesseract, long beam & equal & $\val{dec.5.circuits}$, $\val{dec.5.circuits}$ & $\val{dec.7.circuits}$, $\val{dec.7.circuits}$\\
+Guided Frontier, default & equal & $\val{dec.5.own.front.default}$, $\val{dec.5.XZ.front.default}$ & $\val{dec.7.own.front.default}$, $\val{dec.7.XZ.front.default}$\\
+Guided Frontier, wide window & $p=10^{-5}$ & $\val{dec.5.circuits}$, $\val{dec.5.circuits}$ & $0$, $0$ of $2^*$\\
+Guided Frontier, wide window & equal & $\val{dec.5.circuits}$, $\val{dec.5.circuits}$ & $\val{dec.7.circuits}$, $\val{dec.7.circuits}$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The long beam is a preset of the Tesseract package (beam $20$, beam climbing, $21$ detector orders; the default is beam $5$).  The wide
+window of Guided Frontier has the parameters $\Delta=(22,40)$ and no preceding stage of belief propagation; the default is $(13,22)$ with
+this stage.  Except for the long beam, which was added after the default beam had failed at $d=7$, the settings were chosen on one circuit, Eq.~(1) of the article at $d=5$ with idle errors, and then
+kept fixed.
+
+The equal prior is $10^{-3}$ for every mechanism, whatever the noise, so the decoder does not depend on $p$.  If such a decoder corrects every set of at most
+$(d-1)/2$ faults, the logical error rate of the circuit is of order $p^{(d+1)/2}$.  For Tesseract, the most likely error is then an error with the
+fewest faults.  Frontier compares sums over many errors, so for this decoder only the enumeration shows that the sets are corrected.
+
+With the actual priors, a decoder can fail at finite $p$ because four likely faults can be more probable than three unlikely ones.  This explains the failures of the long beam
+at $p=10^{-5}$ and $d=7$: a search without pruning is wrong on the same syndromes, and it decodes them correctly at $p=10^{-6}$.  We also examined failures of the
+default beam (one circuit) and of Relay-BP (ten circuits).  The search without pruning decodes these syndromes correctly, so here the cause is the
+decoder.  A beam of $10$ or more corrects the failures of the default beam.  For Relay-BP, more solutions
+help: with $1{,}000$ solutions no syndrome remains wrong at $d=5$, and $7$ of $77$ remain wrong at $d=7$.
+
+Both decoders were also tested with all detectors, including the outcomes of the $X$-type checks and the flags of both types of gadget,
+for Eq.~(1) of the article only.  With equal priors they corrected every set of at most $(d-1)/2$ faults at $d=5$ and $7$.
+
+For Eq.~(1) of the article we also sampled the logical error rate.  With the actual priors, the rates of Tesseract (default beam) and Guided Frontier are
+$\val{dec.actual.lo}$ to $\val{dec.actual.hi}$ times that of the minimum-weight decoder, and they are lower at the largest $p$ with idle errors.
+With equal priors the rate is $\val{dec.cost.tess.lo}$ to $\val{dec.cost.tess.hi}$ times
+(Tesseract) and $\val{dec.cost.front.lo}$ to $\val{dec.cost.front.hi}$ times (Guided Frontier) that of the minimum-weight decoder.  The statistical errors
+of these factors are at most about $15\%$ ($95\%$ intervals).
+
+These tests cover two distances, few rounds, and a sample of the valid schedules.  They do not show that the decoders realize the
+distance of larger codes, and we did not study how the decoding time grows with $d$.  The circuits come from Stim and the decoders from other authors, so the
+results are not certified.  Programs, settings, and all counts are in \code{experiments/decoders/}.
 
 \paragraph{Sparsity of the decoding matrix.}
 Consider the matrix with one row for each detector and one column for each mechanism.  A fault acts on
@@ -149,8 +209,7 @@ The experiment is shallow ($\val{mem.5.rounds}$ rounds at $d=5$,
 $\val{mem.7.rounds}$ at $d=7$); rates are per experiment, not per round; no
 threshold is estimated; only $Z$-basis memory was run; the minimum-weight
 decoder that realizes the distance does not scale; the CNOT layer packing
-was not optimized; and no three-flag gadget was simulated.  No statement of
-the article rests on these computations.
+was not optimized; and no three-flag gadget was simulated.  No theorem and no count of valid schedules rests on these computations.
 
 \begin{figure}[htbp]
 \centering

@@ -91,6 +91,21 @@ one row for each detector, including the flag outcomes, and one column for each 
 With idle errors, the decoder fails on some pairs of faults for every valid schedule we tested, so its
 logical error rate is of order $p^2$, and it does not realize the distance.
 
+\emph{Search-based and dynamic-programming decoders.}  We tested three more decoders on the same effects: Tesseract, which
+searches for the most likely error~\cite{AghababaieBeni2025Tesseract}; Guided Frontier, a dynamic program
+guided by belief propagation~\cite{Leverrier2026GuidedFrontier}; and Relay-BP, an improved belief
+propagation~\cite{Muller2025RelayBP}.  We applied Tesseract and Guided Frontier to every set of at most $(d-1)/2$ faults, for $\val{dec.5.schedules}$ valid
+schedules at $d=5$ and $\val{dec.7.schedules}$ at $d=7$, with and without idle errors (Sec.~\smref{sec:memory}).  Both corrected all these sets,
+also when both types of gadget carry flags, so they realize the distance of every circuit that we tested.
+
+We obtained this result with two changes of the default settings.  First, the search is wider.  With the default settings, Tesseract fails on
+most circuits at $d=7$ and Guided Frontier on all.  Second, every effect has the same prior
+probability.  With the actual probabilities, several likely faults can be
+more probable than fewer unlikely ones.
+For the schedule of Eq.~\eqref{eq:example}, the equal priors increase the logical error rate by a factor of about
+$\val{dec.cost.lo}$ to $\val{dec.cost.hi}$ compared with the minimum-weight decoder.
+Relay-BP failed on some pairs of faults for about a third of the circuits at $d=5$, and on some sets of three faults for the one schedule that we tested at $d=7$.
+
 \emph{Idle errors.}  Two-flag circuits tend to be longer than circuits with fewer flags, and idle qubits accumulate more
 errors.  The number of idle locations also depends on how closely the CNOTs of a schedule can be packed.  With idle errors, the two-flag
 circuits that we simulated at $d=5$ have between $\val{mem.5.N.idle.two.lo}$ and $\val{mem.5.N.idle.two.hi}$ fault locations, although

@@ -26,6 +26,7 @@ Provenance classes (the comment above each block of values.tex repeats them):
   base.*      docs/baseline_comparison.md (a record of one measurement; transcribed
               here and checked to be present in that file)
   mem.*       experiments/memory/results/*.csv, *.json (memory experiment; corroboration)
+  dec.*       experiments/decoders/results/summary.json, sample_*_uniform.jsonl (decoder tests; corroboration)
   code.*      check supports parsed from certify/certcheck.cpp
   res.*       arithmetic on the gadget definition (qubit and CNOT counts)
 """
@@ -1289,6 +1290,63 @@ put("trop.kernel.ms", fixed(_time["tropidist_kernel_ms"], 2))
 put("trop.hours", int(round(_time["tropidist_total_ms"] * _s9["n_schedules"] / 3.6e6)))
 put("trop.factor", int(round(_time["tropidist_kernel_ms"] * _s9["n_schedules"] / (1e3 * _all_s), -2)))
 put("trop.factor.total", int(round(_time["tropidist_total_ms"] * _s9["n_schedules"] / (1e3 * _all_s), -2)))
+
+# --------------------------------------------------------------------------- decoder tests
+section("dec.*  experiments/decoders/results (Tesseract, Frontier, Relay-BP, BP+OSD; corroboration)")
+DEC = ROOT / "experiments/decoders/results"
+_dec = {(e["d"], e["variant"], e["decoder"], e["prior"], e["max_weight"]): e
+        for e in json.loads((DEC / "summary.json").read_text())["enumeration"]}
+need(all(e["minimum_weight_failures"] == 0 for e in _dec.values()), "decoders: the minimum-weight decoder fails")
+
+
+def dec_zero(d_, variant, name, prior, circuits):
+    """Number of circuits on which the decoder corrects every set of at most (d - 1)/2 faults."""
+    e = _dec[d_, variant, name, prior, (d_ - 1) // 2]
+    need(e["circuits"] == circuits, f"decoders: {name}, d = {d_}, {variant}: {e['circuits']} circuits")
+    return e["circuits_with_zero_failures"]
+
+
+for d_ in (5, 7):
+    e = _dec[d_, "own", "Tesseract, long beam", "uniform", (d_ - 1) // 2]
+    put(f"dec.{d_}.schedules", e["schedules"])
+    put(f"dec.{d_}.circuits", e["circuits"])
+    for name in ("Tesseract, long beam", "Guided Frontier"):
+        need(all(dec_zero(d_, v, name, "uniform", e["circuits"]) == e["circuits"] for v in ("own", "XZ"))
+             and dec_zero(d_, "XZall", name, "uniform", 2) == 2, f"decoders: {name} fails at d = {d_}")
+    need(all(dec_zero(d_, v, "BP+OSD", "uniform", e["circuits"]) == 0 for v in ("own", "XZ")), "decoders: BP+OSD")
+    for v in ("own", "XZ"):
+        put(f"dec.{d_}.{v}.tess.default", dec_zero(d_, v, "Tesseract", "uniform", e["circuits"]))
+        put(f"dec.{d_}.{v}.front.default", dec_zero(d_, v, "Guided Frontier, package default", "uniform", e["circuits"]))
+        put(f"dec.{d_}.{v}.tess.small", dec_zero(d_, v, "Tesseract, long beam", "1e-05", e["circuits"]))
+for v in ("own", "XZ"):
+    put(f"dec.5.{v}.relay", dec_zero(5, v, "Relay-BP", "1e-05", 100))
+    put(f"dec.5.{v}.relay.default", dec_zero(5, v, "Relay-BP, package default", "1e-05", 100))
+    need(dec_zero(7, v, "Relay-BP", "1e-05", 2) == 0 and dec_zero(7, v, "Relay-BP, package default", "1e-05", 2) == 0,
+         "decoders: Relay-BP at d = 7")
+    need(dec_zero(5, v, "Guided Frontier", "1e-05", 100) == 100 and dec_zero(7, v, "Guided Frontier", "1e-05", 2) == 0,
+         "decoders: Guided Frontier, prior 1e-5")
+    need(60 < dec_zero(5, v, "Relay-BP", "1e-05", 100) < 72, "decoders: Relay-BP fails on about a third of the circuits at d = 5")
+_cost = {}
+for f in DEC.glob("sample_d*_own_*_uniform.jsonl"):
+    rows = [json.loads(x) for x in f.read_text().splitlines()]
+    base = {r["p"]: r["failures"] for r in rows if r["decoder"] == "minimum weight"}
+    for r in rows:
+        if r["decoder"] != "minimum weight":
+            _cost.setdefault(r["decoder"].split(",")[0], []).append(r["failures"] / base[r["p"]])
+need(set(_cost) == {"Tesseract", "Guided Frontier"} and all(len(x) == 15 for x in _cost.values()), "decoders: samples")
+_actual = []
+for f in DEC.glob("sample_d*_own_*.jsonl"):
+    rows = [json.loads(x) for x in f.read_text().splitlines()]
+    base = {r["p"]: r["failures"] for r in rows if r["decoder"] == "minimum weight"}
+    _actual += [r["failures"] / base[r["p"]] for r in rows if r["decoder"] in ("Tesseract", "Guided Frontier")]
+need(len(_actual) == 30, "decoders: samples with the actual priors")
+put("dec.actual.lo", fixed(min(_actual), 1))
+put("dec.actual.hi", fixed(max(_actual), 1))
+for short, name in (("tess", "Tesseract"), ("front", "Guided Frontier")):
+    put(f"dec.cost.{short}.lo", fixed(min(_cost[name]), 1))
+    put(f"dec.cost.{short}.hi", fixed(max(_cost[name]), 1))
+put("dec.cost.lo", fixed(min(map(min, _cost.values())), 1))
+put("dec.cost.hi", fixed(max(map(max, _cost.values())), 1))
 
 # --------------------------------------------------------------------------- write
 lines = [

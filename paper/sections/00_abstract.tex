@@ -19,7 +19,8 @@ least two flags of this type and that the conditions that a single weight-8 chec
 We also prove that no schedule outside these $\val{cert.9.valid}$ preserves any odd distance $d\ge9$, and that a schedule that
 preserves $d$ has circuit distance $d$ for any number of noisy rounds if the gate order satisfies a parity condition.  Fault tolerance also requires a
 suitable decoder, which for many valid schedules has to distinguish the two flags of a check.  In short memory simulations, a minimum-weight decoder
-shows the expected error suppression and standard BP+OSD does not.  With idle
+shows the expected error suppression and standard BP+OSD does not.  Two recent general-purpose decoders, Tesseract and Guided Frontier, can be set to correct
+every set of at most $(d-1)/2$ faults in the circuits that we tested at $d=5$ and $7$.  With idle
 errors at $d=5$ and $p=10^{-3}$, a valid two-flag circuit with many idle locations has a higher logical error rate than
 shorter circuits of distance $3$ and $4$.
 \end{abstract}

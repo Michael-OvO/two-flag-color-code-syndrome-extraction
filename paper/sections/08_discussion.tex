@@ -78,21 +78,19 @@ It is open whether the schedules of $V_9$ are valid at every odd distance $d\ge9
 Theorem~\ref{thm:types}, they satisfy condition~\eqref{eq:single} at all these distances.  It would therefore be enough to prove that a
 schedule that satisfies this condition on every octagon has no bad set of fewer than $d$ faults that uses several octagons.
 
-A scalable decoder that realizes the distance is still missing.  The decoding problem has a
-low-density parity-check matrix, because a fault affects only detectors near its own gadget and a detector is affected only by
-faults near it.  The row and column weights are therefore bounded independently of $d$ and of the number of rounds.  We computed these weights for the schedule of
-Eq.~\eqref{eq:example}, with depolarizing and idle noise and flags in both types of gadget.  Columns have weight at most
-$\val{mem.matrix.col}$ and rows at most $\val{mem.matrix.row}$.  We found the same maxima for every odd $d$ from $11$ to $\val{mem.matrix.dmax}$ and
-for $3$ to $\val{mem.matrix.rounds}$ rounds (Sec.~\smref{sec:memory}).
+It is also open how to decode larger codes.  Reference~\cite{WaltersTurner2026NPHard} proves that exact minimum-weight decoding is NP-hard for the 6.6.6 color code even if only data
+qubits have errors, and outlines an extension to other two-dimensional color codes, including the 4.8.8 code.
+To realize the distance, however, a decoder only has to correct every set of at most $(d-1)/2$ faults.  Tesseract and Guided
+Frontier do so on all circuits that we tested at $d=5$ and $7$ (Sec.~\ref{sec:performance}).  The default search of Tesseract is sufficient at
+$d=5$ but not at $d=7$.  The question is therefore how much the search has to be widened for larger codes and more rounds, and
+whether the decoders remain fast enough.
 
-Exact minimum-weight decoding is unlikely to be efficient for large codes.
-It is NP-hard for the 6.6.6 color code even if only data qubits have errors~\cite{WaltersTurner2026NPHard}.  The authors of that
-proof outline an extension to other two-dimensional color codes, including the 4.8.8 code.
-To realize the distance, however, a decoder only has to correct every set of at most $(d-1)/2$ faults.  Search-based
-decoding~\cite{AghababaieBeni2025Tesseract}, improved belief
-propagation~\cite{Muller2025RelayBP}, and dynamic programming guided by belief
-propagation~\cite{Leverrier2026GuidedFrontier} are candidates that we have not tested on
-these circuits.
+The decoding problem has a
+low-density parity-check matrix, because a fault affects only detectors near its own gadget and a detector is affected only by
+faults near it.  The row and column weights are therefore bounded independently of $d$ and of the number of rounds.  For the schedule of
+Eq.~\eqref{eq:example}, with depolarizing and idle noise and flags in both types of gadget, columns have weight at most
+$\val{mem.matrix.col}$ and rows at most $\val{mem.matrix.row}$.  These maxima are the same for every odd $d$ from $11$ to $\val{mem.matrix.dmax}$ and
+for $3$ to $\val{mem.matrix.rounds}$ rounds (Sec.~\smref{sec:memory}).
 
 Other circuits may need fewer resources.  Boundary and interior octagons impose different conditions
 (Theorem~\ref{thm:types}), so they could use different schedules.  A single flag with more than two CNOTs, or a flag shared

@@ -74,6 +74,7 @@ No number is typed in the `.tex` files. `scripts/make_values.py` reads:
 | `search.*` | `paper/scripts/search_numbers.json` (written by `measure_search.py`) and `search_timing.json` (written by `measure_timing.py`: every program on the same laptop, one thread) | cost of the fast search and speed factors |
 | `sweep.*` | `twoflag/results/d{5,7,9}_summary.json` | untrusted generator |
 | `base.*` | `docs/baseline_comparison.md` (transcribed in the script, each value checked to be present in the note) | record of one measurement |
+| `dec.*` | `experiments/decoders/results/` (`summary.json`, samples with equal priors) | numerical corroboration |
 | `mem.*` | `experiments/memory/results/` (census CSV files, their meta files, `summary.json`) | numerical corroboration |
 | `mut.*` | message of commit `c4b7ef2` (mutation test, 93 of 95) | record |
 | `res.*` | arithmetic on the gadget definition | - |
