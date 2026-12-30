@@ -41,8 +41,8 @@ Codex (OpenAI) were used; their exact versions were not recorded.
 
 \emph{What the tools did.}  AI coding assistants wrote or helped write and
 debug the generator, the checker, the Stim pipeline, the memory simulations,
-the analysis and figure scripts, and the tests.  Codex found the proof of Theorem~\ref{thm:local}, wrote its first formal version, and wrote the compiled pattern search.  Claude checked this proof, wrote the version in the \SM{} and the definitions on which the formal proof rests, and
-tested all three.  AI tools also drafted and
+the analysis and figure scripts, and the tests.  Codex found the proof of Theorem~\ref{thm:local}, wrote its first formal version, and wrote the compiled pattern search.  Claude checked this proof, wrote the version in the \SM{}, the definitions on which the formal verification rests, and the formal proofs of the other theorems, and
+tested all three contributions of Codex.  AI tools also drafted and
 revised the other written proofs in the \SM{}, carried out the literature search
 and synthesis, and drafted this manuscript and its tables.  All figures are
 deterministic plots and drawings produced by scripts from the recorded
@@ -63,8 +63,8 @@ The program that proposes the verdicts is not trusted (Sec.~\ref{sec:cert}).
 % trusted core (the statement of the problem and the verification of fault sets in
 % certcheck.cpp, and the proofs of Sec. S-twomethods), the statements of the
 % propositions and theorems, and their proofs.
-The proofs are accompanied by scripts that test the statements on small cases or on samples.  The central inequality in the proof of Theorem~\ref{thm:local} was in addition compared with exact computations for every odd $d$ up to $\val{dp.dmax}$, and its
-consequence for one common schedule (Corollary~\ref{cor:contain}) was verified in Lean from definitions that can be read separately (Sec.~\ref{sec:formal}).
+The proofs are accompanied by scripts that test the statements on small cases or on samples.  The central inequality in the proof of Theorem~\ref{thm:local} was in addition compared with exact computations for every odd $d$ up to $\val{dp.dmax}$.  All propositions and theorems were verified in Lean from definitions that can
+be read separately (Sec.~\ref{sec:formal}).
 Circuit-level results were obtained by a separate program that shares no
 code with the checker, and bibliographic entries were checked against
 arXiv or publisher metadata.  The authors take full responsibility for the

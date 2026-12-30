@@ -1,12 +1,12 @@
-"""Check the all-distance theorem by program.  Nothing in the repository is changed.
+"""Check the theorems of the article by program.  Nothing in the repository is changed.
 
     .venv/bin/python experiments/formal_spec/check.py --lean PATH/TO/lean-4.24.0/bin/lean
 
-It compiles Spec, Certified, Separate and every module they need, from source, in an empty folder, and lists
-the axioms.  Then it compares the gadget of Spec.lean with Stim, fault by fault, for Eq. (1) of the article;
-puts an error into Spec.lean, ten times (the proof must stop compiling each time); and feeds every compiled
-proof to the Lean kernel again.  With --count it also checks that exactly 14,592 of the 38,465,280 schedules
-have distance d at every odd d, and that they are the certified list for d = 9.  One to three minutes.
+It compiles Theorems.lean and every module it needs, from source, in an empty folder, and lists the axioms of every
+theorem.  Then it compares the definitions of Spec.lean with other programs: the codes with those of the article, the effect
+of every single fault of a two-round circuit with Stim, and the valid schedules with the certified lists.  It
+puts errors into Spec.lean, one at a time (the proofs must stop compiling each time), and feeds every compiled proof to
+the Lean kernel again.  About five minutes with eight processes.
 """
 import argparse
 import gzip
@@ -17,63 +17,112 @@ import subprocess
 import sys
 import tempfile
 import time
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-BASE = HERE.parent / "sweep" / "formal"
-STANDARD = "[propext, Classical.choice, Quot.sound]"
-THEOREMS = ("every_distance", "same_from_nine", "article_every_distance", "seven_separates")
+ROOT = HERE.parents[1]
+FOLDERS = (HERE, HERE / "proofs", HERE.parent / "sweep" / "formal")
+JOBS = 8
+STANDARD = {"propext", "Classical.choice", "Quot.sound"}
+SLOW = ("Cheap", "Closure", "Minimal", "Shapes", "Census", "Words")
 MUTANTS = {
     "square misplaced": ("(8-10*a,5-10*b)", "(8-10*a,6-10*b)"),
-    "boundary checks at the wrong parity": ("a ≤ L → a % 2 = 1", "a ≤ L → a % 2 = 0"),
-    "flag readout faults for free": ("\n    (r.flagRead false).toNat + (r.flagRead true).toNat", "\n    0"),
-    "a CNOT that flips both qubits costs 2": (
-        "r.gates.countP (fun g => g.1 || g.2)",
-        "r.gates.countP (fun g => g.1) + r.gates.countP (fun g => g.2)"),
-    "target flips for free": ("(fun g => g.1 || g.2)", "(fun g => g.1)"),
-    "flags ignored": ("(r.flipped (.flag f) ^^ r.flagPrep f ^^ r.flagRead f) = false", "(r.flagPrep f || true) = true"),
-    "even errors count as logical": ("e.length % 2 = 1 ∧", "e.length % 2 = 0 ∧"),
+    "checks on the upper side at the wrong parity": ("a ≤ L ∧ a % 2 = 1", "a ≤ L ∧ a % 2 = 0"),
     "weight-4 gadget without flag": (
-        "[.data w, .flag false, .data x, .data y, .flag false, .data z]", "[.data w, .data x, .data y, .data z]"),
-    "octagons measured more than once": ("  octagon_once : (F.octagons.map fun r => r.1).Nodup\n", ""),
-    "checks may be violated": (
-        " ∧\n    ∀ c, Check L c → (e.filter fun q => decide (q ∈ c)).length % 2 = 0", ""),
+        "[.data w, .flag 0, .data x, .data y, .flag 0, .data z]", "[.data w, .data x, .data y, .data z]"),
+    "a gadget may run more CNOTs than planned": (
+        "c.filterMap (Op.of g) = P.cnots g", "(P.cnots g).Sublist (c.filterMap (Op.of g))"),
+    "a CNOT copies X errors only": ("(f control).z ^^ (f target).z⟩", "(f control).z⟩"),
+    "the ancilla is the control in every gadget": (
+        "(if g.isX then copy (.ancilla g) (p.wire g) f else copy (p.wire g) (.ancilla g) f)",
+        "(copy (.ancilla g) (p.wire g) f)"),
+    "no errors on the partner of the ancilla": ("(hit (p.wire g) e.2", "(hit (p.wire g) .one"),
+    "no faults outside the CNOTs": (".other w => hit w e.1 f", ".other _ => f"),
+    "errors on the partner alone for free": ("e ≠ (.one, .one)", "e.1 ≠ .one"),
+    "flags ignored": ("Bool := (f (.flag g i)).part g.isX", "Bool := (f (.flag g i)).part g.isX && false"),
+    "violated checks allowed": (
+        "  (∀ (a : Face) x, a.On L → parity (final c F) x a.qubits = false) ∧\n", ""),
+    "even errors count as logical": (
+        "(∀ q, q ∈ e ↔ (f (.data q)).part x = true) ∧ odd e.length = true",
+        "(∀ q, q ∈ e ↔ (f (.data q)).part x = true) ∧ odd e.length = false"),
+    "rounds not compared with each other": (
+        "  (∀ (a : Face) t r, a.On L → r+1 < R → outcome f ⟨r+1, t, a⟩ = outcome f ⟨r, t, a⟩) ∧\n", ""),
+    "first round not compared with the prepared state": ("  (∀ a : Face, a.On L → outcome f ⟨0, !x, a⟩ = false) ∧\n", ""),
+    "last round not compared with the readout": (
+        " ∧\n  (∀ a : Face, a.On L → outcome f ⟨R-1, !x, a⟩ = parity f x a.qubits)", ""),
+    "crossing condition with odd numbers": ("&& before c h g q) = false", "&& before c h g q) = true"),
+    "data prepared in the other basis": ("(∀ q, (f (.data q)).part x = false)", "(∀ q, (f (.data q)).part (!x) = false)"),
+    "other gadgets may run during the separate part": (
+        "(∀ p, .cnot g p ∉ u) ∨ ∀ p, .cnot g p ∉ w", "(∀ p, .cnot g p ∉ u) ∨ True"),
+    "critical patterns of longer logical operators": ("Logical L e ∧ e.length = 2*L+3 ∧", "Logical L e ∧ e.length = 2*L+5 ∧"),
+    "flags ignored in one gadget": (" ∧ ∀ i, odd (A.countP (·.hits (.f i))) = false", ""),
+    "columns with the CNOTs before the fault": ("ps <:+ P.cnots g", "ps <+: P.cnots g"),
+    "flags ignored in bad sets": (" ∧ (∀ g i, odd (C.countP (·.hits (.flag g i))) = false)", ""),
 }
-LISTS = """import Count
+AXIOMS = """import Lean
+import Theorems
+open Lean
+#eval show CoreM Unit from do
+  for (n, c) in (← getEnv).constants.toList do
+    if (`Article).isPrefixOf n && !n.isInternal && c matches .thmInfo _ then
+      IO.println s!"{n}: {(← collectAxioms n).toList}"
+"""
+CODES = """import Spec
+open Spec
+instance (L : Nat) (a : Face) : Decidable (a.On L) := by cases a <;> unfold Face.On <;> infer_instance
+#eval show IO Unit from do
+  for L in [0, 1, 2, 3, 4] do
+    let n := List.range (L+3)
+    for a in (n.flatMap fun a => n.flatMap fun b => [Face.octagon a b, .square a b, .hypotenuse a b]) ++ n.map Face.top ++ n.map Face.right do
+      if a.On L then IO.println s!"{2*L+3} {" ".intercalate (a.qubits.map fun q => s!"{q.1},{q.2}")}"
+"""
+FAULTS = """import Five
+open Spec
+def wire : Wire → String
+  | .data q => s!"d{q.1},{q.2}"
+  | .ancilla g => s!"a{g.round}{g.isX}{g.face.qubits}".replace " " ""
+  | .flag g i => s!"f{i}{g.round}{g.isX}{g.face.qubits}".replace " " ""
+def letter (p : Pauli) : String := if p.x then (if p.z then "Y" else "X") else if p.z then "Z" else "I"
+def paulis : List Pauli := [⟨false,false⟩, ⟨true,false⟩, ⟨true,true⟩, ⟨false,true⟩]
+#eval show IO Unit from do
+  for o in circuit5 do
+    match o with
+    | .cnot g p => IO.println s!"{if g.isX then "X" else "Z"} {wire (.ancilla g)} {wire (p.wire g)}"
+    | .other w => IO.println s!"I {wire w}"
+  for (o, k) in circuit5.zipIdx do
+    for a in paulis do
+      for b in (match o with | .cnot _ _ => paulis | .other _ => [⟨false,false⟩]) do
+        let l := runL circuit5 (List.replicate k nofault ++ (a, b) :: List.replicate (circuit5.length - k - 1) nofault) []
+        IO.println s!"F {k} {letter a}{letter b} {" ".intercalate (l.map fun (w, p) => wire w ++ ":" ++ letter p)}"
+"""
+LISTS = """import Counts
 open Spec
 def steps (s : String) : List Step :=
   match s.splitOn " " with
   | [p, q] => (p.toList.foldl (fun (acc : List Step × List Char) c =>
       if c = 'D' then (Step.d ((acc.2.headD '9').toNat - 48) :: acc.1, acc.2.drop 1)
-      else (Step.f (c == '2') :: acc.1, acc.2)) ([], q.toList)).1.reverse
+      else (Step.f (if c == '2' then 1 else 0) :: acc.1, acc.2)) ([], q.toList)).1.reverse
   | _ => []
-def good (s : String) : Bool :=
-  if h : (steps s).Perm [.d 0,.d 1,.d 2,.d 3,.d 4,.d 5,.d 6,.d 7,.f false,.f false,.f true,.f true] then
-    let S : Schedule := ⟨steps s, h⟩
-    S.allowed && TwoFlag.Chain.Examples.compact21 3 S.gadget
+/-- `S.Listed`, and `S.Valid L` by the test of `valid_two` -/
+def good (L : Nat) (s : String) : Bool :=
+  if h : (steps s).Perm ([0,1,2,3,4,5,6,7].map .d ++ (List.range 2 ++ List.range 2).map .f) then
+    let S : Schedule := ⟨2, steps s, h⟩
+    (S.first && S.opens 0 && S.opens 1) && TwoFlag.Chain.Examples.compact21 L (S.pair rfl)
   else false
 #eval show IO Unit from do
-  for f in ["nine.txt", "rest.txt"] do IO.println ((← IO.FS.lines f).toList.countP good)
-"""
-EVAL = """import Spec
-open Spec
-def row (gs : List (Bool × Bool)) (p : Bool) : String :=
-  let o (t : Target) := if spread (article.steps.map (Step.target 0 0)) gs p t then "1" else "0"
-  String.join (([0,1,2,3,4,5,6,7].map fun k => o (.data (vertex 0 0 k))) ++ [o (.flag false), o (.flag true)])
-def one (k : Nat) (g : Bool × Bool) := (List.range 12).map fun i => if i = k then g else (false,false)
-#eval IO.println (row (one 99 (false,false)) true)
-#eval for k in List.range 12 do for g in [(true,false),(false,true),(true,true)] do IO.println (row (one k g) false)
+  let some (L : Nat) := (← IO.FS.readFile "size.txt").trim.toNat? | return
+  IO.println ((← IO.FS.lines "list.txt").toList.countP (good L))
 """
 
 
 def source(name):
-    return next(p for p in (HERE / f"{name}.lean", BASE / f"{name}.lean") if p.exists())
+    return next((d / f"{name}.lean" for d in FOLDERS if (d / f"{name}.lean").exists()), None)
 
 
 def imports(name):
-    return [m for m in re.findall(r"^import ([\w.]+)", source(name).read_text(), re.M)
-            if any((d / f"{m}.lean").exists() for d in (HERE, BASE))]
+    return [m for m in re.findall(r"^import ([\w.]+)", source(name).read_text(), re.M) if source(m)]
 
 
 def closure(name, seen):
@@ -91,114 +140,165 @@ def lean(exe, folder, path, *args):
 
 
 def build(exe, folder, names):
-    """Compile the modules, each after its imports, and return the output of each."""
-    out, jobs = {}, {}
-    with ThreadPoolExecutor(4) as pool:
+    """Compile the modules, each after its imports."""
+    done, jobs = set(), {}
+    with ThreadPoolExecutor(JOBS) as pool:
         def one(m):
             code, text = lean(exe, folder, [folder], "-o", f"{m}.olean", f"{m}.lean")
-            if code:
+            if code or "declaration uses 'sorry'" in text:
                 sys.exit(f"{m}.lean does not compile:\n{text[:2000]}")
-            out[m] = text
-        while len(out) < len(names):
-            for m in names:
-                if m not in jobs and all(x in out for x in imports(m)):
+            done.add(m)
+        while len(done) < len(names):
+            for m in sorted(names, key=lambda m: m not in SLOW):
+                if m not in jobs and all(x in done for x in imports(m)):
                     jobs[m] = pool.submit(one, m)
             for j in list(jobs.values()):
                 if j.done():
                     j.result()
             time.sleep(0.05)
-    return out
 
 
-def stim_rows():
-    import stim
-    order = iter([0, 6, 7, 2, 3, 1, 4, 5])
-    targets = [next(order) if c == "D" else 8 + (c == "2") for c in "12DDD1DDDD2D"]
-
-    def row(k, *flipped):
-        p = stim.PauliString(11)
-        for q in flipped:
-            p[q] = "X"
-        rest = ["I " + " ".join(map(str, range(11)))] + [f"CX 10 {t}" for t in targets[k:]]
-        p = p.after(stim.Circuit("\n".join(rest)))
-        return "".join(str(p[i]) for i in range(10))
-
-    return [row(0, 10)] + [row(k + 1, *f) for k, t in enumerate(targets) for f in ((10,), (t,), (10, t))]
+def evaluate(exe, tmp, name, text, extra={}):
+    """Run a Lean file on top of the compiled modules, in a folder of its own."""
+    folder = tmp / f"run_{name}"
+    folder.mkdir()
+    (folder / "Run.lean").write_text(text)
+    for file, content in extra.items():
+        (folder / file).write_text(content)
+    code, out = lean(exe, folder, [tmp], "Run.lean")
+    if code:
+        sys.exit(f"{name}: {out[:1000]}")
+    return out.splitlines()
 
 
-def replay(exe, tmp, names):
-    shutil.copy(HERE / "Replay.lean", tmp)
-    library = Path(subprocess.run([exe, "--print-libdir"], text=True, capture_output=True).stdout.strip())
-    code, text = lean(exe, tmp, [tmp, library], "--run", "Replay.lean", *names)
-    lines = text.splitlines()
-    good = not code and len(lines) == len(names) and all(x.endswith("axioms #[]") for x in lines)
-    return good, sum(int(x.split()[1]) for x in lines) if good else text[:500]
+def standard_axioms(exe, tmp):
+    stated = re.findall(r"^theorem (\w+)", (HERE / "Theorems.lean").read_text(), re.M)
+    found = dict(re.findall(r"Article\.(\w+): \[(.*)\]", "\n".join(evaluate(exe, tmp, "axioms", AXIOMS))))
+    return len(stated), set(found) == set(stated) and all(set(a.split(", ")) <= STANDARD for a in found.values())
+
+
+def same_codes(exe, tmp):
+    """The checks of Spec.lean are those of twoflag/codes.py, up to the names of the qubits.  The labels 0,...,7 agree too."""
+    import networkx as nx
+
+    sys.path.insert(0, str(ROOT))
+    from twoflag.codes import get_code
+
+    def graph(faces):
+        g = nx.Graph()
+        for i, face in enumerate(faces):
+            for k, q in enumerate(face):
+                g.add_edge(f"check {i}", ("qubit", q), label=k if len(face) == 8 else None)
+        return nx.set_node_attributes(g, {v: isinstance(v, str) for v in g}, "check") or g
+
+    faces = {}
+    for line in evaluate(exe, tmp, "codes", CODES):
+        d, *qubits = line.split()
+        faces.setdefault(int(d), []).append(qubits)
+    same = {"node_match": nx.isomorphism.categorical_node_match("check", None),
+            "edge_match": nx.isomorphism.categorical_edge_match("label", None)}
+    return sorted(faces) == [3, 5, 7, 9, 11] and all(
+        nx.is_isomorphic(graph(f), graph(get_code(d).checks), **same) for d, f in faces.items())
 
 
 def same_as_stim(exe, tmp):
-    (tmp / "Eval.lean").write_text(EVAL)
-    return lean(exe, tmp, [tmp], "Eval.lean")[1].split() == stim_rows()
+    """Every Pauli error at every operation of a circuit with two rounds at d = 5 spreads as in Stim."""
+    import stim
+
+    lines = [x.split() for x in evaluate(exe, tmp, "faults", FAULTS)]
+    ops = [x for x in lines if x[0] != "F"]
+    wires = sorted({w for x in ops for w in x[1:]})
+    assert Counter(w[0] for w in wires) == {"d": 17, "a": 32, "f": 36}  # 7 weight-4 checks and one octagon, two types, two rounds
+    index = {w: i for i, w in enumerate(wires)}
+    gates = ["I 0" if x[0] == "I" else "CX {} {}".format(*(index[w] for w in (x[1:] if x[0] == "X" else x[:0:-1]))) for x in ops]
+    rest = [stim.Circuit("\n".join([f"I {len(wires)-1}", *gates[k+1:]])) for k in range(len(ops))]
+    faults = [x for x in lines if x[0] == "F"]
+    for _, k, letters, *errors in faults:
+        p = stim.PauliString(len(wires))
+        for w, e in zip(ops[int(k)][1:], letters):
+            p[index[w]] = e
+        q = stim.PauliString(len(wires))
+        for e in errors:
+            w, letter = e.rsplit(":", 1)
+            q[index[w]] = letter
+        after = p.after(rest[int(k)])
+        if any(after[i] != q[i] for i in range(len(wires))):
+            return 0
+    return len(faults) - len(ops) if len(faults) == sum(4 if x[0] == "I" else 16 for x in ops) else 0  # without the identity
 
 
-def same_as_certified(exe, tmp):
-    nine, seven = (set(gzip.open(HERE.parents[1] / f"certify/results/d{d}_valid.txt.gz", "rt").read().splitlines())
-                   for d in (9, 7))
-    (tmp / "nine.txt").write_text("\n".join(sorted(nine)))
-    (tmp / "rest.txt").write_text("\n".join(sorted(seven - nine)))
-    (tmp / "Lists.lean").write_text(LISTS)
-    return len(nine) == 14592 and lean(exe, tmp, [tmp], "Lists.lean")[1].split() == ["14592", "0"]
+def certified(exe, tmp, d, part, parts):
+    names = sorted(gzip.open(ROOT / f"certify/results/d{d}_valid.txt.gz", "rt").read().splitlines())
+    mine = names[part::parts]
+    out = evaluate(exe, tmp, f"list_{d}_{part}", LISTS, {"size.txt": str((d-3)//2), "list.txt": "\n".join(mine)})
+    return len(set(mine)), int(out[0])
 
 
-def mutant(exe, tmp, name):
+def replay(exe, tmp, names):
+    """Send every declaration of the compiled modules to the kernel again."""
+    library = Path(subprocess.run([exe, "--print-libdir"], text=True, capture_output=True).stdout.strip())
+    code, text = lean(exe, tmp, [tmp, library], "--run", str(HERE / "Replay.lean"), *names)
+    lines = text.splitlines()
+    good = not code and len(lines) == len(names) and all(x.endswith("axioms #[]") for x in lines)
+    return sum(int(x.split()[1]) for x in lines) if good else sys.exit(text[:500])
+
+
+def mutant(exe, tmp, name, names):
+    """The first module that no longer compiles after the change of Spec.lean."""
     old, new = MUTANTS[name]
     spec = (HERE / "Spec.lean").read_text()
-    assert spec.count(old) == 1, name
+    if spec.count(old) != 1:
+        sys.exit(f"mutant '{name}': the text to change occurs {spec.count(old)} times")
     folder = tmp / re.sub(r"\W+", "_", name)
     folder.mkdir()
     (folder / "Spec.lean").write_text(spec.replace(old, new))
-    shutil.copy(HERE / "Certified.lean", folder)
     code, text = lean(exe, folder, [folder, tmp], "-o", "Spec.olean", "Spec.lean")
     if code:  # it has to be a correct file that says something wrong
         sys.exit(f"mutant '{name}' is not valid Lean:\n{text[:500]}")
-    return lean(exe, folder, [folder, tmp], "-o", "Certified.olean", "Certified.lean")[0] != 0
+    changed = {"Spec"}
+    for m in names:
+        if changed & set(imports(m)):
+            changed.add(m)
+            shutil.copy(source(m), folder)
+            if lean(exe, folder, [folder, tmp], "-o", f"{m}.olean", f"{m}.lean")[0]:
+                return m
+    return None
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--lean", default="lean")
-    ap.add_argument("--count", action="store_true")
-    args = ap.parse_args()
-    exe = args.lean
+    exe = ap.parse_args().lean
     code, version = lean(exe, HERE, [], "--version")
     if code or "4.24.0" not in version:
         sys.exit(f"Lean 4.24.0 needed, found: {version}")
-    names, ok, theorems = closure("Separate", []), [], THEOREMS
-    if args.count:
-        names, theorems = closure("Count", names), (*THEOREMS, "total", "count")
+    names, ok = closure("Theorems", []), []
 
     def say(good, text):
-        ok.append(good)
+        ok.append(bool(good))
         print(("ok    " if good else "FAILED"), text, flush=True)
 
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp).resolve()
         for m in names:
             shutil.copy(source(m), tmp)
-        text = build(exe, tmp, names)
-        found = dict(re.findall(r"'Spec\.(\w+)' depends on axioms: (\[.*?\])", "".join(text.values())))
-        say(all(found.get(t) == STANDARD for t in theorems), f"{len(names)} modules compiled; axioms: {STANDARD}")
-        heavy = [m for m in ("Decide", "Separate", "Minimal", "Census") if m in names]
-        parts = [[m] for m in heavy] + [[m for m in names if m not in heavy]]
-        with ThreadPoolExecutor(5) as pool:
-            replays = [pool.submit(replay, exe, tmp, p) for p in parts]
-            wrong = {m: pool.submit(mutant, exe, tmp, m) for m in MUTANTS}
-            say(same_as_stim(exe, tmp), "every single fault of the Eq. (1) gadget spreads as in Stim")
-            if args.count:
-                say(same_as_certified(exe, tmp), "the 14,592 schedules are the certified list for d = 9")
+        build(exe, tmp, names)
+        n, good = standard_axioms(exe, tmp)
+        say(good, f"{len(names)} modules compiled; {n} theorems; axioms: propext, Classical.choice, Quot.sound")
+        with ThreadPoolExecutor(JOBS) as pool:
+            slow = [pool.submit(replay, exe, tmp, [m]) for m in SLOW]
+            codes, stim_ = pool.submit(same_codes, exe, tmp), pool.submit(same_as_stim, exe, tmp)
+            lists = {d: [pool.submit(certified, exe, tmp, d, i, k) for i in range(k)] for d, k in ((5, 6), (7, 1), (9, 1))}
+            wrong = {m: pool.submit(mutant, exe, tmp, m, names) for m in MUTANTS}
+            rest = pool.submit(replay, exe, tmp, [m for m in names if m not in SLOW])
+            say(codes.result(), "the codes with their labels are those of the article for d = 3, 5, 7, 9 and 11")
+            say(stim_.result(), f"all {stim_.result():,} single faults of a circuit with two rounds spread as in Stim")
+            for d, size in ((5, 794880), (7, 17664), (9, 14592)):
+                found = [j.result() for j in lists[d]]
+                say(sum(a for a, _ in found) == sum(b for _, b in found) == size, f"the {size:,} schedules are the certified list for d = {d}")
             for m, job in wrong.items():
-                say(job.result(), f"wrong specification rejected: {m}")
-            done = [r.result() for r in replays]
-            say(all(g for g, _ in done), f"kernel accepts the declarations again, no axiom added: {[n for _, n in done]}")
+                say(job.result(), f"wrong definition rejected: {m} ({job.result()}.lean)")
+            say(True, f"kernel accepts all {sum(j.result() for j in slow) + rest.result():,} declarations again, no axiom added")
     print("ALL PASSED" if all(ok) else "FAILED")
     return not all(ok)
 

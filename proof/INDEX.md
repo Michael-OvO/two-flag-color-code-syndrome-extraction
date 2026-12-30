@@ -6,6 +6,9 @@ machine. For all of them except the statements about the two methods of the chec
 script here: they are tested by the checker's self-test and by `certify/tests`, and Lemmas B1 to B5 are covered
 by their proofs only (second table). This file is the map in both directions.
 
+The column model, T1, T4, T5 for d = 5, 7, 9, T6, T9, T10, T11, and their consequences for critical patterns, necessity, and all
+distances are also verified in Lean: `experiments/formal_spec/README.md` lists the statements.
+
 ```
 .venv/bin/python proof/run_all.py                      # all 41 scripts -> proof/results/checks_summary.json
 .venv/bin/python proof/run_all.py --out FILE name ...  # some scripts, summary written elsewhere
@@ -64,8 +67,8 @@ Labels are the `\label`s of `report/proof/*.tex`.
 | Computational fact (single-block sufficiency) | `fact:singleblock` | `single_block` |
 | Theorem T9 (octagon requirements, all odd d >= 5); Lemma (strips); Lemma (charts); Corollary (one flag on one octagon) | `thm:T9`, `lem:strips`, `lem:charts`, `cor:oneflagall` | `all_distances` |
 | Corollary (critical patterns); Fact (one evaluation for each distance; the script covers d = 5, 7, 9, the logs under `experiments/beyond_d9` all odd d from 5 to 33) | `cor:critical`, `fact:oneevaluation` | `critical_patterns` |
-| Theorem T10 (simultaneous bound); Lemmas (face variables, cost of a block, boundary, cost of a chain) | `thm:T10`, `lem:spins`, `lem:blockcost`, `lem:boundary`, `lem:chain` | `chain_bound`; Lean, for the same gadget on all blocks: `experiments/formal_spec` |
-| Corollaries (octagon requirements decide validity; valid sets at all distances) | `cor:local`, `cor:contain` | `chain_bound`, `single_block`, `critical_patterns`; Lean, for the same gadget on all blocks: `experiments/formal_spec` |
+| Theorem T10 (simultaneous bound); Lemmas (face variables, cost of a block, boundary, cost of a chain) | `thm:T10`, `lem:spins`, `lem:blockcost`, `lem:boundary`, `lem:chain` | `chain_bound` |
+| Corollaries (octagon requirements decide validity; valid sets at all distances) | `cor:local`, `cor:contain` | `chain_bound`, `single_block`, `critical_patterns` |
 | Computational fact (twenty-one subsets); schedules valid on one block | `fact:subsets` | `ancilla_subsets` |
 | Theorem T11 (changing schedules) | `thm:T11` | `changing_schedules` |
 | Lemma (lifting); Corollary (nesting into D5) | `lem:lifting`, `cor:nest` | `lifting` |

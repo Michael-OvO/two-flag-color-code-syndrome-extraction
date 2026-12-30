@@ -35,9 +35,9 @@ its assumptions; `docs/GLOSSARY.md` defines every term.
 schedules are the valid ones at every odd distance from 9 onward. Each of them also
 works at 5 and 7. At 3 there is no octagon. For example, use
 `12DDD1DDDD2D` with data order `06723145`. The proof is Theorem T10 in
-`report/proof/09_sufficiency.tex` (first version: [chain proof](experiments/sweep/chain.pdf)). It
-is verified in Lean 4: [`Spec.lean`](experiments/formal_spec/README.md) states the theorem and the count
-from the definitions of the article, and the [Lean modules](experiments/sweep/formal/README.md) contain the proof. See [21 fixed tests](experiments/sweep/MINIMAL.md) and
+`report/proof/09_sufficiency.tex` (first version: [chain proof](experiments/sweep/chain.pdf)). All theorems of the article, the three counts,
+and the statements on repeated rounds are verified in Lean 4: see [`experiments/formal_spec`](experiments/formal_spec/README.md), where
+`Spec.lean` contains the definitions and `Theorems.lean` the statements. See [21 fixed tests](experiments/sweep/MINIMAL.md) and
 [Duke experiments](experiments/sweep/README.md). For repeated rounds see Theorems T6 and T11
 (schedules that change between rounds, d ≥ 7). A draft on [fixed subrounds](experiments/sweep/fixed_order.pdf)
 has not been reviewed.

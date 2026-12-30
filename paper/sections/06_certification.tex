@@ -65,15 +65,15 @@ share its description of the faults.  Section~\smref{sec:computation} gives the
 details, and Sec.~\smref{sec:repro} the commands to repeat every run.
 % TODO-AUTHOR: if the author has read and checked the trusted core in person, say so here.
 
-\subsection{Formal verification for all distances}\label{sec:formal}
+\subsection{Formal verification of the theorems}\label{sec:formal}
 
-The checker treats one distance at a time.  The statement about all distances was verified in the proof assistant Lean~4 (Sec.~\smref{sec:lean}), which accepts a theorem only if every step of its proof follows from the definitions by the rules of logic.
-The codes, the gadgets, and the faults are defined there directly, without tolls, keys, or critical patterns, in a file of $\val{lean.spec.lines}$ lines.  The model is one noisy round with one type of data error, that is, the situation after the reduction of Sec.~\ref{sec:columns}, and all octagons use the same schedule.  For these definitions the following is proved.
-A schedule has circuit distance $d$ at every odd $d\ge3$ if and only if it has circuit distance $9$ at $d=9$.  The schedule of Eq.~\eqref{eq:example} has this property, and exactly $\val{cert.9.valid}$ of the $\val{cert.space}$ schedules have it.
+The checker treats one distance at a time.  The statements for all distances were verified in the proof assistant Lean~4 (Sec.~\smref{sec:lean}), which accepts a theorem only if every step of its proof follows from the definitions by the rules of logic.
+All propositions, theorems, and the corollary of this article are verified in this way, including the computations inside their proofs.  The same holds for the numbers of valid schedules at $d=5$, $7$, and $9$ and for the statements on repeated rounds in Sec.~\ref{sec:thmrounds}.
 
-A formal proof excludes gaps in the argument but not errors in the definitions.  We therefore compared the effects of the errors on the ancilla and on the targets of the CNOTs in the gadget of Eq.~\eqref{eq:example} with Stim and the $\val{cert.9.valid}$ schedules with the certified list, and found no difference.  We also changed the definitions in \val{lean.mutants} ways, one at a time.  Each time the proofs were
-rejected.  Not part of the formal proof are the reduction to one type of error (Proposition~\ref{prop:column}), the completeness of the set of schedules (Proposition~\ref{prop:complete}), different gadgets on different octagons, the
-counts at $d=5$ and $7$, Theorem~\ref{thm:oneflag}, and the results of Sec.~\ref{sec:rounds}.
+The definitions fill a file of $\val{lean.spec.lines}$ lines.  They describe the codes, the gadgets, circuits in which the gadgets are interleaved in any way, all Pauli errors after every operation, and the detectors of a memory experiment.  Whether a schedule preserves the distance is defined by these circuits; that columns, keys, and tolls describe it correctly is part of what is proved.  Every flag is coupled by exactly two CNOTs, as in $\cS$.
+
+A formal proof excludes gaps in the argument but not errors in the definitions.  We therefore compared the codes with those of our programs, the effect of every single fault in a circuit with two rounds at $d=5$ with Stim, and the valid schedules with the certified lists at $d=5$, $7$, and $9$, and found no difference.  We also changed the definitions in \val{lean.mutants} ways, one at a time.  Each time some proof was
+rejected.  Not verified in Lean are the distances of invalid schedules, the checker and the search programs, and the results on decoders and logical error rates.
 
 \subsection{Independent comparisons}\label{sec:stim}
 

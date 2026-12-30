@@ -1,17 +1,14 @@
 /-!
-# The statement, in the words of the article
+# The codes, the circuits and the faults, in the words of the article
 
-This file imports nothing.  It is what a reader has to check.  The theorems about it are in `Certified.lean`.
-
-Setting: one CSS sector.  Every octagon and every weight-4 check is measured once by a faulty gadget, then
-the checks are evaluated without faults.  In this sector a flipped ancilla flips the target of each later CNOT,
-a flipped target stays flipped, and nothing spreads from a data qubit or a flag back to an ancilla.
+This file imports nothing.  It is what a reader has to check.  The theorems about it are in `Theorems.lean`.
 -/
+set_option autoImplicit false
 namespace Spec
 
 /-! ## The code -/
 
-/-- Qubits are points of the plane. -/
+/-- Data qubits are points of the plane. -/
 abbrev Qubit := Int × Int
 
 /-- Corner `k = 0,…,7` of an octagon, relative to its centre. -/
@@ -22,104 +19,323 @@ def corner : Nat → Int × Int
 /-- Corner `k` of octagon `(a,b)`, whose centre is `(-10a,-10b)`. -/
 def vertex (a b : Int) (k : Nat) : Qubit := ((corner k).1 - 10*a, (corner k).2 - 10*b)
 
-/-- The checks of the 4.8.8 code of distance `2L+3`, as lists of qubits. -/
-inductive Check (L : Int) : List Qubit → Prop
-  | octagon (a b : Int) : 0 ≤ a → 0 ≤ b → a+b < L → Check L ([0,1,2,3,4,5,6,7].map (vertex a b))
-  | square (a b : Int) : 0 ≤ a → 0 ≤ b → a+b ≤ L →
-      Check L [(5-10*a,2-10*b),(2-10*a,5-10*b),(8-10*a,5-10*b),(5-10*a,8-10*b)]
-  | hypotenuse (a b : Int) : 0 ≤ a → 0 ≤ b → a+b = L → Check L ([0,1,2,3].map (vertex a b))
-  | top (a : Int) : 0 ≤ a → a ≤ L → a % 2 = 1 → Check L ([2,4,6,7].map (vertex a (-1)))
-  | right (b : Int) : 0 ≤ b → b ≤ L → b % 2 = 0 → Check L ([3,5,6,7].map (vertex (-1) b))
+/-- The octagons, the squares, and the halves of octagons along the three sides of the triangle. -/
+inductive Face
+  | octagon (a b : Nat) | square (a b : Nat) | hypotenuse (a b : Nat) | top (a : Nat) | right (b : Nat)
+  deriving DecidableEq
+
+/-- The faces of the 4.8.8 code of distance `2L+3`. -/
+def Face.On (L : Nat) : Face → Prop
+  | octagon a b => a+b < L
+  | square a b => a+b ≤ L
+  | hypotenuse a b => a+b = L
+  | top a => a ≤ L ∧ a % 2 = 1
+  | right b => b ≤ L ∧ b % 2 = 0
+
+/-- The qubits of a face.  Every face carries an X-type and a Z-type check on these qubits. -/
+def Face.qubits : Face → List Qubit
+  | octagon a b => [0,1,2,3,4,5,6,7].map (vertex a b)
+  | square a b => [(5-10*a,2-10*b),(2-10*a,5-10*b),(8-10*a,5-10*b),(5-10*a,8-10*b)]
+  | hypotenuse a b => [0,1,2,3].map (vertex a b)
+  | top a => [2,4,6,7].map (vertex a (-1))
+  | right b => [3,5,6,7].map (vertex (-1) b)
 
 /-! ## The gadgets -/
 
-/-- The target of a CNOT whose control is the ancilla: a data qubit or one of two flags. -/
-inductive Target | data (q : Qubit) | flag (f : Bool)
+/-- A CNOT of the ancilla of an octagon: with the data qubit at corner `k`, or with flag `i`. -/
+inductive Step | d (k : Nat) | f (i : Nat)
   deriving DecidableEq
 
-/-- A step of the octagon schedule: data corner `k`, or a CNOT to a flag. -/
-inductive Step | d (k : Nat) | f (second : Bool)
-  deriving DecidableEq
-
-/-- A schedule couples each of the eight corners once and each flag twice, in any order. -/
+/-- A schedule: one ancilla and any number of flags.  The ancilla is coupled once to each of the eight corners and
+twice to each flag, in any order. -/
 structure Schedule where
+  flags : Nat
   steps : List Step
-  complete : steps.Perm [.d 0,.d 1,.d 2,.d 3,.d 4,.d 5,.d 6,.d 7,.f false,.f false,.f true,.f true]
+  complete : steps.Perm ([0,1,2,3,4,5,6,7].map .d ++ (List.range flags ++ List.range flags).map .f)
 
-def Step.target (a b : Int) : Step → Target
-  | .d k => .data (vertex a b k)
-  | .f x => .flag x
+def Step.isData : Step → Bool
+  | .d _ => true
+  | .f _ => false
 
-/-- The gadget of a weight-4 check, `D F D D F D`, with one flag. -/
-def four : List Qubit → List Target
-  | [w,x,y,z] => [.data w, .flag false, .data x, .data y, .flag false, .data z]
-  | _ => []
+/-- The first flag that is coupled is flag 0. -/
+def Schedule.first (S : Schedule) : Bool := (S.steps.dropWhile Step.isData).head? == some (.f 0)
+
+/-- There is a coupling to a data qubit between the two couplings to flag `i`. -/
+def Schedule.opens (S : Schedule) (i : Nat) : Bool :=
+  (((S.steps.dropWhile (· != .f i)).drop 1).takeWhile (· != .f i)).any Step.isData
+
+/-- Exchange the names of flags 0 and 1. -/
+def Step.exchange : Step → Step
+  | .d k => .d k
+  | .f i => .f (1-i)
+
+/-- The set of schedules of the article: two flags, each with a data coupling inside, up to the names of the flags. -/
+def Schedule.Listed (S : Schedule) : Prop := S.flags = 2 ∧ (S.first && S.opens 0 && S.opens 1) = true
+
+/-- The same CNOTs in the opposite order. -/
+def Schedule.reverse (S : Schedule) : Schedule := ⟨S.flags, S.steps.reverse, S.steps.reverse_perm.trans S.complete⟩
+
+/-- The gadget that measures the X-type check (`isX`) or the Z-type check of a face in round `round`. -/
+structure Gadget where
+  round : Nat
+  isX : Bool
+  face : Face
+  deriving DecidableEq
+
+/-- What the ancilla of a gadget is coupled to. -/
+inductive Partner | data (q : Qubit) | flag (i : Nat)
+  deriving DecidableEq
+
+/-- The schedule of every octagon gadget and the order of the qubits in every weight-4 gadget. -/
+structure Plan where
+  octagon : (round : Nat) → (isX : Bool) → (a b : Nat) → Schedule
+  order : Gadget → List Qubit
+  order_perm : ∀ g, (order g).Perm g.face.qubits
+
+/-- The CNOTs of a gadget, in order.  A weight-4 gadget has one flag and the sequence `D F D D F D`. -/
+def Plan.cnots (P : Plan) (g : Gadget) : List Partner :=
+  match g.face, P.order g with
+  | .octagon a b, _ => (P.octagon g.round g.isX a b).steps.map fun
+      | .d k => .data (vertex a b k)
+      | .f i => .flag i
+  | _, [w,x,y,z] => [.data w, .flag 0, .data x, .data y, .flag 0, .data z]
+  | _, _ => []
+
+/-! ## The circuits -/
+
+/-- Every gadget has an ancilla and flags of its own, in every round. -/
+inductive Wire | data (q : Qubit) | ancilla (g : Gadget) | flag (g : Gadget) (i : Nat)
+  deriving DecidableEq
+
+def Partner.wire (g : Gadget) : Partner → Wire
+  | .data q => .data q
+  | .flag i => .flag g i
+
+/-- `cnot g p` couples the ancilla of `g` to `p`.  `other w` is a preparation, a measurement or an idle step of `w`. -/
+inductive Op | cnot (g : Gadget) (p : Partner) | other (w : Wire)
+
+/-- The partner in an operation of gadget `g`. -/
+def Op.of (g : Gadget) : Op → Option Partner
+  | .cnot h p => if h = g then some p else none
+  | .other _ => none
+
+def Gadget.On (L R : Nat) (g : Gadget) : Prop := g.round < R ∧ g.face.On L
+
+/-- The circuit `c` measures both checks of every face once in each of `R` rounds, as planned.  Its operations may be
+interleaved in any way, and there may be any number of preparations, measurements and idle steps. -/
+structure Measures (c : List Op) (P : Plan) (L R : Nat) : Prop where
+  planned : ∀ g, g.On L R → c.filterMap (Op.of g) = P.cnots g
+  no_other : ∀ g p, .cnot g p ∈ c → g.On L R
+  on_code : ∀ q, .other (.data q) ∈ c → ∃ f : Face, f.On L ∧ q ∈ f.qubits
 
 /-! ## The faults -/
 
-/-- What can go wrong in one execution of a gadget. -/
-structure Run where
-  cnots : List Target
-  /-- the ancilla is prepared flipped -/
-  prep : Bool
-  /-- after each CNOT: is the ancilla flipped, is the target flipped? -/
-  gates : List (Bool × Bool)
-  flagPrep : Bool → Bool
-  flagRead : Bool → Bool
+/-- A Pauli error up to sign, `X^x Z^z`. -/
+structure Pauli where
+  x : Bool
+  z : Bool
+  deriving DecidableEq
 
-/-- Each preparation, CNOT and flag readout that goes wrong counts as one fault. -/
-def Run.cost (r : Run) : Nat :=
-  r.prep.toNat + r.gates.countP (fun g => g.1 || g.2) + (r.flagPrep false).toNat + (r.flagPrep true).toNat +
-    (r.flagRead false).toNat + (r.flagRead true).toNat
+def Pauli.mul (p q : Pauli) : Pauli := ⟨p.x ^^ q.x, p.z ^^ q.z⟩
+def Pauli.one : Pauli := ⟨false, false⟩
 
-/-- Run the CNOTs in order, with the ancilla flipped or not (`anc`).  Is `t` flipped at the end? -/
-def spread : List Target → List (Bool × Bool) → Bool → Target → Bool
-  | c :: cs, g :: gs, anc, t => (decide (c = t) && (anc ^^ g.2)) ^^ spread cs gs (anc ^^ g.1) t
-  | _, _, _, _ => false
+/-- The error on every wire. -/
+abbrev Frame := Wire → Pauli
 
-def Run.flipped (r : Run) (t : Target) : Bool := spread r.cnots r.gates r.prep t
+/-- A CNOT copies X from the control to the target and Z from the target to the control. -/
+def copy (control target : Wire) (f : Frame) : Frame := fun w =>
+  if w = control then ⟨(f control).x, (f control).z ^^ (f target).z⟩
+  else if w = target then ⟨(f target).x ^^ (f control).x, (f target).z⟩ else f w
 
-/-- No flag is raised. -/
-def Run.silent (r : Run) : Prop :=
-  r.gates.length = r.cnots.length ∧ ∀ f, (r.flipped (.flag f) ^^ r.flagPrep f ^^ r.flagRead f) = false
+def hit (v : Wire) (e : Pauli) (f : Frame) : Frame := fun w => if w = v then e.mul (f w) else f w
 
-/-- A set of faults: flips of data qubits, and faulty runs of octagon gadgets and of weight-4 gadgets. -/
-structure Faults where
-  data : List Qubit
-  octagons : List ((Nat × Nat) × Run)
-  fours : List (List Qubit × Run)
+/-- A fault is a Pauli error on the qubits of an operation, after it (for a measurement: before it).  For a CNOT it has a
+part on the ancilla and one on the partner; otherwise only the first part is used. -/
+abbrev Fault := Pauli × Pauli
 
-def Faults.cost (F : Faults) : Nat :=
-  F.data.length + (F.octagons.map fun r => r.2.cost).sum + (F.fours.map fun r => r.2.cost).sum
+/-- The ancilla is the control in an X-type gadget and the target in a Z-type gadget. -/
+def Op.act (e : Fault) (f : Frame) : Op → Frame
+  | .cnot g p => hit (.ancilla g) e.1 (hit (p.wire g) e.2
+      (if g.isX then copy (.ancilla g) (p.wire g) f else copy (p.wire g) (.ancilla g) f))
+  | .other w => hit w e.1 f
 
-def odd (n : Nat) : Bool := decide (n % 2 = 1)
-def parity (l : List Bool) : Bool := l.foldr xor false
+/-- The error after the circuit, for a list with one entry for each operation. -/
+def run : List Op → List Fault → Frame → Frame
+  | o :: c, e :: es, f => run c es (o.act e f)
+  | _, _, f => f
 
-/-- Is qubit `q` flipped at the end of the round? -/
-def Faults.error (F : Faults) (q : Qubit) : Bool :=
-  odd (F.data.count q) ^^ parity (F.octagons.map fun r => r.2.flipped (.data q)) ^^
-    parity (F.fours.map fun r => r.2.flipped (.data q))
+/-- The error at the end of a circuit that starts without error. -/
+def final (c : List Op) (F : List Fault) : Frame := run c F fun _ => .one
 
-/-- The faults belong to the circuit with octagon schedule `S`; `order` orders the qubits of each weight-4 check. -/
-structure Faults.Legal (S : Schedule) (order : List Qubit → List Qubit) (L : Nat) (F : Faults) : Prop where
-  data_on : ∀ q ∈ F.data, ∃ c, Check L c ∧ q ∈ c
-  octagon_once : (F.octagons.map fun r => r.1).Nodup
-  octagon_on : ∀ r ∈ F.octagons, r.1.1 + r.1.2 < L ∧ r.2.cnots = S.steps.map (Step.target r.1.1 r.1.2)
-  four_once : (F.fours.map fun r => r.1).Nodup
-  four_on : ∀ r ∈ F.fours, Check L r.1 ∧ r.1.length = 4 ∧ r.2.cnots = four (order r.1)
+/-- The number of faults. -/
+def cost (F : List Fault) : Nat := F.countP fun e => e ≠ (.one, .one)
 
-/-- An undetected logical error: no flag is raised, the final error violates no check and has odd weight. -/
-def Faults.Bad (S : Schedule) (order : List Qubit → List Qubit) (L : Nat) (F : Faults) : Prop :=
-  F.Legal S order L ∧ (∀ r ∈ F.octagons, r.2.silent) ∧ (∀ r ∈ F.fours, r.2.silent) ∧
-  ∃ e : List Qubit, e.Nodup ∧ (∀ q, q ∈ e ↔ F.error q = true) ∧ e.length % 2 = 1 ∧
-    ∀ c, Check L c → (e.filter fun q => decide (q ∈ c)).length % 2 = 0
+/-! ## What is observed
 
-/-- The least number of faults that make an undetected logical error is `d`. -/
-def Distance (S : Schedule) (order : List Qubit → List Qubit) (L d : Nat) : Prop :=
-  (∃ F : Faults, F.Bad S order L ∧ F.cost = d) ∧ ∀ F : Faults, F.Bad S order L → d ≤ F.cost
+An ancilla or a flag is not used after its measurement, so its error at the end determines whether the outcome is
+flipped.  In an X-type gadget the ancilla is measured in the X basis and the flags in the Z basis. -/
+
+/-- The part of a Pauli error that flips an outcome in the Z basis (`x = true`) or in the X basis. -/
+def Pauli.part (p : Pauli) (x : Bool) : Bool := if x then p.x else p.z
+
+def outcome (f : Frame) (g : Gadget) : Bool := (f (.ancilla g)).part (!g.isX)
+def raised (f : Frame) (g : Gadget) (i : Nat) : Bool := (f (.flag g i)).part g.isX
+
+def odd (n : Nat) : Bool := n % 2 == 1
+
+/-- The parity of the X errors (`x = true`) or Z errors on a list of qubits. -/
+def parity (f : Frame) (x : Bool) (qs : List Qubit) : Bool := odd (qs.countP fun q => (f (.data q)).part x)
+
+/-- X errors (`x = true`) or Z errors on an odd number of data qubits. -/
+def OddWeight (f : Frame) (x : Bool) : Prop :=
+  ∃ e : List Qubit, e.Nodup ∧ (∀ q, q ∈ e ↔ (f (.data q)).part x = true) ∧ odd e.length = true
+
+/-- One noisy round on an ideal code state, then an ideal readout: no flag is raised, no check is violated, and there is a
+logical error. -/
+def RoundError (L : Nat) (c : List Op) (F : List Fault) : Prop :=
+  F.length = c.length ∧
+  (∀ g i, g.On L 1 → raised (final c F) g i = false) ∧
+  (∀ (a : Face) x, a.On L → parity (final c F) x a.qubits = false) ∧
+  ∃ x, OddWeight (final c F) x
+
+/-- A memory experiment with `R` rounds in the Z basis (`x = true`, sensitive to X errors) or in the X basis: the error `f` flips no
+detector.  The detectors are all flags, the differences between the outcomes of a check in consecutive rounds, for the checks
+that detect these errors also the outcomes of the first round, and the comparison of the last round with the readout of
+the data qubits. -/
+def Undetected (L R : Nat) (x : Bool) (f : Frame) : Prop :=
+  (∀ g i, g.On L R → raised f g i = false) ∧
+  (∀ (a : Face) t r, a.On L → r+1 < R → outcome f ⟨r+1, t, a⟩ = outcome f ⟨r, t, a⟩) ∧
+  (∀ a : Face, a.On L → outcome f ⟨0, !x, a⟩ = false) ∧
+  (∀ a : Face, a.On L → outcome f ⟨R-1, !x, a⟩ = parity f x a.qubits)
+
+/-- The faults `F` flip no detector of the memory experiment, but they flip the logical result. -/
+def MemoryError (L R : Nat) (x : Bool) (c : List Op) (F : List Fault) : Prop :=
+  F.length = c.length ∧ Undetected L R x (final c F) ∧ OddWeight (final c F) x
+
+/-- The memory experiment starts with a preparation of every data qubit. -/
+def Prepares (L : Nat) (c : List Op) : Prop :=
+  ∃ (qs : List Qubit) (rest : List Op), c = qs.map (fun q => .other (.data q)) ++ rest ∧ qs.Nodup ∧
+    ∀ a : Face, a.On L → ∀ q ∈ a.qubits, q ∈ qs
+
+/-- The least number of faults that cause an error of the given kind is `d`. -/
+def Distance (Error : List Fault → Prop) (d : Nat) : Prop :=
+  (∃ F, Error F ∧ cost F = d) ∧ ∀ F, Error F → d ≤ cost F
+
+/-- The schedule `S` preserves the distance `2L+3`: every circuit of one round in which all octagon gadgets use `S`
+has this distance. -/
+def Schedule.Valid (S : Schedule) (L : Nat) : Prop :=
+  ∀ (c : List Op) (P : Plan), (∀ x a b, P.octagon 0 x a b = S) → Measures c P L 1 → Distance (RoundError L c) (2*L+3)
+
+/-! ## The order of the gadgets in repeated rounds -/
+
+/-- The operation is the CNOT of gadget `g` with the data qubit `q`. -/
+def Op.couples (g : Gadget) (q : Qubit) : Op → Bool
+  | .cnot k p => decide (k = g ∧ p = .data q)
+  | .other _ => false
+
+/-- In `c`, gadget `h` acts on `q` before gadget `g` does. -/
+def before (c : List Op) (h g : Gadget) (q : Qubit) : Bool := (c.takeWhile fun o => !o.couples g q).any (·.couples h q)
+
+/-- For every pair of an X-type gadget `g` and a Z-type gadget `h`, the number of shared qubits on which `h` acts first is even. -/
+def Crossing (c : List Op) (L R : Nat) : Prop := ∀ g h : Gadget, g.On L R → h.On L R → g.isX = true → h.isX = false →
+  odd (g.face.qubits.countP fun q => decide (q ∈ h.face.qubits) && before c h g q) = false
+
+/-- An error at the beginning that does not change the prepared states: X on an ancilla in the state `|+⟩`, Z on one in the state `|0⟩`,
+the corresponding errors on the flags, and Z on the data qubits in the Z-basis experiment (X in the X basis).  A detector has a fixed
+value without faults if and only if no such error flips it, because these errors generate the stabilizer of the prepared
+states and every ancilla and flag is measured once, after its last gate. -/
+def Trivial (x : Bool) (f : Frame) : Prop :=
+  (∀ q, (f (.data q)).part x = false) ∧ (∀ g, (f (.ancilla g)).part (!g.isX) = false) ∧
+    ∀ g i, (f (.flag g i)).part g.isX = false
+
+/-- The error `f` at the beginning, carried through the circuit without faults. -/
+def carried (c : List Op) (f : Frame) : Frame := run c (c.map fun _ => (.one, .one)) f
+
+/-- In round `r` the gadgets of type `x` run in a part of the circuit of their own: during it no other gadget has a CNOT, and
+every gadget of the other type runs either before or after it. -/
+def Separate (c : List Op) (x : Bool) (r : Nat) : Prop := ∃ u v w : List Op, c = u ++ v ++ w ∧
+  (∀ g p, .cnot g p ∈ v → g.round = r ∧ g.isX = x) ∧ (∀ g p, .cnot g p ∈ u ++ w → ¬ (g.round = r ∧ g.isX = x)) ∧
+  ∀ g : Gadget, g.isX = !x → (∀ p, .cnot g p ∉ u) ∨ ∀ p, .cnot g p ∉ w
+
+/-! ## Critical patterns -/
+
+/-- A logical operator: an error of odd weight that violates no check. -/
+def Logical (L : Nat) (e : List Qubit) : Prop :=
+  e.Nodup ∧ odd e.length = true ∧ (∀ q ∈ e, ∃ a : Face, a.On L ∧ q ∈ a.qubits) ∧
+    ∀ a : Face, a.On L → odd (a.qubits.countP fun q => q ∈ e) = false
+
+/-- `Y` is a critical pattern of octagon `(a,b)`: a logical operator of weight `2L+3` meets the octagon in the four
+qubits `Y`. -/
+def Critical (L a b : Nat) (Y : List Qubit) : Prop :=
+  Y.Nodup ∧ Y.length = 4 ∧ ∃ e, Logical L e ∧ e.length = 2*L+3 ∧
+    ∀ q, q ∈ Y ↔ q ∈ e ∧ q ∈ (Face.octagon a b).qubits
+
+/-- The faults `F` in one round raise no flag and leave X errors (`x = true`) or Z errors exactly on `Y`. -/
+def Leaves (L : Nat) (c : List Op) (F : List Fault) (x : Bool) (Y : List Qubit) : Prop :=
+  F.length = c.length ∧ (∀ g i, g.On L 1 → raised (final c F) g i = false) ∧
+    ∀ q, (final c F (.data q)).part x = true ↔ q ∈ Y
+
+/-! ## Columns
+
+Proposition 2 of the article describes one round by columns.  The other theorems do not use these definitions. -/
+
+/-- A data qubit of the code. -/
+def OnCode (L : Nat) (q : Qubit) : Prop := ∃ a : Face, a.On L ∧ q ∈ a.qubits
+
+/-- The effect of a fault on the errors of one type: an error on a data qubit, an error on the ancilla of gadget `g`, which the CNOTs
+`ps` after it copy to their partners, or a flipped flag. -/
+inductive Column | data (q : Qubit) | ancilla (g : Gadget) (ps : List Partner) | flag (g : Gadget) (i : Nat)
+
+/-- Whether the column flips a wire. -/
+def Column.hits : Column → Wire → Bool
+  | .data q, w => decide (w = .data q)
+  | .ancilla g ps, w => odd (ps.countP fun p => decide (p.wire g = w))
+  | .flag g i, w => decide (w = .flag g i)
+
+/-- The columns for errors of type `x` in `R` rounds with the plan `P`.  They come from the gadgets of type `x`. -/
+def Column.Valid (P : Plan) (L R : Nat) (x : Bool) : Column → Prop
+  | .data q => OnCode L q
+  | .ancilla g ps => g.On L R ∧ g.isX = x ∧ ps <:+ P.cnots g
+  | .flag g i => g.On L R ∧ g.isX = x ∧ .flag i ∈ P.cnots g
+
+/-- A bad set of columns of one round: no flag is raised, and the sum of the data errors is a logical operator. -/
+def Bad (P : Plan) (L : Nat) (x : Bool) (C : List Column) : Prop :=
+  (∀ k ∈ C, k.Valid P L 1 x) ∧ (∀ g i, odd (C.countP (·.hits (.flag g i))) = false) ∧
+    ∃ y, Logical L y ∧ ∀ q, q ∈ y ↔ odd (C.countP (·.hits (.data q))) = true
+
+/-! ## The faults of one gadget
+
+Theorems 1, 2(a) and 3 of the article speak about one type of error and one gadget at a time.  The other theorems do not use
+these definitions. -/
+
+/-- A fault of the gadget of an octagon: an error on the ancilla, which the CNOTs `st` after it copy to their partners, or a
+flipped flag. -/
+inductive Loc | ancilla (st : List Step) | flag (i : Nat)
+
+/-- The fault can occur in a gadget with schedule `S`. -/
+def Loc.On (S : Schedule) : Loc → Prop
+  | .ancilla st => st <:+ S.steps
+  | .flag i => i < S.flags
+
+/-- Whether the fault flips the partner of `t`. -/
+def Loc.hits : Loc → Step → Bool
+  | .ancilla st, t => odd (st.count t)
+  | .flag i, t => decide (t = .f i)
+
+/-- The faults `A` occur in a gadget with schedule `S` and raise no flag. -/
+def Quiet (S : Schedule) (A : List Loc) : Prop := (∀ k ∈ A, k.On S) ∧ ∀ i, odd (A.countP (·.hits (.f i))) = false
+
+/-- The data qubits on which the faults `A` in the gadget of octagon `(a,b)` leave an error. -/
+def left (a b : Nat) (A : List Loc) : List Qubit :=
+  ([0,1,2,3,4,5,6,7].filter fun k => odd (A.countP (·.hits (.d k)))).map (vertex a b)
+
+/-- Single errors on the qubits `l`, which may contain a qubit several times, add up to the error `y`. -/
+def Adds (l y : List Qubit) : Prop := ∀ q, q ∈ y ↔ odd (l.count q) = true
+
+/-- The octagons of the code. -/
+def octagons (L : Nat) : List (Nat × Nat) := (List.range L).flatMap fun a => (List.range (L-a)).map fun b => (a, b)
 
 /-- Eq. (1) of the article: `P = 12DDD1DDDD2D`, `π = (0,6,7,2,3,1,4,5)`. -/
-def article : Schedule :=
-  ⟨[.f false,.f true,.d 0,.d 6,.d 7,.f false,.d 2,.d 3,.d 1,.d 4,.f true,.d 5], by decide⟩
+def article : Schedule := ⟨2, [.f 0,.f 1,.d 0,.d 6,.d 7,.f 0,.d 2,.d 3,.d 1,.d 4,.f 1,.d 5], by decide⟩
 
 end Spec

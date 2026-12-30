@@ -51,9 +51,8 @@ would not cover a circuit whose two sectors use different schedules.  Theorem~\r
 distance alone does not determine logical error rates at a given $p$
 (Sec.~\ref{sec:performance}), and we did not estimate thresholds in the limit of large $d$.
 
-\emph{Evidence.}  The checker covers $d\le11$.  For larger $d$ the results rest on the proofs of Theorems~\ref{thm:types} and~\ref{thm:local}.  Corollary~\ref{cor:contain} and the number of valid schedules are also verified in Lean, for one schedule common to all octagons.  The computations inside the proofs of
-Proposition~\ref{prop:complete} and Theorems~\ref{thm:types} and~\ref{thm:oneflag} are covered by neither.  The checker itself has been tested but not formally verified,
-and the proofs that its methods are exact have not been checked by machine.  The programs and proofs were
+\emph{Evidence.}  The checker covers $d\le11$.  For larger $d$ the results rest on the proofs of the theorems, which are verified in Lean together with the computations that they contain (Sec.~\ref{sec:formal}).
+The checker itself has been tested but not formally verified, and the proofs that its methods are exact have not been checked by machine.  The programs and proofs were
 written with substantial help from AI tools (see the disclosure
 below).  The certified claims rest on the inputs listed in Sec.~\ref{sec:trusted}.
 

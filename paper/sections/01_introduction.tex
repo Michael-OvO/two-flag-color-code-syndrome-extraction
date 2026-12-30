@@ -41,8 +41,8 @@ needed for every critical pattern (Theorem~\ref{thm:local}).  Because the critic
 preserves any odd distance $d\ge9$ (Corollary~\ref{cor:contain}).  The condition also makes the search fast: it classifies all schedules in milliseconds, whereas methods that treat them one by one would need hours to months (Sec.~\ref{sec:sweep}).  Two flags are also necessary: if even one octagon has only one flag, coupled by two CNOTs, the distance is lost
 at every odd $d\ge5$ (Theorem~\ref{thm:oneflag}).
 
-We checked the classification in two further ways.  For $d\le11$, each of the $\val{cert.space}$ verdicts is confirmed by a second program that shares no code with the
-search and does not use the critical patterns (Sec.~\ref{sec:cert}).  The statement about all distances and the number $\val{cert.9.valid}$ were verified in the proof assistant Lean (Sec.~\ref{sec:formal}).
+We checked these results in two further ways.  For $d\le11$, each of the $\val{cert.space}$ verdicts is confirmed by a second program that shares no code with the
+search and does not use the critical patterns (Sec.~\ref{sec:cert}).  All theorems of this article, for all distances, and the numbers of valid schedules at $d=5$, $7$, and $9$ were verified in the proof assistant Lean (Sec.~\ref{sec:formal}).
 
 The classification is about circuit distance in one noisy round.  A schedule that preserves distance $d$ has circuit distance exactly $d$ for any number of noisy rounds when the $X$- and $Z$-type gadgets satisfy the parity
 condition of Eq.~\eqref{eq:crossing} (Theorem~\ref{thm:rounds}).  Two existing decoders, with suitable settings, correct every set of at most $(d-1)/2$ faults in all circuits that we tested at $d=5$ and

@@ -8,8 +8,8 @@ rounds, if a decoder can realize it, and if the errors of the additional gates a
 A memory experiment repeats the noisy round and ends with a noisy
 readout of the data qubits.  Its \emph{circuit distance} is the least number of faults that
 flip the logical result without flipping any detector.  The detectors are the
-differences between consecutive outcomes of each check, all flag outcomes, and the
-comparison with the final readout.
+differences between consecutive outcomes of each check, all flag outcomes, the first outcome of each check that the
+prepared state determines, and the comparison with the final readout.
 
 These detectors are deterministic in the absence of noise only if the gate order satisfies a parity condition.
 If $X$- and $Z$-type gadgets are interleaved, then for every pair of an $X$-type and a $Z$-type check,

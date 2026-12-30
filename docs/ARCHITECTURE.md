@@ -52,7 +52,7 @@ and list runs read no stored verdicts. The [Lean check](../experiments/sweep/for
 independently computes all three counts by packing the permutations and
 proves equivalence to single-round Pauli-frame propagation, for the definitions
 in its own files. [`experiments/formal_spec`](../experiments/formal_spec/README.md)
-states the definitions separately and connects the result for d >= 9 to them.
+states the definitions separately and proves all theorems of the article from them.
 
 `linear_witness.py` generates a one-block failure and `sparse_check.py`
 replays it. Finding the smallest possible failure across multiple blocks

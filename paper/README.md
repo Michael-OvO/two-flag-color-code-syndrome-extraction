@@ -8,6 +8,7 @@ the venue are in `VENUE.md`. `PLAN.md` is the plan of the first, long version (3
 article was shortened on 2026-12-24; everything else is in the supplement. It was restructured and rewritten on
 2026-12-30 after B. Pato's comments, and on the same day once more around one argument, the critical patterns (15 pages), and
 in the night of 2026-12-30 the theorem for all distances and its formal verification were added (16 pages).
+Since 2026-12-31 the formal verification covers all theorems.
 
 ## Rules for the text
 

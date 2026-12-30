@@ -1,25 +1,38 @@
-# Formal check of the all-distance theorem
+# The theorems of the article in Lean 4
 
-`Spec.lean` (125 lines, no imports) defines the codes, the two-flag gadgets and the faults in the words of the
-article. It is the only file that has to be read to know what is proved. The model is one noisy round and one type of
-data error, followed by a noiseless measurement of the checks; distance `d` is written `2L+3`.
+[`Spec.lean`](Spec.lean) defines the 4.8.8 codes, the gadgets, circuits with any interleaving, Pauli faults at every
+operation, and what is observed after one round and in a memory experiment. It imports nothing.
+[`Theorems.lean`](Theorems.lean) states the results of the article in these terms. To know what is proved, it is enough to
+read these two files. The proofs are in [`proofs/`](proofs) and in [`../sweep/formal`](../sweep/formal/README.md). They need
+Lean 4.24.0 and no library, and they use only the three standard axioms of Lean. Distance `d` is written `2L+3`.
 
-| Theorem | File | Statement |
-|---|---|---|
-| `every_distance` | `Certified.lean` | a schedule has distance 2L+3 for every L if and only if it has distance 9 at L = 3 |
-| `same_from_nine` | `Certified.lean` | for L >= 3 it has distance 2L+3 if and only if it has distance 9 at L = 3 |
-| `article_every_distance` | `Certified.lean` | the schedule of Eq. (1) has distance 2L+3 for every L |
-| `seven_separates` | `Separate.lean` | some schedule has distance 7 but fails at every d >= 9 |
-| `total`, `count` | `Count.lean` | 38,465,280 schedules, of which exactly 14,592 have distance 2L+3 for every L |
+| Article | In `Theorems.lean` |
+|---|---|
+| Size of the set of schedules | `number_of_schedules` |
+| Proposition 1, completeness | `completeness`, `names_of_flags` |
+| Proposition 2, columns, any interleaving, reversed order | `columns`, `columns_valid`, `any_interleaving`, `time_reversal` |
+| Theorem 1, reduction | `reduction` |
+| Theorem 2, critical patterns | `one_octagon`, `complement`, `boundary_and_interior`, `orientation`, `number_of_patterns` |
+| Theorem 3, critical patterns decide validity | `patterns_decide`, `patterns_in_circuit`, `different_schedules` |
+| Corollary 1, all distances | `all_distances`, `number_for_all_distances`, `example_schedule`, `seven_is_not_enough` |
+| Counts at d = 5, 7, 9 | `numbers_of_valid` |
+| Theorem 4, two flags are necessary | `necessity` |
+| Condition (6) on the gate order | `crossing_condition`, `logical_result` |
+| Theorem 5, repeated rounds | `rounds_at_least`, `rounds_separate`, `rounds_exactly` |
+| Schedules that change between rounds | `changing_schedules`, `changing_schedules_five` |
+| The definitions fit the code | `code_distance`, `even_errors`, `circuits_exist` |
 
-The proofs use the modules in `../sweep/formal`. They need Lean 4.24.0 and no library.
+Not in Lean: that the definitions describe the experiment (the rule by which CNOTs copy Pauli errors is an input), the distances
+of invalid schedules, the certificate in `certify/`, the search programs, the decoders, and the simulations.
 
 ```
-.venv/bin/python experiments/formal_spec/check.py --count --lean PATH/TO/lean-4.24.0/bin/lean
+.venv/bin/python experiments/formal_spec/check.py --lean PATH/TO/lean-4.24.0/bin/lean
 ```
 
-compiles the 68 modules from source, lists the axioms (the three standard ones), compares the gadget with Stim and the
-schedules with the certified list, changes `Spec.lean` in ten ways, one at a time (the proofs must stop compiling),
-and passes every compiled declaration to the Lean kernel again. `recorded_run.txt` is the output of the run of
-2026-12-30. Not covered: the reduction from all Pauli faults to one type of error, the completeness of the 954
-placements, different schedules on different octagons, the counts at d = 5 and 7, repeated rounds, and the necessity of two flags.
+- compiles all modules from source and lists the axioms of every theorem;
+- compares the definitions with other programs: the codes with `twoflag/codes.py`, the effect of every single fault of a
+  circuit with two rounds with Stim, and the schedules that pass the test in the proofs with the certified lists for d = 5, 7, and 9;
+- puts errors into `Spec.lean`, one at a time; each time some proof must fail;
+- feeds every compiled proof to the Lean kernel a second time.
+
+[`recorded_run.txt`](recorded_run.txt) is the output of the last run.
