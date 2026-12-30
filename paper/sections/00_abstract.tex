@@ -1,26 +1,19 @@
 \begin{abstract}
-The triangular 4.8.8 color codes need few data qubits but have weight-8 checks.
+The triangular 4.8.8 color codes have transversal Clifford gates and need few data qubits, but their weight-8 checks are
+difficult to measure without reducing the distance.
 If each of these checks is measured with a single flag qubit, fewer than $d$ faults can
 cause an undetected logical error for every $d\ge5$ [Pato, Tansuwannont, and Brown, Phys.\ Rev.\ A
-\textbf{110}, 032411 (2024)].  We show that two flag qubits per weight-8 check
-suffice at $d=5$, $7$, $9$, and $11$.  We classify all circuits in which each
-weight-8 check has one syndrome ancilla and two flags of its own, each flag is coupled by two
-CNOTs with at least one data CNOT between them, and all weight-8 checks use the same schedule.  Of these $\val{cert.space}$
-schedules, exactly $\val{cert.5.valid}$, $\val{cert.7.valid}$, and
-$\val{cert.9.valid}$ preserve $d=5$, $7$, and $9$ in the one-round fault model of the
-earlier work, and those that preserve $d=11$ are the same as at $d=9$.  An exact
-search that represents each schedule by a table of $256$ entries decides all
-schedules in seconds at each distance up to $9$.  A separate program certifies every verdict, with an
-explicit fault set for each failing schedule and two exact searches for each valid
-one.  A further exact computation, repeated with independent software but not
-certified in this way, shows that the same $\val{cert.9.valid}$ schedules are the valid ones at every odd
-distance from $13$ to $\val{dp.dmax}$.  We prove that every weight-8 check needs at
-least two flags of this type and that the conditions that a single weight-8 check imposes on the schedule do not depend on $d$.
-We also prove that no schedule outside these $\val{cert.9.valid}$ preserves any odd distance $d\ge9$, and that a schedule that
-preserves $d$ has circuit distance $d$ for any number of noisy rounds if the gate order satisfies a parity condition.  Fault tolerance also requires a
-suitable decoder, which for many valid schedules has to distinguish the two flags of a check.  In short memory simulations, a minimum-weight decoder
-shows the expected error suppression and standard BP+OSD does not.  Two recent general-purpose decoders, Tesseract and Guided Frontier, can be set to correct
-every set of at most $(d-1)/2$ faults in the circuits that we tested at $d=5$ and $7$.  With idle
-errors at $d=5$ and $p=10^{-3}$, a valid two-flag circuit with many idle locations has a higher logical error rate than
-shorter circuits of distance $3$ and $4$.
+\textbf{110}, 032411 (2024)], and the known flag circuits for such checks use three.  We show that two flag qubits per weight-8 check
+suffice at $d=5$, $7$, $9$, and $11$.  The usual criterion for flag circuits considers the circuit alone: a few faults that leave a larger error must
+raise a flag.  None of the two-flag circuits that we study satisfies it.  However, an error without a raised flag is harmful only if few further
+faults complete it to a logical operator.  The number of faults that leave the error depends only on the circuit, and the number that complete it depends only on
+the code.  This separation reduces each circuit to a table of $256$ numbers.  We consider all $\val{cert.space}$ circuits in which each weight-8 check has one ancilla and
+two flags of its own, each flag has two CNOTs that enclose a data CNOT, and all weight-8 checks use the same schedule.  An exact search with these tables decides all of them in seconds at each distance up to $9$.  Exactly $\val{cert.5.valid}$, $\val{cert.7.valid}$, and
+$\val{cert.9.valid}$ of them preserve $d=5$, $7$, and $9$ in one noisy round.  We prove that the conditions that the code imposes on a single check do not depend on
+$d$, and that no other circuit of this family preserves any odd distance $d\ge9$.  The same $\val{cert.9.valid}$ circuits preserve $d=11$ and,
+in our computations, every odd distance up to $\val{dp.dmax}$.  One flag of this type is not sufficient even if only one weight-8 check
+uses it.  A separate program certifies all verdicts up to $d=11$.  The circuit distance remains $d$ for any number of noisy rounds if the gate order satisfies a parity condition, and
+two existing decoders can be set to correct every set of at most $(d-1)/2$ faults in the circuits that we tested at $d=5$ and $7$.  The larger distance does not always
+lower the logical error rate: with idle errors at $d=5$ and $p=10^{-3}$, a valid circuit with many idle locations
+performs worse than shorter circuits of distance $3$ and $4$.
 \end{abstract}

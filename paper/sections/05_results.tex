@@ -1,0 +1,157 @@
+\section{Valid schedules}\label{sec:results}
+
+\subsection{Sufficiency of two flags up to distance 11}\label{sec:counts}
+
+The search shows that two flags are sufficient, but only a small part of the schedules is valid.
+
+\begin{result}[classification, certified]\label{res:counts}
+The numbers of valid schedules are
+\begin{equation*}
+\wt{V_5}=\val{cert.5.valid},\quad
+\wt{V_7}=\val{cert.7.valid},\quad
+\wt{V_9}=\val{cert.9.valid}.
+\end{equation*}
+The sets are nested, $V_9\subset V_7\subset V_5$, and $V_{11}=V_9$.
+\end{result}
+
+\noindent Details are given in Theorem~\smref{thm:T5} and Fact~\smref{fact:eleven}.  \emph{Certified} means that
+every verdict was checked by the separate program described in Sec.~\ref{sec:cert}.  Statements marked
+\emph{computed} rest on exact computations outside this program.
+Table~\ref{tab:counts} gives the corresponding fractions of $\cS$ and the numbers of
+data orders and placements.  The schedule of Eq.~\eqref{eq:example} is valid at all four distances.
+Section~\smref{sec:schedules} lists all of $V_9$ through $\val{orbit.9.n}$
+representatives and their symmetries.
+
+\begin{table}
+\caption{\label{tab:counts}Valid two-flag schedules.  The last two rows count
+the different data orders $\pi$ and placements $P$ that occur among them, out of
+$8!=40{,}320$ and $954$.}
+\begin{ruledtabular}
+\begin{tabular}{lrrr}
+ & $d=5$ & $d=7$ & $d=9$ and $11$\\
+\colrule
+Valid schedules & \val{cert.5.valid} & \val{cert.7.valid} & \val{cert.9.valid}\\
+Share of $\cS$ (\%) & \val{cert.5.percent} & \val{cert.7.percent} & \val{cert.9.percent}\\
+Data orders & \val{lists.5.orders} & \val{lists.7.orders} & \val{lists.9.orders}\\
+Placements & \val{lists.5.placements} & \val{lists.7.placements} & \val{lists.9.placements}\\
+\end{tabular}
+\end{ruledtabular}
+\end{table}
+
+The schedules that are lost from one distance to the next fail by only one or two faults.  All $\val{cert.gap.n}$ schedules in $V_7\setminus V_9$ have $\wst=8$ at $d=9$, and of the
+$\val{cert.diff.n}$ schedules in $V_5\setminus V_7$,
+$\val{cert.diff.six}$ have $\wst=6$ and $\val{cert.diff.five}$ have $\wst=5$ at
+$d=7$.  These values are certified (Facts~\smref{fact:nest97} and~\smref{fact:nest75}).
+
+The number of valid schedules decreases from $d=5$ to $d=9$ and then stays the same.  The conditions on a single octagon explain
+the decrease, and why schedules that are not valid at $d=9$ cannot be valid at larger distances.
+
+\subsection{Sufficiency of the single-octagon condition}\label{sec:local}
+
+Condition~\eqref{eq:single} is necessary at every distance.  It need not be sufficient, because
+a bad set can combine errors on several octagons, each of which satisfies the condition by itself.  At $d=7$ and $d=9$ the same condition is also sufficient:
+
+\begin{observation}[single octagons suffice, computed]\label{obs:local}
+At $d=7$ and $d=9$, a schedule in $\cS$ is valid if and only if it satisfies
+condition~\eqref{eq:single} on every octagon.
+\end{observation}
+
+\noindent We verified this equivalence by evaluating condition~\eqref{eq:single} for every schedule in
+$\cS$ and comparing the result with the certified lists (Fact~\smref{fact:singleblock}).  This computation is not covered by the checker of
+Sec.~\ref{sec:cert}, and we have no structural proof.  For many invalid schedules the smallest bad sets
+do involve several octagons, but each of these schedules also violates
+condition~\eqref{eq:single} on a single octagon.
+
+The condition also shows what the flags have to accomplish.  Without flags, the toll of $E$ is the number of times that the sequence of data CNOTs
+switches between qubits outside $E$ and qubits in $E$, where a first qubit in $E$ also counts as a switch.  Each switch requires one
+ancilla fault.  Two flags can increase this toll by at most two (Theorem~\smref{thm:T8}).
+In a valid schedule, the data order alone must therefore give every pattern a toll of at least $d-m_d^b(E)-2$, and the flags must supply the rest.  In every valid schedule at $d=5$, $7$, or $9$, some flag opens before the second data CNOT
+and some flag closes after the seventh (Observation~\smref{obs:windows}).
+
+\subsection{Independence from the distance}\label{sec:types}
+
+Condition~\eqref{eq:single} requires that the toll of $E$ is at least $d-m_d^b(E)$ on
+octagon $b$.  We call this number the \emph{required toll}.  It depends only on the code, and as a function of $E$ it takes only two forms:
+
+\begin{theorem}[two types of octagon]\label{thm:types}
+For every odd $d\ge5$, every octagon of the 4.8.8 color code of distance $d$ is of one of two types: a
+\emph{boundary} octagon, next to the diagonal side of the triangle, or an
+\emph{interior} octagon.  Up to a reflection of the labels $0,\dots,7$, the required
+tolls $d-m_d^b(E)$ depend only on the type, and not on $d$.
+\end{theorem}
+
+\noindent The proof (Theorem~\smref{thm:T9}) is by induction on $d$, with finite computations for the
+base and for the shape of the added strip.  Figure~\smref{fig:types} shows both types.
+
+\emph{Proof sketch.}  The patch of distance $d+2$ arises from a patch of distance $d$ by adding a
+strip of qubits along one side.  A logical operator of the smaller patch ends an odd
+number of times on that side, and each end can be extended through the strip
+with exactly two more qubits.  Hence every completion of $E$, that is, every data error that turns $E$ into a logical operator, becomes longer by at least two, and a
+shortest completion with a single end on that side becomes longer by exactly two.  So
+$m_d^b(E)$ grows by two when $d$ grows by two, and $d-m_d^b(E)$ stays the same.  For every
+octagon one can choose a side that is far enough away for this argument, except in
+the smallest patches, which are computed.
+
+The theorem explains why the numbers in Table~\ref{tab:counts} decrease up to $d=9$.  Each type occurs in two orientations, which differ by the reflection.  In the same
+orientation, the required toll of an interior octagon is at least that of a boundary
+octagon for every pattern.  At $d=5$ the only octagon is of boundary type.  At $d=7$ there
+is an interior octagon in one orientation and there are boundary octagons in the other, and far
+fewer schedules satisfy the conditions of both.  At $d=9$ interior octagons occur in both
+orientations.  No octagon of any patch imposes a stronger condition than these, so larger patches add no new
+condition on a single octagon.
+
+\begin{corollary}[no new schedules]\label{cor:contain}
+$V_d\subseteq V_9$ for every odd $d\ge9$.
+\end{corollary}
+
+\noindent A schedule that is valid at some odd $d\ge9$ satisfies the conditions of both
+orientations and is therefore in $V_9$ by Observation~\ref{obs:local} (Corollary~\smref{cor:contain}).
+
+\subsection{Distances above 11}\label{sec:larger}
+
+By Corollary~\ref{cor:contain}, the schedules of $V_9$ are the only candidates at larger distances.  They satisfy
+condition~\eqref{eq:single} at all of them.  It remains to exclude bad sets that use the gadgets of several octagons.
+
+\begin{observation}[distances 13 to \val{dp.dmax}, computed]\label{obs:larger}
+$V_d=V_9$ for every odd $d$ with $13\le d\le\val{dp.dmax}$.
+\end{observation}
+
+\noindent One computation for each $d$ is sufficient for all schedules of $V_9$.  By
+Theorem~\ref{thm:types}, their tolls are at least the required tolls.  The
+computation assigns each error pattern its required toll
+and evaluates the minimum of Eq.~\eqref{eq:reduction} with these values.  Because this minimum
+cannot decrease when tolls increase, a result of $d$ implies that no schedule of $V_9$ has a bad set of fewer than $d$ faults.  The result is $d$ for
+every odd $d$ from $13$ to $\val{dp.dmax}$.  At $d=\val{dp.dmax}$ the evaluation used a
+dynamic program with $2^{\val{dp.dmax.bits}}$ states (Sec.~\smref{sec:beyond}).
+
+We repeated the test with the independently developed program of Ref.~\cite{ChengGuoPan2026Certifying}.  In this version each pattern
+was assigned the lowest toll that it has in any schedule of $V_9$, so Theorem~\ref{thm:types} is not used.  The result is the same for every odd $d$ from $5$ to $\val{trop.dmax}$
+(Sec.~\smref{sec:tropidist}).
+
+Result~\ref{res:counts} and Observation~\ref{obs:larger} together show that the same $\val{cert.9.valid}$ schedules, among
+them that of Eq.~\eqref{eq:example}, are the valid
+ones at all thirteen odd distances from $9$ to $\val{dp.dmax}$.  Observation~\ref{obs:larger} was not obtained
+with the checker of Sec.~\ref{sec:cert}.
+Whether the schedules of $V_9$ are valid for $d\ge\val{dp.dnext}$ is open.
+
+\subsection{Necessity of two flags}\label{sec:nogo}
+
+The comparison of tolls with required tolls also shows that one flag is not enough.
+
+\begin{theorem}[necessity]\label{thm:oneflag}
+Let $d\ge5$ be odd.  Suppose that every octagon of the 4.8.8 color code of distance $d$ is measured with one
+ancilla and flags of its own, possibly by a different circuit on each octagon.  If at least
+one octagon has at most one flag, coupled by two CNOTs, then fewer than $d$ faults can
+cause an undetected logical error.
+\end{theorem}
+
+\noindent \emph{Proof idea} (for the proof, see Corollary~\smref{cor:oneflagall})\emph{.}  At every distance, the required
+tolls of every octagon are at least those of the single octagon at $d=5$, up to the reflection.
+An exhaustive computation shows that no gadget with at most one flag has the tolls required by the octagon at $d=5$.  A bad set
+of fewer than $d$ faults then exists that uses only this gadget and data errors, so it does not
+matter which circuits measure the other octagons.
+
+Pato, Tansuwannont, and
+Brown~\cite{Pato2024ConcatenatedSteane} proved the case in which every octagon has
+one flag.  Theorem~\ref{thm:oneflag} also covers the case in which only one octagon
+has a single flag, for any circuits on the other octagons.

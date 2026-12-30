@@ -1,4 +1,7 @@
-\section{Repeated rounds and logical error rates}\label{sec:rounds}
+\section{Repeated rounds, decoding, and logical error rates}\label{sec:rounds}
+
+The classification concerns the distance of a circuit in one noisy round.  In a quantum memory, this distance is useful if it persists over many
+rounds, if a decoder can realize it, and if the errors of the additional gates and time steps do not outweigh the benefit of the larger distance.
 
 \subsection{Circuit distance of a memory experiment}\label{sec:thmrounds}
 
@@ -37,25 +40,50 @@ If the $X$- and $Z$-type gadgets run in separate
 halves of the round, the circuit distance equals $\wst(S)$ for invalid schedules
 too.
 
-\subsection{Logical error rates}\label{sec:performance}
+\subsection{Decoding up to half the distance}\label{sec:decoders}
 
-With a suitable decoder, the circuit distance $D$ determines how the logical error rate scales with the physical error rate $p$,
-but not its value.  If the decoder corrects every set of at most $\lfloor(D-1)/2\rfloor$ faults, the logical error rate is of order
-$p^{\lceil D/2\rceil}$.
+A circuit distance $D$ guarantees that every set of at most $\lfloor(D-1)/2\rfloor$ faults can be corrected, but not that a given decoder does so.  If a decoder
+corrects all these sets, the logical error rate is of order $p^{\lceil D/2\rceil}$ in the physical error rate $p$.  We therefore tested whether existing decoders correct them.
 
-We simulated short memory experiments
+The tests use short memory experiments
 ($\val{mem.5.rounds}$ rounds at $d=5$, $\val{mem.7.rounds}$ at $d=7$) with samples of
-valid and invalid two-flag schedules and with octagon gadgets that have one flag or none (Fig.~\ref{fig:memory};
-Sec.~\smref{sec:memory}).  Every CNOT, state preparation, and measurement fails with probability $p$.  In the model with
+valid and invalid two-flag schedules and with octagon gadgets that have one flag or none
+(Sec.~\smref{sec:memory}).  Every CNOT, state preparation, and measurement fails with probability $p$.  In the model with
 idle errors, every idle qubit in every CNOT layer also fails with probability $p$, as does every data qubit at
 the start of each round and before the readout.
-
-For the distance it is sufficient to consider one sector, but under depolarizing noise both sectors contribute to the
-logical error rate.  We simulated only the $Z$-basis memory, so the rates below count
-logical $X$ errors.  This memory is not affected by $Z$ errors.  Only the $X$-type gadgets therefore carry flags, since ancilla
+We simulated only the $Z$-basis memory, which is not affected by $Z$ errors, so the rates below count
+logical $X$ errors.  Only the $X$-type gadgets therefore carry flags, since ancilla
 faults in the $Z$-type gadgets spread
-only $Z$ errors, and the outcomes of the $X$-type checks are not used for decoding.  A circuit with flags in both types of gadget would be
+only $Z$ errors, and the outcomes of the $X$-type checks are not used for decoding.  Under depolarizing noise both sectors contribute to the
+logical error rate, and a circuit with flags in both types of gadget would be
 longer and have more idle errors.
+
+\emph{Minimum-weight decoder.}  The reference is a decoder that realizes the distance by construction but is feasible only for small codes and few rounds.  We list the distinct effects of single faults, where an effect is a set of flipped
+detectors and possibly a flip of the logical result.  The flag outcomes are detectors like all others.  For an observed set of
+flipped detectors, the decoder considers all combinations of the least number of
+effects that reproduce it, compares the total probability of those that flip the logical result with that of the others, and returns the more likely
+alternative.  In agreement with the circuit distances, the logical error rate of every valid
+schedule that we simulated is of order $p^3$ at $d=5$ and $p^4$ at $d=7$,
+and that of every other circuit is of lower order in $p$.
+
+\emph{Practical decoders.}  Belief propagation with ordered-statistics
+decoding (BP+OSD)~\cite{PanteleevKalachev2021BPOSD,Roffe2020Landscape} does not realize the distance.  With idle errors, it fails on some pairs of faults for every valid schedule that we tested, so its
+logical error rate is of order $p^2$.  Two recent decoders realize it on all circuits that we tested: Tesseract, which
+searches for the most likely error~\cite{AghababaieBeni2025Tesseract}, and Guided Frontier, a dynamic program
+guided by belief propagation~\cite{Leverrier2026GuidedFrontier}.  We applied them to every set of at most $(d-1)/2$ faults, for $\val{dec.5.schedules}$ valid
+schedules at $d=5$ and $\val{dec.7.schedules}$ at $d=7$, with and without idle errors.  Both corrected all these sets,
+also when both types of gadget carry flags.  This required two changes of the default settings: a wider search, without which Tesseract fails on
+most circuits at $d=7$ and Guided Frontier on all, and equal prior probabilities for all effects.  With the actual probabilities, several likely faults can be
+more probable than fewer unlikely ones.  For the schedule of Eq.~\eqref{eq:example}, the equal priors increase the logical error rate by a factor of about
+$\val{dec.cost.lo}$ to $\val{dec.cost.hi}$ compared with the minimum-weight decoder.  Relay-BP, an improved belief
+propagation~\cite{Muller2025RelayBP}, failed on some pairs of faults for about a third of the circuits at $d=5$, and on some sets of three faults for the one schedule that we tested at $d=7$.
+
+\subsection{Logical error rates}\label{sec:performance}
+
+At finite noise the logical error rate depends on the distance and on the number of locations at which faults can occur (Fig.~\ref{fig:memory}).  The following rates are for the minimum-weight decoder.
+Without idle errors, the larger distance is an advantage: the
+circuits with $D=3$ or $4$ in the figure have logical error rates $\val{mem.noidle.ratio.lo}$ to
+$\val{mem.noidle.ratio.hi}$ times that of the $V_9$ circuit at $d=5$ and $p=10^{-4}$.
 
 \begin{figure*}
 \centering
@@ -70,44 +98,8 @@ schedules, grouped by the number of flags on the octagon (fl.) and by $D$.  Poin
 valid schedules with the minimum-weight decoder.  With BP+OSD the coefficient of the valid schedules is not zero.}
 \end{figure*}
 
-\emph{Minimum-weight decoding.}  We list the distinct effects of single faults, where an effect is a set of flipped
-detectors and possibly a flip of the logical result.  The flag outcomes are detectors like all others.  For an observed set of
-flipped detectors, the decoder considers all combinations of the least number of
-effects that reproduce it.  Each combination has a probability, the product of the probabilities of its effects to leading order in $p$.  The decoder adds
-these probabilities separately for the combinations that flip the logical result and for those that do not, and returns the more likely
-alternative.  The implementation is exact for up to six effects: it tabulates all combinations of up to three effects and joins two table entries when four to six are
-needed.  If more are needed, which happens in at most a fraction $\val{mem.giveup}$ of the samples, the experiment is counted as a failure.
-The tables grow too fast for larger codes or many rounds.
-
-A decoder of this kind corrects every set of at most $\lfloor(D-1)/2\rfloor$ faults.  In agreement with this, the logical error rate of every valid
-schedule that we simulated is of order $p^3$ at $d=5$ and $p^4$ at $d=7$,
-and that of every other circuit is of lower order in $p$.  Without idle errors, the
-circuits with $D=3$ or $4$ in Fig.~\ref{fig:memory} have logical error rates $\val{mem.noidle.ratio.lo}$ to
-$\val{mem.noidle.ratio.hi}$ times that of the $V_9$ circuit at $d=5$ and $p=10^{-4}$.
-
-\emph{BP+OSD decoding.}  We also tested belief propagation with ordered-statistics
-decoding (BP+OSD)~\cite{PanteleevKalachev2021BPOSD,Roffe2020Landscape} on the same effects.  Its check matrix has
-one row for each detector, including the flag outcomes, and one column for each effect.
-With idle errors, the decoder fails on some pairs of faults for every valid schedule we tested, so its
-logical error rate is of order $p^2$, and it does not realize the distance.
-
-\emph{Search-based and dynamic-programming decoders.}  We tested three more decoders on the same effects: Tesseract, which
-searches for the most likely error~\cite{AghababaieBeni2025Tesseract}; Guided Frontier, a dynamic program
-guided by belief propagation~\cite{Leverrier2026GuidedFrontier}; and Relay-BP, an improved belief
-propagation~\cite{Muller2025RelayBP}.  We applied Tesseract and Guided Frontier to every set of at most $(d-1)/2$ faults, for $\val{dec.5.schedules}$ valid
-schedules at $d=5$ and $\val{dec.7.schedules}$ at $d=7$, with and without idle errors (Sec.~\smref{sec:memory}).  Both corrected all these sets,
-also when both types of gadget carry flags, so they realize the distance of every circuit that we tested.
-
-We obtained this result with two changes of the default settings.  First, the search is wider.  With the default settings, Tesseract fails on
-most circuits at $d=7$ and Guided Frontier on all.  Second, every effect has the same prior
-probability.  With the actual probabilities, several likely faults can be
-more probable than fewer unlikely ones.
-For the schedule of Eq.~\eqref{eq:example}, the equal priors increase the logical error rate by a factor of about
-$\val{dec.cost.lo}$ to $\val{dec.cost.hi}$ compared with the minimum-weight decoder.
-Relay-BP failed on some pairs of faults for about a third of the circuits at $d=5$, and on some sets of three faults for the one schedule that we tested at $d=7$.
-
-\emph{Idle errors.}  Two-flag circuits tend to be longer than circuits with fewer flags, and idle qubits accumulate more
-errors.  The number of idle locations also depends on how closely the CNOTs of a schedule can be packed.  With idle errors, the two-flag
+With idle errors, the length of the circuit matters as well.  Two-flag circuits tend to be longer than circuits with fewer flags, and idle qubits accumulate more
+errors.  The number of idle locations also depends on how closely the CNOTs of a schedule can be packed.  The two-flag
 circuits that we simulated at $d=5$ have between $\val{mem.5.N.idle.two.lo}$ and $\val{mem.5.N.idle.two.hi}$ fault locations, although
 all of them have the same number of gates.  The $V_9$ circuit of Fig.~\ref{fig:memory} has the largest number.  At
 $p=10^{-3}$ its logical error rate is
@@ -115,16 +107,11 @@ $\val{mem.idle.worse.lo}$ to $\val{mem.idle.worse.hi}$ times as high as those of
 It has the lower rate only below a crossover between $p\approx\val{mem.5.cross.lo}$ and
 $\val{mem.5.cross.hi}$, depending on the circuit it is compared with.  We did not optimize the depth of the circuits.
 
-\subsection{Comparison with the concatenated Steane code}\label{sec:steane}
-
-Reference~\cite[Sec.~VI]{Pato2024ConcatenatedSteane} asks whether the 4.8.8 code
-at $d=9$, given enough flags, can compete with the concatenated Steane code, which has the
-same parameters $[[49,1,9]]$.  We simulated both codes with the software of that
-work~\cite{PatoZenodo2024}, with its decoder adapted to two flags per octagon.  For the 4.8.8 code we used the best of
-$\val{s8.sample}$ schedules sampled from $V_9$.  Without idle errors, both codes have a pseudothreshold (the $p$ at
-which the logical error rate is $2p/3$) of $\val{s10.best.pstar}\times10^{-3}$.  At $p=5\times10^{-4}$ the ratio of their
+The same dependence on idle errors appears in a comparison with the concatenated Steane code, which has the same parameters $[[49,1,9]]$ as the 4.8.8 code at $d=9$.
+Reference~\cite[Sec.~VI]{Pato2024ConcatenatedSteane} asks whether the 4.8.8 code, given enough flags, can compete with it.  We simulated both codes with the software of that
+work~\cite{PatoZenodo2024}, with its decoder adapted to two flags per octagon and with the best of
+$\val{s8.sample}$ schedules sampled from $V_9$.  Without idle errors, the ratio of the
 logical error rates (4.8.8 to Steane) is
-$\val{s10.ratio5}\pm\val{s10.ratio5.err}$.  With weak idle errors ($p/100$ per
-time step), the ratio is $\val{s11.ratio32}\pm\val{s11.ratio32.err}$ at $p=3.2\times10^{-4}$, below the pseudothresholds of
-both codes in this noise model, so the concatenated Steane code has the lower logical error rate
+$\val{s10.ratio5}\pm\val{s10.ratio5.err}$ at $p=5\times10^{-4}$.  With weak idle errors ($p/100$ per
+time step), it is $\val{s11.ratio32}\pm\val{s11.ratio32.err}$ at $p=3.2\times10^{-4}$, so the concatenated Steane code has the lower logical error rate
 (Sec.~\smref{sec:steane}).

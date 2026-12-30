@@ -3,15 +3,10 @@
 \subsection{Relation to other circuits}\label{sec:related}
 
 \emph{Three-flag circuits.}  The three-flag circuit of Chamberland and
-Beverland~\cite{ChamberlandBeverland2018} has a stronger property: it is a
-2-flag circuit, meaning that $v\le2$ faults that leave a data error on more than $v$
-qubits (up to the check itself) always raise a flag.  No circuit in our family has this
-property (Proposition~\smref{prop:cb}).  In a valid schedule, some errors of weight greater than the number $v$ of faults can occur without a flag, but only
-if completing them to a logical operator requires at least $d-v$ further faults.  The third
+Beverland~\cite{ChamberlandBeverland2018} is a $2$-flag circuit in the sense of Sec.~\ref{sec:direct}, which none of ours is.  The third
 flag gives a guarantee that depends only on the circuit.  Without this guarantee, validity has to
-be established for each code.
-
-\emph{Cost.}  If all checks of one type are measured in parallel, the third
+be established for each code; for the 4.8.8 family, Theorem~\ref{thm:types} does so for single octagons at all distances.  The saving depends on how the checks are scheduled.
+If all checks of one type are measured in parallel, the third
 flag costs one more qubit per octagon and a longer circuit (at least $14$ CNOT
 layers instead of $12$).  If checks are measured one after another and
 flags are reused, it costs only one qubit in total, and the advantage of two flags is
@@ -21,24 +16,22 @@ smaller.  Section~\smref{sec:resources} compares the counts, including those of 
 \emph{Circuits without dedicated flags.}  Shutty~\cite{Shutty2026Denser} recently
 proposed 4.8.8 circuits that share ancillas between faces and reports
 full circuit distance at $d=3$, $7$, $11$, and $15$.  Our circuits are therefore not the first with
-full distance at $d=7$, $11$, and $15$.  For the 6.6.6 code, flag-free schedules (with
+full distance at $d=7$, $11$, and $15$.  We found no earlier demonstration that two flags per octagon suffice, and
+no earlier 4.8.8 circuit with full distance at $d=9$.  For the 6.6.6 code, flag-free schedules (with
 some loss of distance at the
 boundary)~\cite{KishonyFowler2026OffTheHook,IssaMartonosi2026Junction} and
 circuits with shared ancillas~\cite{GidneyJones2023ColorCode} are known, and
-Ref.~\cite{BeverlandKubicaSvore2021} compares the overheads of color codes.
+Ref.~\cite{BeverlandKubicaSvore2021} compares the overheads of color codes.  Thresholds of the 4.8.8 code with a larger ancilla gadget were studied in
+Ref.~\cite{TakadaFujii2024}.
 
-\emph{Other work.}  Thresholds of the 4.8.8 code with a larger ancilla gadget were studied in
-Ref.~\cite{TakadaFujii2024}.  Other flag schemes address general
+\emph{Other flag schemes and methods.}  Flag circuits have been designed for general
 codes~\cite{ChaoReichardt2020AnyCode,PrabhuReichardt2023FewerQubits}, the Steane
 code~\cite{Reichardt2020Steane}, limited connectivity~\cite{LaoAlmudever2020},
 and low-degree lattices~\cite{Chamberland2020LowDegree}.
 Reference~\cite{Pato2024OptimizationTools} gives tools to optimize flag circuits
 that preserve distance, Ref.~\cite{TansuwannontLeung2021WeightParity} uses the parity argument of
 Sec.~\ref{sec:codes}, and Ref.~\cite{BeverlandHuangKliuchnikov2024} treats
-circuit distance in general.  A recent audit found that several published circuit distances were
-overestimated~\cite{ChengGuoPan2026Certifying}, which is one reason why we certify each
-schedule.  We found no earlier demonstration that two flags per octagon suffice, and
-no earlier 4.8.8 circuit with full distance at $d=9$.
+circuit distance in general.
 
 \subsection{Limits of the results}\label{sec:limits}
 
@@ -59,42 +52,43 @@ distance alone does not determine logical error rates at a given $p$
 
 \emph{Evidence.}  Only $d\le11$ is certified; the results for $13\le d\le\val{dp.dmax}$ rest on two
 independent programs outside the checker.  The checker also does not cover the computations inside the proofs of Proposition~\ref{prop:complete} and
-Theorems~\ref{thm:oneflag} and~\ref{thm:types}, or Observation~\ref{obs:local}, on which Corollary~\ref{cor:contain} rests.  The checker has been tested but not formally verified,
+Theorems~\ref{thm:types} and~\ref{thm:oneflag}, or Observation~\ref{obs:local}, on which Corollary~\ref{cor:contain} rests.  The checker has been tested but not formally verified,
 and the proofs that its methods are exact have not been checked by machine.  The programs and proofs were
 written with substantial help from AI tools (see the disclosure
 below).  The certified claims rest on the inputs listed in Sec.~\ref{sec:trusted}.
 
 \section{Conclusion and outlook}\label{sec:conclusion}
 
-Two flag qubits per octagon are enough to preserve the distance of the 4.8.8
-color code at $d=5$, $7$, $9$, and $11$, and no octagon can be measured with
-only one flag of this kind without losing distance.  We determined all schedules of the family that preserve
-these distances.  Those valid at $d=9$ and $11$ are the only candidates at larger distances, and in our
-computations all of them remain valid up to $d=\val{dp.dmax}$.  Whether these circuits
-reduce logical error rates at realistic noise depends on a decoder that uses the flag
-bits and on reducing the circuit depth.
+The weight-8 checks of the 4.8.8 color code cannot be measured with one flag, coupled by two CNOTs, without losing distance.  We have shown that two flags are
+enough at $d=5$, $7$, $9$, and $11$.  None of the two-flag circuits considered here satisfies the usual criterion, which refers to the circuit alone, so whether they preserve the distance depends on the code.
+Comparing the number of faults that leave an error with the number that complete it to a logical operator separates the
+two influences.  On the circuit side, this comparison decides all $\val{cert.space}$ schedules in seconds at each distance up to $9$.  On the code side, it shows that the condition on a single octagon is the same at all distances.
+The schedules valid at $d=9$ and $11$ are therefore the only candidates at larger distances, and in our
+computations all of them remain valid up to $d=\val{dp.dmax}$.
 
-It is open whether the schedules of $V_9$ are valid at every odd distance $d\ge9$.  By
+It is open whether they are valid at every odd distance $d\ge9$.  By
 Theorem~\ref{thm:types}, they satisfy condition~\eqref{eq:single} at all these distances.  It would therefore be enough to prove that a
 schedule that satisfies this condition on every octagon has no bad set of fewer than $d$ faults that uses several octagons.
 
-It is also open how to decode larger codes.  Reference~\cite{WaltersTurner2026NPHard} proves that exact minimum-weight decoding is NP-hard for the 6.6.6 color code even if only data
-qubits have errors, and outlines an extension to other two-dimensional color codes, including the 4.8.8 code.
-To realize the distance, however, a decoder only has to correct every set of at most $(d-1)/2$ faults.  Tesseract and Guided
-Frontier do so on all circuits that we tested at $d=5$ and $7$ (Sec.~\ref{sec:performance}).  The default search of Tesseract is sufficient at
-$d=5$ but not at $d=7$.  The question is therefore how much the search has to be widened for larger codes and more rounds, and
-whether the decoders remain fast enough.
+The separation is not specific to the 4.8.8 color code.  It applies to other codes and circuits if no flag is shared between gadgets
+and the checks are small enough to tabulate their error patterns; the gadgets may
+differ from check to check.  For the 4.8.8 code itself, boundary and interior octagons impose different conditions
+(Theorem~\ref{thm:types}), so they could use different schedules.  A single flag with more than two CNOTs, or a flag shared
+between octagons, might replace the two flags used here; Theorem~\ref{thm:oneflag} does not exclude either, but a shared flag would require a different method.
 
-The decoding problem has a
+Whether these circuits
+reduce logical error rates at realistic noise depends on a decoder that uses the flag
+bits and on reducing the circuit depth.  Reference~\cite{WaltersTurner2026NPHard} proves that exact minimum-weight decoding is NP-hard for the 6.6.6 color code even if only data
+qubits have errors, and outlines an extension to other two-dimensional color codes, including the 4.8.8 code.
+To realize the distance, however, a decoder only has to correct every set of at most $(d-1)/2$ faults, as Tesseract and Guided
+Frontier do on all circuits that we tested at $d=5$ and $7$ (Sec.~\ref{sec:decoders}).  The default search of Tesseract is sufficient at
+$d=5$ but not at $d=7$.  The question is therefore how much the search has to be widened for larger codes and more rounds, and
+whether the decoders remain fast enough.  The decoding problem has a
 low-density parity-check matrix, because a fault affects only detectors near its own gadget and a detector is affected only by
-faults near it.  The row and column weights are therefore bounded independently of $d$ and of the number of rounds.  For the schedule of
+faults near it, so the row and column weights are bounded independently of $d$ and of the number of rounds.  For the schedule of
 Eq.~\eqref{eq:example}, with depolarizing and idle noise and flags in both types of gadget, columns have weight at most
 $\val{mem.matrix.col}$ and rows at most $\val{mem.matrix.row}$.  These maxima are the same for every odd $d$ from $11$ to $\val{mem.matrix.dmax}$ and
 for $3$ to $\val{mem.matrix.rounds}$ rounds (Sec.~\smref{sec:memory}).
-
-Other circuits may need fewer resources.  Boundary and interior octagons impose different conditions
-(Theorem~\ref{thm:types}), so they could use different schedules.  A single flag with more than two CNOTs, or a flag shared
-between octagons, might replace the two flags used here; Theorem~\ref{thm:oneflag} does not exclude either.
 
 A comparison of two-flag, three-flag, and flag-free circuits at finite noise requires
 circuits of all three kinds that are optimized for depth under the same idle noise.

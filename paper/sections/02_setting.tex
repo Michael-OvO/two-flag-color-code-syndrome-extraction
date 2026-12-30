@@ -66,7 +66,12 @@ of the flags.  This leaves $\val{lists.placements.canonical}$ placements and
 954\times8!=\val{cert.space}
 \]
 schedules.  We call this set $\cS$.  Proposition~\ref{prop:complete} shows that this
-enumeration is complete.
+enumeration is complete.  An example, which we use throughout the article, is the schedule
+\begin{equation}\label{eq:example}
+\pi=\val{lists.example.pi},\qquad P=\val{lists.example.placement},
+\end{equation}
+drawn in Fig.~\ref{fig:gadget}.  Both flags open before the first data CNOT;
+flag~1 closes after the third and flag~2 after the seventh.
 
 \begin{proposition}[completeness]\label{prop:complete}
 Let $d\ge5$ be odd.  Every two-flag gadget of the above form that preserves
@@ -171,8 +176,8 @@ raises no flag\\
 $\wst(S)$ & size of the smallest bad set\\
 $V_d$ & valid schedules at distance $d$, that is, $\wst(S)\ge d$\\
 toll\newline$\kappa_S(E)$ & least number of faults in a gadget that leave the data
-error $E$ and no raised flag (Sec.~\ref{sec:toll})\\
-key & violated checks and parity of a data error (Sec.~\ref{sec:toll})\\
+error $E$ and no raised flag (Sec.~\ref{sec:prices})\\
+key & violated checks and parity of a data error (Sec.~\ref{sec:reduction})\\
 completion weight $m_d^b(E)$ & least number of data errors that turn $E$ on octagon
 $b$ into a logical error (Sec.~\ref{sec:prices})\\
 required toll & $d-m_d^b(E)$, the smallest toll of $E$ that condition~\eqref{eq:single} allows (Sec.~\ref{sec:types})\\

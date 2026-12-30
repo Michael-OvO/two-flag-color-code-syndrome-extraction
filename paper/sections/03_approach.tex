@@ -1,0 +1,99 @@
+\section{Separation of the circuit from the code}\label{sec:approach}
+
+\subsection{Limits of the existing tests}\label{sec:direct}
+
+The usual test for flag circuits considers the circuit alone.  A circuit is called $t$-flag if any $v\le t$ faults that leave a data error on more than $v$
+qubits (up to the check itself) raise a flag~\cite{ChamberlandBeverland2018}.  Together with a separate condition on the code, this property is sufficient to tolerate $t$ faults.  At $d\ge5$, $t=(d-1)/2$ is at least two.
+No schedule in $\cS$ gives a $2$-flag circuit
+(Proposition~\smref{prop:cb}), so this test rejects all of them.  The property is not necessary, however, because it does not take into account
+which errors are harmful for the code.
+
+The alternative is a direct search for bad sets.  At $d=9$ a schedule has up to $\val{cert.9.maxkeys}$ different columns.  To show that
+it is valid, one must exclude every bad set of at most eight columns, and there are about
+$\val{search.direct}$ sets of this size.  A \emph{meet-in-the-middle} search reduces this
+number.  It stores the sums of all sets of at most four columns
+($\val{cert.9.mitmsets}$ of them) and looks for two sums that add up to a logical error.
+Our implementation takes about $\val{search.plain.s}$~s for a valid
+schedule at $d=9$ on one thread of a laptop computer (Apple M5 Pro).  If every schedule took as long, the whole set $\cS$
+would need about three months.  The program of Cheng, Guo, and
+Pan~\cite{ChengGuoPan2026Certifying}, which was written for general codes and circuits, uses a dynamic
+program over the columns.  On the same thread it needs about $\val{trop.ms}$~ms for a schedule at $d=9$, of which $\val{trop.kernel.ms}$~ms are spent in its
+compiled kernel and the rest in Python, for building the input and for the planning step of the program.  This amounts to about $\val{trop.hours}$ hours for all of $\cS$.
+These searches are exact, but they do not show which property of a schedule makes it valid, and they have to be repeated for each distance.
+
+\subsection{Condition on a single octagon}\label{sec:prices}
+
+A bad set that uses the gadget of a single octagon incurs two costs: the faults that leave an error $E$ on this octagon with no
+flag raised, and the data errors that complete $E$ to a logical operator.  The least number of such faults
+is the \emph{toll} $\kappa_S(E)$, which depends on the schedule but not on the code.  The least number of such data errors
+is the \emph{completion weight} $m_d^b(E)$ of $E$ on octagon $b$, which depends on the code but not on
+the schedule.  Together the two sets of faults form a bad set.  A valid schedule must therefore satisfy
+\begin{equation}\label{eq:single}
+\kappa_S(E)+m_d^b(E)\ge d
+\end{equation}
+for every octagon $b$ and every pattern $E$.  In a valid schedule, some errors of weight greater than the number $v$ of faults can therefore occur without a flag, in contrast to a $t$-flag circuit, but only
+if completing them to a logical operator requires at least $d-v$ further faults.
+Figure~\ref{fig:toll} shows both quantities at $d=9$ for a valid schedule and for a
+schedule that violates the condition by one fault.
+
+\begin{figure}
+\centering
+\paperfig{\FigToll}
+\caption{\label{fig:toll}Condition~\eqref{eq:single} at $d=9$.  Each cell counts
+error patterns by completion weight (horizontal) and toll (vertical), where a pattern
+and its complement on the octagon count as one.
+Patterns in the hatched region would give a bad set of fewer than nine faults.
+(a)~The valid schedule of Eq.~\eqref{eq:example}: the region is empty.
+(b)~A schedule in $V_7\setminus V_9$: on each of the octagons $b=1$ and $2$, one pattern has toll
+$3$ and completion weight $5$, which gives a bad set of eight faults.  Octagons with the same counts share a panel.}
+\end{figure}
+
+\subsection{Toll table of one gadget}\label{sec:toll}
+
+The tolls of all patterns are obtained by enumerating
+the $2^{12}$ subsets of the ancilla faults of the gadget.  Each subset leaves a data error and a
+set of raised flags, and each raised flag must be cancelled by a flipped flag
+measurement.  The number of faults is therefore the number of ancilla faults plus the number of
+raised flags, and $\kappa_S(E)$ is the smallest such number among the subsets that leave $E$.  The
+result is a \emph{toll table} with $2^8=256$ entries.
+
+For example, the ancilla fault of Fig.~\ref{fig:columns}(a) leaves
+$E=\{1,3,4,5\}$ and raises flag~2.  With the flipped measurement of that flag there are
+two faults, and no single fault leaves $E$ without a raised flag, so $\kappa_S(E)=2$.  Three data errors complete $E$ to a logical operator, and no smaller number does.
+The sum equals $d=5$, so the condition is satisfied.
+
+\subsection{Reduction to toll tables}\label{sec:reduction}
+
+A bad set can also use the gadgets of several octagons.  The circuit and the code can still be separated, because no flag is shared between gadgets.  The faults inside a gadget
+then affect the rest of the code only through the data error that they leave on the qubits of its check.
+
+A data error matters only through its \emph{key}, which consists of the checks that it
+violates and the parity of its weight.  Two errors with the same key differ by a
+stabilizer.  Let $\key_b(E)$ be the key of the pattern $E$ on octagon $b$, let $\lgc$ be the
+key of a logical operator (no violated check, odd weight), and let $\mu_d(s)$ be the smallest weight of a data
+error with key $s$.  The completion weight is then $m_d^b(E)=\mu_d(\lgc+\key_b(E))$.  Outside the octagon gadgets, only data errors have to be considered, because faults in a weight-4
+gadget that raise no flag can be replaced by at most as many data errors with the same key (Lemma~\smref{lem:w4}).
+
+\begin{theorem}[reduction]\label{thm:reduction}
+Let $E_b$ range over the patterns on octagon $b$.  Then
+\begin{equation}\label{eq:reduction}
+\wst(S)=\min_{(E_b)}\Bigl[\sum_b\kappa_S(E_b)
++\mu_d\Bigl(\lgc+\sum_b\key_b(E_b)\Bigr)\Bigr].
+\end{equation}
+\end{theorem}
+
+\noindent Equation~\eqref{eq:reduction} chooses the error left
+by each octagon gadget, adds the corresponding tolls, and adds the number of data
+errors needed to complete the total to a logical operator.  If all patterns but one are zero, it gives condition~\eqref{eq:single}.
+
+\emph{Proof sketch} (for the proof, see Theorem~\smref{thm:T1})\emph{.}  Take any bad set and sort its faults by gadget.  A flag is affected only
+by the faults of its own gadget.  Since the whole set raises no flag, the faults of each
+gadget alone raise no flag, and gadget $b$ contains at least $\kappa_S(E_b)$ faults, where $E_b$ is
+the error that they leave.  The remaining faults must have the total key $\lgc+\sum_b\key_b(E_b)$, so there are at
+least $\mu_d(\lgc+\sum_b\key_b(E_b))$ of them.  Conversely, minimal choices for the different gadgets and for
+the data errors have no fault in common, so together they form a bad set of exactly
+this size.  The argument requires that no flag is shared between gadgets; with a shared flag, the
+tolls of two octagons would not be independent.
+
+The schedule enters Eq.~\eqref{eq:reduction} only through the $256$ numbers $\kappa_S(E)$, and the code only through $\key_b$ and $\mu_d$.  The first fact leads to a fast search over
+all schedules (Sec.~\ref{sec:search}), and the second to statements about all distances (Sec.~\ref{sec:results}).

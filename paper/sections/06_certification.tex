@@ -2,6 +2,10 @@
 
 \subsection{The checker}\label{sec:checker}
 
+The classification consists of $\val{cert.space}$ verdicts for each distance, obtained by an optimized program that relies on Theorem~\ref{thm:reduction} and on several further reductions.
+An error in the program or in one of these steps could go unnoticed.  Published circuit distances are not always correct: a recent audit found that several of them had been
+overestimated~\cite{ChengGuoPan2026Certifying}.
+
 The program that finds the verdicts is not trusted.  A second program, the
 \emph{checker}, shares no code with it and decides from the definitions
 (Fig.~\ref{fig:arch}).  For each schedule the search program, called the generator here, writes one line,
@@ -47,7 +51,7 @@ Sec.~\ref{sec:direct}).
 
 The checker confirmed every verdict.  For $d=5$, $7$, and $9$ the runs take minutes on
 $\val{cert.9.threads}$ threads (Table~\smref{tab:cert}).  At $d=11$ the meet-in-the-middle search
-took about $\val{cert.11.mitm.corehours}$ core-hours.  For Result~\ref{res:near}, the same two methods, with a smaller bound on the number of faults, show
+took about $\val{cert.11.mitm.corehours}$ core-hours.  For the values of $\wst$ in Sec.~\ref{sec:counts}, the same two methods, with a smaller bound on the number of faults, show
 that no smaller bad set exists, and a bad set of the stated size was verified for each schedule.
 
 \subsection{Trusted inputs}\label{sec:trusted}
@@ -68,7 +72,7 @@ details, and Sec.~\smref{sec:repro} the commands to repeat every run.
 Two further comparisons support the counts but are not part of the certificate.  First, we gave
 fault columns, built by a separate script, to the exact search program of
 Ref.~\cite{ChengGuoPan2026Certifying}.  It confirms the verdict on every one of the $\val{cert.space}$ schedules at $d=5$, $7$, and $9$,
-and on every schedule of $V_7$ at $d=11$; it also reproduces Result~\ref{res:near}
+and on every schedule of $V_7$ at $d=11$; it also reproduces the values of $\wst$ in Sec.~\ref{sec:counts}
 (Sec.~\smref{sec:tropidist}).
 
 Second, a separate program builds the physical circuits in the stabilizer simulator
