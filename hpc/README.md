@@ -12,6 +12,7 @@ and run locally.
 | `certify_d9_shards.sbatch` | `python -m certify.run_certification exhaustive --distance 9 --shard $SLURM_ARRAY_TASK_ID --nshards N` (the plain search on the D9-valid list, the second of the two proofs a certificate needs; one array task per shard) |
 | `certify_d11.sbatch` | `python -m certify.d11_shards run --method METHOD --shard $SLURM_ARRAY_TASK_ID --nshards N` (certcheck on the D9-valid list at d = 11, by one method per submission; both are needed) |
 | `stim_campaign.sbatch` | `python -m twoflag_stim.campaign SET --exps ...` (one campaign per job) |
+| `decoders.sbatch`, `decoders_all.sh` | the decoder tests of `experiments/decoders/`; `bash hpc/decoders_all.sh STAGE` submits one stage |
 
 ## Before you submit
 
