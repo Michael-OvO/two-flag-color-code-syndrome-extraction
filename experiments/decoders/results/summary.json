@@ -1,0 +1,6379 @@
+{
+ "enumeration": [
+  {
+   "d": 5,
+   "variant": "own",
+   "decoder": "BP+OSD",
+   "prior": "uniform",
+   "max_weight": 2,
+   "schedules": 50,
+   "circuits": 100,
+   "circuits_with_zero_failures": 0,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 7672
+    },
+    "noidle": {
+     "1": 0,
+     "2": 3548
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 8902,
+     "2": 39585333
+    },
+    "noidle": {
+     "1": 4234,
+     "2": 8932911
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 40797
+   },
+   "best": {
+    "1": 0,
+    "2": 1488
+   },
+   "give_up_syndromes": 0,
+   "ms": 0.225
+  },
+  {
+   "d": 5,
+   "variant": "own",
+   "decoder": "BP+OSD",
+   "prior": "0.001",
+   "max_weight": 2,
+   "schedules": 50,
+   "circuits": 100,
+   "circuits_with_zero_failures": 0,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 82660
+    },
+    "noidle": {
+     "1": 0,
+     "2": 10324
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 8902,
+     "2": 39585333
+    },
+    "noidle": {
+     "1": 4234,
+     "2": 8932911
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 109922
+   },
+   "best": {
+    "1": 0,
+    "2": 5258
+   },
+   "give_up_syndromes": 0,
+   "ms": 0.462
+  },
+  {
+   "d": 5,
+   "variant": "own",
+   "decoder": "BP+OSD",
+   "prior": "0.0001",
+   "max_weight": 2,
+   "schedules": 50,
+   "circuits": 100,
+   "circuits_with_zero_failures": 0,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 41234
+    },
+    "noidle": {
+     "1": 0,
+     "2": 9686
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 8902,
+     "2": 39585333
+    },
+    "noidle": {
+     "1": 4234,
+     "2": 8932911
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 58228
+   },
+   "best": {
+    "1": 0,
+    "2": 3650
+   },
+   "give_up_syndromes": 0,
+   "ms": 0.355
+  },
+  {
+   "d": 5,
+   "variant": "own",
+   "decoder": "BP+OSD",
+   "prior": "1e-05",
+   "max_weight": 2,
+   "schedules": 50,
+   "circuits": 100,
+   "circuits_with_zero_failures": 0,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 43284
+    },
+    "noidle": {
+     "1": 0,
+     "2": 6566
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 8902,
+     "2": 39585333
+    },
+    "noidle": {
+     "1": 4234,
+     "2": 8932911
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 58998
+   },
+   "best": {
+    "1": 0,
+    "2": 3586
+   },
+   "give_up_syndromes": 0,
+   "ms": 0.331
+  },
+  {
+   "d": 5,
+   "variant": "own",
+   "decoder": "Tesseract",
+   "prior": "uniform",
+   "max_weight": 2,
+   "schedules": 50,
+   "circuits": 100,
+   "circuits_with_zero_failures": 100,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 0
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 8902,
+     "2": 39585333
+    },
+    "noidle": {
+     "1": 4234,
+     "2": 8932911
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 0
+   },
+   "best": {
+    "1": 0,
+    "2": 0
+   },
+   "give_up_syndromes": 0,
+   "ms": 0.367
+  },
+  {
+   "d": 5,
+   "variant": "own",
+   "decoder": "Tesseract",
+   "prior": "0.001",
+   "max_weight": 2,
+   "schedules": 50,
+   "circuits": 100,
+   "circuits_with_zero_failures": 50,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 16200
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 8902,
+     "2": 39585333
+    },
+    "noidle": {
+     "1": 4234,
+     "2": 8932911
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 23520
+   },
+   "best": {
+    "1": 0,
+    "2": 0
+   },
+   "give_up_syndromes": 0,
+   "ms": 0.359
+  },
+  {
+   "d": 5,
+   "variant": "own",
+   "decoder": "Tesseract",
+   "prior": "0.0001",
+   "max_weight": 2,
+   "schedules": 50,
+   "circuits": 100,
+   "circuits_with_zero_failures": 70,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 0
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 8902,
+     "2": 39585333
+    },
+    "noidle": {
+     "1": 4234,
+     "2": 8932911
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 1728
+   },
+   "best": {
+    "1": 0,
+    "2": 0
+   },
+   "give_up_syndromes": 0,
+   "ms": 0.36
+  },
+  {
+   "d": 5,
+   "variant": "own",
+   "decoder": "Tesseract",
+   "prior": "1e-05",
+   "max_weight": 2,
+   "schedules": 50,
+   "circuits": 100,
+   "circuits_with_zero_failures": 100,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 0
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 8902,
+     "2": 39585333
+    },
+    "noidle": {
+     "1": 4234,
+     "2": 8932911
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 0
+   },
+   "best": {
+    "1": 0,
+    "2": 0
+   },
+   "give_up_syndromes": 0,
+   "ms": 0.36
+  },
+  {
+   "d": 5,
+   "variant": "own",
+   "decoder": "Relay-BP, package default",
+   "prior": "uniform",
+   "max_weight": 2,
+   "schedules": 50,
+   "circuits": 100,
+   "circuits_with_zero_failures": 0,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 18033
+    },
+    "noidle": {
+     "1": 0,
+     "2": 4607
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 8902,
+     "2": 39585333
+    },
+    "noidle": {
+     "1": 4234,
+     "2": 8932911
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 75844
+   },
+   "best": {
+    "1": 0,
+    "2": 1926
+   },
+   "give_up_syndromes": 74,
+   "ms": 0.853
+  },
+  {
+   "d": 5,
+   "variant": "own",
+   "decoder": "Relay-BP, package default",
+   "prior": "0.0001",
+   "max_weight": 2,
+   "schedules": 50,
+   "circuits": 100,
+   "circuits_with_zero_failures": 0,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 70884
+    },
+    "noidle": {
+     "1": 0,
+     "2": 14696
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 8902,
+     "2": 39585333
+    },
+    "noidle": {
+     "1": 4234,
+     "2": 8932911
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 96320
+   },
+   "best": {
+    "1": 0,
+    "2": 3200
+   },
+   "give_up_syndromes": 55,
+   "ms": 0.854
+  },
+  {
+   "d": 5,
+   "variant": "own",
+   "decoder": "Relay-BP, package default",
+   "prior": "1e-05",
+   "max_weight": 2,
+   "schedules": 50,
+   "circuits": 100,
+   "circuits_with_zero_failures": 0,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 64646
+    },
+    "noidle": {
+     "1": 0,
+     "2": 14072
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 8902,
+     "2": 39585333
+    },
+    "noidle": {
+     "1": 4234,
+     "2": 8932911
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 94280
+   },
+   "best": {
+    "1": 0,
+    "2": 1575
+   },
+   "give_up_syndromes": 50,
+   "ms": 0.839
+  },
+  {
+   "d": 5,
+   "variant": "own",
+   "decoder": "Relay-BP",
+   "prior": "uniform",
+   "max_weight": 2,
+   "schedules": 1,
+   "circuits": 2,
+   "circuits_with_zero_failures": 2,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 0
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 8902,
+     "2": 39585333
+    },
+    "noidle": {
+     "1": 4234,
+     "2": 8932911
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 0
+   },
+   "best": {
+    "1": 0,
+    "2": 0
+   },
+   "give_up_syndromes": 0,
+   "ms": 31.718
+  },
+  {
+   "d": 5,
+   "variant": "own",
+   "decoder": "Relay-BP",
+   "prior": "0.0001",
+   "max_weight": 2,
+   "schedules": 1,
+   "circuits": 2,
+   "circuits_with_zero_failures": 2,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 0
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 8902,
+     "2": 39585333
+    },
+    "noidle": {
+     "1": 4234,
+     "2": 8932911
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 0
+   },
+   "best": {
+    "1": 0,
+    "2": 0
+   },
+   "give_up_syndromes": 0,
+   "ms": 31.897
+  },
+  {
+   "d": 5,
+   "variant": "own",
+   "decoder": "Relay-BP",
+   "prior": "1e-05",
+   "max_weight": 2,
+   "schedules": 50,
+   "circuits": 100,
+   "circuits_with_zero_failures": 69,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 0
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 8902,
+     "2": 39585333
+    },
+    "noidle": {
+     "1": 4234,
+     "2": 8932911
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 2357
+   },
+   "best": {
+    "1": 0,
+    "2": 0
+   },
+   "give_up_syndromes": 0,
+   "ms": 25.073
+  },
+  {
+   "d": 5,
+   "variant": "own",
+   "decoder": "Guided Frontier, package default",
+   "prior": "uniform",
+   "max_weight": 2,
+   "schedules": 50,
+   "circuits": 100,
+   "circuits_with_zero_failures": 86,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 0
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 8902,
+     "2": 39585333
+    },
+    "noidle": {
+     "1": 4234,
+     "2": 8932911
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 9747
+   },
+   "best": {
+    "1": 0,
+    "2": 0
+   },
+   "give_up_syndromes": 0,
+   "ms": 0.158
+  },
+  {
+   "d": 5,
+   "variant": "own",
+   "decoder": "Guided Frontier, package default",
+   "prior": "0.0001",
+   "max_weight": 2,
+   "schedules": 50,
+   "circuits": 100,
+   "circuits_with_zero_failures": 39,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 1336
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 8902,
+     "2": 39585333
+    },
+    "noidle": {
+     "1": 4234,
+     "2": 8932911
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 2560
+   },
+   "best": {
+    "1": 0,
+    "2": 0
+   },
+   "give_up_syndromes": 0,
+   "ms": 0.131
+  },
+  {
+   "d": 5,
+   "variant": "own",
+   "decoder": "Guided Frontier, package default",
+   "prior": "1e-05",
+   "max_weight": 2,
+   "schedules": 50,
+   "circuits": 100,
+   "circuits_with_zero_failures": 37,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 240
+    },
+    "noidle": {
+     "1": 0,
+     "2": 128
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 8902,
+     "2": 39585333
+    },
+    "noidle": {
+     "1": 4234,
+     "2": 8932911
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 2168
+   },
+   "best": {
+    "1": 0,
+    "2": 0
+   },
+   "give_up_syndromes": 0,
+   "ms": 0.119
+  },
+  {
+   "d": 5,
+   "variant": "own",
+   "decoder": "Guided Frontier",
+   "prior": "uniform",
+   "max_weight": 2,
+   "schedules": 50,
+   "circuits": 100,
+   "circuits_with_zero_failures": 100,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 0
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 8902,
+     "2": 39585333
+    },
+    "noidle": {
+     "1": 4234,
+     "2": 8932911
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 0
+   },
+   "best": {
+    "1": 0,
+    "2": 0
+   },
+   "give_up_syndromes": 0,
+   "ms": 1.616
+  },
+  {
+   "d": 5,
+   "variant": "own",
+   "decoder": "Guided Frontier",
+   "prior": "0.0001",
+   "max_weight": 2,
+   "schedules": 50,
+   "circuits": 100,
+   "circuits_with_zero_failures": 52,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 592
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 8902,
+     "2": 39585333
+    },
+    "noidle": {
+     "1": 4234,
+     "2": 8932911
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 2496
+   },
+   "best": {
+    "1": 0,
+    "2": 0
+   },
+   "give_up_syndromes": 0,
+   "ms": 0.956
+  },
+  {
+   "d": 5,
+   "variant": "own",
+   "decoder": "Guided Frontier",
+   "prior": "1e-05",
+   "max_weight": 2,
+   "schedules": 50,
+   "circuits": 100,
+   "circuits_with_zero_failures": 100,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 0
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 8902,
+     "2": 39585333
+    },
+    "noidle": {
+     "1": 4234,
+     "2": 8932911
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 0
+   },
+   "best": {
+    "1": 0,
+    "2": 0
+   },
+   "give_up_syndromes": 0,
+   "ms": 0.619
+  },
+  {
+   "d": 5,
+   "variant": "own",
+   "decoder": "Frontier",
+   "prior": "uniform",
+   "max_weight": 2,
+   "schedules": 50,
+   "circuits": 100,
+   "circuits_with_zero_failures": 100,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 0
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 8902,
+     "2": 39585333
+    },
+    "noidle": {
+     "1": 4234,
+     "2": 8932911
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 0
+   },
+   "best": {
+    "1": 0,
+    "2": 0
+   },
+   "give_up_syndromes": 0,
+   "ms": 1.619
+  },
+  {
+   "d": 5,
+   "variant": "own",
+   "decoder": "Frontier",
+   "prior": "0.0001",
+   "max_weight": 2,
+   "schedules": 50,
+   "circuits": 100,
+   "circuits_with_zero_failures": 52,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 592
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 8902,
+     "2": 39585333
+    },
+    "noidle": {
+     "1": 4234,
+     "2": 8932911
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 2496
+   },
+   "best": {
+    "1": 0,
+    "2": 0
+   },
+   "give_up_syndromes": 0,
+   "ms": 0.94
+  },
+  {
+   "d": 5,
+   "variant": "own",
+   "decoder": "Frontier",
+   "prior": "1e-05",
+   "max_weight": 2,
+   "schedules": 50,
+   "circuits": 100,
+   "circuits_with_zero_failures": 89,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 0
+    },
+    "noidle": {
+     "1": 0,
+     "2": 128
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 8902,
+     "2": 39585333
+    },
+    "noidle": {
+     "1": 4234,
+     "2": 8932911
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 256
+   },
+   "best": {
+    "1": 0,
+    "2": 0
+   },
+   "give_up_syndromes": 0,
+   "ms": 0.605
+  },
+  {
+   "d": 5,
+   "variant": "own",
+   "decoder": "Tesseract, long beam",
+   "prior": "uniform",
+   "max_weight": 2,
+   "schedules": 50,
+   "circuits": 100,
+   "circuits_with_zero_failures": 100,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 0
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 8902,
+     "2": 39585333
+    },
+    "noidle": {
+     "1": 4234,
+     "2": 8932911
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 0
+   },
+   "best": {
+    "1": 0,
+    "2": 0
+   },
+   "give_up_syndromes": 0,
+   "ms": 0.62
+  },
+  {
+   "d": 5,
+   "variant": "own",
+   "decoder": "Tesseract, long beam",
+   "prior": "1e-05",
+   "max_weight": 2,
+   "schedules": 50,
+   "circuits": 100,
+   "circuits_with_zero_failures": 100,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 0
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 8902,
+     "2": 39585333
+    },
+    "noidle": {
+     "1": 4234,
+     "2": 8932911
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 0
+   },
+   "best": {
+    "1": 0,
+    "2": 0
+   },
+   "give_up_syndromes": 0,
+   "ms": 0.613
+  },
+  {
+   "d": 5,
+   "variant": "own",
+   "decoder": "Frontier, wider window",
+   "prior": "1e-05",
+   "max_weight": 2,
+   "schedules": 50,
+   "circuits": 100,
+   "circuits_with_zero_failures": 100,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 0
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 8902,
+     "2": 39585333
+    },
+    "noidle": {
+     "1": 4234,
+     "2": 8932911
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 0
+   },
+   "best": {
+    "1": 0,
+    "2": 0
+   },
+   "give_up_syndromes": 0,
+   "ms": 3.256
+  },
+  {
+   "d": 5,
+   "variant": "XZ",
+   "decoder": "BP+OSD",
+   "prior": "uniform",
+   "max_weight": 2,
+   "schedules": 50,
+   "circuits": 100,
+   "circuits_with_zero_failures": 0,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 8344
+    },
+    "noidle": {
+     "1": 0,
+     "2": 3580
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 11926,
+     "2": 71067927
+    },
+    "noidle": {
+     "1": 5098,
+     "2": 12958233
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 46289
+   },
+   "best": {
+    "1": 0,
+    "2": 928
+   },
+   "give_up_syndromes": 0,
+   "ms": 0.316
+  },
+  {
+   "d": 5,
+   "variant": "XZ",
+   "decoder": "BP+OSD",
+   "prior": "0.001",
+   "max_weight": 2,
+   "schedules": 50,
+   "circuits": 100,
+   "circuits_with_zero_failures": 0,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 99152
+    },
+    "noidle": {
+     "1": 0,
+     "2": 9452
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 11926,
+     "2": 71067927
+    },
+    "noidle": {
+     "1": 5098,
+     "2": 12958233
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 115198
+   },
+   "best": {
+    "1": 0,
+    "2": 5682
+   },
+   "give_up_syndromes": 0,
+   "ms": 0.692
+  },
+  {
+   "d": 5,
+   "variant": "XZ",
+   "decoder": "BP+OSD",
+   "prior": "0.0001",
+   "max_weight": 2,
+   "schedules": 50,
+   "circuits": 100,
+   "circuits_with_zero_failures": 0,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 31984
+    },
+    "noidle": {
+     "1": 0,
+     "2": 8442
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 11926,
+     "2": 71067927
+    },
+    "noidle": {
+     "1": 5098,
+     "2": 12958233
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 65302
+   },
+   "best": {
+    "1": 0,
+    "2": 4498
+   },
+   "give_up_syndromes": 0,
+   "ms": 0.502
+  },
+  {
+   "d": 5,
+   "variant": "XZ",
+   "decoder": "BP+OSD",
+   "prior": "1e-05",
+   "max_weight": 2,
+   "schedules": 50,
+   "circuits": 100,
+   "circuits_with_zero_failures": 0,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 63858
+    },
+    "noidle": {
+     "1": 0,
+     "2": 10166
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 11926,
+     "2": 71067927
+    },
+    "noidle": {
+     "1": 5098,
+     "2": 12958233
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 69274
+   },
+   "best": {
+    "1": 0,
+    "2": 3378
+   },
+   "give_up_syndromes": 0,
+   "ms": 0.478
+  },
+  {
+   "d": 5,
+   "variant": "XZ",
+   "decoder": "Tesseract",
+   "prior": "uniform",
+   "max_weight": 2,
+   "schedules": 50,
+   "circuits": 100,
+   "circuits_with_zero_failures": 100,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 0
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 11926,
+     "2": 71067927
+    },
+    "noidle": {
+     "1": 5098,
+     "2": 12958233
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 0
+   },
+   "best": {
+    "1": 0,
+    "2": 0
+   },
+   "give_up_syndromes": 0,
+   "ms": 0.577
+  },
+  {
+   "d": 5,
+   "variant": "XZ",
+   "decoder": "Tesseract",
+   "prior": "0.001",
+   "max_weight": 2,
+   "schedules": 50,
+   "circuits": 100,
+   "circuits_with_zero_failures": 50,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 23568
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 11926,
+     "2": 71067927
+    },
+    "noidle": {
+     "1": 5098,
+     "2": 12958233
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 26992
+   },
+   "best": {
+    "1": 0,
+    "2": 0
+   },
+   "give_up_syndromes": 0,
+   "ms": 0.584
+  },
+  {
+   "d": 5,
+   "variant": "XZ",
+   "decoder": "Tesseract",
+   "prior": "0.0001",
+   "max_weight": 2,
+   "schedules": 50,
+   "circuits": 100,
+   "circuits_with_zero_failures": 56,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 1088
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 11926,
+     "2": 71067927
+    },
+    "noidle": {
+     "1": 5098,
+     "2": 12958233
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 2112
+   },
+   "best": {
+    "1": 0,
+    "2": 0
+   },
+   "give_up_syndromes": 0,
+   "ms": 0.56
+  },
+  {
+   "d": 5,
+   "variant": "XZ",
+   "decoder": "Tesseract",
+   "prior": "1e-05",
+   "max_weight": 2,
+   "schedules": 50,
+   "circuits": 100,
+   "circuits_with_zero_failures": 100,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 0
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 11926,
+     "2": 71067927
+    },
+    "noidle": {
+     "1": 5098,
+     "2": 12958233
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 0
+   },
+   "best": {
+    "1": 0,
+    "2": 0
+   },
+   "give_up_syndromes": 0,
+   "ms": 0.572
+  },
+  {
+   "d": 5,
+   "variant": "XZ",
+   "decoder": "Relay-BP, package default",
+   "prior": "uniform",
+   "max_weight": 2,
+   "schedules": 50,
+   "circuits": 100,
+   "circuits_with_zero_failures": 0,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 49506
+    },
+    "noidle": {
+     "1": 0,
+     "2": 7110
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 11926,
+     "2": 71067927
+    },
+    "noidle": {
+     "1": 5098,
+     "2": 12958233
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 94234
+   },
+   "best": {
+    "1": 0,
+    "2": 1181
+   },
+   "give_up_syndromes": 78,
+   "ms": 1.369
+  },
+  {
+   "d": 5,
+   "variant": "XZ",
+   "decoder": "Relay-BP, package default",
+   "prior": "0.0001",
+   "max_weight": 2,
+   "schedules": 50,
+   "circuits": 100,
+   "circuits_with_zero_failures": 0,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 71251
+    },
+    "noidle": {
+     "1": 0,
+     "2": 8839
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 11926,
+     "2": 71067927
+    },
+    "noidle": {
+     "1": 5098,
+     "2": 12958233
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 109126
+   },
+   "best": {
+    "1": 0,
+    "2": 3278
+   },
+   "give_up_syndromes": 53,
+   "ms": 1.36
+  },
+  {
+   "d": 5,
+   "variant": "XZ",
+   "decoder": "Relay-BP, package default",
+   "prior": "1e-05",
+   "max_weight": 2,
+   "schedules": 50,
+   "circuits": 100,
+   "circuits_with_zero_failures": 0,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 25022
+    },
+    "noidle": {
+     "1": 0,
+     "2": 10870
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 11926,
+     "2": 71067927
+    },
+    "noidle": {
+     "1": 5098,
+     "2": 12958233
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 100335
+   },
+   "best": {
+    "1": 0,
+    "2": 2149
+   },
+   "give_up_syndromes": 74,
+   "ms": 1.326
+  },
+  {
+   "d": 5,
+   "variant": "XZ",
+   "decoder": "Relay-BP",
+   "prior": "uniform",
+   "max_weight": 2,
+   "schedules": 1,
+   "circuits": 2,
+   "circuits_with_zero_failures": 2,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 0
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 11926,
+     "2": 71067927
+    },
+    "noidle": {
+     "1": 5098,
+     "2": 12958233
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 0
+   },
+   "best": {
+    "1": 0,
+    "2": 0
+   },
+   "give_up_syndromes": 0,
+   "ms": 32.076
+  },
+  {
+   "d": 5,
+   "variant": "XZ",
+   "decoder": "Relay-BP",
+   "prior": "0.0001",
+   "max_weight": 2,
+   "schedules": 1,
+   "circuits": 2,
+   "circuits_with_zero_failures": 1,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 1648
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 11926,
+     "2": 71067927
+    },
+    "noidle": {
+     "1": 5098,
+     "2": 12958233
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 1648
+   },
+   "best": {
+    "1": 0,
+    "2": 0
+   },
+   "give_up_syndromes": 0,
+   "ms": 32.264
+  },
+  {
+   "d": 5,
+   "variant": "XZ",
+   "decoder": "Relay-BP",
+   "prior": "1e-05",
+   "max_weight": 2,
+   "schedules": 50,
+   "circuits": 100,
+   "circuits_with_zero_failures": 65,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 0
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 11926,
+     "2": 71067927
+    },
+    "noidle": {
+     "1": 5098,
+     "2": 12958233
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 2999
+   },
+   "best": {
+    "1": 0,
+    "2": 0
+   },
+   "give_up_syndromes": 0,
+   "ms": 30.363
+  },
+  {
+   "d": 5,
+   "variant": "XZ",
+   "decoder": "Guided Frontier, package default",
+   "prior": "uniform",
+   "max_weight": 2,
+   "schedules": 50,
+   "circuits": 100,
+   "circuits_with_zero_failures": 88,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 0
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 11926,
+     "2": 71067927
+    },
+    "noidle": {
+     "1": 5098,
+     "2": 12958233
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 11283
+   },
+   "best": {
+    "1": 0,
+    "2": 0
+   },
+   "give_up_syndromes": 0,
+   "ms": 0.244
+  },
+  {
+   "d": 5,
+   "variant": "XZ",
+   "decoder": "Guided Frontier, package default",
+   "prior": "0.0001",
+   "max_weight": 2,
+   "schedules": 50,
+   "circuits": 100,
+   "circuits_with_zero_failures": 35,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 2784
+    },
+    "noidle": {
+     "1": 0,
+     "2": 288
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 11926,
+     "2": 71067927
+    },
+    "noidle": {
+     "1": 5098,
+     "2": 12958233
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 2784
+   },
+   "best": {
+    "1": 0,
+    "2": 0
+   },
+   "give_up_syndromes": 0,
+   "ms": 0.214
+  },
+  {
+   "d": 5,
+   "variant": "XZ",
+   "decoder": "Guided Frontier, package default",
+   "prior": "1e-05",
+   "max_weight": 2,
+   "schedules": 50,
+   "circuits": 100,
+   "circuits_with_zero_failures": 29,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 808
+    },
+    "noidle": {
+     "1": 0,
+     "2": 136
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 11926,
+     "2": 71067927
+    },
+    "noidle": {
+     "1": 5098,
+     "2": 12958233
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 2148
+   },
+   "best": {
+    "1": 0,
+    "2": 0
+   },
+   "give_up_syndromes": 0,
+   "ms": 0.187
+  },
+  {
+   "d": 5,
+   "variant": "XZ",
+   "decoder": "Guided Frontier",
+   "prior": "uniform",
+   "max_weight": 2,
+   "schedules": 50,
+   "circuits": 100,
+   "circuits_with_zero_failures": 100,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 0
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 11926,
+     "2": 71067927
+    },
+    "noidle": {
+     "1": 5098,
+     "2": 12958233
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 0
+   },
+   "best": {
+    "1": 0,
+    "2": 0
+   },
+   "give_up_syndromes": 0,
+   "ms": 2.524
+  },
+  {
+   "d": 5,
+   "variant": "XZ",
+   "decoder": "Guided Frontier",
+   "prior": "0.0001",
+   "max_weight": 2,
+   "schedules": 50,
+   "circuits": 100,
+   "circuits_with_zero_failures": 50,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 1392
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 11926,
+     "2": 71067927
+    },
+    "noidle": {
+     "1": 5098,
+     "2": 12958233
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 2592
+   },
+   "best": {
+    "1": 0,
+    "2": 0
+   },
+   "give_up_syndromes": 0,
+   "ms": 1.597
+  },
+  {
+   "d": 5,
+   "variant": "XZ",
+   "decoder": "Guided Frontier",
+   "prior": "1e-05",
+   "max_weight": 2,
+   "schedules": 50,
+   "circuits": 100,
+   "circuits_with_zero_failures": 100,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 0
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 11926,
+     "2": 71067927
+    },
+    "noidle": {
+     "1": 5098,
+     "2": 12958233
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 0
+   },
+   "best": {
+    "1": 0,
+    "2": 0
+   },
+   "give_up_syndromes": 0,
+   "ms": 0.976
+  },
+  {
+   "d": 5,
+   "variant": "XZ",
+   "decoder": "Frontier",
+   "prior": "uniform",
+   "max_weight": 2,
+   "schedules": 50,
+   "circuits": 100,
+   "circuits_with_zero_failures": 100,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 0
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 11926,
+     "2": 71067927
+    },
+    "noidle": {
+     "1": 5098,
+     "2": 12958233
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 0
+   },
+   "best": {
+    "1": 0,
+    "2": 0
+   },
+   "give_up_syndromes": 0,
+   "ms": 2.507
+  },
+  {
+   "d": 5,
+   "variant": "XZ",
+   "decoder": "Frontier",
+   "prior": "0.0001",
+   "max_weight": 2,
+   "schedules": 50,
+   "circuits": 100,
+   "circuits_with_zero_failures": 49,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 1392
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 11926,
+     "2": 71067927
+    },
+    "noidle": {
+     "1": 5098,
+     "2": 12958233
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 2592
+   },
+   "best": {
+    "1": 0,
+    "2": 0
+   },
+   "give_up_syndromes": 0,
+   "ms": 1.588
+  },
+  {
+   "d": 5,
+   "variant": "XZ",
+   "decoder": "Frontier",
+   "prior": "1e-05",
+   "max_weight": 2,
+   "schedules": 50,
+   "circuits": 100,
+   "circuits_with_zero_failures": 84,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 0
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 11926,
+     "2": 71067927
+    },
+    "noidle": {
+     "1": 5098,
+     "2": 12958233
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 528
+   },
+   "best": {
+    "1": 0,
+    "2": 0
+   },
+   "give_up_syndromes": 0,
+   "ms": 0.966
+  },
+  {
+   "d": 5,
+   "variant": "XZ",
+   "decoder": "Tesseract, long beam",
+   "prior": "uniform",
+   "max_weight": 2,
+   "schedules": 50,
+   "circuits": 100,
+   "circuits_with_zero_failures": 100,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 0
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 11926,
+     "2": 71067927
+    },
+    "noidle": {
+     "1": 5098,
+     "2": 12958233
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 0
+   },
+   "best": {
+    "1": 0,
+    "2": 0
+   },
+   "give_up_syndromes": 0,
+   "ms": 0.565
+  },
+  {
+   "d": 5,
+   "variant": "XZ",
+   "decoder": "Tesseract, long beam",
+   "prior": "1e-05",
+   "max_weight": 2,
+   "schedules": 50,
+   "circuits": 100,
+   "circuits_with_zero_failures": 100,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 0
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 11926,
+     "2": 71067927
+    },
+    "noidle": {
+     "1": 5098,
+     "2": 12958233
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 0
+   },
+   "best": {
+    "1": 0,
+    "2": 0
+   },
+   "give_up_syndromes": 0,
+   "ms": 0.549
+  },
+  {
+   "d": 5,
+   "variant": "XZ",
+   "decoder": "Frontier, wider window",
+   "prior": "1e-05",
+   "max_weight": 2,
+   "schedules": 50,
+   "circuits": 100,
+   "circuits_with_zero_failures": 100,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 0
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 11926,
+     "2": 71067927
+    },
+    "noidle": {
+     "1": 5098,
+     "2": 12958233
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 0
+   },
+   "best": {
+    "1": 0,
+    "2": 0
+   },
+   "give_up_syndromes": 0,
+   "ms": 4.002
+  },
+  {
+   "d": 5,
+   "variant": "XZall",
+   "decoder": "BP+OSD",
+   "prior": "1e-05",
+   "max_weight": 2,
+   "schedules": 1,
+   "circuits": 2,
+   "circuits_with_zero_failures": 0,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 201536
+    },
+    "noidle": {
+     "1": 0,
+     "2": 56759
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 11926,
+     "2": 71067927
+    },
+    "noidle": {
+     "1": 5098,
+     "2": 12958233
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 201536
+   },
+   "best": {
+    "1": 0,
+    "2": 56759
+   },
+   "give_up_syndromes": 0,
+   "ms": 15.836
+  },
+  {
+   "d": 5,
+   "variant": "XZall",
+   "decoder": "Tesseract",
+   "prior": "1e-05",
+   "max_weight": 2,
+   "schedules": 1,
+   "circuits": 2,
+   "circuits_with_zero_failures": 1,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 2
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 11926,
+     "2": 71067927
+    },
+    "noidle": {
+     "1": 5098,
+     "2": 12958233
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 2
+   },
+   "best": {
+    "1": 0,
+    "2": 0
+   },
+   "give_up_syndromes": 0,
+   "ms": 33.703
+  },
+  {
+   "d": 5,
+   "variant": "XZall",
+   "decoder": "Guided Frontier, package default",
+   "prior": "1e-05",
+   "max_weight": 2,
+   "schedules": 1,
+   "circuits": 2,
+   "circuits_with_zero_failures": 0,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 2911
+    },
+    "noidle": {
+     "1": 0,
+     "2": 927
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 11926,
+     "2": 71067927
+    },
+    "noidle": {
+     "1": 5098,
+     "2": 12958233
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 2911
+   },
+   "best": {
+    "1": 0,
+    "2": 927
+   },
+   "give_up_syndromes": 0,
+   "ms": 1.667
+  },
+  {
+   "d": 5,
+   "variant": "XZall",
+   "decoder": "Guided Frontier",
+   "prior": "uniform",
+   "max_weight": 2,
+   "schedules": 1,
+   "circuits": 2,
+   "circuits_with_zero_failures": 2,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 0
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 11926,
+     "2": 71067927
+    },
+    "noidle": {
+     "1": 5098,
+     "2": 12958233
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 0
+   },
+   "best": {
+    "1": 0,
+    "2": 0
+   },
+   "give_up_syndromes": 0,
+   "ms": 167.228
+  },
+  {
+   "d": 5,
+   "variant": "XZall",
+   "decoder": "Guided Frontier",
+   "prior": "1e-05",
+   "max_weight": 2,
+   "schedules": 1,
+   "circuits": 2,
+   "circuits_with_zero_failures": 0,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 30
+    },
+    "noidle": {
+     "1": 0,
+     "2": 25
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 11926,
+     "2": 71067927
+    },
+    "noidle": {
+     "1": 5098,
+     "2": 12958233
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 30
+   },
+   "best": {
+    "1": 0,
+    "2": 25
+   },
+   "give_up_syndromes": 0,
+   "ms": 9.812
+  },
+  {
+   "d": 5,
+   "variant": "XZall",
+   "decoder": "Frontier",
+   "prior": "1e-05",
+   "max_weight": 2,
+   "schedules": 1,
+   "circuits": 2,
+   "circuits_with_zero_failures": 0,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 165
+    },
+    "noidle": {
+     "1": 0,
+     "2": 596
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 11926,
+     "2": 71067927
+    },
+    "noidle": {
+     "1": 5098,
+     "2": 12958233
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 596
+   },
+   "best": {
+    "1": 0,
+    "2": 165
+   },
+   "give_up_syndromes": 0,
+   "ms": 10.203
+  },
+  {
+   "d": 5,
+   "variant": "XZall",
+   "decoder": "Tesseract, long beam",
+   "prior": "uniform",
+   "max_weight": 2,
+   "schedules": 1,
+   "circuits": 2,
+   "circuits_with_zero_failures": 2,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 0
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 11926,
+     "2": 71067927
+    },
+    "noidle": {
+     "1": 5098,
+     "2": 12958233
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 0
+   },
+   "best": {
+    "1": 0,
+    "2": 0
+   },
+   "give_up_syndromes": 0,
+   "ms": 30.538
+  },
+  {
+   "d": 5,
+   "variant": "XZall",
+   "decoder": "Guided Frontier, two sectors",
+   "prior": "1e-05",
+   "max_weight": 2,
+   "schedules": 1,
+   "circuits": 2,
+   "circuits_with_zero_failures": 0,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 13941
+    },
+    "noidle": {
+     "1": 0,
+     "2": 4130
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 11926,
+     "2": 71067927
+    },
+    "noidle": {
+     "1": 5098,
+     "2": 12958233
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 13941
+   },
+   "best": {
+    "1": 0,
+    "2": 4130
+   },
+   "give_up_syndromes": 0,
+   "ms": 1.308
+  },
+  {
+   "d": 5,
+   "variant": "XZ_X",
+   "decoder": "BP+OSD",
+   "prior": "uniform",
+   "max_weight": 2,
+   "schedules": 8,
+   "circuits": 16,
+   "circuits_with_zero_failures": 0,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 8086
+    },
+    "noidle": {
+     "1": 0,
+     "2": 3368
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 11926,
+     "2": 71067927
+    },
+    "noidle": {
+     "1": 5098,
+     "2": 12958233
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 30672
+   },
+   "best": {
+    "1": 0,
+    "2": 3368
+   },
+   "give_up_syndromes": 0,
+   "ms": 0.338
+  },
+  {
+   "d": 5,
+   "variant": "XZ_X",
+   "decoder": "BP+OSD",
+   "prior": "0.001",
+   "max_weight": 2,
+   "schedules": 8,
+   "circuits": 16,
+   "circuits_with_zero_failures": 0,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 105976
+    },
+    "noidle": {
+     "1": 0,
+     "2": 9474
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 11926,
+     "2": 71067927
+    },
+    "noidle": {
+     "1": 5098,
+     "2": 12958233
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 124714
+   },
+   "best": {
+    "1": 0,
+    "2": 5850
+   },
+   "give_up_syndromes": 0,
+   "ms": 0.705
+  },
+  {
+   "d": 5,
+   "variant": "XZ_X",
+   "decoder": "BP+OSD",
+   "prior": "0.0001",
+   "max_weight": 2,
+   "schedules": 8,
+   "circuits": 16,
+   "circuits_with_zero_failures": 0,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 26754
+    },
+    "noidle": {
+     "1": 0,
+     "2": 9072
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 11926,
+     "2": 71067927
+    },
+    "noidle": {
+     "1": 5098,
+     "2": 12958233
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 66966
+   },
+   "best": {
+    "1": 0,
+    "2": 6736
+   },
+   "give_up_syndromes": 0,
+   "ms": 0.568
+  },
+  {
+   "d": 5,
+   "variant": "XZ_X",
+   "decoder": "BP+OSD",
+   "prior": "1e-05",
+   "max_weight": 2,
+   "schedules": 8,
+   "circuits": 16,
+   "circuits_with_zero_failures": 0,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 67812
+    },
+    "noidle": {
+     "1": 0,
+     "2": 9754
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 11926,
+     "2": 71067927
+    },
+    "noidle": {
+     "1": 5098,
+     "2": 12958233
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 77990
+   },
+   "best": {
+    "1": 0,
+    "2": 5650
+   },
+   "give_up_syndromes": 0,
+   "ms": 0.5
+  },
+  {
+   "d": 5,
+   "variant": "XZ_X",
+   "decoder": "Tesseract",
+   "prior": "uniform",
+   "max_weight": 2,
+   "schedules": 8,
+   "circuits": 16,
+   "circuits_with_zero_failures": 16,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 0
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 11926,
+     "2": 71067927
+    },
+    "noidle": {
+     "1": 5098,
+     "2": 12958233
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 0
+   },
+   "best": {
+    "1": 0,
+    "2": 0
+   },
+   "give_up_syndromes": 0,
+   "ms": 0.703
+  },
+  {
+   "d": 5,
+   "variant": "XZ_X",
+   "decoder": "Tesseract",
+   "prior": "0.001",
+   "max_weight": 2,
+   "schedules": 8,
+   "circuits": 16,
+   "circuits_with_zero_failures": 8,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 21680
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 11926,
+     "2": 71067927
+    },
+    "noidle": {
+     "1": 5098,
+     "2": 12958233
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 27656
+   },
+   "best": {
+    "1": 0,
+    "2": 0
+   },
+   "give_up_syndromes": 0,
+   "ms": 0.696
+  },
+  {
+   "d": 5,
+   "variant": "XZ_X",
+   "decoder": "Tesseract",
+   "prior": "0.0001",
+   "max_weight": 2,
+   "schedules": 8,
+   "circuits": 16,
+   "circuits_with_zero_failures": 8,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 1664
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 11926,
+     "2": 71067927
+    },
+    "noidle": {
+     "1": 5098,
+     "2": 12958233
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 1664
+   },
+   "best": {
+    "1": 0,
+    "2": 0
+   },
+   "give_up_syndromes": 0,
+   "ms": 0.67
+  },
+  {
+   "d": 5,
+   "variant": "XZ_X",
+   "decoder": "Tesseract",
+   "prior": "1e-05",
+   "max_weight": 2,
+   "schedules": 8,
+   "circuits": 16,
+   "circuits_with_zero_failures": 16,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 0
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 11926,
+     "2": 71067927
+    },
+    "noidle": {
+     "1": 5098,
+     "2": 12958233
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 0
+   },
+   "best": {
+    "1": 0,
+    "2": 0
+   },
+   "give_up_syndromes": 0,
+   "ms": 0.693
+  },
+  {
+   "d": 5,
+   "variant": "XZ_X",
+   "decoder": "Relay-BP, package default",
+   "prior": "uniform",
+   "max_weight": 2,
+   "schedules": 8,
+   "circuits": 16,
+   "circuits_with_zero_failures": 0,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 16814
+    },
+    "noidle": {
+     "1": 0,
+     "2": 3056
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 11926,
+     "2": 71067927
+    },
+    "noidle": {
+     "1": 5098,
+     "2": 12958233
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 57720
+   },
+   "best": {
+    "1": 0,
+    "2": 2777
+   },
+   "give_up_syndromes": 22,
+   "ms": 1.425
+  },
+  {
+   "d": 5,
+   "variant": "XZ_X",
+   "decoder": "Relay-BP, package default",
+   "prior": "0.0001",
+   "max_weight": 2,
+   "schedules": 8,
+   "circuits": 16,
+   "circuits_with_zero_failures": 0,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 75288
+    },
+    "noidle": {
+     "1": 0,
+     "2": 9912
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 11926,
+     "2": 71067927
+    },
+    "noidle": {
+     "1": 5098,
+     "2": 12958233
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 114208
+   },
+   "best": {
+    "1": 0,
+    "2": 5406
+   },
+   "give_up_syndromes": 8,
+   "ms": 1.429
+  },
+  {
+   "d": 5,
+   "variant": "XZ_X",
+   "decoder": "Relay-BP, package default",
+   "prior": "1e-05",
+   "max_weight": 2,
+   "schedules": 8,
+   "circuits": 16,
+   "circuits_with_zero_failures": 0,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 85100
+    },
+    "noidle": {
+     "1": 0,
+     "2": 5217
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 11926,
+     "2": 71067927
+    },
+    "noidle": {
+     "1": 5098,
+     "2": 12958233
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 108648
+   },
+   "best": {
+    "1": 0,
+    "2": 5217
+   },
+   "give_up_syndromes": 13,
+   "ms": 1.383
+  },
+  {
+   "d": 5,
+   "variant": "XZ_X",
+   "decoder": "Relay-BP",
+   "prior": "uniform",
+   "max_weight": 2,
+   "schedules": 1,
+   "circuits": 2,
+   "circuits_with_zero_failures": 2,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 0
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 11926,
+     "2": 71067927
+    },
+    "noidle": {
+     "1": 5098,
+     "2": 12958233
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 0
+   },
+   "best": {
+    "1": 0,
+    "2": 0
+   },
+   "give_up_syndromes": 0,
+   "ms": 32.15
+  },
+  {
+   "d": 5,
+   "variant": "XZ_X",
+   "decoder": "Relay-BP",
+   "prior": "0.0001",
+   "max_weight": 2,
+   "schedules": 1,
+   "circuits": 2,
+   "circuits_with_zero_failures": 1,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 1664
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 11926,
+     "2": 71067927
+    },
+    "noidle": {
+     "1": 5098,
+     "2": 12958233
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 1664
+   },
+   "best": {
+    "1": 0,
+    "2": 0
+   },
+   "give_up_syndromes": 0,
+   "ms": 32.494
+  },
+  {
+   "d": 5,
+   "variant": "XZ_X",
+   "decoder": "Relay-BP",
+   "prior": "1e-05",
+   "max_weight": 2,
+   "schedules": 1,
+   "circuits": 2,
+   "circuits_with_zero_failures": 2,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 0
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 11926,
+     "2": 71067927
+    },
+    "noidle": {
+     "1": 5098,
+     "2": 12958233
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 0
+   },
+   "best": {
+    "1": 0,
+    "2": 0
+   },
+   "give_up_syndromes": 0,
+   "ms": 31.607
+  },
+  {
+   "d": 5,
+   "variant": "XZ_X",
+   "decoder": "Guided Frontier, package default",
+   "prior": "uniform",
+   "max_weight": 2,
+   "schedules": 8,
+   "circuits": 16,
+   "circuits_with_zero_failures": 14,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 0
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 11926,
+     "2": 71067927
+    },
+    "noidle": {
+     "1": 5098,
+     "2": 12958233
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 192
+   },
+   "best": {
+    "1": 0,
+    "2": 0
+   },
+   "give_up_syndromes": 0,
+   "ms": 0.25
+  },
+  {
+   "d": 5,
+   "variant": "XZ_X",
+   "decoder": "Guided Frontier, package default",
+   "prior": "0.0001",
+   "max_weight": 2,
+   "schedules": 8,
+   "circuits": 16,
+   "circuits_with_zero_failures": 8,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 2576
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 11926,
+     "2": 71067927
+    },
+    "noidle": {
+     "1": 5098,
+     "2": 12958233
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 2576
+   },
+   "best": {
+    "1": 0,
+    "2": 0
+   },
+   "give_up_syndromes": 0,
+   "ms": 0.216
+  },
+  {
+   "d": 5,
+   "variant": "XZ_X",
+   "decoder": "Guided Frontier, package default",
+   "prior": "1e-05",
+   "max_weight": 2,
+   "schedules": 8,
+   "circuits": 16,
+   "circuits_with_zero_failures": 10,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 1160
+    },
+    "noidle": {
+     "1": 0,
+     "2": 128
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 11926,
+     "2": 71067927
+    },
+    "noidle": {
+     "1": 5098,
+     "2": 12958233
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 1160
+   },
+   "best": {
+    "1": 0,
+    "2": 0
+   },
+   "give_up_syndromes": 0,
+   "ms": 0.19
+  },
+  {
+   "d": 5,
+   "variant": "XZ_X",
+   "decoder": "Guided Frontier",
+   "prior": "uniform",
+   "max_weight": 2,
+   "schedules": 8,
+   "circuits": 16,
+   "circuits_with_zero_failures": 16,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 0
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 11926,
+     "2": 71067927
+    },
+    "noidle": {
+     "1": 5098,
+     "2": 12958233
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 0
+   },
+   "best": {
+    "1": 0,
+    "2": 0
+   },
+   "give_up_syndromes": 0,
+   "ms": 3.082
+  },
+  {
+   "d": 5,
+   "variant": "XZ_X",
+   "decoder": "Guided Frontier",
+   "prior": "0.0001",
+   "max_weight": 2,
+   "schedules": 8,
+   "circuits": 16,
+   "circuits_with_zero_failures": 8,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 2016
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 11926,
+     "2": 71067927
+    },
+    "noidle": {
+     "1": 5098,
+     "2": 12958233
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 2304
+   },
+   "best": {
+    "1": 0,
+    "2": 0
+   },
+   "give_up_syndromes": 0,
+   "ms": 1.721
+  },
+  {
+   "d": 5,
+   "variant": "XZ_X",
+   "decoder": "Guided Frontier",
+   "prior": "1e-05",
+   "max_weight": 2,
+   "schedules": 8,
+   "circuits": 16,
+   "circuits_with_zero_failures": 16,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 0
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 11926,
+     "2": 71067927
+    },
+    "noidle": {
+     "1": 5098,
+     "2": 12958233
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 0
+   },
+   "best": {
+    "1": 0,
+    "2": 0
+   },
+   "give_up_syndromes": 0,
+   "ms": 1.029
+  },
+  {
+   "d": 5,
+   "variant": "XZ_X",
+   "decoder": "Frontier",
+   "prior": "uniform",
+   "max_weight": 2,
+   "schedules": 8,
+   "circuits": 16,
+   "circuits_with_zero_failures": 16,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 0
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 11926,
+     "2": 71067927
+    },
+    "noidle": {
+     "1": 5098,
+     "2": 12958233
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 0
+   },
+   "best": {
+    "1": 0,
+    "2": 0
+   },
+   "give_up_syndromes": 0,
+   "ms": 3.225
+  },
+  {
+   "d": 5,
+   "variant": "XZ_X",
+   "decoder": "Frontier",
+   "prior": "0.0001",
+   "max_weight": 2,
+   "schedules": 8,
+   "circuits": 16,
+   "circuits_with_zero_failures": 8,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 2016
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 11926,
+     "2": 71067927
+    },
+    "noidle": {
+     "1": 5098,
+     "2": 12958233
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 2304
+   },
+   "best": {
+    "1": 0,
+    "2": 0
+   },
+   "give_up_syndromes": 0,
+   "ms": 1.792
+  },
+  {
+   "d": 5,
+   "variant": "XZ_X",
+   "decoder": "Frontier",
+   "prior": "1e-05",
+   "max_weight": 2,
+   "schedules": 8,
+   "circuits": 16,
+   "circuits_with_zero_failures": 16,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 0
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 11926,
+     "2": 71067927
+    },
+    "noidle": {
+     "1": 5098,
+     "2": 12958233
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 0
+   },
+   "best": {
+    "1": 0,
+    "2": 0
+   },
+   "give_up_syndromes": 0,
+   "ms": 1.105
+  },
+  {
+   "d": 7,
+   "variant": "own",
+   "decoder": "BP+OSD",
+   "prior": "uniform",
+   "max_weight": 3,
+   "schedules": 17,
+   "circuits": 34,
+   "circuits_with_zero_failures": 0,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 864,
+     "3": 21881797
+    },
+    "noidle": {
+     "1": 0,
+     "2": 464,
+     "3": 5490041
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 5372,
+     "2": 14405092,
+     "3": 25708618036
+    },
+    "noidle": {
+     "1": 2858,
+     "2": 4063753,
+     "3": 3832871056
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 1568,
+    "3": 35334727
+   },
+   "best": {
+    "1": 0,
+    "2": 64,
+    "3": 4219103
+   },
+   "give_up_syndromes": 0,
+   "ms": 0.619
+  },
+  {
+   "d": 7,
+   "variant": "own",
+   "decoder": "BP+OSD",
+   "prior": "0.001",
+   "max_weight": 3,
+   "schedules": 1,
+   "circuits": 2,
+   "circuits_with_zero_failures": 0,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 1368,
+     "3": 31454217
+    },
+    "noidle": {
+     "1": 0,
+     "2": 384,
+     "3": 6500626
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 5372,
+     "2": 14405092,
+     "3": 25708618036
+    },
+    "noidle": {
+     "1": 2858,
+     "2": 4063753,
+     "3": 3832871056
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 1368,
+    "3": 31454217
+   },
+   "best": {
+    "1": 0,
+    "2": 384,
+    "3": 6500626
+   },
+   "give_up_syndromes": 0,
+   "ms": 0.635
+  },
+  {
+   "d": 7,
+   "variant": "own",
+   "decoder": "BP+OSD",
+   "prior": "0.0001",
+   "max_weight": 3,
+   "schedules": 1,
+   "circuits": 2,
+   "circuits_with_zero_failures": 0,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 824,
+     "3": 22170234
+    },
+    "noidle": {
+     "1": 0,
+     "2": 128,
+     "3": 6304287
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 5372,
+     "2": 14405092,
+     "3": 25708618036
+    },
+    "noidle": {
+     "1": 2858,
+     "2": 4063753,
+     "3": 3832871056
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 824,
+    "3": 22170234
+   },
+   "best": {
+    "1": 0,
+    "2": 128,
+    "3": 6304287
+   },
+   "give_up_syndromes": 0,
+   "ms": 0.552
+  },
+  {
+   "d": 7,
+   "variant": "own",
+   "decoder": "BP+OSD",
+   "prior": "1e-05",
+   "max_weight": 3,
+   "schedules": 1,
+   "circuits": 2,
+   "circuits_with_zero_failures": 0,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 1400,
+     "3": 25094388
+    },
+    "noidle": {
+     "1": 0,
+     "2": 1080,
+     "3": 7304057
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 5372,
+     "2": 14405092,
+     "3": 25708618036
+    },
+    "noidle": {
+     "1": 2858,
+     "2": 4063753,
+     "3": 3832871056
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 1400,
+    "3": 25094388
+   },
+   "best": {
+    "1": 0,
+    "2": 1080,
+    "3": 7304057
+   },
+   "give_up_syndromes": 0,
+   "ms": 0.506
+  },
+  {
+   "d": 7,
+   "variant": "own",
+   "decoder": "Tesseract",
+   "prior": "uniform",
+   "max_weight": 3,
+   "schedules": 17,
+   "circuits": 34,
+   "circuits_with_zero_failures": 6,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 0,
+     "3": 1440
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0,
+     "3": 320
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 5372,
+     "2": 14405092,
+     "3": 25708618036
+    },
+    "noidle": {
+     "1": 2858,
+     "2": 4063753,
+     "3": 3832871056
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 0,
+    "3": 17472
+   },
+   "best": {
+    "1": 0,
+    "2": 0,
+    "3": 0
+   },
+   "give_up_syndromes": 0,
+   "ms": 1.756
+  },
+  {
+   "d": 7,
+   "variant": "own",
+   "decoder": "Tesseract",
+   "prior": "0.001",
+   "max_weight": 3,
+   "schedules": 1,
+   "circuits": 2,
+   "circuits_with_zero_failures": 0,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 0,
+     "3": 2213012
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0,
+     "3": 3136
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 5372,
+     "2": 14405092,
+     "3": 25708618036
+    },
+    "noidle": {
+     "1": 2858,
+     "2": 4063753,
+     "3": 3832871056
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 0,
+    "3": 2213012
+   },
+   "best": {
+    "1": 0,
+    "2": 0,
+    "3": 3136
+   },
+   "give_up_syndromes": 0,
+   "ms": 1.263
+  },
+  {
+   "d": 7,
+   "variant": "own",
+   "decoder": "Tesseract",
+   "prior": "0.0001",
+   "max_weight": 3,
+   "schedules": 1,
+   "circuits": 2,
+   "circuits_with_zero_failures": 0,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 0,
+     "3": 70864
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0,
+     "3": 2176
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 5372,
+     "2": 14405092,
+     "3": 25708618036
+    },
+    "noidle": {
+     "1": 2858,
+     "2": 4063753,
+     "3": 3832871056
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 0,
+    "3": 70864
+   },
+   "best": {
+    "1": 0,
+    "2": 0,
+    "3": 2176
+   },
+   "give_up_syndromes": 0,
+   "ms": 1.152
+  },
+  {
+   "d": 7,
+   "variant": "own",
+   "decoder": "Tesseract",
+   "prior": "1e-05",
+   "max_weight": 3,
+   "schedules": 1,
+   "circuits": 2,
+   "circuits_with_zero_failures": 0,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 0,
+     "3": 8400
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0,
+     "3": 2176
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 5372,
+     "2": 14405092,
+     "3": 25708618036
+    },
+    "noidle": {
+     "1": 2858,
+     "2": 4063753,
+     "3": 3832871056
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 0,
+    "3": 8400
+   },
+   "best": {
+    "1": 0,
+    "2": 0,
+    "3": 2176
+   },
+   "give_up_syndromes": 0,
+   "ms": 1.222
+  },
+  {
+   "d": 7,
+   "variant": "own",
+   "decoder": "Relay-BP, package default",
+   "prior": "uniform",
+   "max_weight": 3,
+   "schedules": 1,
+   "circuits": 2,
+   "circuits_with_zero_failures": 0,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 0,
+     "3": 26939127
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0,
+     "3": 4258537
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 5372,
+     "2": 14405092,
+     "3": 25708618036
+    },
+    "noidle": {
+     "1": 2858,
+     "2": 4063753,
+     "3": 3832871056
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 0,
+    "3": 26939127
+   },
+   "best": {
+    "1": 0,
+    "2": 0,
+    "3": 4258537
+   },
+   "give_up_syndromes": 486,
+   "ms": 2.684
+  },
+  {
+   "d": 7,
+   "variant": "own",
+   "decoder": "Relay-BP, package default",
+   "prior": "0.0001",
+   "max_weight": 3,
+   "schedules": 1,
+   "circuits": 2,
+   "circuits_with_zero_failures": 0,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 0,
+     "3": 26833235
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0,
+     "3": 4947633
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 5372,
+     "2": 14405092,
+     "3": 25708618036
+    },
+    "noidle": {
+     "1": 2858,
+     "2": 4063753,
+     "3": 3832871056
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 0,
+    "3": 26833235
+   },
+   "best": {
+    "1": 0,
+    "2": 0,
+    "3": 4947633
+   },
+   "give_up_syndromes": 396,
+   "ms": 2.644
+  },
+  {
+   "d": 7,
+   "variant": "own",
+   "decoder": "Relay-BP, package default",
+   "prior": "1e-05",
+   "max_weight": 3,
+   "schedules": 1,
+   "circuits": 2,
+   "circuits_with_zero_failures": 0,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 0,
+     "3": 26465748
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0,
+     "3": 4466062
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 5372,
+     "2": 14405092,
+     "3": 25708618036
+    },
+    "noidle": {
+     "1": 2858,
+     "2": 4063753,
+     "3": 3832871056
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 0,
+    "3": 26465748
+   },
+   "best": {
+    "1": 0,
+    "2": 0,
+    "3": 4466062
+   },
+   "give_up_syndromes": 391,
+   "ms": 2.603
+  },
+  {
+   "d": 7,
+   "variant": "own",
+   "decoder": "Relay-BP",
+   "prior": "1e-05",
+   "max_weight": 3,
+   "schedules": 1,
+   "circuits": 2,
+   "circuits_with_zero_failures": 0,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 0,
+     "3": 5266305
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0,
+     "3": 970670
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 5372,
+     "2": 14405092,
+     "3": 25708618036
+    },
+    "noidle": {
+     "1": 2858,
+     "2": 4063753,
+     "3": 3832871056
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 0,
+    "3": 5266305
+   },
+   "best": {
+    "1": 0,
+    "2": 0,
+    "3": 970670
+   },
+   "give_up_syndromes": 70,
+   "ms": 48.878
+  },
+  {
+   "d": 7,
+   "variant": "own",
+   "decoder": "Guided Frontier, package default",
+   "prior": "uniform",
+   "max_weight": 3,
+   "schedules": 17,
+   "circuits": 34,
+   "circuits_with_zero_failures": 0,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 0,
+     "3": 746160
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0,
+     "3": 85386
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 5372,
+     "2": 14405092,
+     "3": 25708618036
+    },
+    "noidle": {
+     "1": 2858,
+     "2": 4063753,
+     "3": 3832871056
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 0,
+    "3": 1315177
+   },
+   "best": {
+    "1": 0,
+    "2": 0,
+    "3": 82186
+   },
+   "give_up_syndromes": 0,
+   "ms": 0.481
+  },
+  {
+   "d": 7,
+   "variant": "own",
+   "decoder": "Guided Frontier, package default",
+   "prior": "0.0001",
+   "max_weight": 3,
+   "schedules": 1,
+   "circuits": 2,
+   "circuits_with_zero_failures": 0,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 0,
+     "3": 1277974
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0,
+     "3": 269978
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 5372,
+     "2": 14405092,
+     "3": 25708618036
+    },
+    "noidle": {
+     "1": 2858,
+     "2": 4063753,
+     "3": 3832871056
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 0,
+    "3": 1277974
+   },
+   "best": {
+    "1": 0,
+    "2": 0,
+    "3": 269978
+   },
+   "give_up_syndromes": 0,
+   "ms": 0.256
+  },
+  {
+   "d": 7,
+   "variant": "own",
+   "decoder": "Guided Frontier, package default",
+   "prior": "1e-05",
+   "max_weight": 3,
+   "schedules": 1,
+   "circuits": 2,
+   "circuits_with_zero_failures": 0,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 0,
+     "3": 3222234
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0,
+     "3": 1762577
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 5372,
+     "2": 14405092,
+     "3": 25708618036
+    },
+    "noidle": {
+     "1": 2858,
+     "2": 4063753,
+     "3": 3832871056
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 0,
+    "3": 3222234
+   },
+   "best": {
+    "1": 0,
+    "2": 0,
+    "3": 1762577
+   },
+   "give_up_syndromes": 0,
+   "ms": 0.242
+  },
+  {
+   "d": 7,
+   "variant": "own",
+   "decoder": "Guided Frontier",
+   "prior": "uniform",
+   "max_weight": 3,
+   "schedules": 17,
+   "circuits": 34,
+   "circuits_with_zero_failures": 34,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 0,
+     "3": 0
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0,
+     "3": 0
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 5372,
+     "2": 14405092,
+     "3": 25708618036
+    },
+    "noidle": {
+     "1": 2858,
+     "2": 4063753,
+     "3": 3832871056
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 0,
+    "3": 0
+   },
+   "best": {
+    "1": 0,
+    "2": 0,
+    "3": 0
+   },
+   "give_up_syndromes": 0,
+   "ms": 3.643
+  },
+  {
+   "d": 7,
+   "variant": "own",
+   "decoder": "Guided Frontier",
+   "prior": "0.0001",
+   "max_weight": 3,
+   "schedules": 1,
+   "circuits": 2,
+   "circuits_with_zero_failures": 0,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 0,
+     "3": 167024
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0,
+     "3": 1600
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 5372,
+     "2": 14405092,
+     "3": 25708618036
+    },
+    "noidle": {
+     "1": 2858,
+     "2": 4063753,
+     "3": 3832871056
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 0,
+    "3": 167024
+   },
+   "best": {
+    "1": 0,
+    "2": 0,
+    "3": 1600
+   },
+   "give_up_syndromes": 0,
+   "ms": 1.535
+  },
+  {
+   "d": 7,
+   "variant": "own",
+   "decoder": "Guided Frontier",
+   "prior": "1e-05",
+   "max_weight": 3,
+   "schedules": 1,
+   "circuits": 2,
+   "circuits_with_zero_failures": 0,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 0,
+     "3": 12016
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0,
+     "3": 73887
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 5372,
+     "2": 14405092,
+     "3": 25708618036
+    },
+    "noidle": {
+     "1": 2858,
+     "2": 4063753,
+     "3": 3832871056
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 0,
+    "3": 73887
+   },
+   "best": {
+    "1": 0,
+    "2": 0,
+    "3": 12016
+   },
+   "give_up_syndromes": 0,
+   "ms": 0.948
+  },
+  {
+   "d": 7,
+   "variant": "own",
+   "decoder": "Frontier",
+   "prior": "uniform",
+   "max_weight": 3,
+   "schedules": 1,
+   "circuits": 2,
+   "circuits_with_zero_failures": 2,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 0,
+     "3": 0
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0,
+     "3": 0
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 5372,
+     "2": 14405092,
+     "3": 25708618036
+    },
+    "noidle": {
+     "1": 2858,
+     "2": 4063753,
+     "3": 3832871056
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 0,
+    "3": 0
+   },
+   "best": {
+    "1": 0,
+    "2": 0,
+    "3": 0
+   },
+   "give_up_syndromes": 0,
+   "ms": 3.587
+  },
+  {
+   "d": 7,
+   "variant": "own",
+   "decoder": "Frontier",
+   "prior": "0.0001",
+   "max_weight": 3,
+   "schedules": 1,
+   "circuits": 2,
+   "circuits_with_zero_failures": 0,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 0,
+     "3": 167024
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0,
+     "3": 1600
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 5372,
+     "2": 14405092,
+     "3": 25708618036
+    },
+    "noidle": {
+     "1": 2858,
+     "2": 4063753,
+     "3": 3832871056
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 0,
+    "3": 167024
+   },
+   "best": {
+    "1": 0,
+    "2": 0,
+    "3": 1600
+   },
+   "give_up_syndromes": 0,
+   "ms": 1.612
+  },
+  {
+   "d": 7,
+   "variant": "own",
+   "decoder": "Frontier",
+   "prior": "1e-05",
+   "max_weight": 3,
+   "schedules": 1,
+   "circuits": 2,
+   "circuits_with_zero_failures": 0,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 0,
+     "3": 51032
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0,
+     "3": 87063
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 5372,
+     "2": 14405092,
+     "3": 25708618036
+    },
+    "noidle": {
+     "1": 2858,
+     "2": 4063753,
+     "3": 3832871056
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 0,
+    "3": 87063
+   },
+   "best": {
+    "1": 0,
+    "2": 0,
+    "3": 51032
+   },
+   "give_up_syndromes": 0,
+   "ms": 1.002
+  },
+  {
+   "d": 7,
+   "variant": "own",
+   "decoder": "Tesseract, long beam",
+   "prior": "uniform",
+   "max_weight": 3,
+   "schedules": 17,
+   "circuits": 34,
+   "circuits_with_zero_failures": 34,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 0,
+     "3": 0
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0,
+     "3": 0
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 5372,
+     "2": 14405092,
+     "3": 25708618036
+    },
+    "noidle": {
+     "1": 2858,
+     "2": 4063753,
+     "3": 3832871056
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 0,
+    "3": 0
+   },
+   "best": {
+    "1": 0,
+    "2": 0,
+    "3": 0
+   },
+   "give_up_syndromes": 0,
+   "ms": 2.28
+  },
+  {
+   "d": 7,
+   "variant": "own",
+   "decoder": "Tesseract, long beam",
+   "prior": "1e-05",
+   "max_weight": 3,
+   "schedules": 17,
+   "circuits": 34,
+   "circuits_with_zero_failures": 29,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 0,
+     "3": 0
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0,
+     "3": 0
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 5372,
+     "2": 14405092,
+     "3": 25708618036
+    },
+    "noidle": {
+     "1": 2858,
+     "2": 4063753,
+     "3": 3832871056
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 0,
+    "3": 14336
+   },
+   "best": {
+    "1": 0,
+    "2": 0,
+    "3": 0
+   },
+   "give_up_syndromes": 0,
+   "ms": 1.938
+  },
+  {
+   "d": 7,
+   "variant": "own",
+   "decoder": "Frontier, wider window",
+   "prior": "1e-05",
+   "max_weight": 3,
+   "schedules": 1,
+   "circuits": 2,
+   "circuits_with_zero_failures": 1,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 0,
+     "3": 1024
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0,
+     "3": 0
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 5372,
+     "2": 14405092,
+     "3": 25708618036
+    },
+    "noidle": {
+     "1": 2858,
+     "2": 4063753,
+     "3": 3832871056
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 0,
+    "3": 1024
+   },
+   "best": {
+    "1": 0,
+    "2": 0,
+    "3": 0
+   },
+   "give_up_syndromes": 0,
+   "ms": 5.81
+  },
+  {
+   "d": 7,
+   "variant": "own",
+   "decoder": "Guided Frontier, wider window",
+   "prior": "1e-05",
+   "max_weight": 3,
+   "schedules": 1,
+   "circuits": 2,
+   "circuits_with_zero_failures": 1,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 0,
+     "3": 1024
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0,
+     "3": 0
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 5372,
+     "2": 14405092,
+     "3": 25708618036
+    },
+    "noidle": {
+     "1": 2858,
+     "2": 4063753,
+     "3": 3832871056
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 0,
+    "3": 1024
+   },
+   "best": {
+    "1": 0,
+    "2": 0,
+    "3": 0
+   },
+   "give_up_syndromes": 0,
+   "ms": 5.654
+  },
+  {
+   "d": 7,
+   "variant": "own",
+   "decoder": "Relay-BP, package default",
+   "prior": "1e-05",
+   "max_weight": 2,
+   "schedules": 17,
+   "circuits": 34,
+   "circuits_with_zero_failures": 27,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 0
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 5372,
+     "2": 14405092
+    },
+    "noidle": {
+     "1": 2858,
+     "2": 4063753
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 4614
+   },
+   "best": {
+    "1": 0,
+    "2": 0
+   },
+   "give_up_syndromes": 8,
+   "ms": 0.886
+  },
+  {
+   "d": 7,
+   "variant": "own",
+   "decoder": "Relay-BP",
+   "prior": "1e-05",
+   "max_weight": 2,
+   "schedules": 17,
+   "circuits": 34,
+   "circuits_with_zero_failures": 34,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 0
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 5372,
+     "2": 14405092
+    },
+    "noidle": {
+     "1": 2858,
+     "2": 4063753
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 0
+   },
+   "best": {
+    "1": 0,
+    "2": 0
+   },
+   "give_up_syndromes": 0,
+   "ms": 17.597
+  },
+  {
+   "d": 7,
+   "variant": "XZ",
+   "decoder": "BP+OSD",
+   "prior": "uniform",
+   "max_weight": 3,
+   "schedules": 17,
+   "circuits": 34,
+   "circuits_with_zero_failures": 0,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 880,
+     "3": 29785930
+    },
+    "noidle": {
+     "1": 0,
+     "2": 464,
+     "3": 6139542
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 6932,
+     "2": 23996668,
+     "3": 55311559612
+    },
+    "noidle": {
+     "1": 3434,
+     "2": 5871781,
+     "3": 6665622184
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 1616,
+    "3": 44245597
+   },
+   "best": {
+    "1": 0,
+    "2": 64,
+    "3": 4672608
+   },
+   "give_up_syndromes": 0,
+   "ms": 0.469
+  },
+  {
+   "d": 7,
+   "variant": "XZ",
+   "decoder": "BP+OSD",
+   "prior": "0.001",
+   "max_weight": 3,
+   "schedules": 1,
+   "circuits": 2,
+   "circuits_with_zero_failures": 0,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 2152,
+     "3": 42203951
+    },
+    "noidle": {
+     "1": 0,
+     "2": 552,
+     "3": 7113903
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 6932,
+     "2": 23996668,
+     "3": 55311559612
+    },
+    "noidle": {
+     "1": 3434,
+     "2": 5871781,
+     "3": 6665622184
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 2152,
+    "3": 42203951
+   },
+   "best": {
+    "1": 0,
+    "2": 552,
+    "3": 7113903
+   },
+   "give_up_syndromes": 0,
+   "ms": 0.843
+  },
+  {
+   "d": 7,
+   "variant": "XZ",
+   "decoder": "BP+OSD",
+   "prior": "0.0001",
+   "max_weight": 3,
+   "schedules": 1,
+   "circuits": 2,
+   "circuits_with_zero_failures": 0,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 1112,
+     "3": 29620995
+    },
+    "noidle": {
+     "1": 0,
+     "2": 360,
+     "3": 6718388
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 6932,
+     "2": 23996668,
+     "3": 55311559612
+    },
+    "noidle": {
+     "1": 3434,
+     "2": 5871781,
+     "3": 6665622184
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 1112,
+    "3": 29620995
+   },
+   "best": {
+    "1": 0,
+    "2": 360,
+    "3": 6718388
+   },
+   "give_up_syndromes": 0,
+   "ms": 0.77
+  },
+  {
+   "d": 7,
+   "variant": "XZ",
+   "decoder": "BP+OSD",
+   "prior": "1e-05",
+   "max_weight": 3,
+   "schedules": 1,
+   "circuits": 2,
+   "circuits_with_zero_failures": 0,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 984,
+     "3": 29393733
+    },
+    "noidle": {
+     "1": 0,
+     "2": 784,
+     "3": 7680873
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 6932,
+     "2": 23996668,
+     "3": 55311559612
+    },
+    "noidle": {
+     "1": 3434,
+     "2": 5871781,
+     "3": 6665622184
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 984,
+    "3": 29393733
+   },
+   "best": {
+    "1": 0,
+    "2": 784,
+    "3": 7680873
+   },
+   "give_up_syndromes": 0,
+   "ms": 0.612
+  },
+  {
+   "d": 7,
+   "variant": "XZ",
+   "decoder": "Tesseract",
+   "prior": "uniform",
+   "max_weight": 3,
+   "schedules": 17,
+   "circuits": 34,
+   "circuits_with_zero_failures": 8,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 0,
+     "3": 0
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0,
+     "3": 0
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 6932,
+     "2": 23996668,
+     "3": 55311559612
+    },
+    "noidle": {
+     "1": 3434,
+     "2": 5871781,
+     "3": 6665622184
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 0,
+    "3": 19280
+   },
+   "best": {
+    "1": 0,
+    "2": 0,
+    "3": 0
+   },
+   "give_up_syndromes": 0,
+   "ms": 1.321
+  },
+  {
+   "d": 7,
+   "variant": "XZ",
+   "decoder": "Tesseract",
+   "prior": "0.001",
+   "max_weight": 3,
+   "schedules": 1,
+   "circuits": 2,
+   "circuits_with_zero_failures": 0,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 0,
+     "3": 2973328
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0,
+     "3": 4544
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 6932,
+     "2": 23996668,
+     "3": 55311559612
+    },
+    "noidle": {
+     "1": 3434,
+     "2": 5871781,
+     "3": 6665622184
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 0,
+    "3": 2973328
+   },
+   "best": {
+    "1": 0,
+    "2": 0,
+    "3": 4544
+   },
+   "give_up_syndromes": 0,
+   "ms": 1.552
+  },
+  {
+   "d": 7,
+   "variant": "XZ",
+   "decoder": "Tesseract",
+   "prior": "0.0001",
+   "max_weight": 3,
+   "schedules": 1,
+   "circuits": 2,
+   "circuits_with_zero_failures": 0,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 0,
+     "3": 91856
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0,
+     "3": 1856
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 6932,
+     "2": 23996668,
+     "3": 55311559612
+    },
+    "noidle": {
+     "1": 3434,
+     "2": 5871781,
+     "3": 6665622184
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 0,
+    "3": 91856
+   },
+   "best": {
+    "1": 0,
+    "2": 0,
+    "3": 1856
+   },
+   "give_up_syndromes": 0,
+   "ms": 1.478
+  },
+  {
+   "d": 7,
+   "variant": "XZ",
+   "decoder": "Tesseract",
+   "prior": "1e-05",
+   "max_weight": 3,
+   "schedules": 1,
+   "circuits": 2,
+   "circuits_with_zero_failures": 0,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 0,
+     "3": 5264
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0,
+     "3": 896
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 6932,
+     "2": 23996668,
+     "3": 55311559612
+    },
+    "noidle": {
+     "1": 3434,
+     "2": 5871781,
+     "3": 6665622184
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 0,
+    "3": 5264
+   },
+   "best": {
+    "1": 0,
+    "2": 0,
+    "3": 896
+   },
+   "give_up_syndromes": 0,
+   "ms": 1.389
+  },
+  {
+   "d": 7,
+   "variant": "XZ",
+   "decoder": "Relay-BP, package default",
+   "prior": "uniform",
+   "max_weight": 3,
+   "schedules": 1,
+   "circuits": 2,
+   "circuits_with_zero_failures": 0,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 0,
+     "3": 41855478
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0,
+     "3": 5568164
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 6932,
+     "2": 23996668,
+     "3": 55311559612
+    },
+    "noidle": {
+     "1": 3434,
+     "2": 5871781,
+     "3": 6665622184
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 0,
+    "3": 41855478
+   },
+   "best": {
+    "1": 0,
+    "2": 0,
+    "3": 5568164
+   },
+   "give_up_syndromes": 466,
+   "ms": 3.275
+  },
+  {
+   "d": 7,
+   "variant": "XZ",
+   "decoder": "Relay-BP, package default",
+   "prior": "0.0001",
+   "max_weight": 3,
+   "schedules": 1,
+   "circuits": 2,
+   "circuits_with_zero_failures": 0,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 112,
+     "3": 38642032
+    },
+    "noidle": {
+     "1": 0,
+     "2": 1018,
+     "3": 6485917
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 6932,
+     "2": 23996668,
+     "3": 55311559612
+    },
+    "noidle": {
+     "1": 3434,
+     "2": 5871781,
+     "3": 6665622184
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 1018,
+    "3": 38642032
+   },
+   "best": {
+    "1": 0,
+    "2": 112,
+    "3": 6485917
+   },
+   "give_up_syndromes": 441,
+   "ms": 3.257
+  },
+  {
+   "d": 7,
+   "variant": "XZ",
+   "decoder": "Relay-BP, package default",
+   "prior": "1e-05",
+   "max_weight": 3,
+   "schedules": 1,
+   "circuits": 2,
+   "circuits_with_zero_failures": 0,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 80,
+     "3": 38384875
+    },
+    "noidle": {
+     "1": 0,
+     "2": 1018,
+     "3": 6277876
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 6932,
+     "2": 23996668,
+     "3": 55311559612
+    },
+    "noidle": {
+     "1": 3434,
+     "2": 5871781,
+     "3": 6665622184
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 1018,
+    "3": 38384875
+   },
+   "best": {
+    "1": 0,
+    "2": 80,
+    "3": 6277876
+   },
+   "give_up_syndromes": 421,
+   "ms": 3.212
+  },
+  {
+   "d": 7,
+   "variant": "XZ",
+   "decoder": "Relay-BP",
+   "prior": "1e-05",
+   "max_weight": 3,
+   "schedules": 1,
+   "circuits": 2,
+   "circuits_with_zero_failures": 0,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 0,
+     "3": 7119665
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0,
+     "3": 781681
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 6932,
+     "2": 23996668,
+     "3": 55311559612
+    },
+    "noidle": {
+     "1": 3434,
+     "2": 5871781,
+     "3": 6665622184
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 0,
+    "3": 7119665
+   },
+   "best": {
+    "1": 0,
+    "2": 0,
+    "3": 781681
+   },
+   "give_up_syndromes": 68,
+   "ms": 57.12
+  },
+  {
+   "d": 7,
+   "variant": "XZ",
+   "decoder": "Guided Frontier, package default",
+   "prior": "uniform",
+   "max_weight": 3,
+   "schedules": 17,
+   "circuits": 34,
+   "circuits_with_zero_failures": 0,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 0,
+     "3": 870636
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0,
+     "3": 86602
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 6932,
+     "2": 23996668,
+     "3": 55311559612
+    },
+    "noidle": {
+     "1": 3434,
+     "2": 5871781,
+     "3": 6665622184
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 0,
+    "3": 1561951
+   },
+   "best": {
+    "1": 0,
+    "2": 0,
+    "3": 81042
+   },
+   "give_up_syndromes": 0,
+   "ms": 0.356
+  },
+  {
+   "d": 7,
+   "variant": "XZ",
+   "decoder": "Guided Frontier, package default",
+   "prior": "0.0001",
+   "max_weight": 3,
+   "schedules": 1,
+   "circuits": 2,
+   "circuits_with_zero_failures": 0,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 0,
+     "3": 1316552
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0,
+     "3": 261676
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 6932,
+     "2": 23996668,
+     "3": 55311559612
+    },
+    "noidle": {
+     "1": 3434,
+     "2": 5871781,
+     "3": 6665622184
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 0,
+    "3": 1316552
+   },
+   "best": {
+    "1": 0,
+    "2": 0,
+    "3": 261676
+   },
+   "give_up_syndromes": 0,
+   "ms": 0.297
+  },
+  {
+   "d": 7,
+   "variant": "XZ",
+   "decoder": "Guided Frontier, package default",
+   "prior": "1e-05",
+   "max_weight": 3,
+   "schedules": 1,
+   "circuits": 2,
+   "circuits_with_zero_failures": 0,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 0,
+     "3": 3939106
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0,
+     "3": 1737635
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 6932,
+     "2": 23996668,
+     "3": 55311559612
+    },
+    "noidle": {
+     "1": 3434,
+     "2": 5871781,
+     "3": 6665622184
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 0,
+    "3": 3939106
+   },
+   "best": {
+    "1": 0,
+    "2": 0,
+    "3": 1737635
+   },
+   "give_up_syndromes": 0,
+   "ms": 0.3
+  },
+  {
+   "d": 7,
+   "variant": "XZ",
+   "decoder": "Guided Frontier",
+   "prior": "uniform",
+   "max_weight": 3,
+   "schedules": 17,
+   "circuits": 34,
+   "circuits_with_zero_failures": 34,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 0,
+     "3": 0
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0,
+     "3": 0
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 6932,
+     "2": 23996668,
+     "3": 55311559612
+    },
+    "noidle": {
+     "1": 3434,
+     "2": 5871781,
+     "3": 6665622184
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 0,
+    "3": 0
+   },
+   "best": {
+    "1": 0,
+    "2": 0,
+    "3": 0
+   },
+   "give_up_syndromes": 0,
+   "ms": 2.71
+  },
+  {
+   "d": 7,
+   "variant": "XZ",
+   "decoder": "Guided Frontier",
+   "prior": "0.0001",
+   "max_weight": 3,
+   "schedules": 1,
+   "circuits": 2,
+   "circuits_with_zero_failures": 1,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 0,
+     "3": 271104
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0,
+     "3": 0
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 6932,
+     "2": 23996668,
+     "3": 55311559612
+    },
+    "noidle": {
+     "1": 3434,
+     "2": 5871781,
+     "3": 6665622184
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 0,
+    "3": 271104
+   },
+   "best": {
+    "1": 0,
+    "2": 0,
+    "3": 0
+   },
+   "give_up_syndromes": 0,
+   "ms": 1.904
+  },
+  {
+   "d": 7,
+   "variant": "XZ",
+   "decoder": "Guided Frontier",
+   "prior": "1e-05",
+   "max_weight": 3,
+   "schedules": 1,
+   "circuits": 2,
+   "circuits_with_zero_failures": 0,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 0,
+     "3": 11072
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0,
+     "3": 76063
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 6932,
+     "2": 23996668,
+     "3": 55311559612
+    },
+    "noidle": {
+     "1": 3434,
+     "2": 5871781,
+     "3": 6665622184
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 0,
+    "3": 76063
+   },
+   "best": {
+    "1": 0,
+    "2": 0,
+    "3": 11072
+   },
+   "give_up_syndromes": 0,
+   "ms": 1.134
+  },
+  {
+   "d": 7,
+   "variant": "XZ",
+   "decoder": "Frontier",
+   "prior": "uniform",
+   "max_weight": 3,
+   "schedules": 1,
+   "circuits": 2,
+   "circuits_with_zero_failures": 2,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 0,
+     "3": 0
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0,
+     "3": 0
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 6932,
+     "2": 23996668,
+     "3": 55311559612
+    },
+    "noidle": {
+     "1": 3434,
+     "2": 5871781,
+     "3": 6665622184
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 0,
+    "3": 0
+   },
+   "best": {
+    "1": 0,
+    "2": 0,
+    "3": 0
+   },
+   "give_up_syndromes": 0,
+   "ms": 4.164
+  },
+  {
+   "d": 7,
+   "variant": "XZ",
+   "decoder": "Frontier",
+   "prior": "0.0001",
+   "max_weight": 3,
+   "schedules": 1,
+   "circuits": 2,
+   "circuits_with_zero_failures": 0,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 0,
+     "3": 271104
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0,
+     "3": 1600
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 6932,
+     "2": 23996668,
+     "3": 55311559612
+    },
+    "noidle": {
+     "1": 3434,
+     "2": 5871781,
+     "3": 6665622184
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 0,
+    "3": 271104
+   },
+   "best": {
+    "1": 0,
+    "2": 0,
+    "3": 1600
+   },
+   "give_up_syndromes": 0,
+   "ms": 2.105
+  },
+  {
+   "d": 7,
+   "variant": "XZ",
+   "decoder": "Frontier",
+   "prior": "1e-05",
+   "max_weight": 3,
+   "schedules": 1,
+   "circuits": 2,
+   "circuits_with_zero_failures": 0,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 0,
+     "3": 852277
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0,
+     "3": 110423
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 6932,
+     "2": 23996668,
+     "3": 55311559612
+    },
+    "noidle": {
+     "1": 3434,
+     "2": 5871781,
+     "3": 6665622184
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 0,
+    "3": 852277
+   },
+   "best": {
+    "1": 0,
+    "2": 0,
+    "3": 110423
+   },
+   "give_up_syndromes": 0,
+   "ms": 1.183
+  },
+  {
+   "d": 7,
+   "variant": "XZ",
+   "decoder": "Tesseract, long beam",
+   "prior": "uniform",
+   "max_weight": 3,
+   "schedules": 17,
+   "circuits": 34,
+   "circuits_with_zero_failures": 34,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 0,
+     "3": 0
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0,
+     "3": 0
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 6932,
+     "2": 23996668,
+     "3": 55311559612
+    },
+    "noidle": {
+     "1": 3434,
+     "2": 5871781,
+     "3": 6665622184
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 0,
+    "3": 0
+   },
+   "best": {
+    "1": 0,
+    "2": 0,
+    "3": 0
+   },
+   "give_up_syndromes": 0,
+   "ms": 1.92
+  },
+  {
+   "d": 7,
+   "variant": "XZ",
+   "decoder": "Tesseract, long beam",
+   "prior": "1e-05",
+   "max_weight": 3,
+   "schedules": 17,
+   "circuits": 34,
+   "circuits_with_zero_failures": 27,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 0,
+     "3": 0
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0,
+     "3": 0
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 6932,
+     "2": 23996668,
+     "3": 55311559612
+    },
+    "noidle": {
+     "1": 3434,
+     "2": 5871781,
+     "3": 6665622184
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 0,
+    "3": 20992
+   },
+   "best": {
+    "1": 0,
+    "2": 0,
+    "3": 0
+   },
+   "give_up_syndromes": 0,
+   "ms": 1.654
+  },
+  {
+   "d": 7,
+   "variant": "XZ",
+   "decoder": "Frontier, wider window",
+   "prior": "1e-05",
+   "max_weight": 3,
+   "schedules": 1,
+   "circuits": 2,
+   "circuits_with_zero_failures": 1,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 0,
+     "3": 1536
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0,
+     "3": 0
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 6932,
+     "2": 23996668,
+     "3": 55311559612
+    },
+    "noidle": {
+     "1": 3434,
+     "2": 5871781,
+     "3": 6665622184
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 0,
+    "3": 1536
+   },
+   "best": {
+    "1": 0,
+    "2": 0,
+    "3": 0
+   },
+   "give_up_syndromes": 0,
+   "ms": 6.181
+  },
+  {
+   "d": 7,
+   "variant": "XZ",
+   "decoder": "Guided Frontier, wider window",
+   "prior": "1e-05",
+   "max_weight": 3,
+   "schedules": 1,
+   "circuits": 2,
+   "circuits_with_zero_failures": 1,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 0,
+     "3": 1536
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0,
+     "3": 0
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 6932,
+     "2": 23996668,
+     "3": 55311559612
+    },
+    "noidle": {
+     "1": 3434,
+     "2": 5871781,
+     "3": 6665622184
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 0,
+    "3": 1536
+   },
+   "best": {
+    "1": 0,
+    "2": 0,
+    "3": 0
+   },
+   "give_up_syndromes": 0,
+   "ms": 5.468
+  },
+  {
+   "d": 7,
+   "variant": "XZ",
+   "decoder": "Relay-BP, package default",
+   "prior": "1e-05",
+   "max_weight": 2,
+   "schedules": 17,
+   "circuits": 34,
+   "circuits_with_zero_failures": 21,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 80
+    },
+    "noidle": {
+     "1": 0,
+     "2": 1018
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 6932,
+     "2": 23996668
+    },
+    "noidle": {
+     "1": 3434,
+     "2": 5871781
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 5806
+   },
+   "best": {
+    "1": 0,
+    "2": 0
+   },
+   "give_up_syndromes": 15,
+   "ms": 1.127
+  },
+  {
+   "d": 7,
+   "variant": "XZ",
+   "decoder": "Relay-BP",
+   "prior": "1e-05",
+   "max_weight": 2,
+   "schedules": 17,
+   "circuits": 34,
+   "circuits_with_zero_failures": 34,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 0
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 6932,
+     "2": 23996668
+    },
+    "noidle": {
+     "1": 3434,
+     "2": 5871781
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 0
+   },
+   "best": {
+    "1": 0,
+    "2": 0
+   },
+   "give_up_syndromes": 0,
+   "ms": 21.968
+  },
+  {
+   "d": 7,
+   "variant": "XZall",
+   "decoder": "BP+OSD",
+   "prior": "1e-05",
+   "max_weight": 3,
+   "schedules": 1,
+   "circuits": 2,
+   "circuits_with_zero_failures": 0,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 1322,
+     "3": 34007731
+    },
+    "noidle": {
+     "1": 0,
+     "2": 804,
+     "3": 7751479
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 6932,
+     "2": 23996668,
+     "3": 55311559612
+    },
+    "noidle": {
+     "1": 3434,
+     "2": 5871781,
+     "3": 6665622184
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 1322,
+    "3": 34007731
+   },
+   "best": {
+    "1": 0,
+    "2": 804,
+    "3": 7751479
+   },
+   "give_up_syndromes": 0,
+   "ms": 1.482
+  },
+  {
+   "d": 7,
+   "variant": "XZall",
+   "decoder": "Tesseract",
+   "prior": "1e-05",
+   "max_weight": 3,
+   "schedules": 1,
+   "circuits": 2,
+   "circuits_with_zero_failures": 0,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 0,
+     "3": 9616
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0,
+     "3": 1612
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 6932,
+     "2": 23996668,
+     "3": 55311559612
+    },
+    "noidle": {
+     "1": 3434,
+     "2": 5871781,
+     "3": 6665622184
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 0,
+    "3": 9616
+   },
+   "best": {
+    "1": 0,
+    "2": 0,
+    "3": 1612
+   },
+   "give_up_syndromes": 0,
+   "ms": 2.791
+  },
+  {
+   "d": 7,
+   "variant": "XZall",
+   "decoder": "Guided Frontier, package default",
+   "prior": "1e-05",
+   "max_weight": 3,
+   "schedules": 1,
+   "circuits": 2,
+   "circuits_with_zero_failures": 0,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 0,
+     "3": 4354677
+    },
+    "noidle": {
+     "1": 0,
+     "2": 22,
+     "3": 1673176
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 6932,
+     "2": 23996668,
+     "3": 55311559612
+    },
+    "noidle": {
+     "1": 3434,
+     "2": 5871781,
+     "3": 6665622184
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 22,
+    "3": 4354677
+   },
+   "best": {
+    "1": 0,
+    "2": 0,
+    "3": 1673176
+   },
+   "give_up_syndromes": 0,
+   "ms": 0.433
+  },
+  {
+   "d": 7,
+   "variant": "XZall",
+   "decoder": "Guided Frontier",
+   "prior": "uniform",
+   "max_weight": 3,
+   "schedules": 1,
+   "circuits": 2,
+   "circuits_with_zero_failures": 2,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 0,
+     "3": 0
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0,
+     "3": 0
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 6932,
+     "2": 23996668,
+     "3": 55311559612
+    },
+    "noidle": {
+     "1": 3434,
+     "2": 5871781,
+     "3": 6665622184
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 0,
+    "3": 0
+   },
+   "best": {
+    "1": 0,
+    "2": 0,
+    "3": 0
+   },
+   "give_up_syndromes": 0,
+   "ms": 9.747
+  },
+  {
+   "d": 7,
+   "variant": "XZall",
+   "decoder": "Guided Frontier",
+   "prior": "1e-05",
+   "max_weight": 3,
+   "schedules": 1,
+   "circuits": 2,
+   "circuits_with_zero_failures": 0,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 0,
+     "3": 12096
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0,
+     "3": 59731
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 6932,
+     "2": 23996668,
+     "3": 55311559612
+    },
+    "noidle": {
+     "1": 3434,
+     "2": 5871781,
+     "3": 6665622184
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 0,
+    "3": 59731
+   },
+   "best": {
+    "1": 0,
+    "2": 0,
+    "3": 12096
+   },
+   "give_up_syndromes": 0,
+   "ms": 1.904
+  },
+  {
+   "d": 7,
+   "variant": "XZall",
+   "decoder": "Frontier",
+   "prior": "1e-05",
+   "max_weight": 3,
+   "schedules": 1,
+   "circuits": 2,
+   "circuits_with_zero_failures": 0,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 0,
+     "3": 779429
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0,
+     "3": 92311
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 6932,
+     "2": 23996668,
+     "3": 55311559612
+    },
+    "noidle": {
+     "1": 3434,
+     "2": 5871781,
+     "3": 6665622184
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 0,
+    "3": 779429
+   },
+   "best": {
+    "1": 0,
+    "2": 0,
+    "3": 92311
+   },
+   "give_up_syndromes": 0,
+   "ms": 1.959
+  },
+  {
+   "d": 7,
+   "variant": "XZall",
+   "decoder": "Tesseract, long beam",
+   "prior": "uniform",
+   "max_weight": 3,
+   "schedules": 1,
+   "circuits": 2,
+   "circuits_with_zero_failures": 2,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 0,
+     "3": 0
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0,
+     "3": 0
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 6932,
+     "2": 23996668,
+     "3": 55311559612
+    },
+    "noidle": {
+     "1": 3434,
+     "2": 5871781,
+     "3": 6665622184
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 0,
+    "3": 0
+   },
+   "best": {
+    "1": 0,
+    "2": 0,
+    "3": 0
+   },
+   "give_up_syndromes": 0,
+   "ms": 3.563
+  },
+  {
+   "d": 7,
+   "variant": "XZall",
+   "decoder": "Guided Frontier, two sectors",
+   "prior": "1e-05",
+   "max_weight": 3,
+   "schedules": 1,
+   "circuits": 2,
+   "circuits_with_zero_failures": 0,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 0,
+     "3": 21896
+    },
+    "noidle": {
+     "1": 0,
+     "2": 0,
+     "3": 12712
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 6932,
+     "2": 23996668,
+     "3": 55311559612
+    },
+    "noidle": {
+     "1": 3434,
+     "2": 5871781,
+     "3": 6665622184
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 0,
+    "3": 21896
+   },
+   "best": {
+    "1": 0,
+    "2": 0,
+    "3": 12712
+   },
+   "give_up_syndromes": 0,
+   "ms": 1.551
+  },
+  {
+   "d": 7,
+   "variant": "XZall",
+   "decoder": "Relay-BP, package default",
+   "prior": "1e-05",
+   "max_weight": 2,
+   "schedules": 1,
+   "circuits": 2,
+   "circuits_with_zero_failures": 0,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 4486
+    },
+    "noidle": {
+     "1": 0,
+     "2": 202
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 6932,
+     "2": 23996668
+    },
+    "noidle": {
+     "1": 3434,
+     "2": 5871781
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 4486
+   },
+   "best": {
+    "1": 0,
+    "2": 202
+   },
+   "give_up_syndromes": 17,
+   "ms": 1.677
+  },
+  {
+   "d": 7,
+   "variant": "XZall",
+   "decoder": "Relay-BP",
+   "prior": "1e-05",
+   "max_weight": 2,
+   "schedules": 1,
+   "circuits": 2,
+   "circuits_with_zero_failures": 0,
+   "minimum_weight_failures": 0,
+   "eq1": {
+    "standard": {
+     "1": 0,
+     "2": 106
+    },
+    "noidle": {
+     "1": 0,
+     "2": 32
+    }
+   },
+   "eq1_sets": {
+    "standard": {
+     "1": 6932,
+     "2": 23996668
+    },
+    "noidle": {
+     "1": 3434,
+     "2": 5871781
+    }
+   },
+   "worst": {
+    "1": 0,
+    "2": 106
+   },
+   "best": {
+    "1": 0,
+    "2": 32
+   },
+   "give_up_syndromes": 5,
+   "ms": 36.599
+  }
+ ]
+}

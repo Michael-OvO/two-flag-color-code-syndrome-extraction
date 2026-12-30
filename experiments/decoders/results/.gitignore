@@ -1,0 +1,2 @@
+# The result files of the decoder tests are tracked (the repository ignores *.json elsewhere).
+!*.json
