@@ -1,4 +1,4 @@
-ok     91 modules compiled; 32 theorems; axioms: propext, Classical.choice, Quot.sound
+ok     94 modules compiled; 32 theorems; axioms: propext, Classical.choice, Quot.sound
 ok     the codes with their labels are those of the article for d = 3, 5, 7, 9 and 11
 ok     all 3,291 single faults of a circuit with two rounds spread as in Stim
 ok     the 794,880 schedules are the certified list for d = 5
@@ -26,5 +26,5 @@ ok     wrong definition rejected: critical patterns of longer logical operators 
 ok     wrong definition rejected: flags ignored in one gadget (Single.lean)
 ok     wrong definition rejected: columns with the CNOTs before the fault (Lower.lean)
 ok     wrong definition rejected: flags ignored in bad sets (Reduce.lean)
-ok     kernel accepts all 5,918 declarations again, no axiom added
+ok     kernel accepts all 5,965 declarations again, no axiom added
 ALL PASSED

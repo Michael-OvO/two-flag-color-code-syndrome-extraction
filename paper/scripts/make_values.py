@@ -832,7 +832,7 @@ put("crit.interior.schedules", fmt_int(_subsets["info"]["schedules_interior_octa
 # --------------------------------------------------------------------------- formal verification
 section("lean.*  experiments/formal_spec (Spec.lean, recorded_run.txt)")
 _lean = (ROOT / "experiments/formal_spec/recorded_run.txt").read_text()
-_modules, _theorems = re.search(r"^ok     (\d+) modules compiled; (\d+) theorems; axioms: propext, Classical.choice, Quot.sound$", _lean, re.M).groups()
+_theorems = re.search(r"^ok     \d+ modules compiled; (\d+) theorems; axioms: propext, Classical.choice, Quot.sound$", _lean, re.M)[1]
 _faults = re.search(r"^ok     all ([\d,]+) single faults of a circuit with two rounds spread as in Stim$", _lean, re.M)[1]
 need(_lean.rstrip().endswith("ALL PASSED") and "FAILED" not in _lean, "Lean: recorded run")
 for d in (5, 7, 9):
@@ -840,7 +840,7 @@ for d in (5, 7, 9):
 put("lean.spec.lines", len((ROOT / "experiments/formal_spec/Spec.lean").read_text().splitlines()))
 put("lean.mutants", {22: "twenty-two"}[_lean.count("ok     wrong definition rejected")])
 _sm = (ROOT / "report/proof/09_sufficiency.tex").read_text()
-for text in (f"all ${_modules}$ modules", "All $" + _faults.replace(",", "{,}") + "$ single faults", "in twenty-two ways"):
+for text in (f"all ${_theorems}$ statements", "All $" + _faults.replace(",", "{,}") + "$ single faults", "in twenty-two ways"):
     need(text in _sm, f"report/proof/09_sufficiency.tex: '{text}'")
 for name in re.findall(r"^theorem (\w+)", (ROOT / "experiments/formal_spec/Theorems.lean").read_text(), re.M):
     need(name in (ROOT / "experiments/formal_spec/README.md").read_text(), f"experiments/formal_spec/README.md: {name}")

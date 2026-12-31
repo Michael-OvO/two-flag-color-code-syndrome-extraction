@@ -12,17 +12,7 @@ namespace Spec
 open TwoFlag.Chain (Points)
 
 theorem no_cnot {c : List Op} {g : Gadget} : c.filterMap (Op.of g) = [] ↔ ∀ p, .cnot g p ∉ c := by
-  rw [List.filterMap_eq_nil_iff]
-  constructor
-  · intro h p hp
-    have := h _ hp
-    simp [Op.of] at this
-  · intro h o ho
-    cases o with
-    | other w => rfl
-    | cnot k p =>
-      have : k ≠ g := fun e => h p (e ▸ ho)
-      simp [Op.of, this]
+  simp only [List.eq_nil_iff_forall_not_mem, mem_partners]
 
 theorem run_nofault (c : List Op) (w : Wire) : run c (zeros c) (fun _ => .one) w = .one := final_zeros c w
 

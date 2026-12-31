@@ -12,29 +12,18 @@ theorem silent_append {C D : List Column} (h : Silent D) : Silent (C ++ D) ↔ S
 
 theorem silent_data (E : List Qubit) : Silent (E.map .data) := by
   intro g i
-  apply xors_false
-  intro b hb
-  simp only [List.map_map, List.mem_map, Function.comp] at hb
-  obtain ⟨q, _, rfl⟩ := hb
-  rfl
+  exact xors_false (by simp [Column.hits])
 
 /-- The columns of a set of gadgets are silent on their own. -/
 theorem silent_part {C : List Column} (p : Column → Bool) (hs : Silent C)
     (h : ∀ k ∈ C, ∀ k' ∈ C, p k = true → p k' = false → ∀ g i, k.hits (.flag g i) = true → k'.hits (.flag g i) = false) :
     Silent (C.filter p) := by
   intro g i
-  have all := hs g i
-  rw [xors_filter p] at all
   refine Bool.eq_false_iff.mpr fun t => ?_
-  rw [t] at all
-  have t' : xors ((C.filter fun k => !p k).map (·.hits (.flag g i))) = true := by
-    revert all; cases xors _ <;> decide
   obtain ⟨k, hk, e⟩ := List.mem_map.mp (xors_true t)
-  obtain ⟨k', hk', e'⟩ := List.mem_map.mp (xors_true t')
   obtain ⟨m, a⟩ := List.mem_filter.mp hk
-  obtain ⟨m', a'⟩ := List.mem_filter.mp hk'
-  rw [h k m k' m' a (by simpa using a') g i e] at e'
-  cases e'
+  rw [xors_drop p _ C (fun k' m' b => h k m k' m' a b g i e), hs g i] at t
+  cases t
 
 theorem hits_gadget {k : Column} {g : Gadget} {i : Nat} (h : k.hits (.flag g i) = true) : k.gadget = some g := by
   cases k with
@@ -42,25 +31,24 @@ theorem hits_gadget {k : Column} {g : Gadget} {i : Nat} (h : k.hits (.flag g i) 
   | flag g' j => simp only [Column.hits, Wire.flag.injEq, decide_eq_true_eq] at h; rw [Column.gadget, h.1]
   | ancilla g' ps => rw [Column.gadget, (ancilla_flag h).1]
 
+/-- Flags are local, so selecting or discarding whole gadgets preserves silence. -/
+theorem silent_by_gadget {A : List Column} (h : Silent A) (f : Option Gadget → Bool) :
+    Silent (A.filter fun k => f k.gadget) := by
+  refine silent_part _ h fun _ _ _ _ a b _ _ hit => Bool.eq_false_iff.mpr fun hit' => ?_
+  rw [hits_gadget hit] at a
+  rw [hits_gadget hit', a] at b
+  cases b
+
 theorem octagon_gadget {k : Column} {g : Gadget} (h : k.gadget = some g) :
     k.octagon = match g.face with | .octagon a b => some (a, b) | _ => none := by
-  cases k with
-  | data q => cases h
-  | flag g' j => cases h; rfl
-  | ancilla g' ps => cases h; rfl
+  cases k <;> cases h <;> rfl
 
 /-- All weight-4 gadgets can be removed. -/
 theorem absorb {P : Plan} {L R : Nat} {s : Bool} (n : Nat) : ∀ (C : List Column), (C.filter Column.small).length ≤ n →
     (∀ k ∈ C, k.Valid P L R s) → Silent C → ∀ ys, Is L (total C) ys →
     ∃ C', C'.length ≤ C.length ∧ (∀ k ∈ C', k.Valid P L R s ∧ k.small = false) ∧ Silent C' ∧ ∃ zs, Is L (total C') zs := by
-  induction n with
-  | zero =>
-    intro C h v q ys hy
-    refine ⟨C, Nat.le_refl _, fun k hk => ⟨v k hk, ?_⟩, q, ys, hy⟩
-    refine Bool.eq_false_iff.mpr fun e => ?_
-    have := List.length_pos_of_mem (List.mem_filter.mpr ⟨hk, e⟩)
-    omega
-  | succ n ih =>
+  induction n using Nat.strongRecOn with
+  | ind n ih =>
     intro C h v qu ys hy
     by_cases none : ∀ k ∈ C, k.small = false
     · exact ⟨C, Nat.le_refl _, fun k hk => ⟨v k hk, none k hk⟩, qu, ys, hy⟩
@@ -69,48 +57,26 @@ theorem absorb {P : Plan} {L R : Nat} {s : Bool} (n : Nat) : ∀ (C : List Colum
     obtain ⟨g, hg⟩ : ∃ g, k.gadget = some g := Option.isSome_iff_exists.mp (by simp [Column.small] at sm; exact sm.1)
     have ne : ∀ a b, g.face ≠ .octagon a b := by
       intro a b e
-      have : k.octagon.isNone = true := by simp [Column.small] at sm; simp [sm.2]
-      rw [octagon_gadget hg, e] at this
-      cases this
-    have on : g.On L R := by
-      have := v k hk
-      cases k with
-      | data q => cases hg
-      | flag g' i => cases hg; exact this.1
-      | ancilla g' ps => cases hg; exact this.1
-    let p : Column → Bool := fun k => decide (k.gadget = some g)
-    have qa : Silent (C.filter p) := silent_part p qu (by
-      intro k _ k' _ a b h i e
-      refine Bool.eq_false_iff.mpr fun e' => ?_
-      have := hits_gadget e
-      have := hits_gadget e'
-      simp_all [p])
-    have qb : Silent (C.filter fun k => !p k) := silent_part (fun k => !p k) qu (by
-      intro k _ k' _ a b h i e
-      refine Bool.eq_false_iff.mpr fun e' => ?_
-      have := hits_gadget e
-      have := hits_gadget e'
-      simp_all [p])
+      simp [Column.small, octagon_gadget hg, e] at sm
+    have on := ((v k hk).owned hg).1
+    let pick (o : Option Gadget) := decide (o = some g)
+    let p (k : Column) := pick k.gadget
+    have qa := silent_by_gadget qu pick
+    have qb := silent_by_gadget qu (fun o => !pick o)
     obtain ⟨E, c, e1, e2, e3⟩ := absorb_gadget on ne (C.filter p)
-      (fun k hk => ⟨v k (List.mem_filter.mp hk).1, by simpa [p] using (List.mem_filter.mp hk).2⟩) qa
+      (fun k hk => ⟨v k (List.mem_filter.mp hk).1, of_decide_eq_true (List.mem_filter.mp hk).2⟩) qa
     have len := split_length p C
-    have small' : ((E.map Column.data ++ C.filter fun k => !p k).filter Column.small).length ≤ n := by
-      have a : (E.map Column.data).filter Column.small = [] := by
-        rw [List.filter_eq_nil_iff]
-        intro x hx
-        obtain ⟨q, _, rfl⟩ := List.mem_map.mp hx
-        simp [Column.small, Column.gadget]
-      have b : ((C.filter fun k => !p k).filter Column.small).length < (C.filter Column.small).length := by
-        have swap : (C.filter fun k => !p k).filter Column.small = (C.filter Column.small).filter fun k => !p k := by
-          rw [List.filter_filter, List.filter_filter]
-          exact List.filter_congr fun k _ => Bool.and_comm _ _
-        rw [swap]
-        have := split_length p (C.filter Column.small)
-        have : 0 < ((C.filter Column.small).filter p).length :=
-          List.length_pos_of_mem (List.mem_filter.mpr ⟨List.mem_filter.mpr ⟨hk, sm⟩, by simp [p, hg]⟩)
-        omega
-      rw [List.filter_append, a, List.nil_append]
-      omega
+    -- Replacing g by plain data removes at least k from the small columns.
+    have small' : ((E.map Column.data ++ C.filter fun k => !p k).filter Column.small).length < n := by
+      have swap : (C.filter fun k => !p k).filter Column.small = (C.filter Column.small).filter fun k => !p k := by
+        rw [List.filter_filter, List.filter_filter]
+        exact List.filter_congr fun k _ => Bool.and_comm _ _
+      rw [List.filter_append, swap]
+      have data : (E.map Column.data).filter Column.small = [] := by
+        simp [List.filter_map, Function.comp_def, Column.small, Column.gadget]
+      rw [data, List.nil_append]
+      exact Nat.lt_of_lt_of_le (List.length_filter_lt_length_iff_exists.mpr
+        ⟨k, List.mem_filter.mpr ⟨hk, sm⟩, by simp [p, pick, hg]⟩) h
     have valid : ∀ k ∈ E.map Column.data ++ C.filter fun k => !p k, k.Valid P L R s := by
       intro k hk
       rcases List.mem_append.mp hk with hk | hk
@@ -120,22 +86,14 @@ theorem absorb {P : Plan} {L R : Nat} {s : Bool} (n : Nat) : ∀ (C : List Colum
     have new : ∃ zs, Is L (total (E.map Column.data ++ C.filter fun k => !p k)) zs := by
       have tot (q : Qubit) : total C q = (total (E.map Column.data ++ C.filter fun k => !p k) q ^^
           (c && decide (q ∈ g.face.qubits))) := by
-        rw [total_filter p, e3, total_append]
-        generalize total _ q = u
-        generalize total _ q = w
-        generalize decide (q ∈ g.face.qubits) = z
-        cases u <;> cases w <;> cases z <;> cases c <;> rfl
+        rw [total_filter p, e3, total_append, Bool.xor_right_comm]
       cases c with
       | false => exact ⟨ys, hy.1, fun q => by rw [← hy.2, tot]; simp⟩
       | true =>
         obtain ⟨zs, hz⟩ := hy.check on.2
-        refine ⟨zs, hz.1, fun q => ?_⟩
-        rw [← hz.2]
-        dsimp only
-        rw [tot]
-        simp
+        exact ⟨zs, hz.1, fun q => by rw [← hz.2]; simp [tot]⟩
     obtain ⟨zs, hz⟩ := new
-    obtain ⟨C', c1, c2⟩ := ih _ small' valid ((silent_append qb).mpr (silent_data E)) zs hz
+    obtain ⟨C', c1, c2⟩ := ih _ small' _ (Nat.le_refl _) valid ((silent_append qb).mpr (silent_data E)) zs hz
     refine ⟨C', ?_, c2⟩
     simp only [List.length_append, List.length_map] at c1
     omega
@@ -157,48 +115,72 @@ def Robust (P : Plan) (L R : Nat) (s : Bool) (a b : Nat) : Prop :=
   ∀ A : List Column, (∀ k ∈ A, k.Valid P L R s ∧ k.octagon = some (a, b)) → Silent A →
     Pays (orient (a+b) (maskOf A a b)) A.length (boundary L (a+b))
 
+/-- The corners `k` of octagon `(a,b)` with `p k`. -/
+def corners (a b : Nat) (p : Sharp.Slot → Bool) : List Qubit := (Sharp.slots.filter p).map fun k => vertex a b (number k)
+
+theorem mem_corners (a b : Nat) (p : Sharp.Slot → Bool) (k : Sharp.Slot) : vertex a b (number k) ∈ corners a b p ↔ p k = true := by
+  rw [corners, List.mem_map]
+  constructor
+  · rintro ⟨j, hj, e⟩
+    have := vertex_inj (number_lt j) (number_lt k) e
+    have : j = k := by rw [← slot_number j, ← slot_number k, this]
+    exact this ▸ (List.mem_filter.mp hj).2
+  · exact fun h => ⟨k, List.mem_filter.mpr ⟨by cases k <;> decide, h⟩, rfl⟩
+
+theorem corners_nodup (a b : Nat) (p : Sharp.Slot → Bool) : (corners a b p).Nodup :=
+  ((by decide : Sharp.slots.Nodup).filter _).map _ fun j k ne e => ne (by
+    have := vertex_inj (number_lt j) (number_lt k) e
+    rw [← slot_number j, ← slot_number k, this])
+
+theorem of_corner {a b : Nat} {q : Qubit} (h : q ∈ (Face.octagon a b).qubits) : ∃ k : Sharp.Slot, q = vertex a b (number k) := by
+  obtain ⟨k, hk, rfl⟩ := List.mem_map.mp h
+  have hk : k < 8 := by simp at hk; omega
+  exact ⟨slot k, by rw [number_slot hk]⟩
+
+theorem boundary_cast (L a b : Nat) : decide ((a : Int) + b + 1 = L) = boundary L (a+b) := by
+  simp only [boundary, decide_eq_decide]
+  omega
+
+theorem chosen_mod (r : Nat) (n : Bool) (i : TwoFlag.Chain.Slot) (neg : Bool) :
+    TwoFlag.Chain.chosen r n i neg = TwoFlag.Chain.chosen (r % 2) n i neg := by
+  unfold TwoFlag.Chain.chosen Sharp.orient
+  have : ((r : Int) + 0) % 2 = 0 ↔ (((r % 2 : Nat) : Int) + 0) % 2 = 0 := by omega
+  simp only [this]
+
 def hits (E : Mask) (a b : Nat) (q : Qubit) : Bool :=
   decide (q ∈ ((Sharp.slots.filter E.atSlot).map (Sharp.atOct a b)).map Sharp.xy)
 
+theorem hits_corners (E : Mask) (a b : Nat) (q : Qubit) :
+    hits E a b q = decide (q ∈ corners a b E.atSlot) := by
+  simp only [hits, corners, List.map_map, Function.comp_def, xy_number]
+
 theorem hits_slot (E : Mask) (a b : Nat) (i : Sharp.Slot) : hits E a b (vertex a b (number i)) = E.atSlot i := by
-  unfold hits
-  rw [Bool.eq_iff_iff, decide_eq_true_eq, ← xy_number, mem_xy, List.mem_map]
-  constructor
-  · rintro ⟨j, hj, e⟩
-    rw [← Sharp.slot_inj a b _ _ e]
-    exact (List.mem_filter.mp hj).2
-  · intro h
-    exact ⟨i, List.mem_filter.mpr ⟨by cases i <;> decide, h⟩, rfl⟩
+  rw [hits_corners, Bool.eq_iff_iff, decide_eq_true_eq, mem_corners]
+
+private theorem at_octagon {P : Plan} {L R : Nat} {s : Bool} {k : Column} {f : Nat × Nat}
+    (v : k.Valid P L R s) (e : k.octagon = some f) :
+    f.1 + f.2 < L ∧ ∀ {q}, k.hits (.data q) = true → q ∈ (Face.octagon f.1 f.2).qubits := by
+  obtain ⟨g, hg⟩ : ∃ g, k.gadget = some g := by cases k <;> simp [Column.gadget, Column.octagon] at e ⊢
+  obtain ⟨⟨_, on⟩, data⟩ := v.owned hg
+  rw [octagon_gadget hg] at e
+  split at e
+  · rename_i face; cases e
+    rw [face] at on data
+    exact ⟨on, data⟩
+  · cases e
 
 theorem octagon_total {P : Plan} {L R : Nat} {s : Bool} {a b : Nat} {A : List Column}
     (h : ∀ k ∈ A, k.Valid P L R s ∧ k.octagon = some (a, b)) (q : Qubit) : total A q = hits (maskOf A a b) a b q := by
-  by_cases on : ∃ i, vertex a b (number i) = q
+  by_cases on : ∃ i, q = vertex a b (number i)
   · obtain ⟨i, rfl⟩ := on
     rw [hits_slot, mask_slot]
-  · have r : hits (maskOf A a b) a b q = false := by
-      rw [hits, decide_eq_false_iff_not]
-      intro hm
-      obtain ⟨p, hp, rfl⟩ := List.mem_map.mp hm
-      obtain ⟨i, _, rfl⟩ := List.mem_map.mp hp
-      exact on ⟨i, (xy_number a b i).symm⟩
-    rw [r]
-    refine Bool.eq_false_iff.mpr fun t => on ?_
-    obtain ⟨k, hk, e⟩ := List.mem_map.mp (xors_true t)
-    obtain ⟨v, o⟩ := h k hk
-    cases k with
-    | data r => cases o
-    | flag g i => simp [Column.hits] at e
-    | ancilla g ps =>
-      have m := cnots_data (v.2.2.subset (ancilla_data e))
-      have f : g.face = .octagon a b := by
-        simp only [Column.octagon] at o
-        split at o
-        · rename_i f; simp only [Option.some.injEq, Prod.mk.injEq] at o; rw [f, o.1, o.2]
-        · cases o
-      rw [f] at m
-      obtain ⟨k, hk, rfl⟩ := List.mem_map.mp m
-      have hk : k < 8 := by simp at hk; omega
-      exact ⟨slot k, by rw [number_slot hk]⟩
+  rw [hits_corners, decide_eq_false (by
+    intro hq
+    obtain ⟨i, _, rfl⟩ := List.mem_map.mp hq
+    exact on ⟨i, rfl⟩)]
+  refine Bool.eq_false_iff.mpr fun t => on ?_
+  obtain ⟨k, hk, hit⟩ := List.mem_map.mp (xors_true t)
+  exact of_corner ((at_octagon (h k hk).1 (h k hk).2).2 hit)
 
 /-! ### All octagons together -/
 
@@ -215,266 +197,252 @@ theorem act_bits (ms : List (Nat × Nat)) (v : Nat × Nat → Mask) (xs : Points
       · obtain ⟨p, rfl⟩ := on
         have m (zs : Points) : decide (Sharp.xy p ∈ zs.map Sharp.xy) = decide (p ∈ zs) := decide_eq_decide.mpr mem_xy
         rw [m, m, m, Bool.eq_iff_iff, decide_eq_true_eq, Move.act, Sharp.xorBlock_mem]
-        by_cases h1 : p ∈ xs <;>
-          by_cases h2 : p ∈ (Sharp.slots.filter (v f).atSlot).map (Sharp.atOct f.1 f.2) <;>
-          simp only [h1, h2, decide_true, decide_false, not_true, not_false_eq_true] <;> decide
+        by_cases h : p ∈ xs <;> simp [h]
       · have no : ∀ zs : Points, q ∉ zs.map Sharp.xy := fun zs hm => by
           obtain ⟨p, _, e⟩ := List.mem_map.mp hm
           exact on ⟨p, e⟩
         simp only [no, decide_false, Bool.false_xor]
     rw [List.foldl_cons, ih, h, List.map_cons, xors_cons, Bool.xor_assoc]
 
+/-- Cancel the octagon moves. Every remaining point must occur in the
+data list, whose entries can therefore pay for the residual support. -/
+theorem residual_length (keys : List (Nat × Nat)) (v : Nat × Nat → Mask) (ys : Points) (E : List Qubit)
+    (nd : (keys.foldl (fun ps f => Move.act ps ⟨f.1, f.2, v f⟩) ys).Nodup)
+    (bits : ∀ q, decide (q ∈ ys.map Sharp.xy) = (xors (E.map fun r => decide (q = r)) ^^
+      xors (keys.map fun f => hits (v f) f.1 f.2 q))) :
+    (keys.foldl (fun ps f => Move.act ps ⟨f.1, f.2, v f⟩) ys).length ≤ E.length := by
+  rw [← List.length_map (f := Sharp.xy)]
+  refine sub_length (xy_nodup nd) fun q hq => ?_
+  have act := act_bits keys v ys q
+  rw [decide_eq_true hq, bits, Bool.xor_assoc, Bool.xor_self, Bool.xor_false] at act
+  obtain ⟨r, hr, e⟩ := List.mem_map.mp (xors_true act.symm)
+  rw [of_decide_eq_true e]
+  exact hr
+
+/-- Grouping by a list of distinct keys permutes the selected columns.
+The unlabelled group is retained even when there are no keys. -/
+private theorem regroup {α β : Type} [DecidableEq β] (key : α → Option β) (C : List α) {keys : List β}
+    (nd : keys.Nodup) : ((keys.flatMap fun b => C.filter fun k => decide (key k = some b)) ++
+      C.filter fun k => (key k).isNone).Perm (C.filter fun k => decide (key k ∈ none :: keys.map some)) := by
+  induction keys with
+  | nil => simp [show ∀ o : Option β, decide (o = none) = o.isNone by intro o; cases o <;> simp]
+  | cons b bs ih =>
+    obtain ⟨fresh, nd⟩ := List.nodup_cons.mp nd
+    rw [List.flatMap_cons, List.append_assoc]
+    refine (List.Perm.append_left _ (ih nd)).trans ?_
+    have p := List.filter_append_perm (fun k => decide (key k = some b))
+      (C.filter fun k => decide (key k ∈ none :: (b :: bs).map some))
+    rw [List.filter_filter, List.filter_filter] at p
+    apply List.Perm.trans _ p
+    apply List.Perm.append <;> apply List.Perm.of_eq <;> apply List.filter_congr <;>
+      intro k _ <;> by_cases e : key k = some b <;> simp [e, fresh]
+
 theorem partition_bits {α β : Type} [DecidableEq β] (key : α → Option β) (keys : List β) (nd : keys.Nodup) (f : α → Bool)
     (C : List α) (h : ∀ k ∈ C, ∀ b, key k = some b → b ∈ keys) :
     xors (C.map f) = (xors ((C.filter fun k => (key k).isNone).map f) ^^
       xors (keys.map fun b => xors ((C.filter fun k => decide (key k = some b)).map f))) := by
-  induction C with
-  | nil => simp only [List.map_nil, List.filter_nil, xors_nil, Bool.false_xor]; exact (xors_false (by simp)).symm
-  | cons k C ih =>
-    have ih := ih fun k hk => h k (List.mem_cons_of_mem _ hk)
-    rw [List.map_cons, xors_cons, ih]
-    cases e : key k with
-    | none =>
-      simp [e]
-    | some b =>
-      have mem := h k (by simp) b e
-      have one : ∀ ks : List β, ks.Nodup → xors (ks.map fun c => xors (((k :: C).filter fun k => decide (key k = some c)).map f)) =
-          ((decide (b ∈ ks) && f k) ^^ xors (ks.map fun c => xors ((C.filter fun k => decide (key k = some c)).map f))) := by
-        intro ks nd
-        induction ks with
-        | nil => simp
-        | cons c ks ih =>
-          obtain ⟨fresh, nd⟩ := List.nodup_cons.mp nd
-          rw [List.map_cons, xors_cons, ih nd, List.map_cons, xors_cons]
-          by_cases ec : b = c
-          · subst ec
-            simp [e, fresh]
-          · simp [e, ec]
-            cases decide (b ∈ ks) && f k <;> cases xors ((C.filter fun k => decide (key k = some c)).map f) <;> simp
-      rw [one keys nd]
-      simp [e, mem]
-      cases f k <;> cases xors ((C.filter fun k => (key k).isNone).map f) <;> simp
+  have full : C.filter (fun k => decide (key k ∈ none :: keys.map some)) = C :=
+    List.filter_eq_self.mpr fun k hk => by
+      cases e : key k with
+      | none => simp
+      | some b => simp [h k hk b e]
+  have p := regroup key C nd
+  rw [full] at p
+  rw [← xors_perm (p.map f), List.map_append, xors_append, Bool.xor_comm]
+  congr 1
+  clear p full h nd
+  induction keys <;> simp_all
 
 theorem partition_length {α β : Type} [DecidableEq β] (key : α → Option β) (keys : List β) (nd : keys.Nodup)
     (C : List α) : (C.filter fun k => (key k).isNone).length +
       (keys.map fun b => (C.filter fun k => decide (key k = some b)).length).sum ≤ C.length := by
-  induction C with
-  | nil =>
-    have : ∀ ks : List β, (ks.map fun _ => 0).sum = 0 := by intro ks; induction ks <;> simp_all
-    simp [this]
-  | cons k C ih =>
-    cases e : key k with
-    | none => simp [e]; omega
-    | some b =>
-      have one : ∀ ks : List β, ks.Nodup → (ks.map fun c => ((k :: C).filter fun k => decide (key k = some c)).length).sum =
-          (if b ∈ ks then 1 else 0) + (ks.map fun c => (C.filter fun k => decide (key k = some c)).length).sum := by
-        intro ks nd
-        induction ks with
-        | nil => simp
-        | cons c ks ih =>
-          obtain ⟨fresh, nd⟩ := List.nodup_cons.mp nd
-          rw [List.map_cons, List.sum_cons, ih nd, List.map_cons, List.sum_cons]
-          by_cases ec : b = c
-          · subst ec
-            simp [e, fresh]; omega
-          · simp [e, ec]; omega
-      rw [one keys nd]
-      simp only [List.filter_cons, e, Option.isNone_some, Bool.false_eq_true, if_false, List.length_cons]
-      split <;> omega
+  have h := (regroup key C nd).length_eq
+  rw [List.length_append, List.length_flatMap, Nat.add_comm] at h
+  exact Nat.le_trans (Nat.le_of_eq h) (List.length_filter_le _ _)
 
 theorem score_small (v : Mask) (n : Bool) (i : TwoFlag.Chain.Slot) :
     -4 ≤ TwoFlag.Chain.score v n i ∧ TwoFlag.Chain.score v n i ≤ 4 := by
-  obtain ⟨a,b,c,d,e,f,g,h⟩ := v
-  cases n <;> cases i <;> revert a b c d e f g h <;> decide
+  -- The score adds four bits and subtracts the four remaining bits.
+  have unit (b : Bool) := And.intro (TwoFlag.Chain.bit_nonneg b) (TwoFlag.Chain.bit_le_one b)
+  have := unit v.v0; have := unit v.v1; have := unit v.v2; have := unit v.v3
+  have := unit v.v4; have := unit v.v5; have := unit v.v6; have := unit v.v7
+  cases n <;> cases i <;>
+    simp only [TwoFlag.Chain.score, TwoFlag.Chain.extra, Mask.weight,
+      if_true, Bool.false_eq_true, if_false] <;> omega
 
 theorem octagon_on {P : Plan} {L R : Nat} {s : Bool} {k : Column} (v : k.Valid P L R s) {f : Nat × Nat} (e : k.octagon = some f) :
-    f.1 + f.2 < L := by
-  have go : ∀ g : Gadget, g.On L R → (match g.face with | .octagon a b => some (a, b) | _ => none) = some f → f.1+f.2 < L := by
-    intro g on e
-    have on := on.2
-    split at e
-    · rename_i h; rw [h] at on; cases e; exact on
-    · cases e
-  cases k with
-  | data q => cases e
-  | flag g i => exact go g v.1 e
-  | ancilla g ps => exact go g v.1 e
+    f.1 + f.2 < L := (at_octagon v e).1
+
+/-- With no gadget owners, every column is a data column. -/
+theorem data_of_none {C : List Column} (h : ∀ k ∈ C, k.gadget = none) :
+    ∃ E : List Qubit, C = E.map .data := by
+  let qubit : Column → Qubit := fun | .data q => q | _ => default
+  refine ⟨C.map qubit, ?_⟩
+  rw [List.map_map]
+  refine (List.map_id _).symm.trans (List.map_congr_left fun k hk => ?_)
+  have none := h k hk
+  cases k <;> cases none <;> rfl
 
 theorem only_data {C : List Column} (h : ∀ k ∈ C.filter fun k => k.octagon.isNone, k.small = false) :
     ∃ E : List Qubit, (C.filter fun k => k.octagon.isNone) = E.map .data := by
-  have : ∀ k ∈ C.filter fun k => k.octagon.isNone, ∃ q, k = .data q := by
-    intro k hk
-    have o := (List.mem_filter.mp hk).2
-    have sm := h k hk
-    cases k with
-    | data q => exact ⟨q, rfl⟩
-    | flag g i => rw [Column.small, o] at sm; cases sm
-    | ancilla g ps => rw [Column.small, o] at sm; cases sm
-  revert this
-  generalize C.filter (fun k => k.octagon.isNone) = D
-  intro this
-  induction D with
-  | nil => exact ⟨[], rfl⟩
-  | cons k D ih =>
-    obtain ⟨E, rfl⟩ := ih fun k hk => this k (List.mem_cons_of_mem _ hk)
-    obtain ⟨q, rfl⟩ := this k (by simp)
-    exact ⟨q :: E, rfl⟩
+  refine data_of_none fun k hk => ?_
+  have sm := h k hk
+  simpa [Column.small, (List.mem_filter.mp hk).2] using sm
 
-/-- **The lower bound.**  If every octagon is robust, an undetected logical error needs at least `2L+3` columns. -/
+/-- Split the remaining errors into data sites and one silent list per
+octagon. Both the distance bound and the exact reduction use this split. -/
+theorem octagon_groups {P : Plan} {L R : Nat} {s : Bool} {C : List Column}
+    (valid : ∀ k ∈ C, k.Valid P L R s ∧ k.small = false) (quiet : Silent C)
+    (keys : List (Nat × Nat)) (nd : keys.Nodup) (all : ∀ j : Nat × Nat, j.1+j.2 < L → j ∈ keys) :
+    ∃ (cols : Nat × Nat → List Column) (E : List Qubit),
+      (∀ j, ∀ k ∈ cols j, k.Valid P L R s ∧ k.octagon = some j) ∧
+      (∀ j, Silent (cols j)) ∧ (∀ q ∈ E, OnCode L q) ∧
+      (∀ q, total C q = (xors (E.map fun r => decide (q = r)) ^^
+        xors (keys.map fun j => hits (maskOf (cols j) j.1 j.2) j.1 j.2 q))) ∧
+      E.length + (keys.map fun j => (cols j).length).sum ≤ C.length := by
+  let cols (j : Nat × Nat) := C.filter fun k => decide (k.octagon = some j)
+  have own : ∀ j, ∀ k ∈ cols j, k.Valid P L R s ∧ k.octagon = some j := fun _ k hk =>
+    ⟨(valid k (List.mem_filter.mp hk).1).1, of_decide_eq_true (List.mem_filter.mp hk).2⟩
+  obtain ⟨E, data⟩ := only_data (C := C) fun k hk => (valid k (List.mem_filter.mp hk).1).2
+  refine ⟨cols, E, own, fun j => silent_part _ quiet ?_, ?_, fun q => ?_, ?_⟩
+  · intro k _ k' _ a b g i e
+    refine Bool.eq_false_iff.mpr fun e' => ?_
+    rw [octagon_gadget (hits_gadget e)] at a
+    rw [octagon_gadget (hits_gadget e'), a] at b
+    cases b
+  · intro q hq
+    have h : Column.data q ∈ C.filter fun k => k.octagon.isNone := data.symm ▸ List.mem_map_of_mem hq
+    exact (valid _ (List.mem_filter.mp h).1).1
+  · have bits := partition_bits Column.octagon keys nd (·.hits (.data q)) C
+      fun k hk j e => all j (octagon_on (valid k hk).1 e)
+    rw [data] at bits
+    change total C q = (total (E.map .data) q ^^ xors (keys.map fun j => total (cols j) q)) at bits
+    simpa only [total_data, fun j => octagon_total (own j)] using bits
+  · have count := partition_length Column.octagon keys nd C
+    rwa [data, List.length_map] at count
+
+open TwoFlag.Chain (Tables Legal Uniq allCells atFace cell cell_mem cells_nodup
+  dist fold_valid normMask normMask_row)
+
+/-- Only masks used by the moves need prices. At every other entry four
+always suffices, because a score is a difference of two four-bit sums. -/
+theorem selected_prices {L : Nat} {pays : Mask → Int → Bool → Prop}
+    (ms : List Move) (n : Addr → Int) (four : ∀ v e, pays v 4 e)
+    (paid : ∀ f, cell L f → pays (normMask f (atFace ms f)) (n f) (decide (f.1 + f.2 + 1 = (L : Int)))) :
+    ∃ K : Tables, (∀ f, cell L f → ∀ v, pays (normMask f v) (K f v) (decide (f.1 + f.2 + 1 = (L : Int)))) ∧
+      ∀ f, K f (atFace ms f) = n f := by
+  classical
+  refine ⟨fun f v => if v = atFace ms f then n f else 4, fun f hf v => ?_, fun _ => if_pos rfl⟩
+  dsimp only
+  split
+  · subst v; exact paid f hf
+  · exact four _ _
+
+/-- With a common price function, sum the prices directly over moves. -/
+theorem move_bound {L : Nat} (hL : 1 ≤ L) {ys : Points} {ms : List Move}
+    (log : Sharp.logical L 0 ys) (legal : Legal L ms) (uniq : Uniq ms)
+    (fee : Mask → Int) (zero : fee TwoFlag.Chain.zeroMask = 0)
+    (paid : ∀ f, cell L f → atFace ms f ≠ TwoFlag.Chain.zeroMask →
+      Pays (normMask f (atFace ms f)) (fee (atFace ms f)) (decide (f.1 + f.2 + 1 = (L : Int)))) :
+    dist L ≤ ((ms.foldl Move.act ys).length : Int) + (ms.map fun u => fee u.error).sum := by
+  have pay (f) (hf : cell L f) : Pays (normMask f (atFace ms f)) (fee (atFace ms f)) (decide (f.1 + f.2 + 1 = (L : Int))) := by
+    by_cases e : atFace ms f = TwoFlag.Chain.zeroMask
+    · rw [e, zero]
+      intro n _ i
+      unfold normMask
+      split <;> cases n <;> cases i <;> decide
+    · exact paid f hf e
+  obtain ⟨K, ok, cost⟩ := selected_prices ms (fun f => fee (atFace ms f)) (fun _ _ _ _ _ => score_small _ _ _) pay
+  have h := TwoFlag.Chain.bound_at hL K ok log legal uniq
+  simpa only [cost, TwoFlag.Chain.cost_sum zero legal uniq _ (cells_nodup L) (cell_mem L)] using h
+
+/-- Convert a bound on priced moves to a bound on physical columns.
+Aggregate all rounds at each octagon. Its columns pay for a single move,
+and the remaining data columns pay for the residual support. -/
+theorem columns_bound_of {P : Plan} {L R : Nat} {s : Bool}
+    (pays : Mask → Int → Bool → Prop) (target : Nat)
+    (base : L = 0 → target ≤ 3)
+    (four : ∀ v e, pays v 4 e)
+    (bound : 1 ≤ L → ∀ K : Tables,
+      (∀ f, cell L f → ∀ v, pays (normMask f v) (K f v) (decide (f.1 + f.2 + 1 = (L : Int)))) →
+      ∀ {ys : Points} {ms : List Move}, Sharp.logical L 0 ys → Legal L ms → Uniq ms →
+      (target : Int) ≤ ((ms.foldl Move.act ys).length : Int) +
+        ((allCells L).map fun f => K f (atFace ms f)).sum)
+    (hr : ∀ a b, a+b < L → ∀ A : List Column,
+      (∀ k ∈ A, k.Valid P L R s ∧ k.octagon = some (a,b)) → Silent A →
+      pays (orient (a+b) (maskOf A a b)) A.length (boundary L (a+b)))
+    {C : List Column} (valid : ∀ k ∈ C, k.Valid P L R s) (quiet : Silent C)
+    {ys : Points} (log : Is L (total C) ys) : target ≤ C.length := by
+  obtain ⟨C, len, valid, quiet, ys, log⟩ := absorb _ C (Nat.le_refl _) valid quiet ys log
+  refine Nat.le_trans ?_ len
+  -- Each octagon receives a single move recording its aggregate mask across rounds.
+  let key (f : Addr) := (f.1.toNat, f.2.toNat)
+  let keys := (allCells L).map key
+  let addr (j : Nat × Nat) : Addr := (j.1, j.2)
+  have back (f : Addr) (hf : cell L f) : addr (key f) = f :=
+    Prod.ext (Int.toNat_of_nonneg hf.1) (Int.toNat_of_nonneg hf.2.1)
+  have pos : keys.map addr = allCells L := by
+    rw [List.map_map]
+    exact (List.map_congr_left (g := id) fun f hf => back f ((cell_mem L f).mp hf)).trans (List.map_id _)
+  have nd : keys.Nodup :=
+    List.Pairwise.of_map addr (fun _ _ ne e => ne (congrArg _ e)) (pos ▸ cells_nodup L)
+  obtain ⟨cols, E, own, silent, _, bits, count⟩ := octagon_groups valid quiet keys nd fun j h =>
+    List.mem_map.mpr ⟨addr j, (cell_mem L _).mpr (by simp only [cell, addr]; omega), by simp [key, addr]⟩
+  let v (j : Nat × Nat) := maskOf (cols j) j.1 j.2
+  let move (j : Nat × Nat) : Move := ⟨j.1, j.2, v j⟩
+  let ms := keys.map move
+  have loc : ms.map Move.pos = allCells L := by rw [List.map_map]; exact pos
+  have legal : Legal L ms := by
+    intro u hu
+    rw [← cell_mem, ← loc]
+    exact List.mem_map_of_mem hu
+  have uniq : Uniq ms := by rw [Uniq, loc]; exact cells_nodup L
+  have atf (l : List (Nat × Nat)) (f : Addr) (hf : f ∈ l.map addr) :
+      atFace (l.map move) f = v (key f) := by
+    induction l with
+    | nil => cases hf
+    | cons j l ih =>
+      rw [List.map_cons, atFace]
+      split
+      · rename_i e; subst f; simp [key, move, Move.pos]
+      · rename_i ne; exact ih ((List.mem_cons.mp hf).resolve_left (Ne.symm ne))
+  let n (f : Addr) := (cols (key f)).length
+  have paid (f) (hf : cell L f) :
+      pays (normMask f (atFace ms f)) (n f) (decide (f.1 + f.2 + 1 = (L : Int))) := by
+    rw [atf keys f (by rw [pos, cell_mem]; exact hf), ← back f hf]
+    simp only [key, addr, n, Int.toNat_natCast, normMask_row, boundary_cast]
+    exact hr _ _ (by unfold cell at hf; omega) _ (own _) (silent _)
+  have small : (ms.foldl Move.act ys).length ≤ E.length := by
+    rw [List.foldl_map]
+    refine residual_length keys v ys E ?_ fun q => ?_
+    · simpa only [ms, move, List.foldl_map] using (fold_valid legal log.1.1 log.1.2.1).1
+    · rw [← bits]
+      exact Bool.eq_iff_iff.mpr (decide_eq_true_iff.trans (log.2 q).symm)
+  simp only [keys, List.map_map, Function.comp_def] at count
+  change E.length + ((allCells L).map n).sum ≤ C.length at count
+  by_cases hL : L = 0
+  · subst L
+    have empty : allCells 0 = [] := rfl
+    simp only [ms, keys, empty, List.map_nil, List.foldl_nil] at small
+    have three := TwoFlag.Chain.logical_three (L := 0) log.1
+    have goal := base rfl
+    omega
+  obtain ⟨K, fair, cost⟩ := selected_prices ms (fun f => n f) four paid
+  have main := bound (by omega) K fair log.1 legal uniq
+  have cast (fs : List Addr) : (fs.map fun f => (n f : Int)).sum = ((fs.map n).sum : Int) := by
+    induction fs with
+    | nil => rfl
+    | cons _ _ ih => simp [ih]
+  simp only [cost, cast] at main
+  omega
+
+/-- Robust octagons preserve the full distance `2L+3`. -/
 theorem columns_bound {P : Plan} {L R : Nat} {s : Bool} (hr : ∀ a b, a+b < L → Robust P L R s a b)
     {C : List Column} (valid : ∀ k ∈ C, k.Valid P L R s) (quiet : Silent C) {ys : Points} (log : Is L (total C) ys) :
     2*L+3 ≤ C.length := by
-  obtain ⟨C, len, valid, quiet, ys, log⟩ := absorb _ C (Nat.le_refl _) valid quiet ys log
-  refine Nat.le_trans ?_ len
-  clear len
-  -- the octagons and their columns
-  let keys : List (Nat × Nat) := (TwoFlag.Chain.allCells L).map fun f => (f.1.toNat, f.2.toNat)
-  have mem (f : Nat × Nat) : f ∈ keys ↔ f.1 + f.2 < L := by
-    simp only [keys, List.mem_map, TwoFlag.Chain.cell_mem, TwoFlag.Chain.cell]
-    constructor
-    · rintro ⟨g, h, rfl⟩; dsimp only; omega
-    · intro h; exact ⟨((f.1 : Int), (f.2 : Int)), by dsimp only; omega, by simp⟩
-  have nd : keys.Nodup := by
-    refine List.pairwise_map.mpr (List.Pairwise.imp_of_mem ?_ (TwoFlag.Chain.cells_nodup L))
-    intro f g hf hg ne e
-    have hf := (TwoFlag.Chain.cell_mem L f).mp hf
-    have hg := (TwoFlag.Chain.cell_mem L g).mp hg
-    simp only [TwoFlag.Chain.cell] at hf hg
-    simp only [Prod.mk.injEq] at e
-    exact ne (Prod.ext (by omega) (by omega))
-  let at' (f : Nat × Nat) : List Column := C.filter fun k => decide (k.octagon = some f)
-  have own : ∀ f, ∀ k ∈ at' f, k.Valid P L R s ∧ k.octagon = some (f.1, f.2) := fun f k hk =>
-    ⟨(valid k (List.mem_filter.mp hk).1).1, by simpa using (List.mem_filter.mp hk).2⟩
-  have inside : ∀ k ∈ C, ∀ f, k.octagon = some f → f ∈ keys := fun k hk f e => (mem f).mpr (octagon_on (valid k hk).1 e)
-  have pay (f : Nat × Nat) (hf : f ∈ keys) :
-      Pays (orient (f.1+f.2) (maskOf (at' f) f.1 f.2)) (at' f).length (boundary L (f.1+f.2)) := by
-    refine hr f.1 f.2 ((mem f).mp hf) _ (own f) (silent_part _ quiet ?_)
-    intro k _ k' _ a b g i e
-    refine Bool.eq_false_iff.mpr fun e' => ?_
-    have h1 := octagon_gadget (hits_gadget e)
-    have h2 := octagon_gadget (hits_gadget e')
-    rw [h1] at a; rw [h2, a] at b
-    cases b
-  -- the errors on data qubits outside gadgets
-  let D : List Column := C.filter fun k => k.octagon.isNone
-  have dat : ∃ E : List Qubit, D = E.map .data := only_data fun k hk => (valid k (List.mem_filter.mp hk).1).2
-  obtain ⟨E, hE⟩ := dat
-  let v (f : Nat × Nat) : Mask := maskOf (at' f) f.1 f.2
-  let act (ps : Points) (f : Nat × Nat) : Points := Move.act ps ⟨f.1, f.2, v f⟩
-  -- what is left after the patterns on the octagons are removed
-  have rest (q : Qubit) : decide (q ∈ (keys.foldl act ys).map Sharp.xy) = total D q := by
-    have h1 := act_bits keys v ys q
-    have h2 := partition_bits Column.octagon keys nd (·.hits (.data q)) C inside
-    have h3 : decide (q ∈ ys.map Sharp.xy) = total C q := by
-      rw [Bool.eq_iff_iff, decide_eq_true_eq]; exact (log.2 q).symm
-    have h4 : (keys.map fun f => xors ((at' f).map (·.hits (.data q)))) = keys.map fun f => hits (v f) f.1 f.2 q :=
-      List.map_congr_left fun f _ => octagon_total (own f) q
-    change total C q = (total D q ^^ xors (keys.map fun f => xors ((at' f).map (·.hits (.data q))))) at h2
-    rw [h4] at h2
-    change decide (q ∈ (keys.foldl act ys).map Sharp.xy) = _ at h1
-    rw [h1, h3, h2]
-    simp
-  have count := partition_length Column.octagon keys nd C
-  change D.length + (keys.map fun f => (at' f).length).sum ≤ C.length at count
-  have small : (keys.foldl act ys).length ≤ D.length := by
-    have n1 : (keys.foldl act ys).Nodup := by
-      have := (TwoFlag.Chain.effect_valid (ms := keys.map fun f => ⟨f.1, f.2, v f⟩) (qs := [])
-        (by
-          intro u hu
-          obtain ⟨f, hf, rfl⟩ := List.mem_map.mp hu
-          have := (mem f).mp hf
-          simp only [TwoFlag.Chain.cell, Move.pos]
-          omega) (by simp) log.1.1 log.1.2.1).1
-      simpa only [TwoFlag.Chain.effect, List.foldl_nil, List.foldl_map] using this
-    rw [← List.length_map (f := Sharp.xy) (as := keys.foldl act ys), hE, List.length_map (f := Column.data)]
-    refine sub_length (xy_nodup n1) fun q hq => ?_
-    have : total D q = true := by rw [← rest, decide_eq_true_eq]; exact hq
-    rw [hE, total_data] at this
-    obtain ⟨r, hr, e⟩ := List.mem_map.mp (xors_true this)
-    rw [of_decide_eq_true e]; exact hr
-  by_cases hL : L = 0
-  · subst hL
-    have none : keys = [] := List.eq_nil_iff_forall_not_mem.mpr fun f hf => by have := (mem f).mp hf; omega
-    rw [none] at small
-    have := TwoFlag.Chain.logical_three (L := 0) log.1
-    simp only [List.foldl_nil] at small
-    omega
-  -- the chains
-  let ms : List Move := keys.map fun f => ⟨f.1, f.2, v f⟩
-  let K : TwoFlag.Chain.Tables := fun f w => open Classical in
-    if w = v (f.1.toNat, f.2.toNat) then ((at' (f.1.toNat, f.2.toNat)).length : Int) else 4
-  have atf : ∀ l : List (Nat × Nat), ∀ f ∈ l,
-      TwoFlag.Chain.atFace (l.map fun f => ⟨f.1, f.2, v f⟩) ((f.1 : Int), (f.2 : Int)) = v f := by
-    intro l
-    induction l with
-    | nil => intro f hf; cases hf
-    | cons g l ih =>
-      intro f hf
-      rw [List.map_cons]
-      unfold TwoFlag.Chain.atFace
-      by_cases e : g = f
-      · subst e; simp [Move.pos]
-      · have : ¬ (Move.pos ⟨g.1, g.2, v g⟩ = ((f.1 : Int), (f.2 : Int))) := by
-          simp only [Move.pos, Prod.mk.injEq]
-          intro h; exact e (Prod.ext (by omega) (by omega))
-        rw [if_neg this]
-        exact ih f ((List.mem_cons.mp hf).resolve_left fun h => e h.symm)
-  have cast : ∀ f ∈ TwoFlag.Chain.allCells L, (((f.1.toNat : Nat) : Int), ((f.2.toNat : Nat) : Int)) = f := by
-    intro f hf
-    have := (TwoFlag.Chain.cell_mem L f).mp hf
-    simp only [TwoFlag.Chain.cell] at this
-    exact Prod.ext (by dsimp only; omega) (by dsimp only; omega)
-  have main := TwoFlag.Chain.bound_at (L := L) (by omega) K (by
-    intro f hf w n hn i
-    have ks : (f.1.toNat, f.2.toNat) ∈ keys := by
-      rw [mem]; simp only [TwoFlag.Chain.cell] at hf; dsimp only; omega
-    have back := cast f ((TwoFlag.Chain.cell_mem L f).mpr hf)
-    simp only [K]
-    split
-    · rename_i e
-      subst e
-      have p := pay _ ks n (by
-        intro h
-        apply hn
-        simp only [boundary, decide_eq_true_eq] at h ⊢
-        simp only [TwoFlag.Chain.cell] at hf
-        omega) i
-      rw [← TwoFlag.Chain.normMask_row] at p
-      dsimp only at p
-      rw [back] at p
-      exact p
-    · exact score_small _ _ _) (ys := ys) (ms := ms) log.1 (by
-    intro u hu
-    obtain ⟨f, hf, rfl⟩ := List.mem_map.mp hu
-    have := (mem f).mp hf
-    simp only [TwoFlag.Chain.cell, Move.pos]
-    omega) (by
-    unfold TwoFlag.Chain.Uniq
-    rw [List.map_map]
-    refine List.pairwise_map.mpr (List.Pairwise.imp ?_ nd)
-    intro f g ne e
-    simp only [Function.comp, Move.pos, Prod.mk.injEq] at e
-    exact ne (Prod.ext (by omega) (by omega)))
-  have fold : ms.foldl Move.act ys = keys.foldl act ys := by
-    simp only [ms, List.foldl_map]; rfl
-  have sum : ((TwoFlag.Chain.allCells L).map fun f => K f (TwoFlag.Chain.atFace ms f)).sum =
-      (((keys.map fun f => (at' f).length).sum : Nat) : Int) := by
-    have : ((TwoFlag.Chain.allCells L).map fun f => K f (TwoFlag.Chain.atFace ms f)) =
-        (TwoFlag.Chain.allCells L).map fun f => ((at' (f.1.toNat, f.2.toNat)).length : Int) := by
-      apply List.map_congr_left
-      intro f hf
-      have := atf keys (f.1.toNat, f.2.toNat) (List.mem_map.mpr ⟨f, hf, rfl⟩)
-      dsimp only at this
-      rw [cast f hf] at this
-      simp only [K, ms, this, if_true]
-    rw [this]
-    simp only [keys, List.map_map]
-    generalize TwoFlag.Chain.allCells L = l
-    induction l with
-    | nil => rfl
-    | cons f l ih => simp only [List.map_cons, List.sum_cons, Int.natCast_add, ih]; rfl
-  rw [fold, sum] at main
-  simp only [TwoFlag.Chain.dist] at main
-  omega
+  refine columns_bound_of Pays (2*L+3) (by omega) (fun _ _ _ _ _ => score_small _ _ _)
+    ?_ hr valid quiet log
+  intro hL K fair ys ms h legal uniq
+  simpa [dist] using TwoFlag.Chain.bound_at hL K fair h legal uniq
 
 end Spec

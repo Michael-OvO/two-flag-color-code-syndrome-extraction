@@ -13,17 +13,6 @@ open TwoFlag.Chain (Points Move Mask Pays orient boundary)
 
 /-! ### Logical operators -/
 
-theorem total_nodup {E : List Qubit} (nd : E.Nodup) (q : Qubit) : total (E.map .data) q = decide (q ∈ E) := by
-  rw [total_data]
-  induction E with
-  | nil => rfl
-  | cons r E ih =>
-    obtain ⟨fresh, nd⟩ := List.nodup_cons.mp nd
-    rw [List.map_cons, xors_cons, ih nd]
-    by_cases h : q = r
-    · subst h; simp [fresh]
-    · simp [h]
-
 theorem logical_is {L : Nat} {e : List Qubit} (h : Logical L e) : ∃ ys, Is L (fun q => decide (q ∈ e)) ys := by
   obtain ⟨nd, w, on, even⟩ := h
   exact is_of_odd (fun q hq => on q (of_decide_eq_true hq)) even ⟨e, nd, fun q => decide_eq_true_iff.symm, w⟩
@@ -42,20 +31,9 @@ theorem Is.congr {L : Nat} {T T' : Qubit → Bool} {ys : Points} (h : Is L T ys)
 theorem code_bound {L : Nat} {ys : Points} (h : Sharp.logical L 0 ys) : 2*L+3 ≤ ys.length := by
   by_cases hL : L = 0
   · subst hL; have := TwoFlag.Chain.logical_three (L := 0) h; omega
-  have := TwoFlag.Chain.bound_at (L := L) (by omega) (fun _ w => open Classical in if w = TwoFlag.Chain.zeroMask then 0 else 4) (by
-    intro f _ w n _ i
-    dsimp only
-    split
-    · rename_i e; subst e
-      unfold TwoFlag.Chain.normMask
-      split <;> cases n <;> cases i <;> decide
-    · exact score_small _ _ _) (ys := ys) (ms := []) h (by intro u hu; cases hu) List.nodup_nil
-  have z : ∀ l : List TwoFlag.Chain.Addr, (l.map fun _ => (0 : Int)).sum = 0 := by
-    intro l
-    induction l with
-    | nil => rfl
-    | cons f l ih => rw [List.map_cons, List.sum_cons, ih]; rfl
-  simp only [TwoFlag.Chain.atFace, if_true, z, TwoFlag.Chain.dist, List.foldl_nil] at this
+  have bound := move_bound (by omega) h (ms := []) (by simp [TwoFlag.Chain.Legal]) List.nodup_nil
+    (fun _ => 0) rfl (by simp [TwoFlag.Chain.atFace])
+  simp [TwoFlag.Chain.dist] at bound
   omega
 
 theorem shortest (L : Nat) : ∃ ys, Sharp.logical L 0 ys ∧ ys.length = 2*L+3 := by
@@ -90,33 +68,33 @@ theorem code_distance (L : Nat) : (∃ e, Logical L e ∧ e.length = 2*L+3) ∧ 
 
 theorem round_zero {P : Plan} {L : Nat} {s : Bool} {k : Column} (v : k.Valid P L 1 s) : ∀ g, k.gadget = some g → g.round = 0 := by
   intro g e
-  cases k with
-  | data q => cases e
-  | flag g i => cases e; have := v.1.1; omega
-  | ancilla g ps => cases e; have := v.1.1; omega
+  exact Nat.eq_zero_of_le_zero (Nat.le_of_lt_succ (v.owned e).1.1)
+
+/-- In one round every silent list can be implemented without raising
+a flag or introducing any error in the other component. -/
+private theorem realize_silent {c : List Op} {P : Plan} {L : Nat} (h : Measures c P L 1)
+    {s : Bool} {C : List Column} (valid : ∀ k ∈ C, k.Valid P L 1 s) (quiet : Silent C) :
+    ∃ F, F.length = c.length ∧ cost F ≤ C.length ∧ (∀ g i, raised (final c F) g i = false) ∧
+      (∀ w, (final c F w).part (!s) = false) ∧ ∀ q, (final c F (.data q)).part s = total C q := by
+  obtain ⟨F, len, cost, _, clean, hit⟩ := realize (r := 0) (by decide) s
+    (fun a ha => h.planned _ ⟨by simp, ha⟩) C fun k hk => ⟨valid k hk, round_zero (valid k hk)⟩
+  refine ⟨F, len, cost, fun g i => ?_, clean, fun _ => hit _ trivial⟩
+  unfold raised
+  by_cases t : g.isX = s
+  · rw [t, hit (.flag g i) t]; exact quiet g i
+  · rw [Bool.eq_not_of_ne t]; exact clean _
 
 theorem error_of {c : List Op} {P : Plan} {L : Nat} (h : Measures c P L 1) {s : Bool} {C : List Column}
     (valid : ∀ k ∈ C, k.Valid P L 1 s) (quiet : Silent C) {ys : Points} (log : Is L (total C) ys) :
     ∃ F, (RoundError L c F ∧ OddWeight (final c F) s) ∧ cost F ≤ C.length := by
-  obtain ⟨F, f1, f2, _, f3, f4⟩ := realize (r := 0) (by decide) s (fun a ha => h.planned _ ⟨by simp, ha⟩) C
-    fun k hk => ⟨valid k hk, round_zero (valid k hk)⟩
-  have dat (q : Qubit) : (final c F (.data q)).part s = total C q := f4 _ trivial
-  suffices weight : OddWeight (final c F) s by
-    refine ⟨F, ⟨⟨f1, fun g i _ => ?_, fun a x ha => ?_, s, weight⟩, weight⟩, f2⟩
-    · unfold raised
-      by_cases t : g.isX = s
-      · rw [t, f4 (.flag g i) t]; exact quiet g i
-      · have : g.isX = !s := by cases s <;> simpa using t
-        rw [this]; exact f3 _
-    · unfold parity
-      by_cases t : x = s
-      · subst t; simp only [dat]; exact log.even ha
-      · have : x = !s := by cases s <;> cases x <;> simp_all
-        rw [this]
-        simp only [f3]
-        rw [List.countP_eq_zero.mpr (by simp)]; rfl
+  obtain ⟨F, len, cost, flags, clean, dat⟩ := realize_silent h valid quiet
   obtain ⟨e, nd, mem, w⟩ := log.weight
-  exact ⟨e, nd, fun q => by rw [dat]; exact mem q, w⟩
+  have weight : OddWeight (final c F) s := ⟨e, nd, fun q => by rw [dat]; exact mem q, w⟩
+  refine ⟨F, ⟨⟨len, fun g i _ => flags g i, fun a x ha => ?_, s, weight⟩, weight⟩, cost⟩
+  unfold parity
+  by_cases t : x = s
+  · subst t; simp only [dat]; exact log.even ha
+  · rw [Bool.eq_not_of_ne t]; simp [clean, odd]
 
 theorem round_columns {c : List Op} {P : Plan} {L : Nat} (h : Measures c P L 1) {F : List Fault} (hF : RoundError L c F)
     {s : Bool} (odd : OddWeight (final c F) s) :
@@ -135,9 +113,8 @@ theorem round_lower {c : List Op} {P : Plan} {L : Nat} (h : Measures c P L 1)
 
 theorem data_valid {P : Plan} {L R : Nat} {s : Bool} {E : List Qubit} (h : ∀ q ∈ E, OnCode L q) :
     ∀ k ∈ E.map Column.data, k.Valid P L R s := by
-  intro k hk
-  obtain ⟨q, hq, rfl⟩ := List.mem_map.mp hk
-  exact h q hq
+  rw [List.forall_mem_map]
+  exact h
 
 theorem round_upper {c : List Op} {P : Plan} {L : Nat} (h : Measures c P L 1) : ∃ F, RoundError L c F ∧ cost F ≤ 2*L+3 := by
   obtain ⟨ys, hy, len⟩ := shortest L
@@ -155,12 +132,27 @@ def shape (r : Nat) (n : Bool) (i : TwoFlag.Chain.Slot) (neg : Bool) : List Shar
   Sharp.slots.filter (TwoFlag.Chain.chosen r n i neg)
 
 theorem shape_four (r : Nat) (n : Bool) (i : TwoFlag.Chain.Slot) (neg : Bool) : (shape r n i neg).length = 4 := by
-  have : TwoFlag.Chain.chosen r n i neg = TwoFlag.Chain.chosen (r % 2) n i neg := by
-    unfold TwoFlag.Chain.chosen Sharp.orient
-    have : ((r : Int) + 0) % 2 = 0 ↔ (((r % 2 : Nat) : Int) + 0) % 2 = 0 := by omega
-    simp only [this]
-  rw [shape, this]
+  rw [shape, chosen_mod]
   rcases Nat.mod_two_eq_zero_or_one r with h | h <;> rw [h] <;> cases n <;> cases i <;> cases neg <;> decide
+
+theorem corners_on {a b : Nat} {p : Sharp.Slot → Bool} {q : Qubit}
+    (hq : q ∈ corners a b p) : q ∈ (Face.octagon a b).qubits := by
+  obtain ⟨k, _, rfl⟩ := List.mem_map.mp hq
+  exact List.mem_map.mpr ⟨number k, by have := number_lt k; simp; omega, rfl⟩
+
+/-- Every allowed shape occurs on a minimum logical operator. -/
+theorem chosen_critical {L a b : Nat} (hl : a+b < L) (n : Bool) (i : TwoFlag.Chain.Slot) (neg : Bool)
+    (hn : boundary L (a+b) = true → n = true) :
+    Critical L a b (corners a b (TwoFlag.Chain.chosen (a+b) n i neg)) := by
+  obtain ⟨ys, hy, len, meets, _⟩ := TwoFlag.Chain.sharp_at hl TwoFlag.Chain.zeroMask n i neg hn
+  refine ⟨corners_nodup _ _ _, ?_, ys.map Sharp.xy, (is_logical hy).2, ?_, fun q => ?_⟩
+  · rw [corners, List.length_map]; exact shape_four _ _ _ _
+  · simp only [TwoFlag.Chain.dist] at len; rw [List.length_map]; omega
+  · by_cases on : q ∈ (Face.octagon a b).qubits
+    · obtain ⟨k, rfl⟩ := of_corner on
+      rw [mem_corners, and_iff_left on, ← xy_number, mem_xy]
+      exact (meets k).symm
+    · exact ⟨fun h => False.elim (on (corners_on h)), fun h => False.elim (on h.2)⟩
 
 theorem not_pays {v : Mask} {w : Nat} {last : Bool} (h : ¬ Pays v w last) :
     ∃ (n : Bool) (i : TwoFlag.Chain.Slot) (neg : Bool), (last = true → n = true) ∧
@@ -168,92 +160,56 @@ theorem not_pays {v : Mask} {w : Nat} {last : Bool} (h : ¬ Pays v w last) :
   simp only [Pays, Classical.not_forall] at h
   obtain ⟨n, hn, i, h⟩ := h
   by_cases p : (w : Int) < TwoFlag.Chain.score v n i
-  · exact ⟨n, i, false, hn, by simpa using p⟩
+  · exact ⟨n, i, false, hn, p⟩
   · exact ⟨n, i, true, hn, by simp only [if_true]; omega⟩
+
+/-- The score is the number of saved data errors when a pulse is
+completed to the chosen four-set by its symmetric difference. -/
+private theorem shape_cost (m v : Sharp.Slot → Bool) :
+    ((Sharp.slots.filter fun k => v k ^^ m k).length : Int) =
+      (Sharp.slots.filter m).length - Sharp.score m v := by
+  unfold Sharp.score
+  rw [List.filter_filter]
+  generalize Sharp.slots = l
+  induction l with
+  | nil => rfl
+  | cons k l ih =>
+    simp only [List.filter_cons]
+    cases v k <;> cases m k <;> simp <;> omega
+
+/-- A failed price test means that completing some allowed shape costs less than four. -/
+theorem cheap_shape {r : Nat} {E : Mask} {w : Nat} {last : Bool} (h : ¬ Pays (orient r E) w last) :
+    ∃ n i neg, (last = true → n = true) ∧
+      w + (Sharp.slots.filter fun k => E.atSlot k ^^ TwoFlag.Chain.chosen r n i neg k).length < 4 := by
+  obtain ⟨n, i, neg, hn, lt⟩ := not_pays h
+  refine ⟨n, i, neg, hn, ?_⟩
+  have sc := TwoFlag.Chain.score_bridge r (orient r E) n i neg
+  rw [TwoFlag.Chain.orient_twice] at sc
+  rw [← sc] at lt
+  have count := shape_cost (TwoFlag.Chain.chosen r n i neg) E.atSlot
+  have four := shape_four r n i neg
+  unfold shape at four
+  omega
 
 /-- If `w` faults leave the pattern `E` and this violates the condition, then with fewer than `4-w` data errors they leave a
 critical pattern. -/
 theorem near_pattern {L a b : Nat} (hl : a+b < L) {E : Mask} {w : Nat} (h : ¬ Pays (orient (a+b) E) w (boundary L (a+b))) :
     ∃ Y D : List Qubit, Critical L a b Y ∧ D.Nodup ∧ (∀ q ∈ D, q ∈ (Face.octagon a b).qubits) ∧
       (∀ q, decide (q ∈ Y) = (hits E a b q ^^ decide (q ∈ D))) ∧ w + D.length < 4 := by
-  obtain ⟨n, i, neg, hn, lt⟩ := not_pays h
-  obtain ⟨ys, hy, len, meets, _⟩ := TwoFlag.Chain.sharp_at hl E n i neg hn
-  let at' (k : Sharp.Slot) : Qubit := vertex a b (number k)
-  have inj : ∀ j k, at' j = at' k → j = k := fun j k e => by
-    have := vertex_inj (number_lt j) (number_lt k) e
-    rw [← slot_number j, ← slot_number k, this]
+  obtain ⟨n, i, neg, hn, lt⟩ := cheap_shape h
   let m := TwoFlag.Chain.chosen (a+b) n i neg
-  let Y := (shape (a+b) n i neg).map at'
-  have sn : (Sharp.slots).Nodup := by decide
-  have ndY : Y.Nodup := (sn.filter _).map _ fun _ _ ne e => ne (inj _ _ e)
-  let D := (Sharp.slots.filter fun k => E.atSlot k ^^ m k).map at'
-  have ndD : D.Nodup := (sn.filter _).map _ fun _ _ ne e => ne (inj _ _ e)
-  have all : ∀ k : Sharp.Slot, k ∈ Sharp.slots := by intro k; cases k <;> decide
-  have corner (k : Sharp.Slot) : at' k ∈ (Face.octagon a b).qubits :=
-    List.mem_map.mpr ⟨number k, by have := number_lt k; simp; omega, rfl⟩
-  have mem (p : Sharp.Slot → Bool) (k : Sharp.Slot) : at' k ∈ (Sharp.slots.filter p).map at' ↔ p k = true := by
-    rw [List.mem_map]
-    constructor
-    · rintro ⟨j, hj, e⟩; rw [← inj _ _ e]; exact (List.mem_filter.mp hj).2
-    · exact fun h => ⟨k, List.mem_filter.mpr ⟨all k, h⟩, rfl⟩
-  have bits (p : Sharp.Slot → Bool) (k : Sharp.Slot) : decide (at' k ∈ (Sharp.slots.filter p).map at') = p k :=
-    Bool.eq_iff_iff.mpr (decide_eq_true_iff.trans (mem p k))
-  refine ⟨Y, D, ⟨ndY, by rw [List.length_map]; exact shape_four _ _ _ _, ys.map Sharp.xy, (is_logical hy).2, ?_, ?_⟩,
-    ndD, ?_, ?_, ?_⟩
-  · simp only [TwoFlag.Chain.dist] at len; rw [List.length_map]; omega
+  refine ⟨corners a b m, corners a b (fun k => E.atSlot k ^^ m k),
+    chosen_critical hl n i neg hn, corners_nodup _ _ _, fun _ h => corners_on h, ?_, ?_⟩
   · intro q
-    constructor
-    · intro hq
-      obtain ⟨k, hk, rfl⟩ := List.mem_map.mp hq
-      refine ⟨?_, corner k⟩
-      have := (meets k).mpr (List.mem_filter.mp hk).2
-      rw [← mem_xy, xy_number] at this
-      exact this
-    · rintro ⟨h1, h2⟩
-      obtain ⟨k, hk, rfl⟩ := List.mem_map.mp h2
-      have hk : k < 8 := by simp at hk; omega
-      rw [← number_slot hk] at h1 ⊢
-      rw [← xy_number, mem_xy] at h1
-      exact (mem m (slot k)).mpr ((meets _).mp h1)
-  · intro q hq
-    obtain ⟨k, _, rfl⟩ := List.mem_map.mp hq
-    exact corner k
-  · intro q
-    by_cases on : ∃ k, at' k = q
-    · obtain ⟨k, rfl⟩ := on
-      have h1 : decide (at' k ∈ Y) = m k := bits m k
-      have h2 : decide (at' k ∈ D) = (E.atSlot k ^^ m k) := bits _ k
-      rw [hits_slot, h1, h2]
-      cases E.atSlot k <;> cases m k <;> rfl
-    · have no (p : Sharp.Slot → Bool) : q ∉ (Sharp.slots.filter p).map at' := fun hm => by
-        obtain ⟨k, _, e⟩ := List.mem_map.mp hm; exact on ⟨k, e⟩
-      have h1 : hits E a b q = false := by
-        rw [hits, List.map_map, decide_eq_false_iff_not]
-        intro hm
-        obtain ⟨k, _, e⟩ := List.mem_map.mp hm
-        exact on ⟨k, by rw [← e]; exact (xy_number a b k).symm⟩
-      have h2 : decide (q ∈ D) = false := decide_eq_false (no _)
-      have h3 : decide (q ∈ Y) = false := decide_eq_false (no _)
-      rw [h1, h2, h3]; rfl
-  · have sc := TwoFlag.Chain.score_bridge (a+b) (orient (a+b) E) n i neg
-    rw [TwoFlag.Chain.orient_twice] at sc
-    rw [← sc] at lt
-    have count : ((Sharp.slots.filter fun k => E.atSlot k ^^ m k).length : Int) = 4 - Sharp.score m E.atSlot := by
-      unfold Sharp.score
-      have four : (Sharp.slots.filter m).length = 4 := shape_four (a+b) n i neg
-      rw [List.filter_filter]
-      have : ∀ l : List Sharp.Slot, ((l.filter fun k => E.atSlot k ^^ m k).length : Int) =
-          (l.filter m).length - (2 * (l.filter fun k => m k && E.atSlot k).length - (l.filter E.atSlot).length) := by
-        intro l
-        induction l with
-        | nil => rfl
-        | cons k l ih =>
-          simp only [List.filter_cons]
-          cases E.atSlot k <;> cases m k <;> simp <;> omega
-      rw [this, four]; rfl
-    rw [List.length_map]
-    change (w : Int) < Sharp.score m E.atSlot at lt
-    omega
+    by_cases on : q ∈ (Face.octagon a b).qubits
+    · obtain ⟨k, rfl⟩ := of_corner on
+      rw [hits_slot]
+      have bit (p : Sharp.Slot → Bool) : decide (vertex a b (number k) ∈ corners a b p) = p k :=
+        Bool.eq_iff_iff.mpr (decide_eq_true_iff.trans (mem_corners _ _ _ _))
+      rw [bit, bit]; simp
+    · have no (p) : q ∉ corners a b p := fun h => on (corners_on h)
+      simp [hits_corners, no]
+  · simpa [corners, m] using lt
 
 /-- An octagon that is not robust has a critical pattern that at most three columns leave. -/
 theorem pattern_of {P : Plan} {L R : Nat} {s : Bool} {a b : Nat} (hl : a+b < L) (h : ¬ Robust P L R s a b) :
@@ -268,35 +224,56 @@ theorem pattern_of {P : Plan} {L R : Nat} {s : Bool} {a b : Nat} (hl : a+b < L) 
     · exact data_valid (E := D) (fun q hq => ⟨.octagon a b, hl, on q hq⟩) k hk
   · rw [total_append, octagon_total own, total_nodup ndD, tot]
 
+/-- Counting a subset of a duplicate-free list just gives its size. -/
+theorem count_subset {u v : List Qubit} (hu : u.Nodup) (hv : v.Nodup) (sub : v ⊆ u) :
+    u.countP (fun q => decide (q ∈ v)) = v.length := by
+  rw [List.countP_eq_length_filter]
+  refine same_length (hu.filter _) hv fun q => ?_
+  simp [and_iff_right_of_imp (show q ∈ v → q ∈ u from fun h => sub h)]
+
 theorem rest_length {Y e : List Qubit} (he : e.Nodup) (hY : Y.Nodup) (h : ∀ q ∈ Y, q ∈ e) :
     Y.length + (e.filter fun q => !decide (q ∈ Y)).length = e.length := by
-  have h2 : (e.filter fun q => decide (q ∈ Y)).length = Y.length := same_length (he.filter _) hY fun q => by
-    simp only [List.mem_filter, decide_eq_true_eq]
-    exact ⟨fun h => h.2, fun m => ⟨h q m, m⟩⟩
-  rw [← h2]
+  rw [← count_subset he hY (fun _ => h _), List.countP_eq_length_filter]
   exact split_length (fun q => decide (q ∈ Y)) e
 
+/-- Complete the same four-set in any experiment. The extra columns
+are data errors on the remaining qubits of a shortest logical operator. -/
+theorem Critical.complete {P : Plan} {L R a b : Nat} {s : Bool} {Y : List Qubit} {C : List Column}
+    (crit : Critical L a b Y) (valid : ∀ k ∈ C, k.Valid P L R s)
+    (quiet : Silent C) (tot : ∀ q, total C q = decide (q ∈ Y)) :
+    ∃ (Z : List Qubit) (ys : Points), (C ++ Z.map Column.data).length + 4 = 2*L+3 + C.length ∧
+      (∀ k ∈ C ++ Z.map .data, k.Valid P L R s) ∧ Silent (C ++ Z.map .data) ∧
+      Is L (total (C ++ Z.map .data)) ys := by
+  obtain ⟨nd, four, e, log, len, mem⟩ := crit
+  let Z := e.filter fun q => !decide (q ∈ Y)
+  have ndZ : Z.Nodup := log.1.filter _
+  obtain ⟨ys, i⟩ := logical_is log
+  refine ⟨Z, ys, ?_, ?_, (silent_append (silent_data Z)).mpr quiet, i.congr fun q => ?_⟩
+  · have count : Y.length + Z.length = e.length := rest_length log.1 nd fun q hq => ((mem q).mp hq).1
+    rw [List.length_append, List.length_map]; omega
+  · rw [List.forall_mem_append]
+    exact ⟨valid, data_valid fun q hq => log.2.2.1 q (List.mem_filter.mp hq).1⟩
+  · rw [total_append, tot, total_nodup ndZ]
+    by_cases hit : q ∈ Y
+    · simp [hit, ((mem q).mp hit).1, Z]
+    · simp [hit, Z]
+
 /-- Four qubits of a logical operator of weight `2L+3` cannot be left by fewer than four columns if the distance is `2L+3`. -/
+private theorem critical_cost {c : List Op} {P : Plan} {L : Nat} (h : Measures c P L 1)
+    (d : ∀ F, RoundError L c F → 2*L+3 ≤ cost F) {s : Bool} {a b : Nat}
+    {Y : List Qubit} {C : List Column} (crit : Critical L a b Y)
+    (valid : ∀ k ∈ C, k.Valid P L 1 s) (quiet : Silent C)
+    (tot : ∀ q, total C q = decide (q ∈ Y)) : 4 ≤ C.length := by
+  obtain ⟨Z, ys, count, ok, silent, log⟩ := crit.complete valid quiet tot
+  obtain ⟨F, err, bound⟩ := error_of h ok silent log
+  have := d F err.1
+  omega
+
 theorem robust_of {c : List Op} {P : Plan} {L : Nat} (h : Measures c P L 1)
     (d : ∀ F, RoundError L c F → 2*L+3 ≤ cost F) (s : Bool) {a b : Nat} (hl : a+b < L) : Robust P L 1 s a b := by
   refine Classical.byContradiction fun no => ?_
-  obtain ⟨Y, C, ⟨nd, four, e, log, len, mem⟩, valid, quiet, tot, lt⟩ := pattern_of hl no
-  let Z := e.filter fun q => !decide (q ∈ Y)
-  have ndZ : Z.Nodup := log.1.filter _
-  have count : Y.length + Z.length = e.length := rest_length log.1 nd fun q hq => ((mem q).mp hq).1
-  obtain ⟨ys, i⟩ := logical_is log
-  obtain ⟨F, f1, f2⟩ := error_of h (s := s) (C := C ++ Z.map .data) (ys := ys) (fun k hk => by
-      rcases List.mem_append.mp hk with hk | hk
-      · exact valid k hk
-      · exact data_valid (E := Z) (fun q hq => log.2.2.1 q (List.mem_filter.mp hq).1) k hk)
-    ((silent_append (silent_data Z)).mpr quiet) (i.congr fun q => by
-      rw [total_append, tot, total_nodup ndZ]
-      by_cases hY : q ∈ Y
-      · simp [hY, ((mem q).mp hY).1, Z]
-      · simp [hY, Z])
-  have := d F f1.1
-  rw [List.length_append, List.length_map] at f2
-  omega
+  obtain ⟨Y, C, crit, valid, quiet, tot, lt⟩ := pattern_of hl no
+  exact Nat.not_le.mpr lt (critical_cost h d crit valid quiet tot)
 
 /-- One round has distance `2L+3` if and only if every octagon is robust. -/
 theorem round_iff {c : List Op} {P : Plan} {L : Nat} (h : Measures c P L 1) :
@@ -307,39 +284,17 @@ theorem round_iff {c : List Op} {P : Plan} {L : Nat} (h : Measures c P L 1) :
 theorem critical_patterns {c : List Op} {P : Plan} {L : Nat} (h : Measures c P L 1) :
     Distance (RoundError L c) (2*L+3) ↔
       ∀ a b Y, a+b < L → Critical L a b Y → ∀ x F, Leaves L c F x Y → 4 ≤ cost F := by
-  rw [round_iff h]
   constructor
-  · intro hr a b Y _ ⟨nd, four, e, log, len, mem⟩ x F ⟨f1, f2, f3⟩
-    obtain ⟨C, c1, c2, c3, c4⟩ := circuit_columns h f1 x fun g i on _ => f2 g i on
-    let Z := e.filter fun q => !decide (q ∈ Y)
-    have ndZ : Z.Nodup := log.1.filter _
-    have count : Y.length + Z.length = e.length := rest_length log.1 nd fun q hq => ((mem q).mp hq).1
-    obtain ⟨ys, i⟩ := logical_is log
-    have tot (q : Qubit) : total C q = decide (q ∈ Y) := by
-      rw [c4, Bool.eq_iff_iff, decide_eq_true_eq]; exact f3 q
-    have := columns_bound (hr x) (C := C ++ Z.map .data) (ys := ys) (fun k hk => by
-        rcases List.mem_append.mp hk with hk | hk
-        · exact c2 k hk
-        · exact data_valid (E := Z) (fun q hq => log.2.2.1 q (List.mem_filter.mp hq).1) k hk)
-      ((silent_append (silent_data Z)).mpr c3) (i.congr fun q => by
-        rw [total_append, tot, total_nodup ndZ]
-        by_cases hY : q ∈ Y
-        · simp [hY, ((mem q).mp hY).1, Z]
-        · simp [hY, Z])
-    rw [List.length_append, List.length_map] at this
-    omega
-  · intro hc s a b hl
-    refine Classical.byContradiction fun no => ?_
+  · intro hd a b Y _ crit x F ⟨len, flags, bits⟩
+    obtain ⟨C, bound, valid, quiet, data⟩ := circuit_columns h len x fun g i on _ => flags g i on
+    refine Nat.le_trans (critical_cost h hd.2 crit valid quiet ?_) bound
+    intro q
+    rw [data, Bool.eq_iff_iff, decide_eq_true_eq]; exact bits q
+  · intro hc
+    refine (round_iff h).mpr (fun s a b hl => Classical.byContradiction fun no => ?_)
     obtain ⟨Y, C, crit, valid, quiet, tot, lt⟩ := pattern_of hl no
-    obtain ⟨F, f1, f2, _, f3, f4⟩ := realize (r := 0) (by decide) s (fun a ha => h.planned _ ⟨by simp, ha⟩) C
-      fun k hk => ⟨valid k hk, round_zero (valid k hk)⟩
-    have := hc a b Y hl crit s F ⟨f1, fun g i _ => ?_, fun q => ?_⟩
-    · omega
-    · unfold raised
-      by_cases t : g.isX = s
-      · rw [t, f4 (.flag g i) t]; exact quiet g i
-      · have : g.isX = !s := by cases s <;> simpa using t
-        rw [this]; exact f3 _
-    · rw [f4 (.data q) trivial, ← decide_eq_true_iff (p := q ∈ Y), ← tot]; exact Iff.rfl
+    obtain ⟨F, len, bound, flags, _, data⟩ := realize_silent h valid quiet
+    have := hc a b Y hl crit s F ⟨len, fun g i _ => flags g i, fun q => by rw [data, tot, decide_eq_true_eq]⟩
+    omega
 
 end Spec

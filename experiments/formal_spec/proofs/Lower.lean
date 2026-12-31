@@ -15,11 +15,7 @@ open TwoFlag.Chain (Points Move Mask Pays orient boundary)
 
 theorem xors_filter {α : Type} (p f : α → Bool) (l : List α) :
     xors (l.map f) = (xors ((l.filter p).map f) ^^ xors ((l.filter fun a => !p a).map f)) := by
-  induction l with
-  | nil => rfl
-  | cons a l ih =>
-    cases h : p a <;> simp only [List.map_cons, xors_cons, List.filter_cons, h, ih, Bool.not_true, Bool.not_false,
-      if_true, if_false, Bool.false_eq_true] <;> cases f a <;> cases xors ((l.filter p).map f) <;> simp
+  simpa using xors_perm ((List.filter_append_perm p l).symm.map f)
 
 theorem xors_drop {α : Type} (p f : α → Bool) (l : List α) (h : ∀ a ∈ l, p a = false → f a = false) :
     xors ((l.filter p).map f) = xors (l.map f) := by
@@ -31,9 +27,7 @@ theorem xors_drop {α : Type} (p f : α → Bool) (l : List α) (h : ∀ a ∈ l
 
 theorem split_length {α : Type} (p : α → Bool) (l : List α) :
     (l.filter p).length + (l.filter fun a => !p a).length = l.length := by
-  induction l with
-  | nil => rfl
-  | cons a l ih => cases h : p a <;> simp [h] <;> omega
+  simpa using (List.filter_append_perm p l).length_eq
 
 /-- Modulo two a list over `U` is a choice of elements of `U`, and the choice is not larger. -/
 theorem to_bits {α : Type} (U A : List α) (h : ∀ a ∈ A, a ∈ U) :
@@ -58,9 +52,7 @@ theorem to_bits {α : Type} (U A : List α) (h : ∀ a ∈ A, a ∈ U) :
       cases b <;> simp at h2 ⊢ <;> omega
     · rw [List.map_cons, xors_cons, h3, List.zipWith_append e1, List.zipWith_append e1, xors_append, xors_append,
         List.zipWith_cons_cons, List.zipWith_cons_cons, xors_cons, xors_cons]
-      generalize xors _ = u
-      generalize xors _ = v
-      cases b <;> cases f a <;> cases u <;> cases v <;> rfl
+      cases b <;> simp [Bool.xor_left_comm]
 
 /-! ### Columns of the circuit -/
 
@@ -87,27 +79,24 @@ theorem cnots_data {P : Plan} {g : Gadget} {q : Qubit} (h : .data q ∈ P.cnots 
     exact (P.order_perm g).mem_iff.mp (by rw [hl]; simpa using h)
   · simp at h
 
+private theorem ancilla_hit {ps : List Partner} {g : Gadget} {w : Wire}
+    (h : (Column.ancilla g ps).hits w = true) : ∃ p ∈ ps, p.wire g = w := by
+  have pos : 0 < ps.countP (fun p => decide (p.wire g = w)) := by
+    rw [Column.hits, odd, beq_iff_eq] at h
+    omega
+  simpa using List.countP_pos_iff.mp pos
+
 theorem ancilla_data {ps : List Partner} {g : Gadget} {q : Qubit} (h : (Column.ancilla g ps).hits (.data q) = true) :
     .data q ∈ ps := by
-  refine Classical.byContradiction fun no => ?_
-  rw [Column.hits, List.countP_eq_zero.mpr] at h
-  · simp [odd] at h
-  · intro p hp e
-    cases p with
-    | data r => simp only [Partner.wire, Wire.data.injEq, decide_eq_true_eq] at e; exact no (e ▸ hp)
-    | flag i => simp [Partner.wire] at e
+  obtain ⟨p, hp, e⟩ := ancilla_hit h
+  cases p <;> simp [Partner.wire] at e
+  exact e ▸ hp
 
 theorem ancilla_flag {ps : List Partner} {g k : Gadget} {i : Nat} (h : (Column.ancilla g ps).hits (.flag k i) = true) :
     g = k ∧ .flag i ∈ ps := by
-  refine Classical.byContradiction fun no => ?_
-  rw [Column.hits, List.countP_eq_zero.mpr] at h
-  · simp [odd] at h
-  · intro p hp e
-    cases p with
-    | data r => simp [Partner.wire] at e
-    | flag j =>
-      simp only [Partner.wire, Wire.flag.injEq, decide_eq_true_eq] at e
-      exact no ⟨e.1, e.2 ▸ hp⟩
+  obtain ⟨p, hp, e⟩ := ancilla_hit h
+  cases p <;> simp [Partner.wire] at e
+  exact ⟨e.1, e.2 ▸ hp⟩
 
 theorem Column.Valid.flag {P : Plan} {L R : Nat} {s : Bool} {k : Column} (h : k.Valid P L R s) {g : Gadget} {i : Nat}
     (hit : k.hits (.flag g i) = true) : g.On L R ∧ g.isX = s ∧ .flag i ∈ P.cnots g := by
@@ -138,6 +127,16 @@ theorem total_on {P : Plan} {L R : Nat} {s : Bool} {C : List Column} (h : ∀ k 
   obtain ⟨k, hk, e⟩ := List.mem_map.mp (xors_true hq)
   exact (h k hk).data e
 
+/-- Projecting a circuit onto a gadget keeps exactly that gadget's CNOTs. -/
+theorem mem_partners {c : List Op} {g : Gadget} {p : Partner} :
+    p ∈ c.filterMap (Op.of g) ↔ .cnot g p ∈ c := by
+  rw [List.mem_filterMap]
+  constructor
+  · rintro ⟨o, ho, e⟩
+    cases o <;> simp [Op.of] at e
+    exact e.1 ▸ e.2 ▸ ho
+  · exact fun ho => ⟨_, ho, by simp [Op.of]⟩
+
 /-- The faults of a circuit as columns of its gadgets. -/
 theorem circuit_columns {c : List Op} {P : Plan} {L R : Nat} (h : Measures c P L R) {F : List Fault}
     (len : F.length = c.length) (s : Bool)
@@ -157,23 +156,16 @@ theorem circuit_columns {c : List Op} {P : Plan} {L R : Nat} (h : Measures c P L
       rcases fr with fr | ⟨g, fr⟩
       · exact h.on_code q fr
       · have on := h.no_other g _ fr
-        have : .data q ∈ c.filterMap (Op.of g) := List.mem_filterMap.mpr ⟨_, fr, by simp [Op.of]⟩
+        have := mem_partners.mpr fr
         rw [h.planned g on] at this
         exact ⟨g.face, on.2, cnots_data this⟩
     | ancilla g ps =>
       by_cases on : g.On L R
       · exact absurd ⟨on, fr.1, h.planned g on ▸ fr.2⟩ hp
       · have : c.filterMap (Op.of g) = [] := by
-          refine List.filterMap_eq_nil_iff.mpr fun o ho => ?_
-          cases o with
-          | other v => rfl
-          | cnot k p =>
-            by_cases e : k = g
-            · subst e; exact absurd (h.no_other _ _ ho) on
-            · simp [Op.of, e]
+          exact List.eq_nil_iff_forall_not_mem.mpr fun p hp => on (h.no_other g p (mem_partners.mp hp))
         have : ps = [] := by simpa [this] using fr.2
-        subst this
-        exact ⟨fun q => by simp [Column.hits, odd], fun g i _ _ => by simp [Column.hits, odd]⟩
+        simp [this, Column.hits, odd]
     | flag g i =>
       refine ⟨fun q => by simp [Column.hits], fun k j on m => ?_⟩
       refine Bool.eq_false_iff.mpr fun e => hp ?_
@@ -210,6 +202,14 @@ def Column.gadget : Column → Option Gadget
 /-- a column of a weight-4 gadget -/
 def Column.small (k : Column) : Bool := k.gadget.isSome && k.octagon.isNone
 
+/-- A column assigned to a gadget can only hit data on its face. -/
+theorem Column.Valid.owned {P : Plan} {L R : Nat} {s : Bool} {k : Column} {g : Gadget}
+    (v : k.Valid P L R s) (e : k.gadget = some g) :
+    g.On L R ∧ ∀ {q}, k.hits (.data q) = true → q ∈ g.face.qubits := by
+  cases k <;> cases e
+  · exact ⟨v.1, fun h => cnots_data (v.2.2.subset (ancilla_data h))⟩
+  · exact ⟨v.1, fun h => by cases h⟩
+
 theorem total_append (C D : List Column) (q : Qubit) : total (C ++ D) q = (total C q ^^ total D q) := by
   simp [total]
 
@@ -217,11 +217,14 @@ theorem total_filter (p : Column → Bool) (C : List Column) (q : Qubit) :
     total C q = (total (C.filter p) q ^^ total (C.filter fun k => !p k) q) := xors_filter p _ C
 
 theorem total_data (E : List Qubit) (q : Qubit) : total (E.map .data) q = xors (E.map fun r => decide (q = r)) := by
-  simp only [total, List.map_map]
-  congr 1
-  apply List.map_congr_left
-  intro r _
-  simp [Column.hits]
+  simp [total, Column.hits, Function.comp_def]
+
+theorem odd_count (l : List Qubit) (q : Qubit) : odd (l.count q) = xors (l.map fun r => decide (q = r)) := by
+  simp [List.count, odd_countP, Bool.beq_eq_decide_eq, eq_comm]
+
+theorem total_nodup {E : List Qubit} (nd : E.Nodup) (q : Qubit) : total (E.map .data) q = decide (q ∈ E) := by
+  rw [total_data, ← odd_count, nd.count]
+  by_cases h : q ∈ E <;> simp [h, odd]
 
 theorem four_cnots {P : Plan} {L R : Nat} {g : Gadget} (on : g.On L R) (small : ∀ a b, g.face ≠ .octagon a b) :
     ∃ w x y z, P.cnots g = [.data w, .flag 0, .data x, .data y, .flag 0, .data z] ∧ [w,x,y,z].Nodup ∧
@@ -233,14 +236,11 @@ theorem four_cnots {P : Plan} {L R : Nat} {g : Gadget} (on : g.On L R) (small : 
     | _ => rfl
   match e : P.order g, len with
   | [w,x,y,z], _ =>
-    refine ⟨w, x, y, z, ?_, ?_, ?_⟩
-    · unfold Plan.cnots
-      split
-      · rename_i h; exact absurd h (small _ _)
-      · rename_i h _; rw [e] at h; cases h; rfl
-      · rename_i h; exact absurd e (h _ _ _ _)
-    · rw [← e]; exact (P.order_perm g).nodup_iff.mpr (qubits_nodup on.2)
-    · rw [← e]; exact P.order_perm g
+    have perm : [w,x,y,z].Perm g.face.qubits := e ▸ P.order_perm g
+    refine ⟨w, x, y, z, ?_, perm.nodup_iff.mpr (qubits_nodup on.2), perm⟩
+    unfold Plan.cnots
+    rw [e]
+    cases h : g.face <;> first | rfl | exact absurd h (small _ _)
 
 /-- **A weight-4 gadget is harmless**: up to the check, its undetected faults are at most as many errors on data qubits. -/
 theorem absorb_gadget {P : Plan} {L R : Nat} {s : Bool} {g : Gadget} (on : g.On L R)
@@ -248,72 +248,49 @@ theorem absorb_gadget {P : Plan} {L R : Nat} {s : Bool} {g : Gadget} (on : g.On 
     (quiet : Silent A) : ∃ (E : List Qubit) (c : Bool), E.length ≤ A.length ∧ (∀ q ∈ E, q ∈ g.face.qubits) ∧
       ∀ q, total A q = (total (E.map .data) q ^^ (c && decide (q ∈ g.face.qubits))) := by
   obtain ⟨w, x, y, z, cn, nd, perm⟩ := four_cnots (P := P) on small
-  have mem (q : Qubit) := perm.mem_iff (a := q)
-  obtain ⟨bs, b1, b2, b3⟩ := to_bits
-    ([.ancilla g [.data w, .flag 0, .data x, .data y, .flag 0, .data z], .ancilla g [.flag 0, .data x, .data y, .flag 0, .data z],
-      .ancilla g [.data x, .data y, .flag 0, .data z], .ancilla g [.data y, .flag 0, .data z], .ancilla g [.flag 0, .data z],
-      .ancilla g [.data z], .ancilla g [], .flag g 0] : List Column) A (by
-    intro k hk
-    obtain ⟨v, e⟩ := h k hk
-    cases k with
-    | data q => cases e
-    | flag g' i =>
-      obtain rfl : g' = g := by simpa [Column.gadget] using e
-      have := v.2.2
-      rw [cn] at this
-      obtain rfl : i = 0 := by simpa using this
-      simp
-    | ancilla g' ps =>
-      obtain rfl : g' = g := by simpa [Column.gadget] using e
-      have := v.2.2
-      rw [cn] at this
-      simp only [List.suffix_cons_iff, List.suffix_nil] at this
-      rcases this with h|h|h|h|h|h|h <;> simp [h])
-  have silent := (b3 _).symm.trans (quiet g 0)
-  have value (q : Qubit) : total A q = _ := b3 (·.hits (.data q))
-  match bs, b1 with
-  | [a0,a1,a2,a3,a4,a5,a6,a7], _ =>
-  simp only [List.zipWith_cons_cons, List.zipWith_nil_left, xors_cons, xors_nil, Column.hits, List.countP_cons, List.countP_nil,
-    Partner.wire, reduceCtorEq, decide_false, decide_true, Bool.false_eq_true, if_true, if_false, odd] at silent
-  let e0 := a0
-  let e1 := a0 ^^ a1 ^^ a2
-  let e2 := a0 ^^ a1 ^^ a2 ^^ a3
-  let e3 := a0 ^^ a1 ^^ a2 ^^ a3 ^^ a4 ^^ a5
-  have key : ∃ c : Bool, (e0 ^^ c).toNat + (e1 ^^ c).toNat + (e2 ^^ c).toNat + (e3 ^^ c).toNat ≤
-      [a0,a1,a2,a3,a4,a5,a6,a7].count true := by
-    exact (by decide : ∀ a0 a1 a2 a3 a4 a5 a6 a7 : Bool, (a2 ^^ (a3 ^^ (a4 ^^ a7))) = false → ∃ c : Bool,
-      (a0 ^^ c).toNat + (a0 ^^ a1 ^^ a2 ^^ c).toNat + (a0 ^^ a1 ^^ a2 ^^ a3 ^^ c).toNat +
-        (a0 ^^ a1 ^^ a2 ^^ a3 ^^ a4 ^^ a5 ^^ c).toNat ≤ [a0,a1,a2,a3,a4,a5,a6,a7].count true)
-      a0 a1 a2 a3 a4 a5 a6 a7 (by simpa using silent)
-  obtain ⟨c, key⟩ := key
-  let pick (b : Bool) (q : Qubit) : List Qubit := if b then [q] else []
-  have pl (b q) : (pick b q).length = b.toNat := by cases b <;> rfl
-  have pm (b q r) : r ∈ pick b q → r = q := by cases b <;> simp [pick]
-  have pt (b q r) : total ((pick b q).map .data) r = (b && decide (r = q)) := by
-    rw [total_data]; cases b <;> simp [pick]
-  refine ⟨pick (e0 ^^ c) w ++ (pick (e1 ^^ c) x ++ (pick (e2 ^^ c) y ++ pick (e3 ^^ c) z)), c, ?_, fun q hq => ?_, fun q => ?_⟩
-  · simp only [List.length_append, pl]; omega
-  · rw [← mem]
-    simp only [List.mem_append] at hq
-    rcases hq with h|h|h|h <;> simp [pm _ _ _ h]
-  · have mq : decide (q ∈ g.face.qubits) = decide (q ∈ [w,x,y,z]) := decide_eq_decide.mpr (mem q).symm
-    rw [value, List.map_append, List.map_append, List.map_append, total_append, total_append, total_append, pt, pt, pt, pt, mq]
-    simp only [List.zipWith_cons_cons, List.zipWith_nil_left, xors_cons, xors_nil, Column.hits, List.countP_cons, List.countP_nil,
-      Partner.wire, reduceCtorEq, decide_false, Bool.false_eq_true, if_false, Wire.data.injEq, decide_eq_true_eq]
-    simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, not_or] at nd
-    simp only [List.mem_cons, List.not_mem_nil, or_false, e0, e1, e2, e3]
-    by_cases h0 : w = q
-    · subst h0
-      simp [nd, Ne.symm nd.1.1, Ne.symm nd.1.2.1, Ne.symm nd.1.2.2, odd]
-    · by_cases h1 : x = q
-      · subst h1
-        simp [nd, Ne.symm nd.1.1, Ne.symm nd.2.1.1, Ne.symm nd.2.1.2, odd]
-      · by_cases h2 : y = q
-        · subst h2
-          simp [nd, Ne.symm nd.1.2.1, Ne.symm nd.2.1.1, Ne.symm nd.2.2.1, odd]
-        · by_cases h3 : z = q
-          · subst h3
-            simp [nd, Ne.symm nd.1.2.2, Ne.symm nd.2.1.2, Ne.symm nd.2.2.1, odd]
-          · simp [h0, h1, h2, h3, Ne.symm h0, Ne.symm h1, Ne.symm h2, Ne.symm h3, odd]
+  -- We may flip every bit by the check. Two or more faults can always
+  -- pay for the smaller half. Only a single quiet column needs inspection.
+  have cheap : ∃ c : Bool,
+      ([w,x,y,z].filter fun q => total A q ^^ c).length ≤ A.length := by
+    rcases A with _ | ⟨k, _ | ⟨l,as⟩⟩
+    · exact ⟨false, by simp [total]⟩
+    · obtain ⟨v, owner⟩ := h k (by simp)
+      cases k with
+      | data q => cases owner
+      | flag g' i =>
+        have := quiet g' i
+        simp [Column.hits] at this
+      | ancilla g' ps =>
+        obtain rfl : g' = g := by simpa [Column.gadget] using owner
+        have suffix := v.2.2
+        rw [cn] at suffix
+        have silent := quiet g' 0
+        simp only [List.suffix_cons_iff, List.suffix_nil] at suffix
+        simp at nd
+        -- The quiet suffixes give 1111, 0111, 0001 or 0000 in this order of
+        -- the data qubits. The bit on x is always the majority bit.
+        refine ⟨total [.ancilla g' ps] x, ?_⟩
+        rcases suffix with rfl|rfl|rfl|rfl|rfl|rfl|rfl <;>
+          simp [Column.hits, Partner.wire, odd] at silent
+        all_goals
+          simp [total, Column.hits, Partner.wire, odd, eq_comm, nd]
+    · have halves := split_length (total (k::l::as)) [w,x,y,z]
+      simp only [List.length_cons,List.length_nil] at halves
+      by_cases le : ([w,x,y,z].filter (total (k::l::as))).length ≤ 2
+      · exact ⟨false, by simp; exact Nat.le_trans le (by omega)⟩
+      · exact ⟨true, by simp; omega⟩
+  obtain ⟨c, le⟩ := cheap
+  refine ⟨[w,x,y,z].filter fun q => total A q ^^ c, c, le,
+    fun _ hq => perm.mem_iff.mp (List.mem_filter.mp hq).1, fun q => ?_⟩
+  have eq : decide (q ∈ g.face.qubits) = decide (q ∈ [w,x,y,z]) := decide_eq_decide.mpr perm.mem_iff.symm
+  rw [total_nodup (nd.filter _), eq]
+  by_cases mem : q ∈ [w,x,y,z]
+  · cases c <;> simp [mem]
+  · have no : total A q = false := by
+      refine Bool.eq_false_iff.mpr fun t => mem ?_
+      obtain ⟨k, hk, hit⟩ := List.mem_map.mp (xors_true t)
+      obtain ⟨v, owner⟩ := h k hk
+      exact perm.mem_iff.mpr ((v.owned owner).2 hit)
+    simp [mem, no]
 
 end Spec

@@ -67,15 +67,13 @@ $d$, and the valid set at each distance is the intersection of a few
 $D_7$-valid is an interior condition together with a relabelled boundary
 condition (its two boundary blocks reduce to one such condition), and
 $D_9$-valid is the intersection of two interior conditions.
-This is claim C22, which is only \emph{supported}: the type decomposition
-is an exhaustive computation, but the step ``the two interior conditions of
-$D_9$ imply the boundary condition'' is computational only and has not been
-cross-checked independently.  The number of patterns at each reduced
+Theorem~T9 of Part~II proves the two profiles first observed in claim C22.
+For each orientation, the boundary patterns form a subset of the interior
+patterns (Corollary~\ref{cor:critical}).  The number of patterns at each reduced
 danger level is $\{1:10,\ 2:52,\ 3:116,\ 4:76,\ 5:2\}$ for the boundary profile
 (Section~\ref{sec:structure}) and $\{1:18,\ 2:80,\ 3:108,\ 4:48,\ 5:2\}$ for
 the interior profile (shifted from the $d=7$ values in
-\fpath{figures/analysis_summary.json}; this histogram belongs to the
-supported claim C22); the interior octagon has more patterns of reduced
+\fpath{figures/analysis_summary.json}).  The interior octagon has more patterns of reduced
 danger~$1$ and $2$, which is why $D_7$ and $D_9$ are much more
 demanding than $D_5$.
 
@@ -85,7 +83,7 @@ demanding than $D_5$.
 \caption{The two universal (reduced) danger profiles $\mu(E)$; at
 distance $d$ the number of data errors needed to complete a local error $E$
 to a logical is $\eta_d=(d-5)+\mu$, and the required toll is $5-\mu$
-(claim C22, supported).  The boundary profile depends only on the numbers of elements of
+(Theorem~T9).  The boundary profile depends only on the numbers of elements of
 $E$ in the label orbits $\{0,1,2,4,6\}$ and $\{3,5,7\}$; the interior
 profile on the numbers in $\{0,1,2,4\}$, $\{3,5\}$ and $\{6,7\}$.  Generated
 by \fpath{twoflag/analysis/make_figures.py}.}

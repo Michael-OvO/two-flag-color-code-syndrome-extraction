@@ -84,10 +84,17 @@ one octagon has at most one flag, coupled by two CNOTs, then fewer than $d$ faul
 cause an undetected logical error.
 \end{theorem}
 
-\noindent \emph{Proof sketch} (for the proof, see Corollary~\smref{cor:oneflagall})\emph{.}  By Theorem~\ref{thm:types}(b), every octagon at every distance has at least the $\val{crit.5}$ critical patterns of a boundary octagon, up to the reflection.
-An exhaustive computation shows that in every gadget with at most one flag, fewer than four faults produce one of these patterns.  A bad set
-of fewer than $d$ faults then exists that uses only this gadget and data errors, so it does not
-matter which circuits measure the other octagons.
+\noindent \emph{Proof sketch.}  Reflect the labels if necessary.  Each pair of qubits lies in one of the critical patterns of the boundary octagon, counting both halves.
+At any cut after exactly two or six data CNOTs, an ancilla fault leaves a pair or its complement.
+If it raises no flag, at most two further data errors complete a critical pattern.
+The single flag must therefore open before the second and close after the seventh data CNOT.
+
+Now read the eight data labels in cyclic order.  The three labels $3,5,7$ occur nine times among
+the eight consecutive triples.  Some triple contains at least two of them and lies in a critical pattern.
+Two faults leave this triple or its complement with no flag raised.  Place an ancilla fault at each end
+of the interval, using a flag readout flip for an end at the seam.
+One more data error gives a critical pattern, contradicting Theorem~\ref{thm:local}.
+Corollary~\smref{cor:oneflagall} gives the details.
 
 Pato, Tansuwannont, and
 Brown~\cite{Pato2024ConcatenatedSteane} proved the case in which every octagon has

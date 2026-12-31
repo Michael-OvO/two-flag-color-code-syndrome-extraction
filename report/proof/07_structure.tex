@@ -25,14 +25,14 @@ flag positions}\}$.
 (d) For the flag-free gadget, $\kappa_{\mathrm{bare}}=q_\pi$.
 \end{thmT}
 \begin{proof}
-(a) $\sum_{k\in Y}\sigma_k=\sum_{k\in Y}\sum_{i\ge k}\epsilon^{\mathrm{loc}}_i=\sum_i\wt{Y\cap[0,i]}\,\epsilon^{\mathrm{loc}}_i$.
-The map $Y\mapsto c$ is triangular with unit diagonal, hence bijective, and
-$k\in Y$ iff $c_k\ne c_{k-1}$.  (b) By (a), $\delta(Y)=\sum_gc_{i_g}e_{\pi(g)}$,
-which is $E$ iff $c_{i_g}=T_g$ for all $g$; the flag coordinates of $c$ are
-free.  (c) By (a), $\wt Y=\wt{\bd c}$ and the flag part of $\sigma(Y)$ is
-$(c_{i^{(1)}_1}+c_{i^{(1)}_2},\ c_{i^{(2)}_1}+c_{i^{(2)}_2})$; minimize over the
-$16$ elements of the fibre given by (b).  (d) With no flag positions, (c)
-has a single term $\wt{\bd T}$.
+(a) A suffix starting at $k$ contributes to event $i$ exactly when $k\le i$.
+Thus event $i$ has coefficient $c_i$ in the sum over $Y$, and the changes
+of $c$ recover $Y$.
+(b) To obtain $E$ one must set $c_{i_g}=T_g$ at the eight data events,
+leaving the four flag bits free.
+(c) Each flag requires a correction exactly when its two bits differ.
+Count these corrections and the changes of $c$, then minimize.
+(d) With no flags the only cost is $\wt{\bd T}$.
 \end{proof}
 \mc{boundary_kernel}
 
@@ -48,19 +48,14 @@ not depend on $\pi$ and this distribution, multiplied by $8!$, is that over
 all of $\cS$.
 \end{corollary}
 \begin{proof}
-$\tau_S\ge0$ and the chain of inequalities follow from Lemma~B (applied to
-each flag) and Theorem~T8(d).  For $\tau_S\le2$, choose in Theorem~T8(c)
-each coordinate of $z$ equal to the value of $c$ at the preceding position
-($0$ at position $0$), processing positions in increasing order.  Then no
-flag position is in $\bd c(T,z)$, and a data position $i_g$ is in it iff
-$T_g\ne T_{g-1}$, so $\wt{\bd c(T,z)}=q_\pi(E)$ and the two mismatch terms
-add at most $2$.  The distribution is a finite computation.
+Lemma~B and Theorem~T8(d) give the lower bound.
+In Theorem~T8(c) let every flag event copy the preceding bit,
+initially zero.  This gives $q_\pi(E)$ changes and at most two flag
+disagreements.  Minimizing over the $16$ assignments for each pattern
+and placement gives the stated distribution.  A direct count is in
+\fpath{experiments/multiround/short/symmetry.md}.
 \end{proof}
 \mc{boundary_kernel}
-
-Thus the bare boundary toll counts the transitions of the time pattern, and
-the flags can only add toll, by at most two, at the price of the two flag
-mismatch terms in~(c).
 
 \subsection{The \texorpdfstring{$D_5$}{D5} criterion and its danger profile}
 
@@ -68,6 +63,8 @@ For a block $b$ and $E\in\F^8$ let
 $\eta_d(E;b):=\mu_d(\key_b(E)+\lgc)$, the least number of data errors that
 complete the hook pattern $\iota_b(E)$ to a nontrivial logical with zero
 syndrome.  The article writes $m_d^b(E)$ for $\eta_d(E;b)$.
+In this section numerical arguments after the semicolon are check-row
+indices, so $7$ denotes the sole block of $D_5$.
 
 \begin{corollary}[local criterion for $D_5$]\label{cor:d5local}
 $S$ is $D_5$-valid iff $\kappa_S(E)\ge5-\eta_5(E;7)$ for all $E\in\F^8$.
@@ -104,19 +101,26 @@ exactly the $17{,}664$ $D_7$-valid schedules ($d=7$, blocks $2,4,6$) and
 exactly the $14{,}592$ $D_9$-valid schedules ($d=9$, blocks
 $2,4,6,12,13,14$).
 \end{fact}
-\noindent This is an exhaustive computation over all $954\cdot8!$ schedules
-(one evaluation per distinct base table, vectorized over $S_8$ with
-Theorem~T2(a)), compared with the certified lists.  It does not say that
-multi-block bad sets are irrelevant: they lower $\wst$ of many invalid
-schedules.  Over $\cS$ the minimum of the single-block bounds for $D_7$ has
-the histogram $\{4:4{,}008{,}960,\ 5:23{,}105{,}344,\ 6:11{,}333{,}312,\
-7:17{,}664\}$, whereas the minimum-weight witnesses verified by the checker,
-which are certified upper bounds on $\wst$ (Section~\ref{sec:whochecks}),
-give
-$\{3:924{,}216,\ 4:9{,}490{,}528,\ 5:22{,}297{,}824,\ 6:5{,}735{,}048\}$; for
-instance $924{,}216$ schedules have a verified bad set of size $3$, below
-every single-block bound.  Multi-block bad sets never decide validity on
-$\cS$.
+\noindent The result follows from Corollary~\ref{cor:local} below
+and the certified lists.  The separate exhaustive check evaluates each
+distinct base table over all of $S_8$ by Theorem~T2(a) and compares
+the resulting schedules with those lists.
+
+Single-block bounds can overestimate $\wst$ for invalid schedules.
+At $d=7$ compare their histogram on $\cS$ with the sizes of the
+verified bad sets for the invalid schedules (upper bounds on $\wst$,
+Section~\ref{sec:whochecks}).
+\begin{center}\small
+\begin{tabular}{lrrrrr}
+\toprule
+Weight & $3$ & $4$ & $5$ & $6$ & $7$\\
+\midrule
+Single-block bound & $0$ & $4{,}008{,}960$ & $23{,}105{,}344$ & $11{,}333{,}312$ & $17{,}664$\\
+Verified bad set & $924{,}216$ & $9{,}490{,}528$ & $22{,}297{,}824$ & $5{,}735{,}048$ & ---\\
+\bottomrule
+\end{tabular}
+\end{center}
+In particular, all $924{,}216$ witnesses of size three use several blocks.
 \mc{single_block}
 
 \subsection{Nesting}
@@ -129,22 +133,34 @@ For all $E\in\F^8$:
 supports in $D_7$ and $D_9$).
 \end{lemma}
 \begin{proof}
-Exhaustive over the $256$ patterns (equality holds for $220$ of them in both
-(a) and (b)).  For (a) the choice of row matters: the analogous inequality
-fails for the rows $4$ and $6$ of $D_7$.
+By Theorem~T9 below, $d-\eta_d(E;b)$ has the following tables.
+Row numbers here refer to the lists of check supports.
+\[
+\begin{array}{c|ccc}
+ b & D_5&D_7&D_9\\\hline
+ 7&T_0&-&-\\
+ 2&-&T_1&T_1\\
+ 4,6&-&T_2&T_3
+\end{array}
+\]
+Indeed, check $2$ is the origin block and checks $4,6$ its neighbors
+in the next row.  The result follows from $T_0\le T_1$ and $T_2\le T_3$.
 \end{proof}
+\noindent The independent check gives equality on $220$ of the $256$
+patterns in both (a) and (b).  Replacing check $2$ by $4$ or $6$ in (a)
+fails.
 \mc{lifting}
 
 \begin{corollary}[nesting into $D_5$]\label{cor:nest}
 Every $D_7$-valid and every $D_9$-valid schedule is $D_5$-valid.
 \end{corollary}
 \begin{proof}
-If $S$ is not $D_5$-valid, Corollary~\ref{cor:d5local} gives $E$ with
-$\kappa_S(E)+\eta_5(E;7)\le4$.  In $D_7$ put $E$ on block row $2$ and $0$ on the
-other blocks: by Theorem~T1 and Lemma~\ref{lem:lifting},
-$\wst_{D_7}(S)\le\kappa_S(E)+\eta_7(E;2)\le\kappa_S(E)+\eta_5(E;7)+2\le6$.
-Likewise $\wst_{D_9}(S)\le8$.  The schedule acts by local indices
-(Assumption~\ref{as:uniform}), so the same $\kappa_S$ is used on all rows.
+For $d=7,9$ apply~\eqref{eq:singleblock} at check $2$.  The same
+schedule acts in local indices (Assumption~\ref{as:uniform}), so
+\[
+ \kappa_S(E)\ge d-\eta_d(E;2)\ge5-\eta_5(E;7)
+\]
+by Lemma~\ref{lem:lifting}.  Apply Corollary~\ref{cor:d5local}.
 \end{proof}
 \mc{lifting}
 
@@ -156,11 +172,9 @@ Every $D_9$-valid schedule in $\cS$ is $D_7$-valid.
 \end{corollary}
 \noindent Corollary~\ref{cor:contain} gives a second proof from Theorems~T9 and~T10.
 \begin{proof}
-Let $S$ be $D_9$-valid.  By~\eqref{eq:singleblock} for $d=9$,
-$\kappa_S(E)\ge9-\eta_9(E;b)$ for $b=2,4,6$ and all $E$.  By
-Lemma~\ref{lem:lifting}(c), $\kappa_S(E)\ge7-\eta_7(E;b)$ for $b=2,4,6$: $S$
-satisfies the single-block conditions of $D_7$, hence is $D_7$-valid by
-Fact~\ref{fact:singleblock}.
+Apply Lemma~\ref{lem:lifting}(c) to~\eqref{eq:singleblock} at
+checks $2,4,6$ of $D_9$.  This gives all single-block conditions of
+$D_7$, sufficient by Fact~\ref{fact:singleblock}.
 \end{proof}
 \mcc{lifting}{single_block}
 
@@ -168,35 +182,24 @@ Fact~\ref{fact:singleblock}.
 Exactly $3{,}072$ $D_7$-valid schedules are not $D_9$-valid, and every one
 of them has $\wst_{D_9}=8$.
 \end{fact}
-\noindent Both parts are certified by the checker under the rules of
-Section~\ref{sec:certificate}; neither uses the minimum weights of the
-generator, Theorem~T1 or Stim.  The number $3{,}072$ and the inclusion of
-Corollary~\ref{cor:nest97} follow from the certified lists of Theorem~T5.
-\emph{Upper bound.}  Each of these
-schedules is not $D_9$-valid, so the certified $D_9$ stream contains for it
-an explicit bad set of fewer than $9$ faults, verified by XOR.
-\emph{Lower bound.}  In the stage \texttt{gap} of the driver the checker is
-run at $d=9$ with the bound $W=7$ (\texttt{-{}-max-weight 7}) on the list of
-these schedules, formed as the difference of the two certified valid lists.
-It answers \texttt{VALID}, that is, it finds no bad set of at most $7$
-faults, on \certref{distances.9.gap_exact_weight.lower_bound_confirmed} of
-the \certref{distances.9.gap_exact_weight.n} schedules by the block method
-(Proposition~\ref{prop:block}) and on
-\certref{distances.9.gap_exact_weight.plain_search_cross_check.lower_bound_confirmed}
-of them by the plain search (Lemma~\ref{lem:mitm}); the stage files are
+\noindent The certified lists of Theorem~T5 give the difference.
+Each excluded schedule has a bad set of size at most eight, verified
+by XOR in the $D_9$ stream.  To exclude smaller sets the driver runs
+both exact methods at $W=7$ (\texttt{-{}-max-weight 7}) in stage
+\texttt{gap}.  Of the \certref{distances.9.gap_exact_weight.n} schedules,
+the block method (Proposition~\ref{prop:block}) accepts
+\certref{distances.9.gap_exact_weight.lower_bound_confirmed}
+and the plain search (Lemma~\ref{lem:mitm}) accepts
+\certref{distances.9.gap_exact_weight.plain_search_cross_check.lower_bound_confirmed}.
+The records checked by \mcfile{certificate_summary} are
 \fpath{certify/results/d9_gap_lower_bound.json} and
-\fpath{certify/results/d9_gap_lower_bound_mitm.json}.  The driver certifies
-the statement (status \certref{distances.9.gap_exact_weight.certified}) only
-if both valid lists are certified and both stage files are present and hold
-(Section~\ref{sec:certificate}); one method alone does not certify it.
-\mcfile{certificate_summary} re-checks the summary entry and reads both
-stage files, comparing their list with the difference of the valid lists
-that it forms itself.  Three computations corroborate the value $8$:
-\mcfile{counts_d9} obtains $\wst=8$ for all $3{,}072$ from the recursion of
-Lemma~\ref{lem:perkey}, \mcfile{reduction_d9} from an exhaustive search over
-the detector error model of the physical circuit for two of them, and
-\texttt{twoflag\_stim} finds circuit distance $8$ for all of them in every
-experiment (Section~\ref{sec:whochecks}).
+\fpath{certify/results/d9_gap_lower_bound_mitm.json}, with status
+\certref{distances.9.gap_exact_weight.certified}.
+
+The recursion of Lemma~\ref{lem:perkey} gives eight for every schedule
+(\mcfile{counts_d9}), as does \texttt{twoflag\_stim} in every experiment
+(Section~\ref{sec:whochecks}).  Exhaustive search of the detector error
+model gives eight for two tested schedules (\mcfile{reduction_d9}).
 \mccc{certificate_summary}{counts_d9}{reduction_d9}
 
 \begin{fact}[the difference $D_5\setminus D_7$; certified]\label{fact:nest75}
@@ -205,56 +208,44 @@ $507{,}456$ have $\wst_{D_7}=6$ and $269{,}760$ have $\wst_{D_7}=5$.  In
 particular the analogue of Fact~\ref{fact:nest97} one step down
 (``$\wst=d-1$ on the whole difference'') is false.
 \end{fact}
-\noindent This is certified by the checker under the rules of
-Section~\ref{sec:certificate} (summary entry
-\nolinkurl{distances.7.difference_min_weight}, status
-\certref{distances.7.difference_min_weight.certified}); it uses neither the minimum weights of the
-generator nor Theorem~T1 nor Stim.  The number
-$777{,}216=794{,}880-17{,}664$ follows from the certified lists of
-Theorem~T5.  \emph{Upper bound.}  Each of these schedules is not
-$D_7$-valid, so the certified $D_7$ stream contains for it an explicit bad
-set of fewer than $7$ faults, verified by XOR; hence $\wst_{D_7}\le6$.
-\emph{The two runs.}  In the stage \texttt{difference} of the driver the
-checker is run at $d=7$ on the list of these schedules, formed as the
-difference of the two certified valid lists, with two bounds.  With $W=4$
-(\texttt{-{}-max-weight 4}) it answers \texttt{VALID} on all
+\noindent Here the certified lists give $794{,}880-17{,}664=777{,}216$
+schedules and the $D_7$ stream gives $\wst_{D_7}\le6$ by XOR.
+Stage \texttt{difference} runs both exact methods at two bounds.
+\begin{itemize}[nosep]
+\item At $W=4$ the checker accepts all
 \certref{distances.7.difference_min_weight.block_method.valid_at_max_weight_4}
-schedules, so none has a bad set of at most $4$ faults and $\wst_{D_7}\ge5$
-for all.  (That the schedules are $D_5$-valid does not give this bound:
-$D_5$-validity is a statement about the code $D_5$, not about $D_7$.)  With
-$W=5$ it answers \texttt{VALID} on
-\certref{distances.7.difference_min_weight.block_method.valid_at_max_weight_5}
-schedules, which therefore have $\wst_{D_7}=6$, and \texttt{BAD} on
-\certref{distances.7.difference_min_weight.block_method.bad_at_max_weight_5},
-each with an explicit bad set of exactly $5$ faults that the checker
-verified by XOR before printing it; these have $\wst_{D_7}=5$.  Both runs
-were made on every schedule of the list by the block method
-(Proposition~\ref{prop:block}) and by the plain search
-(Lemma~\ref{lem:mitm}); the stage files are
-\fpath{certify/results/d7_difference_min_weight_block.json} and
-\fpath{certify/results/d7_difference_min_weight_mitm.json}.  The two methods
-gave the same counts and the same verdict on every schedule at both bounds
-(summary flag
-\certref{distances.7.difference_min_weight.methods_agree_on_every_schedule};
-the driver compares the SHA-256 of the two verdict columns).  The driver
-certifies the statement only if both valid lists are certified, both stage
-files are present and hold, and the two methods agree in this sense
-(Section~\ref{sec:certificate}).  The stage files record the counts, the
-sizes of the printed bad sets, the hashes of the verdict columns and $20$
-example lines per run; the list of the $269{,}760$ schedules itself is not
-stored and is recomputed by the stage.  The stage \texttt{gap} accepts
-$d=9$ only, because its statement fails at $d=7$, and the stage
-\texttt{difference} accepts $d=7$ only.  \mcfile{certificate_summary}
-re-checks the summary entry and reads both stage files, comparing their
-list with the difference of the valid lists that it forms itself.  As
-corroboration, the sample of \mcfile{counts_crosscheck} ($3{,}000$ of these
-schedules: $1{,}079$ with $\wst=5$ and $1{,}921$ with $\wst=6$ by the
-recursion of Lemma~\ref{lem:perkey}) is consistent with it.
+schedules, giving $\wst_{D_7}\ge5$.
+\item At $W=5$ it accepts
+\certref{distances.7.difference_min_weight.block_method.valid_at_max_weight_5},
+which therefore have $\wst_{D_7}=6$.  For the other
+\certref{distances.7.difference_min_weight.block_method.bad_at_max_weight_5}
+it verifies five-fault witnesses by XOR.
+\end{itemize}
+Both methods agree on every schedule at both bounds by the SHA-256
+comparison of the verdict columns (flag
+\certref{distances.7.difference_min_weight.methods_agree_on_every_schedule}).
+The files \fpath{certify/results/d7_difference_min_weight_block.json}
+and \fpath{certify/results/d7_difference_min_weight_mitm.json} record
+counts, witness sizes, verdict hashes and $20$ examples per run.
+The stage recomputes the list of five-fault cases.
+The summary entry \nolinkurl{distances.7.difference_min_weight} has
+status \certref{distances.7.difference_min_weight.certified}.
+In a $3{,}000$-schedule sample \mcfile{counts_crosscheck} finds
+$1{,}079$ of weight five and $1{,}921$ of weight six by
+Lemma~\ref{lem:perkey}.
 \mcc{certificate_summary}{counts_crosscheck}
 
-The proof of Corollary~\ref{cor:nest} lifts bad sets directly and does not
-need Fact~\ref{fact:singleblock}; a direct lifting from $D_7$ to $D_9$ is
-not available.  The multi-block analogue of the lifting inequality,
+\paragraph{Certification of both differences.}
+Under Section~\ref{sec:certificate}, each result requires both certified
+lists and successful checks by both methods, including agreement of the
+verdicts at $d=7$.  The script \mcfile{certificate_summary} verifies
+the two summary entries and both files per stage against the list
+differences it forms independently.  Neither certification uses
+the generator's minimum weights, Theorem~T1 or Stim.
+
+The single-block lifting in Corollary~\ref{cor:nest} works because
+$D_5$ has just one block.  For $D_7$ to $D_9$ the extension to several
+blocks,
 \[
 \mu_9\Bigl(\lgc+\sum_{b\in B'}\key^{(9)}_b(E_b)\Bigr)\le
 \mu_7\Bigl(\lgc+\sum_{b\in B'}\key^{(7)}_b(E_b)\Bigr)+2

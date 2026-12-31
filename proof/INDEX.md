@@ -26,7 +26,7 @@ Labels are the `\label`s of `report/proof/*.tex`.
 
 | statement | label | scripts |
 |---|---|---|
-| Lemma (code properties); Assumption (uniform schedule and local labelling) | `lem:code`, `as:uniform` | `code_properties` |
+| Code properties, rank, distance and uniform labelling | `lem:code`, `lem:rankall`, `cor:distall`, `as:uniform` | `code_properties` |
 | Lemma (logical parity) | `lem:parity` | `logical_parity` |
 | Lemma (noiseless round); Assumption (rounds) | `lem:noiseless`, `as:rounds` | `gadget_noiseless`, `multiround_stim` |
 | Lemma (single-fault mapping) | `lem:fault` | `fault_mapping` |
@@ -65,7 +65,7 @@ Labels are the `\label`s of `report/proof/*.tex`.
 | Theorem T8 (boundary-kernel formula); Corollary (toll decomposition) | `thm:T8`, `cor:toll` | `boundary_kernel` |
 | Corollary (local criterion for D5) | `cor:d5local` | `d5_local` |
 | Computational fact (single-block sufficiency) | `fact:singleblock` | `single_block` |
-| Theorem T9 (octagon requirements, all odd d >= 5); Lemma (strips); Lemma (charts); Corollary (one flag on one octagon) | `thm:T9`, `lem:strips`, `lem:charts`, `cor:oneflagall` | `all_distances` |
+| Theorem T9 (octagon requirements, all odd d >= 5), one flag on one octagon. The new construction also has a [direct check](../experiments/multiround/short/check_growth.py) | `thm:T9`, `cor:oneflagall` | `all_distances` |
 | Corollary (critical patterns); Fact (one evaluation for each distance; the script covers d = 5, 7, 9, the logs under `experiments/beyond_d9` all odd d from 5 to 33) | `cor:critical`, `fact:oneevaluation` | `critical_patterns` |
 | Theorem T10 (simultaneous bound); Lemmas (face variables, cost of a block, boundary, cost of a chain) | `thm:T10`, `lem:spins`, `lem:blockcost`, `lem:boundary`, `lem:chain` | `chain_bound` |
 | Corollaries (octagon requirements decide validity; valid sets at all distances) | `cor:local`, `cor:contain` | `chain_bound`, `single_block`, `critical_patterns` |
@@ -99,7 +99,7 @@ of `results/checks_summary.json`.
 
 | script | compares | with | cases | s |
 |---|---|---|---|---:|
-| `all_distances` | strip structure, charts and octagon profiles computed from the tiling | closed formulas of Section 8; tables T_0..T_3 | six strips, odd d = 3..47; profiles over all 2^r logicals at d = 5, 7, 9; 46 gadgets x 8! orders | 9 |
+| `all_distances` | octagon profiles from the tiling and strip geometry from the earlier proof | tables T_0..T_3 and the original strip formulas | six strips, odd d = 3..47; profiles over all 2^r logicals at d = 5, 7, 9; 46 gadgets x 8! orders | 9 |
 | `ancilla_subsets` | divisions produced by fewer than four faults, from 21 subsets of the ancilla faults | the same from all 4096 subsets; the certified valid lists | exhaustive: 954 placements, 35 divisions; d = 5, 7, 9 | 1.7 |
 | `boundary_kernel` | toll table kappa | boundary size of the time pattern; minimum over the 16 flag assignments | exhaustive: 954 placements, 256 patterns | 0.2 |
 | `cb_contrast` | Chamberland-Beverland 2-flag condition | explicit violating sets of one or two faults | exhaustive: 2970 strings | 0.1 |

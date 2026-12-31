@@ -81,11 +81,10 @@ $D_7$-valid schedules at $d=7$ and $d=9$.
 
 \subsection{Scope}
 
-What is proved is a lower bound on the circuit distance for every
-interleaving that satisfies the crossing condition, and equality under
-sub-rounds.  We know of no interleaving satisfying the condition for which
-equality fails, and equality held in every case tested, but equality for
-arbitrary interleavings is open (Remark~\ref{rem:realise}).  Declaring the
+The bound holds for every interleaving satisfying crossing.  A separated
+round attains it.  In the later example of Remark~\ref{rem:realise}, an
+interleaving detects every weight-two logical of an invalid schedule,
+raising the circuit distance from the bound $2$ to $3$.  Declaring the
 deterministic X-basis outcomes as additional detectors does not affect the
 lower bound, nor, under sub-rounds, the value of $d^X_{\mathrm{circ}}$.  The circuit distance is a statement about the
 minimum number of faults; it says nothing about how a practical decoder

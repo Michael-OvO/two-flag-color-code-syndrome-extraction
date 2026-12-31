@@ -3,1034 +3,680 @@
 \subsection{Statement}
 
 \begin{thmT}{T5}[counts]\label{thm:T5}
-Under Assumptions~\ref{as:code}--\ref{as:aligned} and \ref{as:scope}, the
-number of $d$-valid schedules in $\cS$ ($\wt\cS=954\cdot8!=38{,}465{,}280$) is
+Under Assumptions~\ref{as:code}--\ref{as:aligned} and~\ref{as:scope},
+the $954\cdot8!=38{,}465{,}280$ schedules in $\cS$ give the following counts.
 \begin{center}\small
 \begin{tabular}{@{}lrrrl@{}}
 \toprule
  & $d=5$ & $d=7$ & $d=9$ & \\
 \midrule
-valid schedules in $\cS$ & $794{,}880$ & $17{,}664$ & $14{,}592$ & (C)\\
-\quad of which in the legacy space ($714\cdot8!$) & $679{,}680$ & $16{,}128$ & $13{,}056$ & (D)\\
-\quad on the $240$ non-legacy classes & $115{,}200$ ($40$ pl.) & $1{,}536$ ($16$ pl.) & $1{,}536$ ($16$ pl.) & (D)\\
-reversal pairs (Theorem~T3(c)) & $397{,}440$ & $8{,}832$ & $7{,}296$ & (D)\\
-distinct tables $\kappa_S$ among valid $S$ & $524{,}520$ & $12{,}336$ & $10{,}048$ & (D)\\
+Valid schedules in $\cS$ & $794{,}880$ & $17{,}664$ & $14{,}592$ & (C)\\
+\quad on the $714$ legacy placements & $679{,}680$ & $16{,}128$ & $13{,}056$ & (D)\\
+\quad on the other $240$ placements & $115{,}200$ & $1{,}536$ & $1{,}536$ & (D)\\
+\quad non-legacy placements represented & $40$ & $16$ & $16$ & (D)\\
+Reversal pairs & $397{,}440$ & $8{,}832$ & $7{,}296$ & (D)\\
+Distinct tables $\kappa_S$ among valid $S$ & $524{,}520$ & $12{,}336$ & $10{,}048$ & (D)\\
 \bottomrule
 \end{tabular}
 \end{center}
-(C) certified (Section~\ref{sec:certificate}); (D) derived from the certified valid
-lists as explained in the proof.  By Theorem~T4 the numbers
-of valid labeled two-flag schedules (all $2970$ placements) are twice the
-first row, and no single-flag or flag-free schedule is valid.  The count at $d=11$
-is Fact~\ref{fact:eleven}.
+Row (C) is certified. Rows (D) follow from the certified lists. By Theorem~T4, labeling the flags and allowing all $2{,}970$
+placements doubles the first row. No schedule with fewer than two flags
+is valid. Fact~\ref{fact:eleven} gives the count at $d=11$.
 \end{thmT}
 
-\begin{proof}[Proof (computer-assisted)]
-\emph{First row.}  The certificate of Section~\ref{sec:certificate} decides
-every schedule of $\cS$ individually: every invalid schedule carries a
-verified explicit bad set of fewer than $d$ columns, and every valid one is
-proved valid by the checker itself, by two exact methods that are required
-to agree (Lemma~\ref{lem:mitm} and Proposition~\ref{prop:block}).  The
-certificate uses neither the algorithm of Section~\ref{sec:algorithm} nor
-Theorems~T1, T2 or Lemma~\ref{lem:orbit}, and no Stim computation; it rests
-on the definition of $d$-valid (Definition~\ref{def:columns}, which equals
-distance preservation by Corollary~\ref{cor:Dws}), on the two statements
-just cited, which are proved in Section~\ref{sec:twomethods}, and on the
-trusted base listed in Section~\ref{sec:trustedbase}.  Independently, the
-sweep of Section~\ref{sec:algorithm}, which is justified by Theorems~T1
-and~T2 and Lemma~\ref{lem:perkey}, produced the same three lists.
-\emph{Other rows.}  They are computed from the certified lists: the legacy
-split with the legacy space of Definition~\ref{def:legacy}, the reversal pairs with Theorem~T3(c), and the distinct
-tables with Theorem~T2(a).  They are recomputed by the machine checks
-\mcfile{counts_crosscheck}, \mcfile{orbit_expansion} and
-\mcfile{reversal}.
+\begin{proof}[Computer-assisted proof]
+By Definition~\ref{def:columns} and Corollary~\ref{cor:Dws}, a schedule
+preserves distance iff it has no bad set of fewer than $d$ columns.
+For each schedule the checker either verifies such a set or excludes it
+by both Lemma~\ref{lem:mitm} and Proposition~\ref{prop:block}.
+The coverage test in Section~\ref{sec:certificate} accounts for each
+schedule exactly once. This proves the first row under the assumptions
+of Section~\ref{sec:trustedbase}. The verification is independent of the sweep in Section~\ref{sec:algorithm}, which gives the same three lists.
+
+Split each list by placement (Definition~\ref{def:legacy}), pair reversals
+(Theorem~T3(c)) and deduplicate the tables from Theorem~T2(a).
+The checks are \mcfile{counts_crosscheck}, \mcfile{reversal} and
+\mcfile{orbit_expansion}.
 \end{proof}
 \mcline{\mcfile{certificate_summary}, \mcfile{counts_crosscheck}, \mcfile{counts_d9}, \mcfile{certificates}, \mcfile{orbit_expansion}}
 
-\subsection{Algorithm}\label{sec:algorithm}
+\subsection{The sweep}\label{sec:algorithm}
 
-The sweep (\fpath{twoflag/cpp/twoflag.cpp}) uses the action
-$\operatorname{push}(T,\varsigma):=T\circ\Pi_\varsigma^{-1}$ of $S_8$ on tables.
+The sweep reuses a verdict whenever two schedules give the same capped
+table. Write $\operatorname{push}(T,\varsigma)=T\circ\Pi_\varsigma^{-1}$.
 
 \begin{lemma}[orbit expansion]\label{lem:orbit}
-For a base table $\kappa_{\mathrm{id},P}$ let $R_P$ be the lexicographically
-least table of its $S_8$-orbit and $\tau_P\in S_8$ with
-$\kappa_{\mathrm{id},P}=\operatorname{push}(R_P,\tau_P)$.  Then
-$\kappa_{\pi,P}=\operatorname{push}(R_P,\pi\circ\tau_P)$.  Among the $954$
-placements there are $547$ distinct base tables ($471$ among the legacy
-$714$; the tables include location~$0$, Remark~\ref{rem:coarsest}) in $470$
-orbits ($409$), and the number of distinct tables over all of $\cS$,
-$\sum_{\text{orbits}}8!/\wt{\operatorname{Stab}(R)}$, is $16{,}944{,}480$
-($14{,}908{,}320$ for the legacy space).
+For each placement $P$, let $R_P$ be the lexicographically least table
+in the $S_8$-orbit of $\kappa_{\mathrm{id},P}$. Choose $\tau_P\in S_8$
+with $\kappa_{\mathrm{id},P}=\operatorname{push}(R_P,\tau_P)$. Then $\kappa_{\pi,P}=\operatorname{push}(R_P,\pi\circ\tau_P)$.
+Including location~$0$ (Remark~\ref{rem:coarsest}), the $954$ placements
+give $547$ base tables in $470$ orbits and $16{,}944{,}480$ distinct
+tables after relabeling. The $714$ legacy placements give $471$, $409$
+and $14{,}908{,}320$, respectively.
 \end{lemma}
 \begin{proof}
-$\operatorname{push}$ is an action because
-$\Pi_{\pi\circ\varsigma}=\Pi_\pi\Pi_\varsigma$; with Theorem~T2(a),
-$\kappa_{\pi,P}=\operatorname{push}(\kappa_{\mathrm{id},P},\pi)=\operatorname{push}(R_P,\pi\circ\tau_P)$.
-The counts are a finite computation; the orbit of $R$ has
-$8!/\wt{\operatorname{Stab}(R)}$ elements.
+Apply Theorem~T2(a) and $\Pi_{\pi\circ\tau}=\Pi_\pi\Pi_\tau$.
+Group the base tables by $R_P$ and count $8!/\wt{\operatorname{Stab}(R_P)}$
+images once per group.
 \end{proof}
 \mc{orbit_expansion}
 
-The algorithm is:
-\begin{enumerate}[nosep]
-\item compute the $954$ base tables by enumerating the $2^{12}$ subsets of
-local columns (Definition~\ref{def:kappa});
-\item deduplicate them and compute canonical representatives $R_P$ and
-$\tau_P$ (Lemma~\ref{lem:orbit});
-\item for each orbit and each table in it, decide $\wst\ge d$ by the min-plus
-recursion of Lemma~\ref{lem:perkey} with capped costs, dominance pruning,
-early exit and a final minimum with $d$, memoized over distinct capped
-tables;
-\item expand the verdicts to all $(\pi,P)$ via $\kappa_{\pi,P}=\operatorname{push}(R_P,\pi\circ\tau_P)$.
-\end{enumerate}
-Steps 1--4 are justified by Definition~\ref{def:kappa},
-Lemma~\ref{lem:orbit}, Theorem~T1, Lemmas~\ref{lem:cap},
-\ref{lem:dominance}, \ref{lem:perkey} and Theorem~T2.  The code table
-$\mu_d$ (equal to $M_d$ by Lemma~\ref{lem:w4}) is computed by breadth-first
-search in the Cayley graph of $\cK$ generated by the data columns.
+In \fpath{twoflag/cpp/twoflag.cpp}, Dial's shortest-path algorithm on keys
+computes $M_d=\mu_d$ capped at $d$. Its moves are data columns and
+flag-neutral weight-4 patterns (Lemma~\ref{lem:w4}). Enumerating the
+$2^{12}$ subsets of location columns for each placement gives the base
+tables (Definition~\ref{def:kappa}). Cap at $d$, remove duplicates and
+group by canonical image, taking the first table in each group as
+representative and adjusting $\tau_P$ accordingly. For each distinct image, test $\wst\ge d$ by Theorem~T1
+and Lemma~\ref{lem:perkey}, with capping, dominance pruning
+(Lemmas~\ref{lem:cap} and~\ref{lem:dominance}), early exit and a final
+minimum with $d$. Expand the stored verdicts to $(\pi,P)$ by
+Lemma~\ref{lem:orbit}.
 
 \subsection{Certificate scheme}\label{sec:certificate}
 
-The certification workflow (\fpath{certify/}) uses neither the algorithm
-above nor Theorems~T1,~T2 and Lemma~\ref{lem:orbit}, and no Stim
-computation.  It consists of two programs and a driver.
+\paragraph{One line per schedule.}
+In witness mode the untrusted sweep sends \texttt{V} for a valid claim or \texttt{W}
+with a proposed bad set. Each fault is a data X error, a flag readout
+flip or a syndrome-ancilla X error just before a specified event.
+The checker \fpath{certify/certcheck.cpp} (\certref{tools.certcheck.version})
+independently filters all $3^{12}$ event strings to recover the $954$
+placements. It checks CSS self-duality, odd $n$, even check weights
+and $n-2\operatorname{rank}H=1$. Thus odd parity identifies a nontrivial
+logical among zero-syndrome X errors (Lemma~\ref{lem:parity}).
 
-The \emph{witness generator} (the sweep run in witness mode,
-\fpath{twoflag/cpp/twoflag.cpp}) is \emph{not trusted}.  For every schedule
-of $\cS$ it emits either a claim \texttt{V} (valid) or an explicit bad set
-\texttt{W}, a list of fewer than $d$ named single faults: an X error on a
-data qubit (a data column of Definition~\ref{def:columns}), a flipped
-measurement of a flag (a flag column), or an X error on the syndrome ancilla
-of a row just before one of its events (a location column).
+The checker propagates each fault CNOT by CNOT to form a 128-bit key $K(v)$
+(Section~\ref{sec:model}) with parity in bit $0$, syndrome in bits
+$1,\dots,r$ and flags above. By linearity, \texttt{W} passes exactly
+when it lists fewer than $d$ distinct faults of this schedule whose keys
+XOR to $1$. For \texttt{V} both searches of Section~\ref{sec:twomethods}
+must exclude every such set.
 
-The \emph{checker} (\fpath{certify/certcheck.cpp}, \certref{tools.certcheck.version})
-is the trusted program; it shares no code with the generator.  It first
-verifies that the check matrix defines a self-dual CSS code with $n$ odd,
-even-weight checks and $n-2\operatorname{rank}H=1$, so that a zero-syndrome
-X error is a nontrivial logical iff its weight is odd
-(Lemma~\ref{lem:parity}).  It rebuilds the $954$ placements by filtering all
-$3^{12}$ event strings, and computes the effect of each single X fault of a
-schedule by propagating it CNOT by CNOT through the gadget circuits.  The
-effect of a fault is packed into one 128-bit word, its \emph{key}: bit~$0$ is
-the parity of the data error, bits $1,\dots,r$ are its syndrome and the
-higher bits are the flags; this is the global key $K(v)$ of the
-corresponding column $v$ (Section~\ref{sec:model}).  The effect of a set of
-faults is the XOR of their keys, so a set of faults is bad
-(Definition~\ref{def:columns}) iff the XOR of its keys is the word~$1$.  The
-checker then
-\begin{enumerate}[label=(\roman*),nosep]
-\item verifies each \texttt{W}: the faults must be distinct, fewer than $d$
-and present in that schedule, and the XOR of their keys must be exactly~$1$
-(zero syndrome, zero flags, odd parity);
-\item proves each \texttt{V} itself: it must find that the schedule has no
-bad set of at most $d-1$ faults.  It has two exact methods for this, the
-\emph{plain search} and the \emph{block method}
-(Section~\ref{sec:twomethods});
-\item checks that every schedule of $\cS$, identified by the checker's own
-placement index and the Lehmer rank of $\pi$, occurs exactly once in the
-stream, and that every line of the stream is a schedule with an accepted
-claim.
-\end{enumerate}
+\paragraph{Two stages.}
+In \texttt{stream}, \fpath{certify/run_certification.py} pipes the
+generator into the checker. Counters indexed by placement and Lehmer
+rank of $\pi$ require exactly one accepted line per schedule and no
+extras. Verified witnesses and valid claims must total $\wt\cS$, with
+every valid claim proved by the block method. In \texttt{exhaustive},
+the plain search checks the resulting valid list in contiguous slices.
+Each shard must match its prescribed slice, run at $d$ with bound
+$d-1$, and accept every line with the expected line count. Overall certification also
+requires the checker self-test.
 
-The \emph{driver} (\fpath{certify/run_certification.py}) runs the stages and
-decides what is certified.  The stage \texttt{stream} pipes the generator
-into the checker, which performs (i) and (iii) on the whole stream and (ii)
-with the block method.  The stage \texttt{exhaustive} runs the checker a
-second time, on the list of valid schedules written by the first stage and
-with the plain search (for $d=9$ in three shards).  A count is
-\emph{certified} only if, for that $d$: all stage files were produced by the
-checker and generator sources that are on disk (each stage records their
-SHA-256); the stream stage ran the checker at distance $d$ with the block
-method and succeeded with complete coverage
-($\wt\cS$ lines, none missing, duplicated or rejected); the SHA-256 of the
-valid list computed by the checker equals the one that the driver recomputes
-from the file; the numbers of verified bad sets and of valid claims add up
-to $\wt\cS$; and the number of
-valid claims equals both the number proved by the block method and the
-number confirmed by the plain search, where the latter counts only if the
-shards are exactly the contiguous slices of the valid list (recomputed slice
-hashes), every shard ran the plain search at distance $d$ with the bound
-$d-1$ on as many lines as its slice has, and every line came back valid.
-Thus \emph{both methods are required on every valid schedule, and a
-disagreement on a single schedule prevents certification}.  The overall
-status of the summary requires in addition that the self-test of the checker
-passes.
+\paragraph{Exact minima on the differences.}
+For each $S\in V_{d-2}\setminus V_d$ the stream already proves
+$\wst(S)\le d-1$ at $d$. Both methods now check the list at smaller
+bounds $W$ (\texttt{-{}-max-weight}). A \texttt{VALID} verdict proves
+$\wst>W$ and a \texttt{BAD} verdict supplies a verified witness of size
+at most $W$. In \texttt{gap} ($d=9$), all must pass $W=7$, forcing
+$\wst=8$ (Fact~\ref{fact:nest97}). In \texttt{difference} ($d=7$),
+all must pass $W=4$. At $W=5$ rejection gives $\wst=5$ and acceptance
+gives $\wst=6$ (Fact~\ref{fact:nest75}, Section~\ref{sec:structure}).
 
-\paragraph{The two further statements.}  The driver
-certifies two more statements, Facts~\ref{fact:nest97} and~\ref{fact:nest75}
-of Section~\ref{sec:structure}.  Each is about the list of the schedules
-that are in the valid list of $d-2$ and not in that of $d$, which the driver
-forms from the two valid lists, and each uses the checker in check-list mode
-at distance $d$ with a bound $W<d-1$ (option \texttt{-{}-max-weight}): for
-every schedule of the list the checker answers \texttt{VALID} (no bad set of
-at most $W$ faults) or \texttt{BAD} with a bad set of at most $W$ faults
-that it has verified by XOR.  The stage \texttt{gap} ($d=9$) runs the bound
-$W=7$ on the schedules valid at $d=7$ but not at $d=9$.  The stage
-\texttt{difference} ($d=7$) runs the bounds $W=4$ and $W=5$ on the schedules
-valid at $d=5$ but not at $d=7$.  Each stage is run once with the block
-method and once with the plain search, and writes one stage file per
-method.  The upper bound in both statements is not run again: a schedule
-outside the valid list of $d$ has, in the stream of $d$, a verified bad set
-of fewer than $d$ faults.
+Each statement requires both input counts certified, the self-test and
+two passing stage files. The driver checks the method, distance, bounds,
+current sources, exact list length and digest, exit status~$0$ and
+confirmation of a verdict for each schedule in order. The methods must
+agree per schedule at every bound and on the histogram.
 
-Either statement is \emph{certified} only if all of the following hold:
-the counts of both distances involved are certified (and the self-test
-passes); the stage file of the block method is present and holds; the stage
-file of the plain search is present and holds; and, for the stage
-\texttt{difference}, the two methods gave the same verdict on every schedule
-at both bounds and the same histogram.  A stage file \emph{holds} if it
-records that the checker ran with that method, at that distance, with the
-required bound, on the sources on disk, on exactly the list formed from the
-two valid lists on disk (same SHA-256 and same length), that it gave a
-verdict for every line, in order, with exit status~$0$, and that every
-verdict is \texttt{VALID} (in the stage \texttt{gap}, and in the run of the
-stage \texttt{difference} with the smaller bound).  So, as for the counts,
-\emph{one method alone certifies neither statement}.  The overall status
-of the summary refers to the counts; the two statements have their own
-status entries.
+\paragraph{File identity.}
+The driver uses Python's \texttt{hashlib} to compare SHA-256 digests of
+checker and generator sources at each stage, the valid list and its slices,
+the recomputed differences and the two \texttt{difference} verdict columns.
+It recomputes the checker's valid-list digest. This assumes correct hashing
+and no collisions among the files compared. Fault verdicts use full keys.
+The digest of the discarded witness stream serves only as a record.
 
-\paragraph{The role of SHA-256.}  No verdict of the checker
-depends on a hash.  The rule of the driver does: it uses equalities of
-SHA-256 values, computed by the \texttt{hashlib} module of Python, to tie
-every stage file to the sources on disk, the shards of the plain search to
-the slices of the valid list, the stage files of \texttt{gap} and
-\texttt{difference} to the list formed from the valid lists, and, in the
-stage \texttt{difference}, the verdict columns of the two methods to each
-other; and it compares the hash of the valid list computed by the checker's
-own SHA-256 routine with the one computed by \texttt{hashlib}.  The
-certificate therefore assumes that \texttt{hashlib} computes SHA-256
-correctly and that no two different files that are compared have the same
-hash.  Only the hash of the witness stream is a mere record (the stream is
-not stored).
+\subsection{Two exact searches}\label{sec:twomethods}
 
-\subsection{The two exact methods for a valid claim}\label{sec:twomethods}
+\providecommand{\testline}[1]{\par\smallskip\noindent{\raggedright\textsl{Tests.} #1\par}\smallskip}
 
-% Statements of this subsection are about the checker; what tests them is not a script of proof/checks.
-\providecommand{\testline}[1]{\par\smallskip\noindent{\raggedright\textsl{Tests:} #1\par}\smallskip}
+Let $\Phi=(k_i)_{i\in[N]}$ be a fault list in $\F^I$, with $I$ a finite
+bit set containing parity bit $0$. Faults are positions, even when keys
+coincide. Put $\xi(X)=\sum_{i\in X}k_i$ and let $\mathbf p$ be the unit
+vector at $0$. A set $X$ is bad iff $\xi(X)=\mathbf p$. A vector lies
+in $A\subseteq I$ when its support is contained in $A$.
 
-\paragraph{Setting.}  Let $I$ be a finite set of \emph{bits} containing the
-\emph{parity bit}~$0$, and let $\mathbf p\in\F^I$ be the unit vector of the
-parity bit.  A \emph{fault list} is a finite list
-$\Phi=(k_0,\dots,k_{N-1})$ of \emph{keys} $k_i\in\F^I$; its positions
-$i\in[N]$ are the \emph{faults}.  For a set $X\subseteq[N]$ of faults put
-$\xi(X):=\sum_{i\in X}k_i$; $X$ is \emph{bad} if $\xi(X)=\mathbf p$.  A
-vector \emph{lies in} a set $A\subseteq I$ of bits if its support is
-contained in $A$.  For a schedule $S$, the fault list $\Phi(S)$ of the
-checker consists of the keys of the columns of $\cC(S)$, in the order: the
-data columns of the qubits $0,\dots,n-1$; then, for each row $j$ in turn,
-the flag column(s) and the location columns
-$\sigma_{\gamma,0},\dots,\sigma_{\gamma,m_\gamma-1}$ of its gadget $\gamma$.
-Its bad sets are the bad sets of Definition~\ref{def:columns}, so $S$ is
-$d$-valid iff $\Phi(S)$ has no bad set of at most $d-1$ faults.  The
-question answered by both methods is: \emph{given a bound $W$ with
-$1\le W\le10$, does $\Phi$ have a bad set of at most $W$ faults?}  A claim
-\texttt{V} uses $W=d-1$; the option \texttt{-{}-max-weight}, which accepts
-$1,\dots,10$, sets another bound (used for the two further statements of
-Section~\ref{sec:certificate} with $W=d-2$ and $W=d-3$).  In this section
-$W$ always denotes this bound; it is unrelated to the line type \texttt{W}
-of the stream and to the number of weight-4 rows, which
-Section~\ref{sec:model} calls $W$ and which is not used here.
+For $\Phi(S)$ the checker lists data columns in qubit order, then each
+row's flag columns followed by $\sigma_{\gamma,0},\dots,
+\sigma_{\gamma,m_\gamma-1}$. Both searches ask whether $\wt X\le W$
+is possible for a bad set. Here $W$ denotes the search bound
+($1\le W\le10$, normally $d-1$), distinct from the label \texttt{W}
+and the row count of Section~\ref{sec:model}. Every positive answer
+must yield a witness that passes the XOR test. Reconstruction failure
+halts the checker without a verdict.
 
-When either method finds that a bad set exists, it also reconstructs one,
-and the checker reports it only after verifying it by XOR as in step~(i);
-if that verification failed, the program would stop without a verdict.  A
-verdict ``bad'' therefore rests on neither search.  Only the verdict
-``no bad set'' needs the arguments below.
-
-\paragraph{The plain search.}
-
+\paragraph{Plain search.}
 \begin{lemma}[plain search]\label{lem:mitm}
-Let $L:=\lceil W/2\rceil$ and $R:=\lfloor W/2\rfloor$.  A fault list $\Phi$
-has a bad set of at most $W$ faults if and only if there are sets $A$, $B$
-of distinct nonzero keys of $\Phi$ with $\wt A\le L$, $\wt B\le R$ and
-$\sum A+\sum B=\mathbf p$.
+Put $L=\lceil W/2\rceil$, $R=\lfloor W/2\rfloor$. A bad set of size
+at most $W$ exists iff two sets $A,B$ of distinct nonzero keys of $\Phi$
+satisfy $\wt A\le L$, $\wt B\le R$ and $\sum A+\sum B=\mathbf p$.
 \end{lemma}
 \begin{proof}
-($\Rightarrow$) Let $X$ be a bad set of minimum size; then $\wt X\le W$.
-$X$ contains no fault with key $0$ and no two faults with equal keys:
-removing them would leave $\xi(X)$ unchanged and give a smaller bad set.  So
-the keys of the faults of $X$ are $\wt X\le L+R$ distinct nonzero keys;
-split them into a set $A$ of at most $L$ and a set $B$ of at most $R$ keys;
-then $\sum A+\sum B=\xi(X)=\mathbf p$.
-($\Leftarrow$) $A\ne B$ because $\sum A+\sum B\ne0$.  The symmetric
-difference $A\triangle B$ is a nonempty set of at most $L+R=W$ distinct
-keys with sum $\sum A+\sum B=\mathbf p$; choosing one fault of $\Phi$ for
-each of these keys gives a bad set of at most $W$ faults.
+Delete zero keys and equal pairs, then split the remaining keys into
+groups of sizes at most $L,R$. Conversely, choose one fault for each
+key of $A\triangle B$. Their sum is $\mathbf p$ and there are at most
+$L+R=W$ of them.
 \end{proof}
 
-The plain search (\texttt{-{}-method mitm}) evaluates the condition of
-Lemma~\ref{lem:mitm} literally.  It lists the distinct nonzero keys of
-$\Phi$, enumerates every set $A$ of at most $L\le5$ of them (as increasing
-index tuples), and files $\sum A$ under its value without the parity bit,
-together with its parity and with a mark that says whether $\wt A\le R$.
-Since $R\le L$, a pair $(A,B)$ as in the lemma exists iff some value is
-filed with both parities, at least once by a marked set.  The entries are
-distributed into buckets by a hash of the value and merged, bucket by
-bucket, in an open-addressed table; the hash only selects the bucket and the
-probe position, and values are compared as full words, so entries of equal
-value always meet and entries of different values are never merged.  The
-method knows nothing about gadgets, flags or the code: it uses the keys
-only as bit strings.  For $d=9$ a valid schedule has at most
+The plain search (\texttt{-{}-method mitm}) enumerates increasing tuples
+of up to $L\le5$ distinct nonzero keys, including the empty tuple. Under
+the nonparity bits of $\sum A$ it records the parity and marks entries
+with $\wt A\le R$. A match requires both parities and at least one mark
+at the same value. Hashing selects a bucket and a probe position in
+the open-addressed merge table. Full-word comparisons resolve collisions.
+
+At $d=9$ a valid schedule has at most
 \certref{distances.9.exhaustive.max_distinct_nonzero_columns} distinct
-nonzero keys, hence up to $\sum_{s\le4}\binom{187}{s}=50{,}422{,}494$ sets
-$A$ per schedule.
+nonzero keys, giving at most $\sum_{s\le4}\binom{187}{s}=50{,}422{,}494$
+tuples. At $d=11$ the checker limits memory by partitioning tuples into
+$2^t$ passes according to $t$ fixed linear forms on the sum. Each
+vanishes on $\mathbf p$, so a matching pair stays in one pass. With
+$N'$ distinct nonzero keys, a negative answer requires a total of
+$\sum_{s\le L}\binom{N'}s$ visits.
+\testline{The checker tests are given below.
+\fpath{proof/tests/test_meet_in_the_middle.py} compares the same criterion
+in \nolinkurl{min_weight} of \fpath{proof/checks/stimlib.py} with direct enumeration.}
 
-To bound the memory at $d=11$, the sets are divided into $2^t$ \emph{passes}
-by $t$ fixed linear functions of the key that ignore the parity bit, and the
-passes are searched one after another.  No pair is lost: if
-$\sum A+\sum B=\mathbf p$, each of these functions takes the same value on $\sum A$ and
-on $\sum B$, so $A$ and $B$ lie in the same pass.  Every set of at most $L$ keys
-lies in exactly one pass; the checker counts the sets it visits and stops without a
-verdict if their number is not $\sum_{s\le L}\binom{N'}{s}$, with $N'$ the number of distinct
-nonzero keys.
-\testline{no script of \fpath{proof/checks/}.  The implementation is tested
-by \texttt{certcheck -{}-self-test} and by
-\fpath{certify/tests/test_certcheck.py} (paragraph ``Tests'' below).  The
-criterion of Lemma~\ref{lem:mitm} is also the one that the Python routine
-\nolinkurl{min_weight} of \fpath{proof/checks/stimlib.py} evaluates;
-\fpath{proof/tests/test_meet_in_the_middle.py} compares that routine with
-plain enumeration.}
+\paragraph{Block method.}
+In the default search (\texttt{-{}-method block}), flags must cancel
+within each gadget. This lets the checker remove private bits before
+combining contributions from distinct gadgets. The layout below states
+the precise condition under which this elimination is valid.
 
-\paragraph{The block method.}  The block method (\texttt{-{}-method block},
-the default) uses the fact that the flag bits of a gadget are touched only
-by the faults of that gadget.  It is stated for an arbitrary fault list with
-the following structure, and the structure is tested on the keys rather
-than assumed.
-
+\begin{samepage}
 \begin{definition}[block layout, hypotheses H0--H2]\label{def:blocklayout}
-A \emph{block layout} of a fault list $\Phi$ consists of a partition of its
-faults into consecutive ranges $F_{\mathrm{dat}},F_0,\dots,F_{c-1}$ (the
-\emph{data faults} and the \emph{blocks}), a set $G\subseteq I$ of
-\emph{global bits} and sets $P_0,\dots,P_{c-1}\subseteq I$ of
-\emph{private bits}, one for each block.  The hypotheses are:
-\begin{itemize}[nosep]
-\item[(H0)] the parity bit belongs to $G$, and the sets
-$G,P_0,\dots,P_{c-1}$ are pairwise disjoint;
-\item[(H1)] the key of every data fault lies in $G$;
-\item[(H2)] the key of every fault of block $b$ lies in $G\cup P_b$, for
-every $b\in[c]$.
-\end{itemize}
+A layout partitions the fault list $\Phi$ into a data range
+$F_{\mathrm{dat}}$ followed by consecutive blocks $F_0,\dots,F_{c-1}$.
+Its global bits $G\subseteq I$ and private bits $P_b\subseteq I$
+for $b\in[c]$ satisfy three conditions.
+\begin{description}[nosep]
+\item[(H0)] $0\in G$ and $G,P_0,\dots,P_{c-1}$ are pairwise disjoint.
+\item[(H1)] Each data key lies in $G$.
+\item[(H2)] Each key of block $b$ lies in $G\cup P_b$.
+\end{description}
 \end{definition}
+\end{samepage}
 
-For $\Phi(S)$ the checker uses the following layout: $F_{\mathrm{dat}}$ is
-the set of the $n$ data columns; there is one block for every X-check
-gadget, of weight $4$ or $8$ alike, consisting of its flag column(s) and
-its location columns ($1+6=7$ faults for a weight-4 gadget, $2+12=14$ for a
-weight-8 gadget, so $c=r$; in this subsection a block is thus any gadget,
-whereas elsewhere in this document the blocks are the weight-8 rows only); $G$ consists of the parity bit and the $r$
-syndrome bits; and $P_j$ is the set of flag bits of row~$j$.  That
-(H0)--(H2) hold for this layout is the first statement of the proof of
-Lemma~\ref{lem:decomp} (a flag of a gadget receives contributions only from
-columns of that gadget), but the checker does not rely on it; see ``What is
-tested at run time'' below.
+In $\Phi(S)$ the $n$ data columns form $F_{\mathrm{dat}}$.
+Parity and syndrome are global, and row $b$ owns its flag bits.
+Here every X-check gadget is a block ($c=r$), with $1+6=7$ faults at
+weight four or $2+12=14$ at weight eight. The checker tests (H0)--(H2)
+directly. All results below through Proposition~\ref{prop:block} assume
+these hypotheses. B1--B5 follow the checker's numbering, independently
+of Lemma~B in Section~\ref{sec:symmetry}.
 
-Fix a block layout, a bound $W$ and a \emph{radius} $\rho\ge0$ (the checker
-uses $\rho=5$).  For $v\in\F^I$ lying in $G$ define the \emph{data table}
-and the \emph{block costs}
+For global $v$ and integer radius $\rho\ge0$ ($5$ in the checker), put
 \begin{align*}
-T(v)&:=\begin{cases}\tau(v)&\text{if }\tau(v)\le\rho,\\ \infty&\text{otherwise,}\end{cases}
-&\tau(v)&:=\min\{\wt S:\ S\subseteq F_{\mathrm{dat}},\ \xi(S)=v\},\\
-\operatorname{cost}_b(v)&:=\min\{\wt Y:\ Y\subseteq F_b,\ \xi(Y)=v\}
-&&(b\in[c]),
+\tau(v)&=\min\{\wt S:S\subseteq F_{\mathrm{dat}},\ \xi(S)=v\},
+& T(v)&=\begin{cases}\tau(v)&\tau(v)\le\rho,\\ \infty&\text{otherwise},\end{cases}\\
+\operatorname{cost}_b(v)&=\min\{\wt Y:Y\subseteq F_b,\ \xi(Y)=v\},
+&\min\emptyset&=\infty .
 \end{align*}
-with $\min\emptyset=\infty$.  An \emph{option} of block $b$ is a triple
-$(v,c',Y)$ with $v\ne0$ lying in $G$, $Y\subseteq F_b$, $\xi(Y)=v$,
-$\wt Y=c'=\operatorname{cost}_b(v)\le W$ and $T(v)>c'$: a smallest
-flag-neutral subset of the block that is not matched by as few data faults.
-The method has three steps.
-\begin{enumerate}[label=(\arabic*),nosep]
-\item Once per run: compute $T$ by enumerating every set of at most $\rho$
-data faults (Lemma~B1).
-\item Per schedule and per block: enumerate \emph{all} subsets of the block
-and keep one option for every value $v$ that has one (Lemma~B4).
-\item Per schedule: try every choice of options of pairwise distinct blocks
-with total cost at most $W$, and for each choice ask whether data faults
-complete it to a bad set within the bound (Lemmas~B2 and~B5).
-\end{enumerate}
-The lemmas are numbered as in the source of the checker, where each is
-stated next to the code it concerns; they are unrelated to Lemma~B of
-Section~\ref{sec:symmetry}.  (H0)--(H2) are assumed in Lemmas~B1--B5 and in
-Proposition~\ref{prop:block}.
+An \emph{option} for block $b$ is a triple $(v,c',Y)$ with $v\ne0$
+global, $Y\subseteq F_b$, $\xi(Y)=v$, $\wt Y=c'=\operatorname{cost}_b(v)\le W$
+and $c'<T(v)$. The strict inequality keeps only contributions for which
+the table supplies no equally cheap data replacement.
+
+Step~(1) builds $T$ once per run. Step~(2) keeps one option per eligible
+value per block for the current schedule. Step~(3) searches choices from
+distinct blocks, completing each choice with data faults.
 
 \begin{lemN}{B1}[data table]\label{lem:B1}
-The table computed in step~(1) is $T$.
+Step~(1) computes $T$.
 \end{lemN}
 \begin{proof}
-The table is initialized with $\infty$ everywhere.  A recursive procedure is
-called exactly once for every set $S$ of at most $\rho$ data faults, with
-the arguments $\wt S$ and $\xi(S)$: the call for the empty set is the root,
-and the call for $S$ with largest position $i$ calls, unless $\wt S=\rho$,
-the procedure for $S\cup\{i'\}$ for every data fault $i'>i$; so the sets
-visited are exactly the increasing lists of at most $\rho$ positions.  Each
-call lowers the entry of $\xi(S)$ to $\wt S$ if it is larger.  At the end
-the entry of $v$ is the least size of a set of at most $\rho$ data faults
-with $\xi=v$, and $\infty$ if there is none; this is $T(v)$.  By (H1) every
-$\xi(S)$ lies in $G$, which is the index set of the table.
+Starting at $\emptyset$, append each larger data index up to depth $\rho$.
+This visits each eligible subset $S$ once. Its index $\xi(S)$ is global
+by (H1). Minimizing the entry there against $\wt S$, starting at $\infty$,
+gives $T$.
 \end{proof}
 
 \begin{lemN}{B2}[data sets]\label{lem:B2}
-For $t$ lying in $G$ and an integer $\beta$, let the procedure
-$\mathrm{Data}(t,\beta)$ fail if $\beta<0$ and otherwise run
-$\mathrm{Ext}(\emptyset)$, where $\mathrm{Ext}(S_1)$ for a set $S_1$ of data
-faults is: succeed if $\wt{S_1}+T(t+\xi(S_1))\le\beta$; otherwise fail if
-$\wt{S_1}\ge\beta-\rho$; otherwise run $\mathrm{Ext}(S_1\cup\{i\})$ for
-every data fault $i$ larger than all elements of $S_1$, in increasing order,
-and succeed as soon as one of them succeeds.  Then $\mathrm{Data}(t,\beta)$
-succeeds if and only if some set $S$ of data faults has $\xi(S)=t$ and
-$\wt S\le\beta$.
+For global $t$ and integer $\beta$, $\mathrm{Data}(t,\beta)$ fails if
+$\beta<0$. Otherwise it starts $\mathrm{Ext}(\emptyset)$. At $S_1$,
+$\mathrm{Ext}$ first accepts if
+$\wt{S_1}+T(t+\xi(S_1))\le\beta$. If this fails it stops the branch at
+$\wt{S_1}\ge\beta-\rho$, and otherwise tries each larger data index in
+order, stopping at the first successful extension. The call $\mathrm{Data}(t,\beta)$ succeeds iff some
+data set $S$ has $\xi(S)=t$ and $\wt S\le\beta$.
 \end{lemN}
 \begin{proof}
-($\Rightarrow$) Success occurs at some $S_1$ with
-$T(t+\xi(S_1))=:\tau_1<\infty$ and $\wt{S_1}+\tau_1\le\beta$.  By
-Lemma~B1 there is a set $S_2$ of $\tau_1$ data faults with
-$\xi(S_2)=t+\xi(S_1)$.  Then $S:=S_1\triangle S_2$ has
-$\xi(S)=\xi(S_1)+\xi(S_2)=t$ and $\wt S\le\wt{S_1}+\tau_1\le\beta$.
-($\Leftarrow$) Let $\xi(S)=t$ and $\wt S\le\beta$; in particular
-$\beta\ge0$.  If $\wt S\le\rho$, then $T(t)\le\wt S\le\beta$ and
-$\mathrm{Ext}(\emptyset)$ succeeds at once.  Otherwise let $S_2$ consist of
-the $\rho$ largest elements of $S$ and $S_1:=S\setminus S_2$, so
-$\wt{S_1}=\wt S-\rho\le\beta-\rho$.  Every proper initial segment $S'$ of
-$S_1$ (in increasing order) has $\wt{S'}<\beta-\rho$, so
-$\mathrm{Ext}(S')$, if it does not succeed itself, goes on to the next
-initial segment unless an earlier branch has succeeded.  Hence the
-procedure either succeeds before reaching $S_1$ or runs
-$\mathrm{Ext}(S_1)$, which succeeds because
-$T(t+\xi(S_1))=T(\xi(S_2))\le\wt{S_2}=\rho$ and
-$\wt{S_1}+\rho=\wt S\le\beta$.
+On acceptance B1 gives $S_2$ of size $T(t+\xi(S_1))$ and sum
+$t+\xi(S_1)$. Then $S_1\triangle S_2$ works, even if the sets overlap.
+Conversely, reserve the last $\min(\rho,\wt S)$ indices of a solution
+as $S_2$. Every proper prefix of $S_1=S\setminus S_2$ has size below
+$\beta-\rho$. Unless it succeeds earlier the search reaches $S_1$,
+possibly at the root, where $T(t+\xi(S_1))=T(\xi(S_2))\le\wt{S_2}$.
 \end{proof}
 
 \begin{lemN}{B3}[decoupling]\label{lem:B3}
-Split a set $X$ of faults as
-$X=X_{\mathrm{dat}}\sqcup X_0\sqcup\dots\sqcup X_{c-1}$ with
-$X_{\mathrm{dat}}\subseteq F_{\mathrm{dat}}$ and $X_b\subseteq F_b$.  Then
-$X$ is bad if and only if \textup{(i)} $\xi(X_b)$ lies in $G$ for every
-$b$, and \textup{(ii)}
+Write $X=X_{\mathrm{dat}}\sqcup\bigsqcup_b X_b$ by the block layout.
+Then $X$ is bad iff each $\xi(X_b)$ is global and
 $\xi(X_{\mathrm{dat}})+\sum_b\xi(X_b)=\mathbf p$.
 \end{lemN}
 \begin{proof}
-By (H1), (H2) and the disjointness in (H0), a bit of $P_b$ is zero in every
-key outside $F_b$: data keys lie in $G$, and keys of a block $b'\ne b$ lie
-in $G\cup P_{b'}$.  Hence the restriction of $\xi(X)$ to $P_b$ is that of
-$\xi(X_b)$.  Every key lies in $G\cup P_0\cup\dots\cup P_{c-1}$, and
-$\mathbf p$ lies in $G$ by (H0).  So $\xi(X)=\mathbf p$ iff the restriction
-of $\xi(X_b)$ to $P_b$ vanishes for every $b$ and the restriction of
-$\xi(X)$ to $G$ is $\mathbf p$.  The first condition is (i), because
-$\xi(X_b)$ lies in $G\cup P_b$ by (H2).  Given (i), all summands of
-$\xi(X)=\xi(X_{\mathrm{dat}})+\sum_b\xi(X_b)$ lie in $G$, and the second
-condition is (ii).
+The equation is $\xi(X)=\mathbf p$. By (H0)--(H2), only $\xi(X_b)$ can
+touch $P_b$, so it vanishes there and is supported on $G$.
 \end{proof}
 
+\begin{samepage}
 \begin{lemN}{B4}[options]\label{lem:B4}
-For every block $b$, the list computed in step~(2) contains exactly one
-option $(v,\operatorname{cost}_b(v),Y)$ for every $v\ne0$ lying in $G$ with
-$\operatorname{cost}_b(v)\le W$ and $T(v)>\operatorname{cost}_b(v)$, and
-nothing else.
+Step~(2) keeps exactly one option for each value admitting one.
 \end{lemN}
 \begin{proof}
-A loop of $2^{\wt{F_b}}-1$ steps runs through the nonempty subsets $Y$ of
-$F_b$ in Gray-code order: after $s$ steps the subset is the one with
-indicator word $s\oplus\lfloor s/2\rfloor$, a bijection of
-$\{1,\dots,2^{\wt{F_b}}-1\}$ onto the nonempty subsets, consecutive subsets
-differ in one fault, and the running XOR is $\xi(Y)$.  The subset $Y$ is
-recorded as $(\xi(Y),\wt Y,Y)$ unless $\xi(Y)$ does not lie in $G$, or
-$\xi(Y)=0$, or $\wt Y>W$, or $T(\xi(Y))\le\wt Y$.  The records are sorted by
-(value, size, subset) and the first record of every value is kept.  Let
-$v\ne0$ lie in $G$.  If $\operatorname{cost}_b(v)\le W$ and
-$T(v)>\operatorname{cost}_b(v)$, a subset of size $\operatorname{cost}_b(v)$
-with $\xi=v$ is recorded and none with $\xi=v$ is smaller, so the record
-kept for $v$ is an option.  If $T(v)\le\operatorname{cost}_b(v)$, every
-subset with $\xi=v$ has size at least $\operatorname{cost}_b(v)\ge T(v)$
-and none is recorded; if $\operatorname{cost}_b(v)>W$, none is recorded
-either.  Values that are $0$ or do not lie in $G$ are never recorded.
+For $1\le s<2^{\wt{F_b}}$ the Gray code $s\oplus\lfloor s/2\rfloor$
+visits every nonempty subset $Y$ once. Its bits recover $s$ from the
+top down. Consecutive words differ in one bit, so one key update
+maintains the sum.
+Record $(v,\wt Y,Y)$ when $v=\xi(Y)$ is nonzero and global,
+$\wt Y\le W$ and $\wt Y<T(v)$. If any subset passes, a smallest one
+does. Sorting by value, size and subset and keeping the first per
+value yields the claimed list.
 \end{proof}
+\end{samepage}
 
 \begin{lemN}{B5}[reduction]\label{lem:B5}
-$\Phi$ has a bad set of at most $W$ faults if and only if there are options
-$(v_1,c_1,Y_1),\dots,(v_h,c_h,Y_h)$ of pairwise distinct blocks ($h\ge0$)
-and a set $S$ of data faults with
+A bad set of size at most $W$ exists iff options $(v_j,c_j,Y_j)$
+from distinct blocks (possibly none) and a data set $S$ satisfy
 \[
-c_1+\dots+c_h+\wt S\le W\qquad\text{and}\qquad\xi(S)+v_1+\dots+v_h=\mathbf p .
+  \sum_j c_j+\wt S\le W,\qquad \sum_j v_j+\xi(S)=\mathbf p .
 \]
 \end{lemN}
 \begin{proof}
-($\Leftarrow$) $X:=S\sqcup Y_1\sqcup\dots\sqcup Y_h$ is a set of distinct
-faults, since the data faults and the blocks are disjoint ranges, and
-$\wt X=\wt S+\sum_jc_j\le W$.  It is bad by Lemma~B3: (i) holds because
-$\xi(Y_j)=v_j$ lies in $G$ and the other blocks contribute the empty set,
-and (ii) is the displayed equation.
-($\Rightarrow$) Let $X$ be bad with $\wt X\le W$, split it as in Lemma~B3
-and put $v_b:=\xi(X_b)$, which lies in $G$ by (i); note
-$\operatorname{cost}_b(v_b)\le\wt{X_b}\le W$.  Blocks with $v_b=0$ are
-dropped.  If block $b$ has an option for $v_b$, choose it; its cost is
-$\operatorname{cost}_b(v_b)\le\wt{X_b}$.  Otherwise Lemma~B4 gives
-$T(v_b)\le\operatorname{cost}_b(v_b)\le\wt{X_b}$, so by Lemma~B1 there is a
-set $S_b$ of at most $\wt{X_b}$ data faults with $\xi(S_b)=v_b$.  Let $S$ be
-the symmetric difference of $X_{\mathrm{dat}}$ and these sets $S_b$.  Then
-$\xi(S)$ plus the values of the chosen options equals
-$\xi(X_{\mathrm{dat}})+\sum_bv_b=\mathbf p$ by (ii), and $\wt S$ plus the
-costs of the chosen options is at most
-$\wt{X_{\mathrm{dat}}}+\sum_b\wt{X_b}=\wt X\le W$.
+In a bad set of size at most $W$ each block contributes a global
+$v=\xi(X_b)$ by B3. Drop zeros and use the retained option when
+available. Otherwise B4 gives $T(v)\le\operatorname{cost}_b(v)\le\wt{X_b}$.
+By B1 we can add a data realization of $v$ to $X_{\mathrm{dat}}$ by
+symmetric difference. These replacements preserve the sum without
+increasing size. Conversely, $S\sqcup\bigsqcup_jY_j$ is disjoint by
+construction and meets both requirements.
 \end{proof}
 
 \begin{proposition}[the block method is exact]\label{prop:block}
-Let $\Phi$ be a fault list with a block layout satisfying
-\textup{(H0)--(H2)}, and let $W\ge1$.  Step~\textup{(3)} is the
-recursive procedure $\mathrm{Search}(b_0,u,c_0)$, started as
-$\mathrm{Search}(0,0,0)$: succeed if $\mathrm{Data}(u+\mathbf p,W-c_0)$
-succeeds; otherwise run $\mathrm{Search}(b+1,u+v,c_0+c')$ for every block
-$b\ge b_0$ and every option $(v,c',Y)$ of $b$ with $c_0+c'\le W$, and
-succeed as soon as one of them succeeds.  The block method answers ``no bad
-set'' if $\mathrm{Search}(0,0,0)$ fails.  It does so if and only if $\Phi$
-has no bad set of at most $W$ faults.
+Under \textup{(H0)--(H2)}, with $W\ge1$, step~(3) starts at
+$\mathrm{Search}(0,0,0)$. Each call $\mathrm{Search}(b_0,u,c_0)$
+first tries $\mathrm{Data}(u+\mathbf p,W-c_0)$. On failure it tries
+$\mathrm{Search}(b+1,u+v,c_0+c')$ for each $b\ge b_0$ and option
+$(v,c',Y)$ of $b$ with $c_0+c'\le W$, stopping on success.
+The root fails iff no bad set has size at most $W$.
 \end{proposition}
 \begin{proof}
-A call $\mathrm{Search}(b_0,u,c_0)$ belongs to a choice of options of
-blocks $b_1<\dots<b_h<b_0$ with $u=\sum_jv_j$ and $c_0=\sum_jc_j\le W$ (by
-induction from the root, which belongs to the empty choice).  If the search
-succeeds, then $\mathrm{Data}(u+\mathbf p,W-c_0)$ succeeded for such a
-choice, and Lemma~B2 gives a set $S$ of data faults with
-$\xi(S)=u+\mathbf p$ and $\wt S\le W-c_0$; by Lemma~B5 a bad set of at most
-$W$ faults exists.  Conversely let options and $S$ be as in Lemma~B5, the
-options ordered by increasing block.  Every initial part of the choice has
-cost at most $W$, so by induction on its length the search reaches the call
-of every initial part unless it has succeeded before: the call of the first
-$j-1$ options has $b_0\le b_j$ and considers every option of block $b_j$
-that keeps the cost at most $W$ (no order of the options is assumed).  At
-the call of the whole choice, $\mathrm{Data}(u+\mathbf p,W-c_0)$ succeeds by
-Lemma~B2, because $\xi(S)=u+\mathbf p$ and $\wt S\le W-c_0$.  So the search
-succeeds iff the condition of Lemma~B5 holds.  All arguments of $T$ lie in
-$G$: they are sums of option values, of $\mathbf p$ and of data keys.
+Every choice occurs in increasing block order unless an earlier call
+succeeds, since every prefix of a feasible choice costs at most $W$.
+At each call $u=\sum_jv_j$ is global, $c_0=\sum_jc_j$, and $b_0$ is
+the next available block index. By B2 the data test is precisely the
+completion required by B5. This includes the empty choice.
 \end{proof}
-\testline{no script of \fpath{proof/checks/}.  Lemmas~B1--B5 are steps of
-the proof of Proposition~\ref{prop:block} and have no test of their own:
-they are covered by their proofs.  What is tested is the conclusion of the
-proposition, by \texttt{certcheck -{}-self-test} and
-\fpath{certify/tests/test_certcheck.py} (paragraph ``Tests'' below), and, on
-the schedules of the certificate, by the agreement of the block method with
-the plain search, which \mcfile{certificate_summary} re-checks.  The
-hypotheses (H0)--(H2) are tested on the keys of every schedule
-(``What is tested at run time'' below).}
+\testline{The self-test and \fpath{certify/tests/test_certcheck.py}
+test Proposition~\ref{prop:block}. \mcfile{certificate_summary} checks
+agreement on the certified lists. No script in \fpath{proof/checks/}
+tests B1--B5 separately.}
 
-The proofs use nothing about the circuit beyond (H0)--(H2): were the layout
-not the one of the gadgets while (H0)--(H2) held, the method would still be
-exact.  The table $T$ need not be complete: it is exact up to $\rho$ data
-faults, larger data sets are found by Lemma~B2, and an option is discarded
-in favor of data faults only when the table proves that they are not more
-numerous.  For $D_9$ step~(1) enumerates
-$\sum_{s\le5}\binom{49}{s}=2{,}138{,}410$ sets of data faults into a hash table
-that compares the values in full, and step~(2) enumerates
-$6\cdot2^{14}+18\cdot2^{7}=100{,}608$ subsets per schedule.
+\paragraph{Runtime checks.}
+The checker builds the data table with full-key comparisons, verifying
+(H1) and a global mask of at most $56$ consecutive low bits. Before each
+block verdict, \nolinkurl{block_structure_violation} verifies
+Definition~\ref{def:blocklayout}, one private mask per block, at most
+$20$ faults per block, $N=\wt{F_{\mathrm{dat}}}+\sum_b\wt{F_b}$ and
+exact agreement of the global mask and ordered data keys with the table.
+It enforces $W\le10$ and $\rho<255$. Only the internal routine admits
+$W=0$. A violation stops the checker with status~$2$ and no verdict.
+At $d=9$ step~(1) visits $\sum_{s\le5}\binom{49}s=2{,}138{,}410$
+data sets and step~(2) covers $6\cdot2^{14}+18\cdot2^7=100{,}608$
+subsets per schedule including empty sets.
 
-\paragraph{What is tested at run time.}  Before the block method gives a
-verdict on a fault list, the function
-\nolinkurl{block_structure_violation} of the checker tests, on the keys of
-that list: that the layout fits the list (one set $P_b$ per block, at most
-$20$ faults per block, $N=\wt{F_{\mathrm{dat}}}+\sum_b\wt{F_b}$); (H0),
-including that $G$ is the bit set for which the data table was built; that
-the data keys are, position by position, the keys from which the data table
-was built; and (H2) for every fault of every block.  Two things are tested
-once per run, when the table is built: (H1) for the keys of the table, and
-that $G$ consists of the lowest bits, at most $56$ of them, starting with
-the parity bit.  Together the per-schedule comparison of the data keys and
-the once-per-run test give (H1) for every schedule; the source of the
-checker states (H1) directly in this
-combined form (``the data faults are those of the data table, key by
-key''), which implies the (H1) of Definition~\ref{def:blocklayout}.  In
-the certification runs these tests are executed for every schedule that
-receives a verdict from the block method.  If one of them fails, the method
-gives no verdict, the checker stops with exit status~$2$, and the driver
-records no proof.  The bounds $W\le10$ and $\rho<255$ are enforced in the
-same way (the command line and the set-up of a run accept $1\le W\le10$;
-the set-up of the block method by itself also accepts $W=0$, for which the
-statement is trivial).  So (H0)--(H2) are not assumptions of the certificate: every
-verdict of the block method that enters it was preceded by a successful
-test of them.
+\paragraph{Regression tests.}
+The required \texttt{certcheck -{}-self-test} compares both searches
+with brute force on constructed and random lists at bounds $1$--$10$,
+radii $0,2,5$ and one or four plain passes. It also compares them on
+random real schedules. Plain-search tests check unique visits, collision
+handling and a planted pair in each pass and bucket. Block tests cover
+six-block witnesses, data beyond the radius with and without options,
+a unique nonempty neutral subset of size seven, a $14$-fault block,
+repeated values at different costs, an option cheaper than two data
+faults, weights $9,10$ and refusal on each isolated layout violation.
 
-\paragraph{What a verdict rests on.}
-\begin{center}\small
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{11.6cm}@{}}
-\toprule
-Verdict & Rests on\\
-\midrule
-every verdict & the transcription of the model in the checker (check supports, gadget event order, role of $\pi$, propagation of an ancilla fault, packing of the key); the code properties verified at start-up; compiler and hardware\\\addlinespace
-bad set (accepted \texttt{W} line, or reported by a search) & nothing else: the keys of the listed faults are XORed and compared with the word $1$\\\addlinespace
-no bad set, plain search & Lemma~\ref{lem:mitm} and its implementation (subset enumeration, buckets, merge table)\\\addlinespace
-no bad set, block method & (H0)--(H2), tested at run time; Lemmas~B1--B5 and Proposition~\ref{prop:block}; their implementation\\\addlinespace
-coverage & one counter per schedule of $\cS$, indexed by placement index and Lehmer rank\\\addlinespace
-status ``certified'' (a count, or one of the two further statements) & the verdicts above, combined by the bookkeeping of the driver, which includes its SHA-256 equalities (Section~\ref{sec:certificate})\\\addlinespace
-not relied on by any verdict & the generator; Theorems~T1, T2 and Lemma~\ref{lem:orbit}; Stim; SHA-256 (no verdict depends on a hash; the bookkeeping of the driver does, Section~\ref{sec:certificate}); the reconstruction of a bad set after a search has found that one exists; timings\\
-\bottomrule
-\end{tabular}
-\end{center}
+\fpath{certify/tests/test_certcheck.py} checks random schedules at
+bounds $1$--$8$ for $d=5,7$ and $7,8$ for $d=9$, requiring witnesses
+against false \texttt{V} claims.
+\fpath{certify/tests/test_run_certification.py} tests rejection of
+missing shards, wrong slice hashes, methods, distances, bounds or
+sources, uncertified inputs, missing, failed or relabeled stages and
+a single disputed verdict. In certcheck~2.0 ($d\le9$), $93$ of $95$
+one-line mutations failed the self-test. The other two deleted process
+termination lines unreachable in-process (\fpath{docs/block_method.md}).
 
-\paragraph{Tests.}  The following are regression tests of the
-implementation, not part of the proof.  \texttt{certcheck -{}-self-test}
-compares both methods with a brute-force enumeration, for every bound
-$1,\dots,10$, the radii $0$, $2$ and $5$, and one and four passes of the plain search, on hand-made and random fault
-lists and with each other on random real schedules.  Each hand-made list is
-built around one step: a bad set spread over six blocks (the search of
-Proposition~\ref{prop:block}); data sets larger than the radius, with and
-without a chosen option (Lemma~B2); a block subset of seven faults that is
-the only flag-neutral subset of its block, a block of $14$ faults, and a
-value reached by a small and by a large subset of one block (Lemma~B4); an
-option whose value is also the sum of two data faults and which must be kept
-(the condition $T(v)>c'$); and bad sets of $9$ and $10$ faults.  For the plain search it tests that every set of
-at most $L$ keys is visited exactly once and that the merge table keeps the
-entries of different values apart.  It tests
-that each clause of (H0)--(H2), violated alone, makes the block method
-refuse a verdict, and that the plain search finds a single planted pair in
-whichever bucket and pass it lies.  The driver refuses to certify if the self-test
-fails.  \fpath{certify/tests/test_certcheck.py} checks, among other things,
-that the two methods give the same verdicts on random schedules (for every
-bound $1,\dots,8$ at $d=5$ and $d=7$, and for the bounds $7$ and $8$ at
-$d=9$) and that false \texttt{V} claims are refuted with an explicit bad set
-by either method.  \fpath{certify/tests/test_run_certification.py} tests the
-rules of the driver (Section~\ref{sec:certificate}).  For the counts: a
-missing shard, a wrong slice hash, and a stage run with the wrong method, at
-another distance, with another bound or on other sources each prevent the
-status ``certified''.  For each of the two further statements: one method
-alone, a stage file that does not hold, the stage file of the block method
-copied under the name of the plain search, valid lists that are not both
-certified and, for the stage \texttt{difference}, two methods that disagree
-on a schedule each prevent it.  A mutation test of the self-test was made with the preceding version of the
-checker (certcheck~2.0, which covers $d\le9$; recorded in \fpath{docs/block_method.md}): of $95$ one-line mutants of the two
-searches, of the structure test and of the XOR verification, $93$ fail the
-self-test; the other two each delete one of the two lines that stop the
-program in the function that decides one schedule, which a test running
-inside the same process cannot exercise.
+\subsection{Theorem T1 and the two searches}\label{sec:certtrust}
 
-\subsection{Relation to Theorem T1; why both methods are
-run}\label{sec:certtrust}
+B3 is Lemma~\ref{lem:decomp} on keys. In the notation of
+Section~\ref{sec:reduction}, $\tau=\mu_d$ and on weight-eight rows
+\[
+ \operatorname{cost}_b(v)=
+ \min_{\key_b(E)=v}\kappa_S(E)=K_b(v)
+\]
+by Lemmas~\ref{lem:extended} and~\ref{lem:perkey}. Hence B5 recovers
+the per-key reduction of Theorem~T1. The sweep uses $\iota_b$,
+the complete data costs, weight-four absorption and subadditivity
+(Lemmas~\ref{lem:w4} and~\ref{lem:dominance}). The block method
+rebuilds every gadget, including weight-four gadgets. It reuses only
+$T$ through radius five. B2 reaches larger data sets and B5 justifies
+each discarded option by explicit substitution.
 
-The block method and the sweep of Section~\ref{sec:algorithm} rest on the
-same idea: the flags of a gadget are not shared with other gadgets, so a bad set splits into
-flag-neutral parts of the gadgets, which interact only through the syndrome
-and the parity.  In the language of Section~\ref{sec:reduction}, Lemma~B3 is
-the key-level form of Lemma~\ref{lem:decomp}; for a weight-8 block $b$,
-$\operatorname{cost}_b(v)$ is the per-key minimum $K_b(v)$ of
-Lemma~\ref{lem:perkey} (by Lemma~\ref{lem:extended}, the flag-neutral
-subsets of the location and flag columns of a gadget with local data part
-$E$ have minimum size $\kappa_S(E)$); $\tau$ is the coset-weight table
-$\mu_d$; discarding a value with $T(v)\le\operatorname{cost}_b(v)$ is the
-pruning of Lemma~\ref{lem:dominance}; and Lemma~B5 corresponds to
-Theorem~T1 in the form of Lemma~\ref{lem:perkey}.  The two differ as
-follows.
-\begin{enumerate}[label=(\alph*),nosep]
-\item \emph{No shared code.}  The generator is
-\fpath{twoflag/cpp/twoflag.cpp}; the block method is part of
-\fpath{certify/certcheck.cpp} and works on the keys that the checker itself
-computed by propagating every fault through the gadget circuits.
-\item \emph{Level of the argument.}  Theorem~T1 is derived from the column
-model through local patterns $E\in\F^8$, the embeddings $\iota_b$ and the
-toll table $\kappa_S$.  The block method forms none of these.  Its
-hypotheses are three statements about which bits the keys of a fault list
-touch, and they are tested on every schedule instead of being derived.
-\item \emph{Weight-4 gadgets.}  Theorem~T1 absorbs them into the fixed part
-by Lemma~\ref{lem:w4} ($M_d=\mu_d$), which needs the table of $\kappa_4$ and
-the subadditivity of $\mu_d$.  The block method treats every gadget as a
-block and enumerates all its subsets; Lemma~\ref{lem:w4} is not used.
-\item \emph{Data part.}  The sweep uses the complete table $\mu_d$ and
-prunes by Lemma~\ref{lem:dominance}, whose proof uses subadditivity.  The
-block method uses the table only up to $\rho=5$ data faults, where it is
-exact by exhaustive enumeration, and justifies its pruning by a direct
-exchange of a block subset for data faults (proof of Lemma~B5).
-\item \emph{Nothing is shared between schedules.}  The sweep computes $954$
-base tables, transports them by Theorem~T2, works with orbit
-representatives (Lemma~\ref{lem:orbit}), caps costs (Lemma~\ref{lem:cap})
-and memoizes verdicts over distinct capped tables.  The block method uses
-no relabeling, no orbits, no capping and no memoization: every schedule is
-decided from its own keys, and the only object reused is the data table,
-whose agreement with the data keys of the schedule is tested each time.
-\end{enumerate}
-What the two share is therefore an idea, not code and not the chain
-T1--T2--Lemma~\ref{lem:orbit}.  An error common to both would have to be an
-error of the decoupling argument itself, that is, of Lemmas~B3--B5, whose
-proofs are given in full above and whose hypotheses are tested; an error in
-the circuit-level derivation of Theorem~T1, in Lemma~\ref{lem:w4}, in
-Theorem~T2, in the orbit bookkeeping or in the code of the generator cannot
-be shared by the block method.
-
-The plain search is nevertheless kept, and the certificate requires it on
-every valid schedule, for three reasons.  First, it shares neither code nor
-idea with the generator: it does not know what a gadget or a flag is, and
-its only argument is Lemma~\ref{lem:mitm}.  A reader who does not accept the
-decoupling idea, or who does not want to check Lemmas~B1--B5, can rest the
-counts of Theorem~T5 on the plain search alone.  Second, the two methods
-share within the checker only what surrounds the searches: the construction
-of the schedule and of its fault list, the function that calls the chosen
-method for one schedule, the XOR verification of bad sets, and the reading
-of the stream or of the list.  A defect in the search of one of them that
-produced a wrong verdict ``no bad set'' would have to be matched, on the
-same schedule, by the other.  (Neither method protects against an error in
-what they share, in particular in the transcription of the model into the
-fault list; that is item~(2) of the trusted base below.)  Third, no bound on the size of the search of
-step~(3) is proved.  This concerns the running time only, not exactness
-(Proposition~\ref{prop:block} holds for every fault list), but it means
-that the speed of the block method is an observation about the schedules
-that were run.  The block method is the slower one when the bound is small:
-see ``Cost'' below.
+The two arguments share the idea of canceling flags within gadgets.
+The plain search bypasses it entirely. Either exact search suffices
+mathematically. Requiring both protects against a wrong negative answer
+in one search. They share the checker's input, fault-list construction,
+dispatch and witness check, so agreement cannot rule out a common error
+there. Proposition~\ref{prop:block} places no bound on the work in step~(3).
 
 \subsection{Trusted base, outputs and provenance}\label{sec:trustedbase}
 
-\paragraph{Trusted base.}  The certificate is sound if the following are
-correct.  (1) The checker \fpath{certify/certcheck.cpp} (\certref{_meta.checker_lines} lines
-including comments, the self-test and a SHA-256 routine on which no verdict
-depends; the routine hashes the valid list, see item~(3)), with its compiler
-and hardware; what each kind of verdict rests on is listed in
-Section~\ref{sec:twomethods}.  (2) The problem statement
-hard-coded in the checker: the check supports, the weight-4 order
+\paragraph{What each conclusion requires.}
+\begin{center}\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{11.4cm}@{}}
+\toprule
+Conclusion & Required checks and assumptions\\
+\midrule
+Every verdict & Fault model (Proposition~\ref{prop:column}), model transcription, startup checks, checker, compiler and hardware\\
+Bad set & Distinct labeled faults, size bound and full-key XOR equal to $1$\\
+No bad set, plain & Lemma~\ref{lem:mitm}, enumeration, buckets and merge table\\
+No bad set, block & Runtime checks, B1--B5 and Proposition~\ref{prop:block} as implemented\\
+Coverage & Placement and permutation counters\\
+Certified status & Verdicts, coverage and driver comparisons including SHA-256 (Section~\ref{sec:certificate})\\
+Outside the verdicts & Generator, Theorems~T1 and T2, Lemma~\ref{lem:orbit}, Stim, hashes, witness reconstruction and timings\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Transcription.}
+The checker has \certref{_meta.checker_lines} lines including comments,
+self-test and SHA-256. It shares no code with the generator, but its
+supports and \fpath{twoflag/codes.py} have a common source. The startup
+identities alone cannot identify the intended patches.
+\mcfile{certificate_summary} compares supports, the weight-four order
 $\mathtt d_0\,\mathtt F\,\mathtt d_1\,\mathtt d_2\,\mathtt F\,\mathtt d_3$,
-the local labeling and the event-string semantics (the $g$-th letter
-$\mathtt D$ targets local index $\pi(g)$).  The supports were copied, like
-those of \fpath{twoflag/codes.py}, from the same earlier source, so a
-transcription error there would be common-mode.  The checker validates
-$k=1$, commutation and even weights, but not that the supports are the
-intended 4.8.8 patches; the machine check \mcfile{certificate_summary}
-verifies that the checker's supports, gadget order and event semantics are
-those of Assumptions~\ref{as:code}, \ref{as:flags} and
-Definition~\ref{def:schedule}, whose code has distance $d$ and a uniform
-labeling (Lemma~\ref{lem:code} and the remark after
-Assumption~\ref{as:uniform}, checked by \mcfile{code_properties}).  That
-the code distance is at least $d$ also follows from any certified
-\texttt{V} claim, since sets of data columns are column sets.  (3) The
-bookkeeping of the driver \fpath{certify/run_certification.py}: its function
-\nolinkurl{distance_record} computes the \texttt{certified} flag of a
-distance by the rule stated in Section~\ref{sec:certificate}, its function
-\nolinkurl{plain_search_record} checks that the shards of the plain search
-are exactly the slices of the valid list, and its functions
-\nolinkurl{gap_record} and \nolinkurl{difference_record} form the difference
-of two valid lists, read the verdict lines of the checker and apply the rule
-for the two further statements (Facts~\ref{fact:nest97}
-and~\ref{fact:nest75}).  This item includes the SHA-256 equalities on which
-these rules rely, and with them the \texttt{hashlib} module of Python
-(``The role of SHA-256'' in Section~\ref{sec:certificate}).  The stage files
-do not record which version of the driver wrote them; the summary records
-the SHA-256 of the driver that computed the flags
-(\certref{tools.driver.source_sha256}).  \mcfile{certificate_summary}
-re-derives the counting part of the rule from the recorded numbers, and
-re-checks the two further statements on their four stage files, for which
-it forms both difference lists and their hashes again from the valid lists.
-(4) The fault model, i.e.\
-Proposition~\ref{prop:column}, on which the definition of $d$-valid rests.
-No Stim computation and no output of the generator belongs to the trusted
-base: a wrong generator can only make the checker reject.
+local labels and the target $\pi(g)$ of data event $g$ against
+Assumptions~\ref{as:code}, \ref{as:flags} and Definition~\ref{def:schedule}.
+\mcfile{code_properties} checks distance and uniform labeling
+(Lemma~\ref{lem:code} and Assumption~\ref{as:uniform}). Restricting any
+proved \texttt{V} to data faults also proves distance at least $d$.
 
-\paragraph{Outputs.}  The values below are generated by
-\fpath{proof/make_certvalues.py} from
-\fpath{certify/results/certificate_summary.json} (SHA-256
-\certref{_meta.summary_sha256}, generated \certref{generated}); the check
-\mcfile{certificate_summary} re-checks the summary and fails if a value
-printed here is stale.
+\paragraph{Records.}
+The driver applies Section~\ref{sec:certificate} through
+\nolinkurl{distance_record}, \nolinkurl{plain_search_record} (slices),
+\nolinkurl{gap_record} and \nolinkurl{difference_record}.
+\mcfile{certificate_summary} recomputes count status, rebuilds the
+difference lists and digests, checks all four stage files and rejects
+stale printed values. \fpath{proof/make_certvalues.py} reads
+\fpath{certify/results/certificate_summary.json}, generated
+\certref{generated}. The overall status is \certref{certified}
+and the self-test result is \certref{tools.certcheck.self_test_ok}.
+Agreement with the sweep is an additional check.
 
+% Certificate matrices
 \begin{center}\small
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{6.9cm}>{\raggedright\arraybackslash}p{8.0cm}@{}}
+\begin{tabular}{@{}lrrr@{}}
 \toprule
-Quantity & Value\\
+Count certificate & $d=5$ & $d=7$ & $d=9$\\
 \midrule
-\multicolumn{2}{@{}l}{$d=5$}\\
-\quad lines in the stream & \certref{distances.5.coverage.lines}\\
-\quad missing / duplicated / malformed lines & \certref{distances.5.coverage.missing} / \certref{distances.5.coverage.duplicated} / \certref{distances.5.coverage.malformed_or_bad_lines}\\
-\quad explicit bad sets verified & \certref{distances.5.witnesses_verified}\\
-\quad valid, proved by the block method & \certref{distances.5.valid_proved_by_block_method}\\
-\quad valid, confirmed by the plain search & \certref{distances.5.valid_exhaustively_verified}\\
-\quad both methods on every valid schedule & \certref{distances.5.methods_agree_on_every_valid_schedule}\\
-\quad SHA-256 of the sorted valid list & \certref{distances.5.valid_list_sha256}\\
-\quad valid list equal to the \texttt{twoflag} list & \certref{distances.5.matches_twoflag_results}\\
-\quad status & \certref{distances.5.certified}\\
+Stream lines & \certref{distances.5.coverage.lines} &
+  \certref{distances.7.coverage.lines} &
+  \certref{distances.9.coverage.lines}\\
+Missing / duplicate / malformed & \certref{distances.5.coverage.missing} / \certref{distances.5.coverage.duplicated} / \certref{distances.5.coverage.malformed_or_bad_lines} &
+  \certref{distances.7.coverage.missing} / \certref{distances.7.coverage.duplicated} / \certref{distances.7.coverage.malformed_or_bad_lines} &
+  \certref{distances.9.coverage.missing} / \certref{distances.9.coverage.duplicated} / \certref{distances.9.coverage.malformed_or_bad_lines}\\
+Verified bad sets & \certref{distances.5.witnesses_verified} &
+  \certref{distances.7.witnesses_verified} &
+  \certref{distances.9.witnesses_verified}\\
+Valid by block method & \certref{distances.5.valid_proved_by_block_method} &
+  \certref{distances.7.valid_proved_by_block_method} &
+  \certref{distances.9.valid_proved_by_block_method}\\
+Valid by plain search & \certref{distances.5.valid_exhaustively_verified} &
+  \certref{distances.7.valid_exhaustively_verified} &
+  \certref{distances.9.valid_exhaustively_verified}\\
+Agreement on every valid schedule & \certref{distances.5.methods_agree_on_every_valid_schedule} &
+  \certref{distances.7.methods_agree_on_every_valid_schedule} &
+  \certref{distances.9.methods_agree_on_every_valid_schedule}\\
+Same valid list as sweep & \certref{distances.5.matches_twoflag_results} &
+  \certref{distances.7.matches_twoflag_results} &
+  \certref{distances.9.matches_twoflag_results}\\
+Current sources at every stage & \certref{distances.5.stages_ran_on_current_sources} &
+  \certref{distances.7.stages_ran_on_current_sources} &
+  \certref{distances.9.stages_ran_on_current_sources}\\
+Count certified & \certref{distances.5.certified} &
+  \certref{distances.7.certified} &
+  \certref{distances.9.certified}\\
 \midrule
-\multicolumn{2}{@{}l}{$d=7$}\\
-\quad lines in the stream & \certref{distances.7.coverage.lines}\\
-\quad missing / duplicated / malformed lines & \certref{distances.7.coverage.missing} / \certref{distances.7.coverage.duplicated} / \certref{distances.7.coverage.malformed_or_bad_lines}\\
-\quad explicit bad sets verified & \certref{distances.7.witnesses_verified}\\
-\quad valid, proved by the block method & \certref{distances.7.valid_proved_by_block_method}\\
-\quad valid, confirmed by the plain search & \certref{distances.7.valid_exhaustively_verified}\\
-\quad both methods on every valid schedule & \certref{distances.7.methods_agree_on_every_valid_schedule}\\
-\quad SHA-256 of the sorted valid list & \certref{distances.7.valid_list_sha256}\\
-\quad valid list equal to the \texttt{twoflag} list & \certref{distances.7.matches_twoflag_results}\\
-\quad status & \certref{distances.7.certified}\\
-\midrule
-\multicolumn{2}{@{}l}{$d=9$}\\
-\quad lines in the stream & \certref{distances.9.coverage.lines}\\
-\quad missing / duplicated / malformed lines & \certref{distances.9.coverage.missing} / \certref{distances.9.coverage.duplicated} / \certref{distances.9.coverage.malformed_or_bad_lines}\\
-\quad explicit bad sets verified & \certref{distances.9.witnesses_verified}\\
-\quad valid, proved by the block method & \certref{distances.9.valid_proved_by_block_method}\\
-\quad valid, confirmed by the plain search (\certref{distances.9.exhaustive.nshards} shards) & \certref{distances.9.valid_exhaustively_verified}\\
-\quad both methods on every valid schedule & \certref{distances.9.methods_agree_on_every_valid_schedule}\\
-\quad SHA-256 of the sorted valid list & \certref{distances.9.valid_list_sha256}\\
-\quad valid list equal to the \texttt{twoflag} list & \certref{distances.9.matches_twoflag_results}\\
-\quad status & \certref{distances.9.certified}\\
+Stream, total (s) & \certref{distances.5.timings_s.pipeline_wall} &
+  \certref{distances.7.timings_s.pipeline_wall} &
+  \certref{distances.9.timings_s.pipeline_wall}\\
+Block proofs within stream (s) & \certref{distances.5.timings_s.block_method} &
+  \certref{distances.7.timings_s.block_method} &
+  \certref{distances.9.timings_s.block_method}\\
+Plain search, total (s) & \certref{distances.5.timings_s.exhaustive_total_wall} &
+  \certref{distances.7.timings_s.exhaustive_total_wall} &
+  \certref{distances.9.timings_s.exhaustive_total_wall}\\
 \bottomrule
 \end{tabular}
 \end{center}
-Overall status (the three counts): \certref{certified}; checker self-test
-passed: \certref{tools.certcheck.self_test_ok}.  Compiler:
-\certref{tools.compiler}, flags \certref{tools.compile_flags}; platform:
-\certref{machine.platform}.  The equality with the \texttt{twoflag} list is
-a consistency check, not a premise.  The two further statements
-(Section~\ref{sec:certificate}) have these entries:
+
+The run used \certref{distances.9.exhaustive.threads} cluster threads.
+Times are wall times. At $d=9$ the \certref{distances.9.exhaustive.nshards} plain
+shards took \certref{distances.9.exhaustive.shard_wall_times_s}~s.
+At $d=5$ the plain search was faster, with at most
+$\sum_{s\le2}\binom{56}{s}=1{,}597$ tuples per schedule against
+$2^{14}+7\cdot2^7=17{,}280$ block subsets. The compiler
+\certref{tools.compiler} (\certref{tools.compile_flags}) and platform
+\certref{machine.platform} identify the laptop that wrote the summary.
 
 \begin{center}\small
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{8.7cm}>{\raggedright\arraybackslash}p{6.2cm}@{}}
+\begin{tabular}{@{}lrr@{}}
 \toprule
-Quantity & Value\\
+Difference certificates & Block & Plain\\
 \midrule
-\multicolumn{2}{@{}l}{$D_7$-valid schedules that are not $D_9$-valid (Fact~\ref{fact:nest97}; checker at $d=9$, bound $W$: \certref{distances.9.gap_exact_weight.max_weight})}\\
-\quad number of schedules & \certref{distances.9.gap_exact_weight.n}\\
-\quad no bad set of $\le7$ faults, block method & \certref{distances.9.gap_exact_weight.lower_bound_confirmed}\\
-\quad no bad set of $\le7$ faults, plain search & \certref{distances.9.gap_exact_weight.plain_search_cross_check.lower_bound_confirmed}\\
-\quad stage file holds (block method / plain search) & \certref{distances.9.gap_exact_weight.holds} / \certref{distances.9.gap_exact_weight.plain_search_cross_check.holds}\\
-\quad list $=$ difference of the valid lists (both stage files) & \certref{distances.9.gap_exact_weight.gap_list_matches_valid_lists} / \certref{distances.9.gap_exact_weight.plain_search_cross_check.gap_list_matches_valid_lists}\\
-\quad both valid lists certified & \certref{distances.9.gap_exact_weight.valid_lists_certified}\\
-\quad methods required & \certref{distances.9.gap_exact_weight.methods_required}\\
-\quad status & \certref{distances.9.gap_exact_weight.certified}\\
+\multicolumn{3}{@{}l}{$V_7\setminus V_9$ (Fact~\ref{fact:nest97}), \certref{distances.9.gap_exact_weight.n} schedules at $d=9$, $W=\certref{distances.9.gap_exact_weight.max_weight}$}\\
+No bad set through $W$ & \certref{distances.9.gap_exact_weight.lower_bound_confirmed} &
+  \certref{distances.9.gap_exact_weight.plain_search_cross_check.lower_bound_confirmed}\\
+Stage file passes & \certref{distances.9.gap_exact_weight.holds} &
+  \certref{distances.9.gap_exact_weight.plain_search_cross_check.holds}\\
+Exact difference list & \certref{distances.9.gap_exact_weight.gap_list_matches_valid_lists} &
+  \certref{distances.9.gap_exact_weight.plain_search_cross_check.gap_list_matches_valid_lists}\\
+Wall time (s) & \certref{distances.9.gap_exact_weight.wall_time_s} &
+  \certref{distances.9.gap_exact_weight.plain_search_cross_check.wall_time_s}\\
+\multicolumn{3}{@{}l}{Both input lists certified \certref{distances.9.gap_exact_weight.valid_lists_certified}. Gap certified \certref{distances.9.gap_exact_weight.certified}.}\\
 \midrule
-\multicolumn{2}{@{}l}{$D_5$-valid schedules that are not $D_7$-valid (Fact~\ref{fact:nest75}; checker at $d=7$, bounds $W$: \certref{distances.7.difference_min_weight.max_weights})}\\
-\quad number of schedules & \certref{distances.7.difference_min_weight.n}\\
-\quad $W=4$: \texttt{VALID} / \texttt{BAD}, block method & \certref{distances.7.difference_min_weight.block_method.valid_at_max_weight_4} / \certref{distances.7.difference_min_weight.block_method.bad_at_max_weight_4}\\
-\quad $W=4$: \texttt{VALID} / \texttt{BAD}, plain search & \certref{distances.7.difference_min_weight.plain_search.valid_at_max_weight_4} / \certref{distances.7.difference_min_weight.plain_search.bad_at_max_weight_4}\\
-\quad $W=5$: \texttt{VALID} / \texttt{BAD}, block method & \certref{distances.7.difference_min_weight.block_method.valid_at_max_weight_5} / \certref{distances.7.difference_min_weight.block_method.bad_at_max_weight_5}\\
-\quad $W=5$: \texttt{VALID} / \texttt{BAD}, plain search & \certref{distances.7.difference_min_weight.plain_search.valid_at_max_weight_5} / \certref{distances.7.difference_min_weight.plain_search.bad_at_max_weight_5}\\
-\quad stage file holds (block method / plain search) & \certref{distances.7.difference_min_weight.block_method.holds} / \certref{distances.7.difference_min_weight.plain_search.holds}\\
-\quad list $=$ difference of the valid lists (both stage files) & \certref{distances.7.difference_min_weight.block_method.list_matches_valid_lists} / \certref{distances.7.difference_min_weight.plain_search.list_matches_valid_lists}\\
-\quad same verdict from both methods on every schedule, at both bounds & \certref{distances.7.difference_min_weight.methods_agree_on_every_schedule}\\
-\quad schedules with minimum bad weight $5$ / $6$ & \certref{distances.7.difference_min_weight.min_weight_histogram.5} / \certref{distances.7.difference_min_weight.min_weight_histogram.6}\\
-\quad both valid lists certified & \certref{distances.7.difference_min_weight.valid_lists_certified}\\
-\quad status & \certref{distances.7.difference_min_weight.certified}\\
+\multicolumn{3}{@{}l}{$V_5\setminus V_7$ (Fact~\ref{fact:nest75}), \certref{distances.7.difference_min_weight.n} schedules at $d=7$, $W=\certref{distances.7.difference_min_weight.max_weights}$}\\
+$W=4$, \texttt{VALID} / \texttt{BAD} & \certref{distances.7.difference_min_weight.block_method.valid_at_max_weight_4} / \certref{distances.7.difference_min_weight.block_method.bad_at_max_weight_4} &
+  \certref{distances.7.difference_min_weight.plain_search.valid_at_max_weight_4} / \certref{distances.7.difference_min_weight.plain_search.bad_at_max_weight_4}\\
+$W=5$, \texttt{VALID} / \texttt{BAD} & \certref{distances.7.difference_min_weight.block_method.valid_at_max_weight_5} / \certref{distances.7.difference_min_weight.block_method.bad_at_max_weight_5} &
+  \certref{distances.7.difference_min_weight.plain_search.valid_at_max_weight_5} / \certref{distances.7.difference_min_weight.plain_search.bad_at_max_weight_5}\\
+Stage file passes & \certref{distances.7.difference_min_weight.block_method.holds} &
+  \certref{distances.7.difference_min_weight.plain_search.holds}\\
+Exact difference list & \certref{distances.7.difference_min_weight.block_method.list_matches_valid_lists} &
+  \certref{distances.7.difference_min_weight.plain_search.list_matches_valid_lists}\\
+Wall time (s), $W=4$ / $5$ & \certref{distances.7.difference_min_weight.block_method.wall_times_s.max_weight_4} / \certref{distances.7.difference_min_weight.block_method.wall_times_s.max_weight_5} &
+  \certref{distances.7.difference_min_weight.plain_search.wall_times_s.max_weight_4} / \certref{distances.7.difference_min_weight.plain_search.wall_times_s.max_weight_5}\\
+\multicolumn{3}{@{}l}{Both input lists certified \certref{distances.7.difference_min_weight.valid_lists_certified}. Agreement at both bounds \certref{distances.7.difference_min_weight.methods_agree_on_every_schedule}.}\\
+\multicolumn{3}{@{}l}{Minimum $5$ / $6$ in \certref{distances.7.difference_min_weight.min_weight_histogram.5} / \certref{distances.7.difference_min_weight.min_weight_histogram.6} cases. Difference certified \certref{distances.7.difference_min_weight.certified}.}\\
 \bottomrule
 \end{tabular}
 \end{center}
-The four stage files behind these entries, one per statement and method,
-are named in Facts~\ref{fact:nest97} and~\ref{fact:nest75}.  In the summary
-the plain-search run of the stage \texttt{gap}, which is required, is stored under the key
-\nolinkurl{plain_search_cross_check}.
 
-\paragraph{Provenance.}  The certified sources are identified by their
-SHA-256: checker \fpath{certify/certcheck.cpp}
-\certref{tools.certcheck.source_sha256}, generator
-\fpath{twoflag/cpp/twoflag.cpp} \certref{tools.witness_generator.source_sha256};
-\mcfile{certificate_summary} checks that both equal the files on disk, and
-the summary records that every stage ran on these sources
-(\certref{distances.5.stages_ran_on_current_sources},
-\certref{distances.7.stages_ran_on_current_sources},
-\certref{distances.9.stages_ran_on_current_sources} for $d=5,7,9$).  The
-driver that wrote the summary has the SHA-256
-\certref{tools.driver.source_sha256}.
+Facts~\ref{fact:nest97} and~\ref{fact:nest75} name the four files.
+The \texttt{gap} record stores the plain run under
+\nolinkurl{plain_search_cross_check} and specifies
+\certref{distances.9.gap_exact_weight.methods_required}.
 
-\paragraph{Cost.}  The times of the recorded run are wall times on
-\certref{distances.9.exhaustive.threads} threads of a cluster node (the
-summary itself was written on a laptop, whose compiler and platform it
-records) and are reported only
-to show the order of magnitude.  Inside the stream stage the block method proved the valid claims
-in \certref{distances.5.timings_s.block_method}~s,
-\certref{distances.7.timings_s.block_method}~s and
-\certref{distances.9.timings_s.block_method}~s for $d=5,7,9$.  The plain
-search confirmed the same lists in
-\certref{distances.5.timings_s.exhaustive_total_wall}~s,
-\certref{distances.7.timings_s.exhaustive_total_wall}~s and, for $d=9$, in
-three shards of \certref{distances.9.exhaustive.shard_wall_times_s}~s
-(together \certref{distances.9.timings_s.exhaustive_total_wall}~s).  For the
-\certref{distances.9.gap_exact_weight.n} schedules of
-Fact~\ref{fact:nest97} the block method took
-\certref{distances.9.gap_exact_weight.wall_time_s}~s and the plain search
-\certref{distances.9.gap_exact_weight.plain_search_cross_check.wall_time_s}~s.
-For the \certref{distances.7.difference_min_weight.n} schedules of
-Fact~\ref{fact:nest75} the block method took
-\certref{distances.7.difference_min_weight.block_method.wall_times_s.max_weight_4}~s
-with $W=4$ and
-\certref{distances.7.difference_min_weight.block_method.wall_times_s.max_weight_5}~s
-with $W=5$, and the plain search
-\certref{distances.7.difference_min_weight.plain_search.wall_times_s.max_weight_4}~s
-and
-\certref{distances.7.difference_min_weight.plain_search.wall_times_s.max_weight_5}~s.
-So for $d=9$ the block method is faster by a factor of a few hundred, while
-for $d=5$ the plain search is the faster one: with $W=4$ it enumerates at
-most $\sum_{s\le2}\binom{56}{s}=1{,}597$ sets per schedule, against the
-$2^{14}+7\cdot2^{7}=17{,}280$ block subsets of the block method.  The whole
-stream stage (generator, verification of every bad set, coverage and the
-block-method proofs) took \certref{distances.5.timings_s.pipeline_wall}~s,
-\certref{distances.7.timings_s.pipeline_wall}~s and
-\certref{distances.9.timings_s.pipeline_wall}~s.
+\begin{samepage}
+\paragraph{SHA-256 provenance.}
+\mcfile{certificate_summary} compares the checker and generator
+with the sources on disk. Only the summary identifies the driver.
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Record & SHA-256\\
+\midrule
+Summary & \certref{_meta.summary_sha256}\\
+Checker & \certref{tools.certcheck.source_sha256}\\
+Generator & \certref{tools.witness_generator.source_sha256}\\
+Driver & \certref{tools.driver.source_sha256}\\
+Sorted $V_5$ & \certref{distances.5.valid_list_sha256}\\
+Sorted $V_7$ & \certref{distances.7.valid_list_sha256}\\
+Sorted $V_9$ & \certref{distances.9.valid_list_sha256}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{samepage}
 
 \begin{remark}[Python version of the scheme]
-The machine check for this section extracts explicit bad sets from the
-recursion of Lemma~\ref{lem:perkey} (per-block optimal location subsets,
-residual flags and a minimum data realization of the fixed part) and
-verifies them only by summing independently built columns, for sampled
-invalid $D_5$, $D_7$ and $D_9$ schedules; it confirms for sampled valid
-$D_5$ and $D_7$ schedules that no bad set of fewer than $d$ columns exists,
-with the meet-in-the-middle routine of the machine checks
-(\nolinkurl{mitm_min_bad}, written in Python and independent of the
-checker).
+On sampled invalid schedules at $d=5,7,9$, the Python check recovers
+optimal location subsets, flag corrections and a minimum fixed-part
+realization from Lemma~\ref{lem:perkey}, then sums independently built
+columns. On sampled valid schedules at $d=5,7$ its independent
+\nolinkurl{mitm_min_bad} excludes smaller bad sets.
 \end{remark}
 \mc{certificates}
 
 \subsection{Distance 11}\label{sec:eleven}
 
-\begin{fact}[distance 11; certified]\label{fact:eleven}
-The $D_{11}$-valid schedules in $\cS$ are exactly the $14{,}592$ $D_9$-valid ones.
+\begin{fact}[distance 11, certified]\label{fact:eleven}
+$V_{11}=V_9$, with $14{,}592$ schedules.
 \end{fact}
-\noindent The supports of $D_{11}$ in the checker ($n=71$, $r=35$, blocks in rows
-$2,4,6,12,13,14,19,20,21,22$) are those of the patch of Section~\ref{sec:alldistances} up to the
-numbering of the qubits, with the listed order of every octagon equal to the local index
-$k$ there (\mcfile{all_distances}).
+\noindent The checker uses $n=71$, $r=35$ and octagons in rows
+$2,4,6,12,13,14,19,20,21,22$. Up to qubit numbering, these supports
+agree with Section~\ref{sec:alldistances}, including local order $k$
+(\mcfile{all_distances}).
 
-\emph{Every other schedule is invalid.}  A second untrusted generator,
-\fpath{twoflag/cpp/kdp11.cpp}, emits a stream with one line for each of the
-$\wt\cS$ schedules.  The checker, run at distance $11$, accepted the stream
-with complete coverage.  It verified
-\certref{d11.stream.witnesses_verified} explicit bad sets, of $8$, $9$ and $10$ faults in
-\certref{d11.stream.witness_size_histogram.8},
+With \texttt{-{}-defer-exhaustive}, the checker of Theorem~T5 verified
+full coverage of the stream from
+\fpath{twoflag/cpp/kdp11.cpp}. Of the \certref{d11.stream.witnesses_verified}
+verified bad sets, \certref{d11.stream.witness_size_histogram.8},
 \certref{d11.stream.witness_size_histogram.9} and
-\certref{d11.stream.witness_size_histogram.10} cases.  The list of the remaining claims
-\texttt{V} is identical to the certified $D_9$ list
-(\certref{d11.run_info.list_lines} lines, SHA-256 \certref{d11.run_info.list_sha256}).
-\emph{These schedules are valid.}  On that list the block method (in
-\certref{d11.methods.block.nshards} shards) and the plain search (in
-\certref{d11.methods.mitm.nshards} shards), both with $W=10$, found no bad set for
-\certref{d11.methods.block.n_valid} and \certref{d11.methods.mitm.n_valid}
-schedules; they took about \certref{d11.methods.block.core_hours} and
-\certref{d11.methods.mitm.core_hours} core-hours.  The checker source is the one
-of Theorem~T5.  The script \fpath{certify/d11_shards.py} combines the shards. It sets
-the status (\certref{d11.v11_equals_v9_certified}) only if
-the shards of each method are exactly the slices of the list, the two methods
-agree on every schedule, and the list is the certified $D_9$ list; it takes the place of the driver in the
-trusted base of Section~\ref{sec:trustedbase}.
+\certref{d11.stream.witness_size_histogram.10} had sizes $8,9,10$.
+The remaining \certref{d11.run_info.list_lines} claims form exactly
+$V_9$ (SHA-256 \certref{d11.run_info.list_sha256}).
 
-\emph{Control.}  On the $3{,}072$ schedules that are $D_7$- but not $D_9$-valid,
-both methods at $d=11$ with $W=10$ report a verified bad set of $10$ faults for
-every schedule, and the block method with $W=9$ reports none.  So both can fail at this distance.
+At $W=10$, block and plain searches proved \certref{d11.methods.block.n_valid}
+and \certref{d11.methods.mitm.n_valid} claims in \certref{d11.methods.block.nshards}
+and \certref{d11.methods.mitm.nshards} shards, using about
+\certref{d11.methods.block.core_hours} and \certref{d11.methods.mitm.core_hours}
+core-hours, respectively. In place of the driver in Section~\ref{sec:trustedbase},
+\fpath{certify/d11_shards.py} certifies equality
+(\certref{d11.v11_equals_v9_certified}) only for exact list slices,
+agreement on every schedule and equality with certified $V_9$.
+
+As a control, both methods found ten-fault witnesses for all $3{,}072$
+members of $V_7\setminus V_9$ at $d=11$. The block method found none
+at $W=9$.
 \testline{\fpath{certify/tests/test_certcheck_d11.py},
-\fpath{certify/tests/test_d11_shards.py}.  The records are in \fpath{certify/results/d11/}.}
+\fpath{certify/tests/test_d11_shards.py}. Records in \fpath{certify/results/d11/}.}
 
 \subsection{Who checks what}\label{sec:whochecks}
 
-The table lists, for each claim, the computation that first produced it and
-the independent computations that confirm it.  Their status differs and is
-kept apart.  The counts of Theorem~T5 (first row) and
-Facts~\ref{fact:eleven}, \ref{fact:nest97} and~\ref{fact:nest75} are \emph{certified}: they are
-verdicts of the checker under the rules of Section~\ref{sec:certificate},
-which require both methods of the checker, and the entry ``certification''
-in the third column is what they rest on.  Every other
-entry of the third column is a recomputation by a machine check of
-\fpath{proof/checks/} or by the package \texttt{twoflag\_stim}.  Where a
-proof in the text delegates a finite computation to a machine check, the
-proof says so and names the script; all remaining entries are
-\emph{corroboration}: they found no disagreement, and no proved or
-certified statement depends on them.  This holds in particular for every
-entry that involves Stim (Section~\ref{sec:overview}).
+The certificate of Section~\ref{sec:certificate} establishes the first
+row of Theorem~T5 and Facts~\ref{fact:nest97} and~\ref{fact:nest75}.
+Section~\ref{sec:eleven} extends it to Fact~\ref{fact:eleven}.
+The table separates the original computations from the checks in
+\fpath{proof/checks/} and \texttt{twoflag\_stim}. Each proof names
+the finite steps it needs (Section~\ref{sec:overview}).
+
+\paragraph{Detector error models.}
+On models supplied by Stim, two exact searches minimize the number
+of mechanisms with zero symptom and odd observable parity. The routine
+\nolinkurl{min_weight} checks individual circuits in
+\mcfile{stim_columns} and \mcfile{multiround_stim}. It also checks the
+reduction in \mcfile{reduction} and \mcfile{reduction_d9}.
+
+The separate builder in \texttt{twoflag\_stim} uses full detector keys
+in \fpath{twoflag_stim/dem_mindist.cpp}, documented in the header of
+\fpath{dem_mindist.cpp} and \fpath{twoflag_stim/README.md}.
+\fpath{tests/twoflag_stim/test_dem_mindist_brute_force.py} compares
+small random models with brute force. Stim's heuristic
+\nolinkurl{search_for_undetectable_logical_errors} served only as one of
+two reference solvers. With truncations disabled it agreed on $1{,}200$
+models of $400$ $D_5$ schedules
+(\fpath{twoflag_stim/results/solver_validation.json}).
+
+For $V_7$ at $d=7,9$ the experiments cover both sectors for one noisy
+round and X for two and three. \mcfile{certificate_summary} checks
+their recorded histograms in \fpath{twoflag_stim/results}.
+All Stim results are corroborative.
 
 \begin{center}\small
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{8.9cm}@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{9.3cm}@{}}
 \toprule
-Claim & Primary computation & Independent confirmation\\
+Claim & Computation & Checks and coverage\\
 \midrule
-column model $=$ circuits (Prop.~\ref{prop:column}, Cor.~\ref{cor:Dws}) & \texttt{twoflag.columns} &
-\fpath{fault_mapping.py}, \fpath{sector_reduction.py} (Pauli-frame simulator,
-full Pauli faults); \fpath{stim_columns.py} (Stim circuits built from the
-text, both sectors, CNOT-level interleavings, idle noise; $D_3$, $D_5$,
-$D_7$); \texttt{twoflag\_stim} (separate Stim circuit builder and its own
-exact search of the detector error model, see the rows below)\\
+Circuits and columns & \texttt{twoflag.columns} &
+\fpath{fault_mapping.py}, \fpath{sector_reduction.py} (full Pauli faults),
+\fpath{stim_columns.py} (both sectors, interleavings and idle noise at
+$d=3,5,7$). See Proposition~\ref{prop:column} and Corollary~\ref{cor:Dws}.\\
 T1, T2 & \texttt{twoflag.verify} &
-\fpath{reduction.py} (exhaustive search over the columns and over the Stim
-DEM of the physical circuit, $D_3$, $D_5$, $D_7$), \fpath{reduction_d9.py}
-(exhaustive search over the Stim DEM at $D_9$, five schedules: $\wst=9$,
-$8$ and a capped value as predicted), \fpath{minplus_dp.py} (literal tuple
-minimum), \fpath{relabeling.py}\\
+\fpath{reduction.py} (columns and Stim models at $d=3,5,7$),
+\fpath{reduction_d9.py} (five schedules, including weights $8,9$ and a
+capped result), \fpath{minplus_dp.py} (tuple minimum), \fpath{relabeling.py}.\\
 T6 & --- & \fpath{multiround.py} (Pauli frames), \fpath{multiround_stim.py}
-(Stim, determinism and exact $\dcirc$)\\
-$D_5$ count & \texttt{twoflag} C++ sweep &
-certification (both methods of the checker); \fpath{counts_crosscheck.py}:
-independent recount over all $38.5$M schedules, exact set equality;
-\texttt{twoflag\_stim}:
-$20{,}140$ valid and $20{,}000$ random schedules, exact circuit distance as
-predicted\\
-$D_7$ count & \texttt{twoflag} C++ sweep &
-certification (both methods); \fpath{single_block.py}: the single-block
-conditions select exactly the $17{,}664$ over all of $\cS$;
-\fpath{counts_crosscheck.py}: all $17{,}664$ re-verified ($\wst=7$),
-$3{,}000$ sampled $D_5$-valid others have $\wst<7$; \texttt{twoflag\_stim}:
-all $17{,}664$ have exact circuit distance $7$ (X and Z sector, one and two
-or three noisy rounds)\\
-$D_9$ count & \texttt{twoflag} C++ sweep &
-certification (both methods); \fpath{single_block.py}: exactly the
-$14{,}592$; \fpath{counts_d9.py}: all $14{,}592$ re-verified ($\wst=9$);
-\texttt{twoflag\_stim}: exact circuit distance $9$ for the $14{,}592$ (same
-experiments)\\
-$\wst=8$ on the $3{,}072$ schedules of Fact~\ref{fact:nest97} &
-\texttt{twoflag} C++ sweep &
-certification (stage \texttt{gap}, both methods required);
-\fpath{counts_d9.py}: all
-$3{,}072$ have $\wst=8$ by the recursion of Lemma~\ref{lem:perkey};
-\fpath{reduction_d9.py}: two of them; \texttt{twoflag\_stim}: exact circuit
-distance $8$ for all $3{,}072$ in every experiment\\
-$\wst\in\{5,6\}$ at $d=7$ on the $777{,}216$ schedules of
-Fact~\ref{fact:nest75}, with the number of each &
-checker, check-list mode &
-certification (stage \texttt{difference}, both methods required, same
-verdict on every schedule); \fpath{counts_crosscheck.py}: a sample of
-$3{,}000$ of them by the recursion of Lemma~\ref{lem:perkey}\\
-legacy counts & legacy C++ port & \fpath{placement_census.py}
-(Definition~\ref{def:legacy}), \fpath{counts_crosscheck.py} (legacy split,
-histogram)\\
-table counts (Lemma~\ref{lem:orbit}) & \texttt{twoflag} C++ & \fpath{orbit_expansion.py}\\
-certificate values & \fpath{certify/} & \fpath{certificate_summary.py} (summary, source hashes, the stage files of the two further statements)\\
+(determinism and exact $\dcirc$).\\
+\midrule
+$D_5$ count & C++ sweep &
+Certification, full recount and set equality in \fpath{counts_crosscheck.py}.
+Stim checks on $20{,}140$ valid and $20{,}000$ random schedules.\\
+$D_7$ count & C++ sweep &
+Certification, \fpath{single_block.py} over $\cS$,
+\fpath{counts_crosscheck.py} on all $17{,}664$ valid and $3{,}000$
+other $D_5$-valid schedules. Stim confirms distance $7$ on the valid list.\\
+$D_9$ count & C++ sweep &
+Certification, \fpath{single_block.py} over $\cS$, \fpath{counts_d9.py}
+and Stim on all $14{,}592$ valid schedules.\\
+$\wst=8$ on $V_7\setminus V_9$ & C++ sweep &
+Certified by \texttt{gap}. \fpath{counts_d9.py} and Stim check all
+$3{,}072$, \fpath{reduction_d9.py} checks two.\\
+$\wst=5,6$ on $V_5\setminus V_7$ & Checker lists &
+Certified by \texttt{difference} on $777{,}216$ schedules.
+\fpath{counts_crosscheck.py} samples $3{,}000$ by Lemma~\ref{lem:perkey}.\\
+Legacy split & Legacy C++ port &
+\fpath{placement_census.py} (Definition~\ref{def:legacy}), \fpath{counts_crosscheck.py}.\\
+Table counts & \texttt{twoflag} C++ & \fpath{orbit_expansion.py} (Lemma~\ref{lem:orbit}).\\
+Certificates & \fpath{certify/} & \fpath{certificate_summary.py} (summary, hashes, stage files).\\
 \bottomrule
 \end{tabular}
 \end{center}
-The \texttt{twoflag\_stim} results are those recorded in
-\fpath{twoflag_stim/results} and \fpath{twoflag_stim/README.md};
-\mcfile{certificate_summary} checks the recorded histograms of the
-$D_7$-valid schedules at $d=7$ and $d=9$.
 
-\paragraph{The searches over detector error models.}  No distance stated in
-this document was computed by Stim's own search.  Stim converts a circuit
-into a detector error model, and the minimum number of mechanisms with empty
-symptom and odd observable parity is then found by one of two searches of
-this project, each exact by a stated argument: in the machine checks
-(\mcfile{stim_columns}, \mcfile{multiround_stim}, \mcfile{reduction},
-\mcfile{reduction_d9}) by the Python routine \nolinkurl{min_weight} of
-\fpath{proof/checks/stimlib.py} (Section~\ref{sec:overview}), and in the
-package \texttt{twoflag\_stim} by its search
-\fpath{twoflag_stim/dem_mindist.cpp}, which compares full detector keys.
-Both are corroboration.  The rest of this paragraph concerns
-\texttt{twoflag\_stim}.  The header of that file and
-\fpath{twoflag_stim/README.md} state the algorithm and prove it correct, and
-\fpath{tests/twoflag_stim/test_dem_mindist_brute_force.py} compares it with
-a brute-force enumeration on small random models.  Stim's own function
-\nolinkurl{search_for_undetectable_logical_errors} is a heuristic by its
-documentation (a truncated search can miss the shortest logical error) and
-produced none of the distances reported here.  It is used only as one of two
-reference solvers for \fpath{dem_mindist.cpp}, with every truncation
-disabled: on the $1{,}200$ detector error models of $400$ $D_5$ schedules it
-returned the same distances (\fpath{twoflag_stim/results/solver_validation.json}).
+\paragraph{Minimum weights and witness sizes.}
+The independent $D_5$ recount in \fpath{counts_crosscheck.py} gives
+the following distribution.
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+$D_5$ schedules by $\wst$ & $2$ & $3$ & $4$ & $5$\\
+\midrule
+All & $1{,}670{,}400$ & $13{,}962{,}240$ & $22{,}037{,}760$ & $794{,}880$\\
+Legacy & $1{,}209{,}600$ & $10{,}198{,}080$ & $16{,}701{,}120$ & $679{,}680$\\
+\bottomrule
+\end{tabular}
+\end{center}
 
-\paragraph{Distance histograms.}  Over all of $\cS$, the $D_5$ values of
-$\wst$ are $\{2:1{,}670{,}400,\ 3:13{,}962{,}240,\ 4:22{,}037{,}760,\
-5:794{,}880\}$ (\fpath{counts_crosscheck.py}, independent recount); on the
-legacy space they are $\{2:1{,}209{,}600,\ 3:10{,}198{,}080,\
-4:16{,}701{,}120,\ 5:679{,}680\}$.  For $d=5$ and
-$d=7$ the certification workflow also verifies, for every invalid schedule,
-a bad set whose size is the minimum claimed by the generator; the resulting
-histograms are certified \emph{upper} bounds on $\wst$ of the invalid
-schedules (the matching lower bounds rest on the computation of
-Theorem~T1 and are not certified, except on the two lists of
-Facts~\ref{fact:nest97} and~\ref{fact:nest75}, where the exact values are
-certified).  For $D_5$ the histogram is
-\certref{distances.5.supplementary_minimum_witnesses.min_weight_histogram_invalid}
-(equal to the recount above) and for $D_7$ it is
-\certref{distances.7.supplementary_minimum_witnesses.min_weight_histogram_invalid}.
-These supplementary runs used the current checker sources (summary flag
-\certref{distances.7.supplementary_minimum_witnesses.ran_on_current_sources});
-they are not part of Theorem~T5.  For $d=9$ no minimum-witness run is
-recorded: the certified stream gives upper bounds only (witness sizes
-\certref{distances.9.witness_size_histogram}; the counts at sizes $6$ and $7$
-equal the $D_7$ counts at $4$ and $5$, and size $8$ has exactly $3{,}072$
-more than size $6$ at $D_7$, the $3{,}072$ schedules that are $D_7$- but not
-$D_9$-valid).  That run is not needed for the one exact value at $d=9$ that
-the text uses: $\wst=8$ for these $3{,}072$ schedules is certified by the
-stage \texttt{gap}, in which both methods of the checker find no bad set of
-at most $7$ faults (Fact~\ref{fact:nest97}).  For the other $D_9$-invalid
-schedules the exact minimum weights at $d=9$ remain uncertified, and so do
-those of the $D_7$-invalid schedules outside the list of
-Fact~\ref{fact:nest75} and of the $D_5$-invalid schedules.
+The supplementary runs at $d=5,7$ verify a witness of the size
+claimed minimal by the generator for every invalid schedule. The record
+confirms use of the current checker
+(\certref{distances.7.supplementary_minimum_witnesses.ran_on_current_sources}).
+For $d=9$ only the original stream is available.
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Run & Witness size and frequency\\
+\midrule
+$D_5$ supplementary & \certref{distances.5.supplementary_minimum_witnesses.min_weight_histogram_invalid}\\
+$D_7$ supplementary & \certref{distances.7.supplementary_minimum_witnesses.min_weight_histogram_invalid}\\
+\midrule
+$D_7$ stream & \certref{distances.7.witness_size_histogram}\\
+$D_9$ stream & \certref{distances.9.witness_size_histogram}\\
+\bottomrule
+\end{tabular}
+\end{center}
+The supplementary $D_5$ counts agree with the recount. In the two
+streams, shifting the $D_7$ sizes up by two matches the first two
+frequencies. The last increases by $3{,}072$, the size of $V_7\setminus V_9$.
+A verified witness proves only an upper bound. Among invalid schedules
+at $d=5,7,9$, exact minima are certified only on the two difference lists.

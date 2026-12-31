@@ -32,8 +32,8 @@ certified values but are not used to establish them.}
 The first method for valid schedules is a \emph{meet-in-the-middle} search.  A bad set of
 at most $d-1$ faults splits into two halves of at most $(d-1)/2$ faults.  The two halves
 violate the same checks, raise the same flags, and differ in the parity of their data
-errors.  The search lists all halves ($\val{cert.9.mitmsets}$ of them at $d=9$) and looks for such a pair.  It uses only the column
-bit strings; it does not use the gadget or flag structure (Lemma~\smref{lem:mitm}).
+errors.  The search lists all halves (up to $\val{cert.9.mitmsets}$ for a valid schedule at $d=9$) and looks for such a pair.
+It uses only distinct nonzero column keys (Lemma~\smref{lem:mitm}).
 
 The second method, the \emph{block method}, uses the same gadget decomposition as the generator, with fewer assumptions.  First, the keys of all sets of at most five
 data errors are tabulated.  Second, all subsets of the faults of each gadget are enumerated ($2^{14}$ for an octagon, $2^7$ for a
@@ -68,7 +68,7 @@ details, and Sec.~\smref{sec:repro} the commands to repeat every run.
 \subsection{Formal verification of the theorems}\label{sec:formal}
 
 The checker treats one distance at a time.  The statements for all distances were verified in the proof assistant Lean~4 (Sec.~\smref{sec:lean}), which accepts a theorem only if every step of its proof follows from the definitions by the rules of logic.
-All propositions, theorems, and the corollary of this article are verified in this way, including the computations inside their proofs.  The same holds for the numbers of valid schedules at $d=5$, $7$, and $9$ and for the statements on repeated rounds in Sec.~\ref{sec:thmrounds}.
+Lean proves the statements of all propositions, theorems, and the corollary of this article.  Its proofs can differ from the derivations in the text.  The same holds for the numbers of valid schedules at $d=5$, $7$, and $9$ and for the statements on repeated rounds in Sec.~\ref{sec:thmrounds}.
 
 The definitions fill a file of $\val{lean.spec.lines}$ lines.  They describe the codes, the gadgets, circuits in which the gadgets are interleaved in any way, all Pauli errors after every operation, and the detectors of a memory experiment.  Whether a schedule preserves the distance is defined by these circuits; that columns, keys, and tolls describe it correctly is part of what is proved.  Every flag is coupled by exactly two CNOTs, as in $\cS$.
 

@@ -12,7 +12,7 @@ toll counts only faults in the gadget.  The least number of faults that produce 
 \begin{equation}\label{eq:produce}
 \min_E\bigl[\kappa_S(E)+\wt{E\mathbin{\triangle}Y}\bigr],
 \end{equation}
-where $\wt{E\mathbin{\triangle}Y}$ is the number of qubits in which $E$ and $Y$ differ.  It is at most four, because four data errors produce $Y$.
+where $\wt{E\mathbin{\triangle}Y}$ is the number of qubits in which $E$ and $Y$ differ.  This minimum is at most four, because four data errors produce $Y$.
 
 The remaining $d-4$ qubits of the logical operator complete $Y$ to a logical error.  If fewer than four faults produced $Y$, they would form a bad set of fewer than $d$ faults together with these
 $d-4$ data errors.  In a valid schedule, every critical pattern therefore needs four faults.  Condition~\eqref{eq:single} requires nothing else, and at every odd $d\ge9$ the critical patterns are the same.
@@ -37,18 +37,23 @@ Let $d\ge5$ be odd, and count a pattern and its complement on the octagon as one
 \end{enumerate}
 \end{theorem}
 
-\noindent The proof (Theorem~\smref{thm:T9} and Corollary~\smref{cor:critical}) is by induction on $d$, with finite computations for the
-base and for the shape of the added strip.
+\noindent The construction in Theorem~\smref{thm:T9} starts with just five logical operators at $d=5$.
+In the labels of Fig.~\ref{fig:patches}(d), take any four of $\{0,1,2,4,6\}$ on the octagon.
+Each choice extends to a logical operator by adding one qubit outside it.
+When the triangle grows by one row, adding two qubits restores even overlap with all checks.
+This either keeps the chosen octagon in place or moves it one row, reflecting its labels.
+Once the octagon lies in the interior, multiplying by a neighboring square check can also
+exchange label $6$ for $7$ without changing the weight.  This gives four more choices.
 
-\emph{Proof sketch.}  The code of distance $d+2$, drawn as in Fig.~\ref{fig:patches}, arises from that of distance $d$ by adding a
-strip of qubits along one side of the triangle.  A logical operator of the smaller code ends an odd
-number of times on that side, and each end can be extended through the strip
-with exactly two more qubits.  Hence every completion of a pattern $E$ becomes longer by at least two, and a
-shortest completion with a single end on that side becomes longer by exactly two.  So
-$m_d^b(E)$ grows by two when $d$ grows by two, and $d-m_d^b(E)$, the smallest toll that condition~\eqref{eq:single} allows, stays the same.  For every
-octagon one can choose a side that is far enough away for this argument, except in
-the smallest codes, which are computed.  These computations also show that some shortest completion of every pattern $E$ first turns it into a critical pattern.  The completion weight $m_d^b(E)$ is therefore the
-smallest value of $\wt{E\mathbin{\triangle}Y}+d-4$ over the critical patterns $Y$ of the octagon, and with this formula condition~\eqref{eq:single} becomes statement (a).
+Each resulting pattern $Y$ has a completion of weight $d-4$.
+For any $E$ we can first change it to $Y$ with $\wt{E\mathbin{\triangle}Y}$ data errors.
+The bound proved below, applied to a single octagon, shows that the best of these completions is shortest.  Hence
+\[
+ m_d^b(E)=d-4+\min_Y\wt{E\mathbin{\triangle}Y},
+\]
+with both halves of each division included.  In particular, a four-qubit pattern with completion weight $d-4$ must itself be one of the $Y$.
+Substituting this formula in Eq.~\eqref{eq:single} gives (a) by Eq.~\eqref{eq:produce}
+(Corollary~\smref{cor:critical}).
 
 At $d=5$ the only octagon is a boundary octagon, with $\val{crit.5}$ critical patterns.  At $d=7$ there are an interior octagon, with nine, and two boundary octagons with reflected labels; together they
 have $\val{crit.7}$.  At $d=9$ interior octagons occur with both orientations of the labels.  Together they have $\val{crit.9}$, which include those of the boundary octagons.  Larger codes contain no other kind of octagon,
@@ -61,9 +66,10 @@ Fig.~\ref{fig:critical}(a), and with the five remaining qubits of the logical op
 
 \subsection{Sufficiency of the critical patterns}\label{sec:local}
 
-Condition~\eqref{eq:single} is necessary at every distance.  It need not be sufficient, because
-a bad set could also use several octagons, each of which leaves an error that is not itself logical.  For many invalid schedules such sets are in fact the smallest bad sets.  However, a schedule that satisfies
-condition~\eqref{eq:single} has no bad set of this kind with fewer than $d$ faults either.
+Why does checking one octagon at a time suffice?  A bad set can use several octagons,
+each leaving only part of a logical error.  For many invalid schedules these are the
+smallest bad sets.  The next theorem rules them out below weight $d$ whenever
+condition~\eqref{eq:single} holds on every octagon.
 
 \begin{theorem}[critical patterns decide validity]\label{thm:local}
 Let $d\ge5$ be odd.  A schedule is $d$-valid if and only if no critical pattern of any octagon is produced by fewer than four faults.  The same equivalence holds if different octagons use different gadgets, each with an ancilla and flags of its own
@@ -77,26 +83,48 @@ $V_d=V_9$ for every odd $d\ge9$.
 \noindent The corollary follows because the critical patterns are the same at every odd $d\ge9$ [Theorem~\ref{thm:types}(c)].  Since also $V_9\subset V_7\subset V_5$, every schedule of $V_9$ preserves the distance of the whole family of codes.
 The proofs are in Sec.~\smref{sec:sufficiency} (Theorem~\smref{thm:T10} and Corollaries~\smref{cor:local} and~\smref{cor:contain}).
 
-\emph{Proof sketch.}  Let $T_b(E)=d-m_d^b(E)$ be the smallest toll that condition~\eqref{eq:single} allows.  In a schedule that satisfies this condition every toll is at least $T_b(E)$, so the minimum in Eq.~\eqref{eq:reduction} does not increase if every toll is replaced by this value.  It then has to be shown that
+\emph{Proof sketch.}  Assign to each pattern the lower bound on its toll given by the constructed logical operators,
+\[
+ T_b(E)=\max_Y\bigl(4-\wt{E\mathbin{\triangle}Y}\bigr).
+\]
+Write $\kappa_b$ for the toll table of the gadget on $b$.
+If every $Y$ needs four faults, Eq.~\eqref{eq:produce} gives $\kappa_b(E)\ge T_b(E)$.
+By Eq.~\eqref{eq:reduction} it suffices to prove that for all patterns $E_b$ and every
+data error $e$ completing them to a logical operator,
 \begin{equation}\label{eq:simultaneous}
-\sum_bT_b(E_b)+\wt{e}\ge d
+\sum_bT_b(E_b)+\wt{e}\ge d .
 \end{equation}
-for all patterns $E_b$ and all data errors $e$ that complete them to a logical operator.  No schedule appears in this inequality.  It is a statement about the code alone.
+This statement involves only the code.
 
-The total data error is a logical operator.  Up to the operator that acts on all qubits, it is therefore a product of checks.  Knowing which checks occur in this product, we can write the left side of Eq.~\eqref{eq:simultaneous}
-as a sum of contributions of the octagons, contributions of the qubits, and a contribution of the boundary.  The contribution of a qubit is zero or two.  By Theorem~\ref{thm:types}, $T_b(E)$ is the maximum of $4-\wt{E\triangle Y}$ over the critical patterns $Y$ of the octagon.  The contribution of the octagon is the difference between this maximum and the value for one of the critical patterns, which is
-selected by the squares next to the octagon that occur in the product.  It is therefore never negative, and it is even.  The boundary contributes one, plus two for each check in the product that belongs to a
-certain set of $(d-1)/2$ checks of weight four.  These checks, which we call side checks, lie along the two short sides of the triangle (Fig.~\ref{fig:chains}).
+Multiply the logical operator by the operator acting on all qubits.
+The result is a product of checks.  Each of the $(d-1)/2$ side checks in Fig.~\ref{fig:chains}
+accounts for two units of the bound.  If it occurs in the product, these two units
+come from the boundary.  Otherwise, they come from its chain.
 
-If all side checks occur in the product, the boundary alone contributes $1+2(d-1)/2=d$.  For each side check that does not occur, a contribution of two is missing and must come from elsewhere.  To find it, we follow a chain of octagons from the side check to the diagonal side of the triangle.  Suppose
-that no octagon and no qubit of the chain contributes.  Then the missing side check fixes part of the error on the first octagon and forces a square next to it to occur in the product, and each octagon passes this on to the next one.  At the diagonal side this is impossible, because the last two qubits there belong to no square.  Something on the chain therefore contributes at least two.
-Different chains have no octagon and no qubit in common, so every missing contribution is replaced, and the sum is at least $d$.
+To see this, mark the two incidences of each qubit with the octagons of the tiling
+as specified in Sec.~\smref{sec:sufficiency}.  A qubit of $e$ has zero or two marks.
+Every other qubit has one.  Thus $\wt e$ equals the total number of marks minus the
+number of qubits, plus two for each unmarked qubit.
+Split the subtraction equally between the two octagons at each qubit.
+The boundary contributes one plus two for each side check in the product.
+Complement the pattern on each full octagon that occurs in the product.
+Its contribution is the distance from a particular $Y$ selected by the adjacent
+squares, minus the distance from the nearest $Y$.
+This difference is even and nonnegative.
+
+Take a side check absent from the product and suppose its chain contributes zero.
+Every qubit assigned to the chain must then be marked at least once.  On each full octagon the selected $Y$ is nearest,
+so no exchange of two labels within the critical family can bring it closer.
+These two conditions force marks
+along the chain until, at the diagonal boundary, they require a square outside the code.
+The chain therefore contributes at least two.  The chains are disjoint, giving
+$1+2(d-1)/2=d$ in total.
 
 \begin{figure}
 \centering
 \paperfig{\FigChains}
 \caption{\label{fig:chains}Chains in the proof of Theorem~\ref{thm:local}, drawn for $d=11$.  Each chain starts at one of the $(d-1)/2$ side checks (yellow) and runs through octagons to a check on the diagonal side (blue).  Filled circles are the qubits that
-consecutive checks of a chain share.  Different chains have no octagon and no qubit in common.}
+consecutive checks of a chain share.  One extra qubit at each side check is assigned to the chain but not highlighted.  No octagon or qubit is assigned twice.}
 \end{figure}
 
 Two computations agree with these results at single distances.  With the tolls $T_b$, an exact evaluation of the minimum in Eq.~\eqref{eq:reduction} gives $d$ for every odd $d$ from $5$ to $\val{dp.dmax}$ (Fact~\smref{fact:oneevaluation}

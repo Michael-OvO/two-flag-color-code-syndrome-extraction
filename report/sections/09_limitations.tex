@@ -8,12 +8,10 @@ questions they leave open.
 schedule $(\pi,P)$ for all weight-8 checks, with the local labelling of
 Assumption~\ref{as:uniform}.  This is natural for a translation-invariant
 layout and it is what makes the space finite and small, but it excludes
-schedules that differ between boundary and interior octagons.  Since
-validity is local to each octagon (Section~\ref{m:structure}) and the
-octagons appear to come in two types (claim C22, supported), allowing one
-schedule per type could enlarge the valid sets.  We have not computed this,
-and per-block sufficiency has been verified only for uniform schedules,
-i.e.\ on $\cS$.  The $D_7$ and $D_9$ counts are also relative
+schedules that differ between boundary and interior octagons.  Part~II
+now proves that the local tests suffice for arbitrary block assignments
+(Theorems~T9 and~T10).  Changes across rounds require separate care
+(Theorem~T11).  The $D_7$ and $D_9$ counts are relative
 to the chosen orientation of the listing, which is uniform but is a
 convention.
 
@@ -34,8 +32,8 @@ assumes an ideal input state and a perfect later syndrome; the decoder must
 see every flag bit (Remark~\ref{rem:coarse} shows this is necessary).  For
 repeated rounds, Theorem~T6 gives a lower bound on the circuit distance for
 every interleaving that satisfies the crossing condition and equality under
-sub-rounds.  Whether equality holds for every such interleaving is open,
-although it held in every tested case.
+sub-rounds.  The inequality can be strict for an invalid schedule
+(Remark~\ref{rem:realise}).
 
 \paragraph{Larger distances.}  When this part was written (30 November 2026), only
 $d=5,7,9$ had been decided.  Since then the conditions on single octagons
@@ -45,11 +43,11 @@ $d=9$ are the valid ones at every odd $d\ge9$, and the counts have been certifie
 at $d=11$ as well.
 
 \paragraph{Structural proofs of computer-assisted facts.}  The inclusion
-$V_9\subseteq V_7$ and the sufficiency of the single-block conditions are
-computer-assisted (Corollary~\ref{cor:nest97}, Fact~\ref{fact:singleblock}).
-A direct lifting argument from $D_7$ to $D_9$ fails for some multi-block
-pattern tuples, so a structural proof would have to use more than the
-lifting inequality.  The value $\wst_{D_9}=8$ for the $3{,}072$ schedules in
+$V_9\subseteq V_7$ and the sufficiency of the single-block conditions now
+follow from the chain argument in Part~II (Theorem~T10 and
+Corollary~\ref{cor:contain}).  A direct lifting argument from $D_7$ to $D_9$
+fails for some multi-block pattern tuples.
+The value $\wst_{D_9}=8$ for the $3{,}072$ schedules in
 $V_7\setminus V_9$ is now certified by the checker
 (Section~\ref{m:sec:cert}), but it is likewise a computed fact without a
 structural explanation, and its analogue for $V_5\setminus V_7$ is false

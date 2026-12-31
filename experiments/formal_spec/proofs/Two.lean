@@ -55,35 +55,6 @@ theorem suffix_target {l : List Step} (hl : ∀ s ∈ l, s.Ok) {t : Step} (ht : 
     · have : ¬ s.target = t.target := fun h => e (target_inj (hl s (by simp)) ht h)
       simp [e, this, odd]
 
-/-- the ends of the gadget, longest first -/
-def ends : List Step → List Loc
-  | [] => []
-  | s :: l => .ancilla (s :: l) :: ends l
-
-theorem ends_length (l : List Step) : (ends l).length = l.length := by
-  induction l with
-  | nil => rfl
-  | cons s l ih => simp [ends, ih]
-
-theorem ends_mem {l st : List Step} (h : st <:+ l) : st = [] ∨ Loc.ancilla st ∈ ends l := by
-  induction l with
-  | nil => left; simpa using h
-  | cons s l ih =>
-    rcases List.suffix_cons_iff.mp h with rfl | h
-    · right; simp [ends]
-    · rcases ih h with h | h
-      · exact .inl h
-      · right; simp [ends, h]
-
-theorem ends_on {S : Schedule} {l : List Step} (h : l <:+ S.steps) : ∀ k ∈ ends l, k.On S := by
-  induction l with
-  | nil => intro k hk; cases hk
-  | cons s l ih =>
-    intro k hk
-    rcases List.mem_cons.mp hk with rfl | hk
-    · exact h
-    · exact ih ((List.suffix_cons s l).trans h) k hk
-
 theorem columns_ends {l : List Step} (hl : ∀ s ∈ l, s.Ok) {t : Step} (ht : t.Ok) : ∀ bs : List Bool,
     TwoFlag.Chain.Gadget.columns (l.map Step.target) bs t.target = xors (List.zipWith (fun b u => b && u.hits t) bs (ends l)) := by
   induction l with

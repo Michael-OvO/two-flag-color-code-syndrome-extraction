@@ -1,240 +1,185 @@
 \section{Octagon requirements at every distance}\label{sec:alldistances}
 
-This section determines the single-block conditions of $D_d$ for every odd
-$d\ge5$ (Theorem~T9).  A consequence is that a gadget with at most one flag on any
-one octagon loses the distance at every $d$.  Section~\ref{sec:sufficiency} proves that the
-conditions are also sufficient.
+Five logical operators of $D_5$ suffice to construct all the critical patterns for every odd $d\ge5$.
+The simultaneous bound of Section~\ref{sec:sufficiency} excludes any further patterns
+and shows that the resulting completions have minimum weight.
 
 \subsection{The patches}
 
-Octagon $(i,j)\in\mathbb Z^2$ of the square-octagon tiling has the vertices
-$10(i,j)+o_k$, $k\in[8]$, with $o_0,\dots,o_7=(5,2),(2,5),(5,-2),(-2,5),
-(2,-5),(-5,2),(-2,-5),(-5,-2)$; $k$ is the local index.  Square $(i,j)$ has
-the vertices $10(i,j)+\{(2,5),(5,2),(8,5),(5,8)\}$.  Every vertex lies on two
-octagons and one square.  For odd $d\ge3$ put $L:=(d-3)/2$.  The faces of
-$D_d$ are
+For odd $d\ge3$ put $L=(d-3)/2$.  In the square-octagon tiling, octagon $f=(a,b)\in\mathbb Z^2$
+has row $\ell_f=a+b$ and vertices $f.k=-10(a,b)+o_k$, $k\in[8]$, where
+\[
+(o_0,\ldots,o_7)=\bigl((5,2),(2,5),(5,-2),(-2,5),(2,-5),(-5,2),(-2,-5),(-5,-2)\bigr).
+\]
+The patch $D_d$ consists of the following faces and their vertices.
 \begin{itemize}[nosep]
-\item $\mathrm{oct}(i,j)$, $i,j\le0$, $i+j\ge-(L-1)$: octagon $(i,j)$; these are the blocks, and $-(i+j)$ is the \emph{row};
-\item $\mathrm{sq}(i,j)$, $i,j\le0$, $i+j\ge-L$: square $(i,j)$;
-\item $\mathrm{hyp}(i,j)$, $i,j\le0$, $i+j=-L$: vertices $0,1,2,3$ of octagon $(i,j)$;
-\item $\mathrm{rgt}(1,j)$, $j$ even, $-L\le j\le0$: vertices $3,5,7,6$ of octagon $(1,j)$;
-\item $\mathrm{top}(i,1)$, $i$ odd, $-L\le i<0$: vertices $2,4,6,7$ of octagon $(i,1)$.
+\item For $a,b\ge0$ the octagons with $a+b<L$ are the \emph{blocks}.  Those with $a+b=L$
+are the \emph{diagonal faces}, with vertices $0,1,2,3$ only.
+\item Write $A_a=(a,-1)$ and $B_b=(-1,b)$.  The \emph{side faces} are $A_a$ for odd $a$ with
+vertices $2,4,6,7$ and $B_b$ for even $b$ with vertices $3,5,6,7$, one face for each index $0,\dots,L$.
+All other octagons of the tiling are \emph{absent} as checks.
+\item The squares $S_{ab}$ with vertices $-10(a,b)+\{(2,5),(5,2),(8,5),(5,8)\}$ occur for
+$a,b\ge0$ and $a+b\le L$.
 \end{itemize}
-For $d=5,7,9$ this is the code of Section~\ref{sec:model}, up to the numbering of
-the qubits, and the local index $k$ is the position in the listed order of every
-octagon (part of the machine check below); for $D_{11}$ see Section~\ref{sec:eleven}.  The \emph{mirror patch}
-$\bar D_d$ is the image of $D_d$ under $(x,y)\mapsto(y,x)$, with the same rule
-for local indices; the reflection acts on them by
-$\rho:=(0\,1)(2\,3)(4\,5)(6\,7)$.  For a patch $P$ let $\cL(P)$ be the set of
-odd-weight vectors in $\ker H_P$ and, for a set $e$ of qubits of $P$,
-$\eta_P(e):=\min\{\wt{y+e}:y\in\cL(P)\}$; for a pattern $E$ on block $b$ write
-$\eta_P(E;b)=\eta_P(\iota_bE)$.  For $P=D_d$ this is $\mu_d(\key_b(E)+\lgc)$.
+For $d=3,5,7,9,11$ these are the supports of Sections~\ref{sec:model} and~\ref{sec:eleven}
+up to qubit numbering, with $k$ the position in the listed order of each block.
+The reflection $(x,y)\mapsto(y,x)$ gives the mirror patch $\bar D_d$ and acts on the labels by
+$\rho=(0\,1)(2\,3)(4\,5)(6\,7)$.
 
-\paragraph{Strips.}  A \emph{strip} is an inclusion $P\subset P'$ of a patch
-of distance $d$ in one of distance $d+2$.  For $P'=D_{d+2}$ there are three:
-\textbf{H}: $P=D_d$; \textbf{T}: $P=\bar D_d+(0,-10)$; \textbf{R}:
-$P=\bar D_d+(-10,0)$.  The three strips of $\bar D_{d+2}$ are their
-reflections.  Let $A$ and $N$ be the qubits of $P$ and the other qubits of
-$P'$.  A face of $P$ is \emph{common} if it is a face of $P'$ and \emph{cut} if
-it equals $f'\cap A$ for a face $f'\not\subseteq A$ of $P'$ (then $f'$ is
-\emph{grown}).  The other faces of $P'$ are \emph{new} (contained in $N$) or
-\emph{straddling}.  Let $r_0$ be the set of qubits of $A$ on straddling faces.
+Every vertex of the tiling lies on two octagons and one square.
+For $U=(a,b)$, $V=(a-1,b)$, $W=(a,b-1)$ and $Z=(a-1,b-1)$, the vertices of $S_{ab}$ are
+\begin{equation}\label{eq:incidences}
+U.0=V.5,\qquad U.1=W.4,\qquad W.2=Z.7,\qquad V.3=Z.6 .
+\end{equation}
+Thus the pairs $0,1$ and $6,7$ of $U$ lie on $S_{ab}$ and $S_{a+1,b+1}$, respectively,
+and $2,4$ and $3,5$ on $S_{a,b+1}$ and $S_{a+1,b}$.
+The $d$ qubits outside the squares of $D_d$ are vertices $2,3$ of each diagonal face
+and one more, $B_L.6=B_{L+1}.3$ for even $L$ or $A_L.7=A_{L+1}.2$ for odd $L$.
+In particular each truncated octagon contains every qubit of the patch on that octagon.
+Equation~\eqref{eq:incidences} also gives, at every qubit,
+\begin{equation}\label{eq:parities}
+\parbox{0.8\linewidth}{\centering the rows of its two octagons have opposite parity, their local indices have opposite parity,
+and exactly one index belongs to $\{0,1,6,7\}$.}
+\end{equation}
 
-\begin{lemma}[strips]\label{lem:strips}
-Let $d\ge3$ be odd.  All faces of $D_d$ have weight $4$ or $8$, and two faces
-share $0$ or $2$ qubits.  For each of the six strips:
-\begin{enumerate}[label=(L\arabic*),nosep]
-\item $r_0=\{q_0,\dots,q_{d-1}\}$, with $d$ distinct qubits.  The faces of $P$ meeting $r_0$ are
-$F_1,\dots,F_{d-1}$ with $F_i\cap r_0=\{q_{i-1},q_i\}$; each is common or cut,
-and every other face of $P$ is common.
-\item $N=\{u_0,\dots,u_{d+1}\}\sqcup\{w_0,\dots,w_{d+1}\}$.  The new faces and
-the $N$-parts of the grown faces are the $d+1$ \emph{plaquettes}
-$P_i=\{u_{i-1},w_{i-1},u_i,w_i\}$, $1\le i\le d+1$.  The faces containing $w_i$ are those of
-$P_i$ and $P_{i+1}$ (where they exist); those containing $u_i$ are the same and one
-straddling face.
-\item The straddling faces are $g_k=\{q_i:i\in I_k\}\sqcup\{u_i:i\in J_k\}$,
-where $I_1,\dots,I_p$ and $J_1,\dots,J_p$ are consecutive intervals that
-partition $\{0,\dots,d-1\}$ and $\{0,\dots,d+1\}$.  $F_i$ is cut iff $i-1,i$ lie
-in different $I_k$; $P_i$ is in a grown face iff $i-1,i$ lie in different
-$J_k$; and for $i-1\in J_k$, $i\in J_{k+1}$ the grown face is $F\sqcup P_i$, with
-$F$ the cut face between $I_k$ and $I_{k+1}$.
-\item $\wt{J_k}\ge2$, and $\wt{J_k}=\wt{I_k}$ is even for all $k$ but one $k_0$, for
-which $\wt{I_{k_0}}$ is odd and $\wt{J_{k_0}}=\wt{I_{k_0}}+2$.
-\item Every patch has three \emph{side rows}, the sets $r_0$ of the three strips in which it
-is the smaller patch; the sets $G_k:=\{q_i:i\in I_k\}$ are the \emph{groups} of
-the row.  One side row of $P'$ is $\{w_i\}$.  Each of the
-other two is $r\cup\{u_i,w_i\}$ with $r$ a side row of $P$ other than $r_0$ and $i\in\{0,d+1\}$,
-and its groups intersected with $A$ are the groups of $r$ (and possibly $\emptyset$).
-Table~\ref{tab:siderows} says which row belongs to which end.
-\item The blocks of $P'=D_{d+2}$ that are blocks of $P$ are those with
-$i+j\ge-(L-1)$ (H), $j\le-1$ (T), $i\le-1$ (R).  Those that meet $r_0$ are
-those with $i+j=-(L-1)$ (H), $j=-1$ and $i$ odd (T), $i=-1$ and $j$ even (R).
-\end{enumerate}
-\end{lemma}
-
-\begin{table}
-\centering\small
-\caption{The side rows in (L5) for $P'=D_{d+2}$.  Each row is given by the larger patch of the strip that
-defines it (translations in units of $10$).}\label{tab:siderows}
-\begin{tabular}{@{}clll@{}}
-\toprule
-strip & $\{w_i\}$ of $P'$ & row of $P'$ with $\{u_0,w_0\}$; row $r$ of $P$ & row of $P'$ with $\{u_{d+1},w_{d+1}\}$; row $r$ of $P$\\
-\midrule
-H & $D_{d+4}$ & $\bar D_{d+4}+(1,0)$; $\bar D_{d+2}+(1,0)$ & $\bar D_{d+4}+(0,1)$; $\bar D_{d+2}+(0,1)$\\
-T & $\bar D_{d+4}+(0,1)$ & $\bar D_{d+4}+(1,0)$; $D_{d+2}+(1,-1)$ & $D_{d+4}$; $\bar D_{d+2}+(0,-1)$\\
-R & $\bar D_{d+4}+(1,0)$ & $\bar D_{d+4}+(0,1)$; $D_{d+2}+(-1,1)$ & $D_{d+4}$; $\bar D_{d+2}+(-1,0)$\\
-\bottomrule
-\end{tabular}
-\end{table}
-
-The proof is in Section~\ref{sec:stripsproof}.
-
-\subsection{Logical operators in a strip}
-
+Let $H_P$ be the face-by-qubit incidence matrix of a patch $P$ and $\cL(P)$
+the set of odd-weight vectors in $\ker H_P$.
 \begin{lemma}\label{lem:rankall}
-For every odd $d\ge3$ and $P\in\{D_d,\bar D_d\}$: $n=(d^2+2d-1)/2$ is odd,
+For every odd $d\ge3$ and $P\in\{D_d,\bar D_d\}$, $n=(d^2+2d-1)/2$ is odd,
 $\operatorname{rank}H_P$ equals the number $(n-1)/2$ of faces, and
 $\ker H_P=\rowsp(H_P)\oplus\langle\one\rangle$.  If $y,z\in\cL(P)$, then
 $\wt{y\cap z}$ is odd.
 \end{lemma}
 \begin{proof}
-Induction along the strips H, from the Steane code $D_3$.  By (L2),
-$n(P')=n(P)+2(d+2)$.  If there are $p$ straddling faces, then by (L3) $p-1$ of the $d+1$ plaquettes are in grown faces, which replace
-cut faces; so there are $(d+1)-(p-1)$ new faces and the number of faces grows by $(d+1)-(p-1)+p=d+2$.
-Consider a relation among the faces of $P'$.  The qubit $w_0$ is on one face
-only, that of $P_1$, which is therefore absent; then $w_1$ excludes the face of
-$P_2$, and so on up to $P_{d+1}$.  Now each $u_i$ excludes its straddling face.
-What remains is a relation among common faces, which are faces of $P$; it is
-trivial by induction.  So the rank is the number of faces.  Faces are even and overlap evenly, hence
-$\rowsp(H_P)\subseteq\ker H_P$, and the dimensions differ by one; $\one\in\ker H_P$ has odd
-weight.  For the last claim, $y+\one$ and $z+\one$ are even kernel vectors,
-so they are in $\rowsp(H_P)$, and
-$\wt{y\cap z}\equiv\langle y+\one,z+\one\rangle+\wt y+\wt z+n\equiv0+1+1+1$.
+It suffices to consider $D_d$.  There are $s=(L+1)(L+2)/2$ disjoint squares, $s$ blocks and
+diagonal faces together, and $L+1$ side faces.  Thus $n=4s+d$ and there are $(n-1)/2$ faces.
+Faces have weight $4$ or $8$ and meet in zero or two qubits.  Indeed, a square keeps all its
+vertices, and adjacent octagon checks keep both ends of their common edge, $0,2$ or $1,3$
+on the octagon of larger row index.
+
+In a binary relation among the faces, write $x_f$ for the coefficient of octagon $f$,
+zero if absent.  At each square the four sums of adjacent octagon coefficients
+in~\eqref{eq:incidences} equal the square coefficient.  Thus $x_V=x_W$ and $x_U=x_Z$.
+For $j=0,\dots,L$, the first equality along $a+b=j$ connects all octagons in row $j-1$
+from $B_j$ to $A_j$.  Exactly one end is absent, so all these coefficients vanish.
+The second equality then gives zero on row $L$ as well (for $L=0$, $Z=(-1,-1)$ is absent).
+All square coefficients vanish too.
+
+Thus the row space has codimension one in $\ker H_P$.  Since $\one$ is an odd kernel
+vector, every odd kernel vector is $\one$ plus a sum of rows.  Any two such vectors
+have inner product $\langle\one,\one\rangle=1$.
 \end{proof}
+\mcc{chain_bound}{all_distances}
 
-In particular Theorem~T1 and its proof apply to every $D_d$ and $\bar D_d$: they use
-only that every face has weight $4$ or $8$, that faces overlap evenly, that $n$ is odd, that
-$\operatorname{rank}H=(n-1)/2$, and Lemma~\ref{lem:w4}.  The proof of that lemma uses only $Hh_j=0$ and
-$\kappa_4(E)\ge\min(\wt E,4-\wt E)$, a bound that does not depend on the order in which the
-four qubits are listed.  For gadgets that differ between blocks, $\kappa_S(E_b)$ becomes $\kappa_b(E_b)$
-(see the proof of Proposition~\ref{prop:nogo}).
+The proof of Theorem~T1 now applies to every patch.  Lemma~\ref{lem:w4} uses only that
+a face lies in the kernel and that $\kappa_4(E)\ge\min(\wt E,4-\wt E)$ for every order
+of its four qubits.  For different gadgets on different blocks, replace $\kappa_S(E_b)$
+by $\kappa_b(E_b)$ as in Proposition~\ref{prop:nogo}.
 
-\begin{proposition}[strip map]\label{prop:strip}
-Let $P\subset P'$ be a strip and, for $y\in\cL(P)$, let $v(y)$ be the number of $k$
-with $\wt{y\cap G_k}$ odd (the number of \emph{ends} of $y$ on $r_0$).
-\begin{enumerate}[label=(\alph*),nosep]
-\item $v(y)$ is odd.
-\item For $y'\in\cL(P')$ the sum $\Sigma_k:=y'(u_i)+y'(w_i)$ is the same for all
-$i\in J_k$, and $Ry':=y'|_A+\sum_k\Sigma_k\one_{G_k}$ is in $\cL(P)$.
-\item If $e\subseteq A$ and $e\cap r_0=\emptyset$, then
-$\eta_{P'}(e)=\min_{y\in\cL(P)}\bigl(\wt{y+e}+2v(y)\bigr)\ge\eta_P(e)+2$.
-\item If $y\in\cL(P)$ and $i_k\in J_k$ is chosen for every $k$ with $\wt{y\cap G_k}$ odd,
-then $y^\uparrow:=y+\sum_k(u_{i_k}+w_{i_k})\in\cL(P')$.
-\end{enumerate}
-\end{proposition}
+\subsection{Completion on one octagon}
+
+Let $C=\{0,1,2,4,6\}$. Form $\mathcal Y_0$ from the five four-subsets of
+$C$ and their complements in $[8]$. Away from the last row we may also
+swap $6,7$. In odd rows we reflect the labels. Thus for $\tau=(6\,7)$,
+\[
+ \mathcal Y_1=\mathcal Y_0\cup\tau\mathcal Y_0,\qquad
+ \mathcal Y_2=\rho\mathcal Y_0,\qquad \mathcal Y_3=\rho\mathcal Y_1 .
+\]
+The required toll is the number of errors saved by matching a member of the family,
+\[
+ T_m(E)=4-\min_{Y\in\mathcal Y_m}\wt{E+Y}
+       =\max_{Y\in\mathcal Y_m}(2\wt{Y\cap E}-\wt E).
+\]
+
+\begin{thmT}{T9}[octagon requirements]\label{thm:T9}
+For odd $d=2L+3\ge5$, a block $f$ in row $\ell_f$ of $D_d$ and any pattern $E$,
+\[
+ \mu_d(\key_f(E)+\lgc)=d-T_m(E),\qquad
+ m=2[\ell_f\text{ odd}]+[\ell_f<L-1].
+\]
+\end{thmT}
 \begin{proof}
-(a) By (L1) every face of $P$ meets $r_0$ in $0$ or $2$ qubits and $\wt{r_0}=d$ is odd,
-so $r_0\in\cL(P)$; by Lemma~\ref{lem:rankall}, $\wt{y\cap r_0}$ is odd, and
-$v(y)\equiv\wt{y\cap r_0}$.
+By linearity the left side is $\min_{y\in\cL(D_d)}\wt{y+\iota_f E}$.
+The lower bound follows from Theorem~T10 with all other patterns empty.
+Its proof uses only the geometry and the definitions above.
 
-(b) If $i-1,i\in J_k$, the face of $P_i$ is new, so $y'$ is even on $P_i$ and
-the sums at $i-1$ and $i$ agree.  Let $y=Ry'$.  Faces of $P$ that do not meet
-$r_0$ are common, and $y=y'$ on them.  A common $F_i$ has both qubits $q_{i-1},q_i$ in one
-group, so its parity does not change.  For a cut face $F$ between
-$G_k$ and $G_{k+1}$, with grown face $F\sqcup P_i$:
-$\langle y,F\rangle=\langle y',F\rangle+\Sigma_k+\Sigma_{k+1}=\langle y',F\sqcup P_i\rangle=0$.
-Modulo $2$, $\wt{y'}\equiv\wt{y'|_A}+\sum_k\Sigma_k\wt{J_k}$ and
-$\wt y\equiv\wt{y'|_A}+\sum_k\Sigma_k\wt{I_k}$, and
-$\wt{I_k}\equiv\wt{J_k}$ by (L4).  So $y\in\cL(P)$.
+For the reverse bound we construct a logical operator of weight $d$
+meeting $f$ exactly in $Y$, for each $Y\in\mathcal Y_m$.
+It leaves $d-4$ qubits outside $f$ and $\wt{E+Y}$ inside after adding $E$.
+Choose the nearest $Y$.
+\emph{Starting at $D_5$.}  We track the faces of the infinite tiling that meet the
+support in an odd number of qubits.  There will be exactly three such faces,
+\[
+ A_\alpha,\quad B_\gamma,\quad S_{uv},\qquad
+ \begin{gathered}
+ -1\le\alpha,\gamma\le L,\quad \alpha\text{ even},\quad\gamma\text{ odd},\\
+ u,v\ge0,\qquad u+v=L+1 .
+ \end{gathered}
+\]
+None is a check, so an odd-weight support with this property belongs to $\cL(D_d)$.
+At the origin $O=(0,0)$ take the four vertices in $C\setminus\{k\}$ and one additional
+qubit $p_k$.  Equation~\eqref{eq:incidences} gives the following choices with $\alpha=0$.
+\[
+\begin{array}{c|ccccc}
+k&0&1&2&4&6\\ \hline
+p_k&(8,5)&(5,8)&(8,-5)&(5,-8)&(5,-12)\\
+\gamma&-1&-1&1&1&1\\
+(u,v)&(1,1)&(1,1)&(1,1)&(1,1)&(0,2)
+\end{array}
+\]
+Indeed, the five vertices in $C$ alone meet just $O,A_0,S_{11}$ oddly.
+Replacing $O.k$ by $p_k$ exchanges $O$ for $B_\gamma$ in this list and,
+for $k=6$, also exchanges $S_{11}$ for $S_{02}$.
 
-(c) Fix $y\in\cL(P)$ and describe all $y'\in\cL(P')$ with $Ry'=y$.  Choose
-$\Sigma_k\in\F$ for each $k$; then $y'|_A=y+\sum_k\Sigma_k\one_{G_k}$.  On the
-columns $\{u_i,w_i\}$, $i\in J_k$, $y'$ has one qubit each if $\Sigma_k=1$, and none or both if
-$\Sigma_k=0$.  The computation in (b), read backwards, shows that the
-conditions of the common, new and grown faces and of the total parity then
-hold.  The only condition left is that of $g_k$: the number of $i\in J_k$ with
-$u_i\in y'$ has the parity of $\wt{y'\cap G_k}$.  The choices for different $k$ are
-independent.  Put $a=\wt{y\cap G_k}$.  For $\Sigma_k=0$ the least weight of $y'$ on
-$G_k$ and its columns is $a+2[a\text{ odd}]$.  For $\Sigma_k=1$ the weight is
-$\wt{I_k}-a+\wt{J_k}$.  The first is not larger: if $a$ is even,
-$2a\le2\wt{I_k}\le\wt{I_k}+\wt{J_k}$; if $a$ is odd and $k\ne k_0$, then
-$a\le\wt{I_k}-1$ and $2a+2\le2\wt{I_k}=\wt{I_k}+\wt{J_k}$; and if $a$ is odd and $k=k_0$, then
-$2a+2\le2\wt{I_k}+2=\wt{I_k}+\wt{J_k}$.  Since $e$ does not meet $r_0$, the
-least value of $\wt{y'+e}$ over these $y'$ is $\wt{y+e}+2v(y)$.  Every $y'$
-has some $y=Ry'$ by (b).  The inequality follows from (a).
+\emph{Extending the diagonal.}  Increase $L$ by one and add vertices $1,3$ of $(u,v)$.
+They are the new vertices $4,6$ of the old diagonal face $(u,v-1)$, since $v>0$.
+They meet the same two octagons and change the odd square from $S_{uv}$ to $S_{u+1,v}$.
+This step can be repeated, preserving the pattern on $O$.
 
-(d) This is the choice $\Sigma=0$ in (c), with one full column for every $k$ with $a$ odd.
+For $k\ne6$, after the first step $S_{11}$ meets the support exactly in $O.6$ and
+$(1,1).1$.  Adding this square preserves the weight and every face parity in the tiling,
+and replaces $6$ by $7$ on $O$.  This gives the four additional patterns of
+$\mathcal Y_1$ up to complement.
+
+\emph{Moving the block.}  Increase $L$ by one and use either row of the following table.
+The map acts on the whole support before the two new qubits are added.
+\[
+\begin{array}{c|c|c|c}
+(x,y)\mapsto & (a,b)\mapsto & \text{added qubits} & \text{new odd square}\\ \hline
+(y-10,x)&(b+1,a)& B_\alpha.6,\ B_\alpha.7 & S_{v+1,u}\\
+(y,x-10)&(b,a+1)& A_\gamma.6,\ A_\gamma.7 & S_{v,u+1}
+\end{array}
+\]
+Squares, blocks and diagonal faces map to faces of the same kind.
+Side faces on one axis map to blocks, those on the other to side faces
+of index one higher. Thus all images lie in the enlarged patch.
+The new pair has coordinate $5$ or $8$ in the direction where the
+translated support has coordinate at most $-2$.
+
+The pair shares a square and an octagon, so it changes only two face
+parities. In the first move it replaces the odd octagon $(0,\alpha)$
+by $B_{\alpha+1}$. In the second it replaces $(\gamma,0)$ by
+$A_{\gamma+1}$, also when $\gamma=-1$. Both moves send
+$(\alpha,\gamma)$ to $(\gamma+1,\alpha+1)$ and reflect the labels by $\rho$.
+
+To reach $(a,b)$ in row $r$, first extend the diagonal to $L-r$.
+This gives five patterns up to complement if $L-r=1$, nine otherwise.
+Then make $r$ moves. Indeed, in any positive row a predecessor is
+$(b,a-1)$ if $a>0$ and $(b-1,a)$ otherwise. Each step adds two qubits.
+Adding the target block check complements the pattern at no weight cost.
+This gives every member of $\mathcal Y_m$.
 \end{proof}
+\mcline{\mcfile{all_distances}, \fpath{experiments/multiround/short/check_growth.py}}
 
 \begin{corollary}\label{cor:distall}
 $D_d$ encodes one logical qubit and has distance $d$ for every odd $d\ge3$.
 \end{corollary}
 \begin{proof}
-By Lemma~\ref{lem:rankall} there is one logical qubit.  By
-Proposition~\ref{prop:strip}(c) with $e=\emptyset$ the distance grows by at least $2$ from $D_d$
-to $D_{d+2}$, and $D_3$ has distance $3$.  The set $r_0$ of the strip
-$D_d\subset D_{d+2}$ is in $\cL(D_d)$ and has weight $d$.
+The dimension follows from Lemma~\ref{lem:rankall}.  For $d\ge5$ take $E=\emptyset$
+in Theorem~T9.  For $D_3$ every qubit lies on a check, so no weight-one error is logical,
+and the three qubits outside the squares form a logical operator, the sum of $\one$ and the square.
 \end{proof}
-
-\subsection{The theorem}
-
-Let $\mathcal Y_0$ consist of the five $4$-subsets of $\{0,1,2,4,6\}$ and their
-complements in $[8]$; let $\tau=(6\,7)$, $\mathcal Y_1=\mathcal Y_0\cup\tau\mathcal Y_0$,
-$\mathcal Y_2=\rho\mathcal Y_0$, $\mathcal Y_3=\rho\mathcal Y_1$, and
-\[
-T_m(E):=\max_{Y\in\mathcal Y_m}\bigl(2\wt{Y\cap E}-\wt E\bigr),\qquad E\subseteq[8].
-\]
-Then $T_2=T_0\circ\rho$, $T_3=T_1\circ\rho$, $T_0\le T_1$ and $T_2\le T_3$.
-
-\begin{thmT}{T9}[octagon requirements]\label{thm:T9}
-Let $d\ge5$ be odd, $L=(d-3)/2$, and let $b$ be a block of $D_d$ in row
-$\ell\in\{0,\dots,L-1\}$.  Then
-\[
-\mu_d(\key_b(E)+\lgc)=d-T(E)\quad\text{for all }E,\qquad
-T=\begin{cases}T_1&\ell\text{ even},\ \ell<L-1,\\ T_3&\ell\text{ odd},\ \ell<L-1,\\
-T_0&\ell\text{ even},\ \ell=L-1,\\ T_2&\ell\text{ odd},\ \ell=L-1.\end{cases}
-\]
-\end{thmT}
-\begin{proof}
-We prove more: for every $b$ and $E$ some $y\in\cL(D_d)$ with
-$\wt{y+\iota_bE}=\eta(E;b)$ has exactly one end on each of the three side rows
-(a \emph{tripod minimizer}).  By reflection the statement for $D_d$ is
-equivalent to that for $\bar D_d$ with $T$ replaced by $T\circ\rho$; so on $\bar D_d$
-the words ``even'' and ``odd'' are exchanged.
-
-\emph{Base.}  $d=5,7,9$, by computation over all $2^r$ elements of $\cL(D_d)$.
-
-\emph{Step from $d\ge9$ to $d+2$.}  Here $L\ge3$.  Let $\beta=(a,b)$ be a block
-of $D_{d+2}$ in row $\ell'\le L$, and let $T$ be the table claimed for it.
-Suppose $\beta$ is a block of the smaller patch $P$ of one of the strips H, T, R.
-In T and R the patch is $\bar D_d$ and the row of $\beta$ in it is $\ell'-1$; it is the last row of $P$
-iff $\ell'$ is the last row of $D_{d+2}$, and both the parity and the orientation
-change, so the table claimed for $\beta$ in $P$ is $T$.  In H the row is
-$\ell'$ in $D_d$, and the claimed table is $T$ if $\ell'\le L-2$.
-
-\emph{Upper bound and tripod minimizer.}  If $\ell'\le L-2$, use H.  Otherwise
-$\ell'\ge1$, so $b\le-1$ or $a\le-1$; use T or R.  By (L6), $\beta$ is a block
-of $P$, with table $T$ by the induction hypothesis.  Let $y$ be a tripod
-minimizer for $E$ in $P$.  It has one end on $r_0$, in a group $G_k$.  By (L4), $J_k$ is an
-interval with at least two elements, so it contains some
-$i\notin\{0,d+1\}$ (note $d+1\ge2$).  Let $y^\uparrow=y+u_i+w_i$ as in
-Proposition~\ref{prop:strip}(d).  Then
-$\wt{y^\uparrow+\iota_\beta E}=d-T(E)+2$, so
-$\eta(E;\beta)\le d+2-T(E)$.  On the side row $\{w_i\}$ of $D_{d+2}$, $y^\uparrow$ has one
-qubit, hence one end.  On each other side row it has the same qubits as $y$ on the
-corresponding row $r$, because $i\notin\{0,d+1\}$, and by (L5) the same number of ends, one.
-
-\emph{Lower bound.}  Choose a strip in which $\beta$ is a block of $P$ with table
-$T$ and does not meet $r_0$; then Proposition~\ref{prop:strip}(c) gives
-$\eta(E;\beta)\ge\eta_P(E;\beta)+2=d+2-T(E)$.  By (L6), H qualifies if $\ell'\le L-2$; T
-qualifies if $b\le-2$, or $b=-1$ and $a$ is even; R qualifies if $a\le-2$, or
-$a=-1$ and $b$ is odd.  If neither T nor R qualifies, then $a,b\in\{0,-1\}$ and
-$(a,b)\in\{(0,0),(-1,0)\}$: $(0,-1)$ qualifies for T and $(-1,-1)$ for R.  These
-two blocks have $\ell'\le1\le L-2$, so H qualifies.
-
-Both bounds together show $\eta(E;\beta)=d+2-T(E)$, and $y^\uparrow$ is a tripod minimizer.
-\end{proof}
-\mc{all_distances}
+\mc{code_properties}
 
 \begin{corollary}[critical patterns]\label{cor:critical}
 Let $d\ge5$ be odd, let $b$ be a block of $D_d$, let $T=T_m$ be its table in Theorem~T9, and put
@@ -246,28 +191,26 @@ $b$ exactly in $Y$ and $\wt Y=4$.
 single-block conditions~\eqref{eq:singleblock} on $b$ iff $\kappa_S(E)+\wt{E+Y}\ge4$ for all $Y\in\mathcal Y$ and
 all $E\in\F^8$, that is, iff at least four faults, counting faults in the gadget and data errors on $b$, are needed to
 leave a critical pattern with trivial flags.
-\item Up to complement, a block in the last row (a boundary block) has $5$ critical patterns, and every other (interior) block has $9$; those of a boundary block with
+\item Up to complement, a block in the last row (a boundary block) has $5$ critical patterns, and every other (interior) block has $9$.  Those of a boundary block with
 table $T_0$ or $T_2$ are among those of an interior block with table $T_1$ or $T_3=T_1\circ\rho$, respectively.  Up to complement, $D_5$ has $5$ critical patterns, $D_7$ has $12$, and $D_d$ has the same $14$ for every
 $d\ge9$.  These sets increase with $d$.
 \end{enumerate}
 \end{corollary}
 \begin{proof}
-(a) Let $y\in\cL(D_d)$ have weight $d$.  It meets $b$ in an even number of qubits, because $y\in\ker H$.  If this number were $6$ or $8$,
-then adding the row of $b$, which preserves $\cL(D_d)$, would give an element of weight at most $d-4$, contradicting
-Corollary~\ref{cor:distall}.  Now let $Y$ be critical and $y$ as in the definition.  Then
-$\eta_d(Y;b)\le\wt{y+\iota_bY}=d-4$, so $T(Y)\ge4$ by Theorem~T9.  Since
-$T(Y)=\max_{Y'\in\mathcal Y}(2\wt{Y'\cap Y}-4)$, some $Y'\in\mathcal Y$ contains $Y$, and $Y=Y'$.  Conversely, let
-$Y\in\mathcal Y$.  Then $T(Y)=4$, and some $y\in\cL(D_d)$ has $\wt{y+\iota_bY}=d-4$.  Since
-$d\le\wt y\le\wt{y+\iota_bY}+\wt Y=d$, equality holds, so $y$ has weight $d$ and contains $\iota_bY$, and it meets $b$ in
-no other qubit by the first part.
+(a) Adding the block check to a weight-$d$ logical would lower its weight if it met the
+block in more than four qubits, contradicting Corollary~\ref{cor:distall}.
+The proof of Theorem~T9 realizes each member of $\mathcal Y$.  Conversely, a critical $Y$
+has $\eta_d(Y;b)\le d-4$, so $T(Y)\ge4$. By the formula for
+$T$, $Y$ itself must belong to $\mathcal Y$.
 
-(b) $2\wt{Y\cap E}-\wt E=4-\wt{E+Y}$ for $\wt Y=4$, so the first statement is Theorem~T9.  The second is its
-insertion into~\eqref{eq:singleblock}.
-
-(c) $\mathcal Y_0$ and $\mathcal Y_2$ have $10$ elements each, $\mathcal Y_1$ and $\mathcal Y_3$ have $18$, all are closed under complement, and
-$\mathcal Y_0\subseteq\mathcal Y_1$, $\mathcal Y_2\subseteq\mathcal Y_3$.  By Theorem~T9 the tables that occur are $T_0$ at $d=5$, $T_1$ and $T_2$ at $d=7$, and $T_1$, $T_3$, and one of
-$T_0\le T_1$ and $T_2\le T_3$ for $d\ge9$.  The sets are therefore $\mathcal Y_0$,
-$\mathcal Y_1\cup\mathcal Y_2$, and $\mathcal Y_1\cup\mathcal Y_3$, which are increasing and have $10$, $24$, and $28$ elements.
+(b) Substitute $\eta_d(E;b)=d-T(E)$ in~\eqref{eq:singleblock}.
+(c) Up to complement the two five-element sets $C,\tau C$ share just the four-set
+$\{0,1,2,4\}$, giving five and nine patterns.  The families occurring at $d=5$, $d=7$,
+and odd $d\ge9$ have unions $\mathcal Y_0$, $\mathcal Y_1\cup\mathcal Y_2$,
+and $\mathcal Y_1\cup\mathcal Y_3$, respectively, since both interior row parities occur
+from $d=9$ on.  A four-subset of $\rho C$ or $\rho\tau C$ belongs to $\mathcal Y_1$
+exactly when it contains $3,5$ and one of $6,7$, leaving a choice of $0$ or $1$.
+This gives two overlaps for each reflected set, hence $5$, $9+5-2=12$, and $12+4-2=14$.
 \end{proof}
 \mc{critical_patterns}
 
@@ -277,167 +220,32 @@ gadgets with flags of their own, possibly different ones.  If some block has at 
 $\wst\le d-1$.  Hence Theorem~T4(a), (b) and the first sentence of (c) hold for every odd $d\ge5$.
 \end{corollary}
 \begin{proof}
-By Theorem~T1 with all $E_{b'}=0$ except $E_b$ (see the proof of
-Proposition~\ref{prop:nogo}), $\wst\ge d$ requires $\kappa_b\ge T$ pointwise, with
-$T$ the table of $b$ in Theorem~T9.  Since $T\ge T_0$ or $T\ge T_0\circ\rho$, and relabeling the data
-order by $\rho$ maps single-flag gadgets to single-flag gadgets, it is enough that
-no such gadget has a toll table $\ge T_0$.  This is Proposition~\ref{prop:nogo} for
-$D_5$, whose only block has table $T_0$.  The proof of Theorem~T4(a) uses the
-restriction on $d$ only through this bound; (b) and the first sentence of (c) use Theorem~T1 on $D_d$ and
-the symmetry of the toll tables, which do not depend on $d$.
+Suppose $\wst\ge d$.  By Theorems~T1 and~T9, taking a pattern on this block alone
+requires $\kappa_b\ge T_0$ after reflecting the labels if necessary.
+Every pair lies in a member of $\mathcal Y_0$, as does any triple containing at least
+two labels of $[8]\setminus C=\{3,5,7\}$.  Thus $T_0$ is $2$ on pairs and $3$ on
+these triples, also on their complements.
+
+An X fault on the X-check ancilla after two or six data CNOTs leaves a pair or its complement.
+Every location in either gap must therefore raise a flag.  The single flag must
+couple before the second and after the seventh data CNOT, so every internal gap
+has a location that raises this flag.
+
+Consider the eight cyclic triples in the data order.  Each triple or its complement
+can be left with trivial flags by two faults.  Use a flagged location at each end
+of the interval, replacing one by a flag readout flip if that end lies between
+the last and first data CNOTs.  Yet the three labels $3,5,7$ occur nine times
+among the eight triples, so some triple contains at least two of them.
+This contradicts $\kappa_b\ge T_0$.
+
+Lemma~A reduces a gadget with an empty window to this case, proving Theorem~T4(a).
+Exchanging flag names preserves all tolls, giving (b) and, with (a), the first sentence of (c).
 \end{proof}
-
-\subsection{Proof of Lemma~\ref{lem:strips}}\label{sec:stripsproof}
-
-The six strips are finite pictures with a periodic middle part.  We write the
-labels down explicitly, check small $d$ by machine, and show that every
-assertion at distance $d+4$ is a translate of the same assertion at distance $d$.
-
-\paragraph{Labels.}  It suffices to treat $P'=D_{d+2}$.  Put $M=L+1$ and write
-$a\cdot o:=(10a,0)+o$ and $b\cdot o:=(0,10b)+o$ for integers $a,b$, and $c\cdot o:=10c+o$ for $c\in\mathbb Z^2$.
-
-\emph{Strip T} (from the right angle to the hypotenuse).
-$(u_0;w_0)=((8,5);(5,8))$.  For $a=0,-1,\dots,-M$ the columns
-$(u_i;w_i)$ with $i=1-2a$ and $i=2-2a$ are
-\begin{align*}
-a\text{ even}:&\quad(a\cdot(5,2);\,a\cdot(2,5)),\quad(a\cdot(-5,2);\,a\cdot(-2,5)),\\
-a\text{ odd}:&\quad(a\cdot(2,5);\,a\cdot(5,8)),\quad(a\cdot(-2,5);\,a\cdot(-5,8)),
-\end{align*}
-except that for even $M$ the last column is
-$(u_{d+1};w_{d+1})=((-M)\cdot(5,-2);\,(-M)\cdot(-2,5))$.  Next, $q_0=(8,-5)$,
-$q_1=(5,-2)$, and for odd $a$ with $-L\le a\le-1$
-\[
-(q_{-2a},\dots,q_{-2a+3})=a\cdot(5,-2),\ a\cdot(2,-5),\ a\cdot(-2,-5),\ a\cdot(-5,-2);
-\]
-for odd $L$ the last of these for $a=-L$ is omitted, and for even $L$ there is in
-addition $q_{d-1}=(-L)\cdot(-5,-2)$.  The straddling faces are: $\mathrm{rgt}(1,0)$ with
-$I=J=\{0,1\}$; $\mathrm{oct}(a,0)$ for odd $a$, $-L\le a\le-1$, with
-$I=J=\{-2a,\dots,-2a+3\}$, except that for odd $L$ and $a=-L$ they are
-$I=\{2L,2L+1,2L+2\}$ and $J=\{2L,\dots,2L+4\}$; and for even $L$ also $\mathrm{hyp}(-M,0)$ with
-$I=\{d-1\}$, $J=\{d-1,d,d+1\}$.
-
-\emph{Strip R} (from the right angle to the hypotenuse).
-$(u_0;w_0)=((2,5);(5,8))$.  For $b=0,-1,\dots,-M$ the columns with $i=1-2b$ and
-$i=2-2b$ are
-\begin{align*}
-b\text{ even}:&\quad(b\cdot(5,2);\,b\cdot(8,5)),\quad(b\cdot(5,-2);\,b\cdot(8,-5)),\\
-b\text{ odd}:&\quad(b\cdot(2,5);\,b\cdot(5,2)),\quad(b\cdot(2,-5);\,b\cdot(5,-2)),
-\end{align*}
-except that for odd $M$ the last column is
-$((-M)\cdot(-2,5);\,(-M)\cdot(5,-2))$.  For even $b$ with $-L\le b\le0$
-\[
-(q_{-2b},\dots,q_{-2b+3})=b\cdot(-2,5),\ b\cdot(-5,2),\ b\cdot(-5,-2),\ b\cdot(-2,-5);
-\]
-for even $L$ the last of these for $b=-L$ is omitted, and for odd $L$ there is in
-addition $q_{d-1}=(-M)\cdot(-2,5)$.  The straddling faces are $\mathrm{oct}(0,b)$ for even
-$b$, $-L\le b\le0$, with $I=J=\{-2b,\dots,-2b+3\}$, except that for even $L$ and
-$b=-L$ they are $I=\{2L,2L+1,2L+2\}$ and $J=\{2L,\dots,2L+4\}$; and for odd $L$ also
-$\mathrm{hyp}(0,-M)$ with $I=\{d-1\}$, $J=\{d-1,d,d+1\}$.
-
-\emph{Strip H} (from the right leg to the top leg).  Let $c_m=(-m,-M+m)$ for $0\le m\le M$ and
-$b_m=(-m,-L+m)$ for $0\le m\le L$.  The columns
-$(c_m\cdot(5,2);\,c_m\cdot(5,-2))$, $(c_m\cdot(2,5);\,c_m\cdot(-2,5))$, for $m=0,\dots,M$ in this order,
-have the indices $0,\dots,d$ if $L$ is even and $1,\dots,d+1$ if $L$ is odd; the remaining column is
-$((-10M+5,8);(-10M-5,8))$ with index $d+1$ for even $L$, and $((8,-10M+5);(8,-10M-5))$ with
-index $0$ for odd $L$.  The qubits $b_m\cdot(5,-2)$, $b_m\cdot(-2,5)$, for
-$m=0,\dots,L$ in this order, are $q_1,\dots,q_{d-1}$ for even $L$ and
-$q_0,\dots,q_{d-2}$ for odd $L$; the remaining one is $q_0=(8,-10L-5)$ for even $L$ and
-$q_{d-1}=(-10L-5,8)$ for odd $L$.  The straddling faces are $\mathrm{sq}(c_m)$, $0\le m\le M$: for even $L$,
-$I=J=\{2m,2m+1\}$ for $m<M$, and $I=\{d-1\}$, $J=\{d-1,d,d+1\}$ for $m=M$; for odd $L$,
-$I=\{0\}$, $J=\{0,1,2\}$ for $m=0$, and $I=\{2m-1,2m\}$, $J=\{2m+1,2m+2\}$ for $m\ge1$.
-
-\paragraph{Charts.}  For a patch $Y$ and a face $t$ of the tiling (an octagon or a square with its index
-$(i,j)$), let $Y[t]$ be the face of $Y$ contained in $t$, or $\emptyset$.  This is
-well defined: the kinds oct, hyp, rgt and top occupy disjoint sets of indices.
-
-\begin{lemma}[charts]\label{lem:charts}
-Let $Y_d$ be $D_{d+c}$ or $\bar D_{d+c}$ translated by $10s$, where
-$c\in\{0,2,4\}$, $s\in\mathbb Z^2$, $s_1,s_2\ge-2$ and $s_1+s_2\le c/2$ are fixed.  Let $L=(d-3)/2$.  For
-every face $t$ of the tiling with index $(i,j)$, and with $t+\theta$ the face of the same kind with
-index $(i,j)+\theta$:
-\begin{enumerate}[label=(\roman*),nosep]
-\item[(0)] if $i+j\ge-L+1$, then $Y_{d+4}[t]=Y_d[t]$;
-\item[(R)] if $j\le-2$, then $Y_{d+4}[t+(0,-2)]=Y_d[t]+(0,-20)$;
-\item[(T)] if $i\le-2$, then $Y_{d+4}[t+(-2,0)]=Y_d[t]+(-20,0)$.
-\end{enumerate}
-\end{lemma}
-\begin{proof}
-Reflection exchanges (R) and (T), so let $Y_d=D_{d+c}+10s$.  Put $\Lambda=L+c/2$ and
-$(i',j')=(i,j)-s$, the index of $t$ relative to the patch.  Passing from $d$ to $d+4$ replaces $\Lambda$ by $\Lambda+2$.
-(0) Here $i'+j'\ge-L+1-c/2=-(\Lambda-1)$.  With this inequality, the lower bounds
-in the definitions of oct and sq hold for $\Lambda$ and $\Lambda+2$, hyp does not occur for
-either, and the lower bounds $j'\ge-\Lambda$ for $\mathrm{rgt}(1,j')$ and $i'\ge-\Lambda$ for
-$\mathrm{top}(i',1)$ hold for both.  (R) Here $j'\le0$, so top does not occur at
-$(i',j')$ or $(i',j'-2)$.  The definitions of the other four kinds at $(i',j')$ with $\Lambda$ and at $(i',j'-2)$ with
-$\Lambda+2$ are the same conditions, since $j'\le0$ and $j'-2\le0$ both hold and the parity of $j'$ is
-unchanged.  (T) Here $i'\le0$, so rgt does not occur, and for top the
-conditions $i'$ odd, $-\Lambda\le i'<0$ and $i'-2$ odd, $-\Lambda-2\le i'-2<0$ are equivalent when $i'\le0$ (for $i'=0$ both
-fail by parity).
-\end{proof}
-
-All patches in Lemma~\ref{lem:strips} have this form: $P$
-($c=0$, $s\in\{(0,0),(0,-1),(-1,0)\}$), $P'$ ($c=2$, $s=0$), and the larger patches
-of the strips that define the side rows of $P$ and $P'$.  For the latter note that the
-strips in which $D_d$ is the smaller patch are $D_d\subset D_{d+2}$, $D_d\subset\bar D_{d+2}+(10,0)$ and
-$D_d\subset\bar D_{d+2}+(0,10)$; so $c\in\{2,4\}$, $s_1,s_2\ge-1$ and $s_1+s_2\le1$.
-
-By (0), (R) and (T), the configuration at $d+4$ on the sets of tiling faces
-\[
-\{i+j\ge-L+1\},\qquad\{j\le-4\},\qquad\{i\le-4\}
-\]
-is a translate of a configuration at $d$, for all these patches at the same time.
-\emph{If $L\ge19$, every set $W$ of tiling faces whose indices differ by at most $6$ in each
-coordinate lies in one of the three sets.}  Indeed, if $W$ is in neither of the last two, some
-member has $j\ge-3$ and some member has $i\ge-3$, so $i,j\ge-9$ on $W$ and
-$i+j\ge-18\ge-L+1$.
-
-\paragraph{The labels are compatible with the charts.}
-Let $d\ge41$.  Near the first end of the strip the label of a point at $d+4$ is the label of its
-translate at $d$, and near the other end it is that label plus $4$.  In detail: let $p$ be a labeled point at $d+4$ whose
-three tiling faces lie in one of the three sets.  For strips T and R, if the set is
-$\{i+j\ge-L+1\}$, then $p$ has the same label at $d$; for strip T and the set $\{i\le-4\}$, and for strip R and the set
-$\{j\le-4\}$, the translate of $p$ has at $d$ the label lowered by $4$.  For strip H the same holds with
-$\{j\le-4\}$ for the first end and $\{i\le-4\}$ for the other end.  Conversely, translates of labeled points
-at $d$ under these charts are labeled.  All this is read off the formulas: in T, a shift $a\to a-2$ keeps the parity of $a$
-and raises the index by $4$, and it carries the exceptional columns and qubits
-at $a\in\{-L,-M\}$ to those at $d+4$; every exceptional point lies on
-a tiling face with $i+j\le-L$, outside the first set.  The same holds in R with $b$, and in H with
-$c_m\to c_m+(0,-2)$ at fixed $m$ and $c_m\to c_m+(-2,0)$ with $m\to m+2$.  The remaining set
-does not meet the strip, because the strip T has $j\ge-1$ and R has $i\ge-1$ on all its faces, and the
-strip H has $i+j\le-L-1$ at $d+4$ on some face through each labeled point.  The same
-statements hold for the straddling faces with their intervals $I_k,J_k$.
-
-\paragraph{Induction.}
-\emph{Base:} $3\le d\le43$, by machine: the labels, (L1)--(L6) and the overlaps are computed from the definitions of the
-patches, not from the formulas, and then compared with the formulas.
-
-\emph{Step from $d\ge41$ to $d+4$.}  Then $L\ge19$.  Each of the assertions of Lemma~\ref{lem:strips},
-with the labels above, is a conjunction of \emph{local} assertions of the
-following kinds, one for every point, face, or index:
-\begin{enumerate}[label=(\alph*),nosep]
-\item two tiling faces that share a vertex carry faces with $0$ or $2$ common qubits, and each face has weight $4$ or $8$;
-\item a labeled point is in $r_0$, or in $N$ on a straddling face ($u$), or in $N$ on none ($w$), as its label
-says; it has only one label; and the faces of $P$ and $P'$ through it are as stated in (L1) and (L2);
-\item a face of $P$ is common or cut; a face of $P'$ is common, grown, new or straddling; and its qubits in $r_0$ and in $N$ are as
-stated in (L1)--(L3);
-\item every point of $r_0$ and of $N$ has a label, and every straddling face is in the list;
-\item for every point and each of the side rows in (L5): the point is in the row of $P'$ iff it is in
-the set given by Table~\ref{tab:siderows}; and if a straddling face of the larger patch given there for $P'$ lies in the tiling face
-$t$, then it meets $A$ in no qubit, or in the qubits of $r$ on the straddling face in $t$ of the larger patch given for $P$.
-\end{enumerate}
-The parts of (L6) and of (L4) and (L3) that concern only the index sets are read off the formulas.
-For (c), the faces of $P$ meeting $r_0$ and all plaquettes are labeled by their points.
-
-Consider the tiling faces on which one such assertion depends.  Whether a point belongs to a patch depends on the
-three tiling faces through it.  So the type of a face depends on the
-faces that share a vertex with it; whether a point is in $r_0$, is a $u$ or is a $w$ depends on the
-types of the faces through it; and an assertion about a face depends on this for each of its points, and, if it
-relates a cut or grown face to its neighbors along the strip, for the points of the faces that share a vertex
-with it.  Hence it depends only on tiling faces that can be reached from one face in three steps,
-where a step leads to a face sharing a vertex.  The indices of these faces differ by at most $6$.  So they lie in one of the
-three sets, and the assertion at $d+4$ is the translate of the same assertion at $d$, by Lemma~\ref{lem:charts} and
-the compatibility of the labels.  For (d): if a point of $N$ or $r_0$ at $d+4$ had no label, its translate at $d$
-would be a point of $N$ or $r_0$ without a label.
-So all local assertions hold at $d+4$.  By (b) and (d) the labels are bijections, which gives $\wt{r_0}=d+4$ and
-$\wt N=2(d+6)$ at distance $d+4$, and with the index sets of the formulas (L1)--(L5) follow. \qed
 \mc{all_distances}
+
+\paragraph{Independent checks.}
+\mcfile{all_distances} compares the patch with the listed supports at $d=5,7,9,11$
+and computes all completion weights at $d=5,7,9$ by enumerating logical operators.
+It also checks the geometry of strips added along the three sides, used in an earlier proof.
+The script \fpath{check_growth.py} checks the weight, three odd faces and prescribed
+intersection of the constructed operators on every block at odd $d=5$ through $43$.

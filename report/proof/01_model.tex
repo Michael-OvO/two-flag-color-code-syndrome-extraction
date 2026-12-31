@@ -1,482 +1,355 @@
 \section{Model}\label{sec:model}
 
-\subsection{Notation}
+\subsection{Codes and logical errors}
 
-$\F$ is the field with two elements.  For a finite set $A$ we identify a
-vector $x\in\F^A$ with its support $\{a\in A: x_a=1\}$, write $\wt{x}$ for
-its Hamming weight and $e_a$ for the unit vector of $a$; $\one_A$ (or
-$\one_m$ when $A=[m]$) is the all-ones vector, and $[m]:=\{0,1,\dots,m-1\}$.
-Addition is always modulo~2.  For $x\in\F^n$, $X(x):=\bigotimes_q X_q^{x_q}$
-and $Z(x):=\bigotimes_q Z_q^{x_q}$.  For an integer statement $Q$,
-$\ind{Q}\in\{0,1\}$ is its truth value.  For $c\in\F^m$ the \emph{boundary}
-is $\bd c:=\{i\in[m]: c_i\ne c_{i-1}\}$ with the convention $c_{-1}:=0$.
-
-\subsection{Codes}
+Work over $\F$ and index from zero, so $[m]=\{0,\ldots,m-1\}$.
+Identify a vector $x\in\F^A$ with its support. Write $\wt x$ for its
+weight, $\varepsilon(x)=\wt x\bmod2$ for its parity, $e_a$ for a unit
+vector and $\one_A$ for the all-ones vector ($\one_m$ on $[m]$).
+For $P=X,Z$ put $P(x)=\bigotimes_q P_q^{x_q}$.
+Write $\ind{Q}$ for the indicator of $Q$. The boundary
+$\bd c=\{i\in[m]:c_i\ne c_{i-1}\}$ records the changes in $c\in\F^m$,
+starting from $c_{-1}=0$.
 
 \begin{assumption}[code family]\label{as:code}
-For $d\in\{3,5,7,9\}$, $D_d$ is the CSS code on $n$ qubits whose X-type
-and Z-type stabilizer generators are $X(h_j)$ and $Z(h_j)$, $j\in[r]$, where
-$h_j\in\F^n$ is the $j$-th row of the parity-check matrix $H=H_d\in\F^{r\times
-n}$, with $(n,r)=(7,3),(17,8),(31,15),(49,24)$ for $d=3,5,7,9$.  The rows,
-including the listed order of the qubits of each row, are those of
-\fpath{twoflag/codes.py} (copied verbatim as \texttt{SUPPORTS} in
-\fpath{proof/checks/lib/codes.py}).  The rows of weight~8 (the \emph{blocks})
-are: none for $D_3$; row $7$ for $D_5$; rows $2,4,6$ for $D_7$; rows
-$2,4,6,12,13,14$ for $D_9$.  All other rows have weight~4.  We write $B$ for
-the number of blocks ($0,1,3,6$) and $W:=r-B$ for the number of weight-4
-rows.
+The CSS code $D_d$ uses the same matrix $H=H_d\in\F^{r\times n}$ for
+both sectors. Row $h_j$ gives checks $X(h_j)$ and $Z(h_j)$.
+The ordered supports in \fpath{twoflag/codes.py} are copied as
+\texttt{SUPPORTS} in \fpath{proof/checks/lib/codes.py}.
+The $B$ weight-eight rows are called blocks. The other $W=r-B$ rows
+have weight four.
+\begin{center}
+\begin{tabular}{@{}rrrrl@{}}
+\toprule
+$d$ & $n$ & $r$ & $B$ & Block rows \\
+\midrule
+3 & 7  & 3  & 0 & none \\
+5 & 17 & 8  & 1 & $7$ \\
+7 & 31 & 15 & 3 & $2,4,6$ \\
+9 & 49 & 24 & 6 & $2,4,6,12,13,14$ \\
+\bottomrule
+\end{tabular}
+\end{center}
 \end{assumption}
 
-\providecommand{\codesplace}{the section ``The codes'' of the Supplemental Material of the article}%
-The supports are printed in \codesplace.  The code
-$D_{11}$, with $(n,r,B)=(71,35,10)$, and the codes $D_d$ of larger odd distance
-are the patches of Section~\ref{sec:alldistances}, where the properties of
-Lemma~\ref{lem:code} are proved for every odd $d$.  The statements of this
-section and of Sections~\ref{sec:criterion}--\ref{sec:multiround} are formulated for
-$d\le9$; except where a finite computation is quoted, their proofs use only these properties and hold for every $D_d$.
+\providecommand{\codesplace}{the section ``The codes'' of the article's Supplemental Material}%
+The supports appear in \codesplace. Here and in
+Sections~\ref{sec:criterion}--\ref{sec:multiround}, statements use
+$d\le9$. Apart from finite computations, the proofs extend to every
+odd $d\ge3$ by Lemma~\ref{lem:code}. Section~\ref{sec:alldistances}
+proves it for the whole family, starting beyond nine with $D_{11}$
+at $(n,r,B)=(71,35,10)$.
 
 \begin{lemma}[code properties]\label{lem:code}
-For each $d\in\{3,5,7,9\}$:
-(a) $HH^{\mathsf T}=0$, i.e.\ any two rows overlap in an even number of qubits;
-(b) every row has weight $4$ or $8$;
-(c) $n$ is odd and $\operatorname{rank}H=r=(n-1)/2$, so the code encodes $k=n-2r=1$ qubit;
-(d) every qubit lies in the support of some row;
-(e) $\min\{\wt{x}: Hx=0,\ \wt{x}\text{ odd}\}=d$.
+For $d=3,5,7,9$ we have
+(a) $HH^{\mathsf T}=0$ (even overlaps),
+(b) row weights four or eight,
+(c) $\operatorname{rank}H=r=(n-1)/2$, hence odd $n$ and one encoded qubit,
+(d) no zero column, and
+(e) $\min\{\wt x:Hx=0,\ \varepsilon(x)=1\}=d$.
 \end{lemma}
 \begin{proof}
-A finite computation on the explicit matrices: (a)--(d) directly, and (e) by
-exhaustive enumeration of $\ker H$ (dimension $r+1\le 25$) in two halves.
+Check (a)--(d) directly. For (e), split a
+basis of $\ker H$ into two parts and test every sum of one word from
+each span. The full dimension is $r+1\le25$.
 \end{proof}
 \mc{code_properties}
 
 \begin{lemma}[logical parity]\label{lem:parity}
-Let $x\in\ker H$.  Then $x\in\rowsp(H)$ (the row space of $H$) if and only if
-$\wt{x}$ is even.  Consequently $X(x)$ is a stabilizer iff $\wt x$ is even,
-and $X(x)$ is equivalent to the logical operator $\bar X:=X(\one_n)$ iff
-$\wt x$ is odd; the same holds for $Z$.
+For $x\in\ker H$, even weight means $x\in\rowsp(H)$ and $X(x)$ is a
+stabilizer. Odd weight means $X(x)$ acts as $\bar X=X(\one_n)$.
+The same holds for Z.
 \end{lemma}
 \begin{proof}
-By Lemma~\ref{lem:code}(a), $\rowsp(H)\subseteq\ker H$.  Since
-$\wt{x+y}\equiv\wt x+\wt y\pmod 2$, the map $\varepsilon(x):=\wt x\bmod 2$
-is linear; it vanishes on every row (Lemma~\ref{lem:code}(b)) and hence on
-$\rowsp(H)$.  Every row has even weight, so $H\one_n=0$ and
-$\one_n\in\ker H$, while $\varepsilon(\one_n)=1$ because $n$ is odd.  Thus
-$\varepsilon$ restricted to $\ker H$ is a nonzero linear functional, its
-kernel $\ker H\cap\ker\varepsilon$ has dimension $\dim\ker H-1=(n-r)-1=r$
-(Lemma~\ref{lem:code}(c)), and it contains $\rowsp(H)$, which also has
-dimension $r$.  Hence $\ker H\cap\ker\varepsilon=\rowsp(H)$.  The cosets of
-$\rowsp(H)$ in $\ker H$ are therefore $\rowsp(H)$ and $\one_n+\rowsp(H)$,
-which gives the statements about $X(x)$; the Z case is identical because the
-code is self-dual.
+By Lemma~\ref{lem:code}(a)--(c), $\rowsp(H)$ has codimension one in
+$\ker H$. Every row is even and $\one_n\in\ker H$ is odd, so parity
+distinguishes the two cosets in both sectors.
 \end{proof}
 \mc{logical_parity}
 
-\begin{definition}[keys and the coset-weight table]\label{def:key}
-Let $\cK:=\F^r\times\F$ and $\key(x):=(Hx,\wt x\bmod 2)\in\cK$ for
-$x\in\F^n$.  Put $\lgc:=(0,1)\in\cK$.  The map $\key$ is linear and
-surjective: its rank is $r+1$ because the functional $\varepsilon$ is not in
-the row space of $H$ (otherwise it would vanish on $\ker H\ni\one_n$).  The
-\emph{coset-weight table} is
-$\mu_d(s):=\min\{\wt x: x\in\F^n,\ \key(x)=s\}$ for $s\in\cK$.
+\begin{definition}[keys and coset weights]\label{def:key}
+For $x\in\F^n$ and $s\in\cK=\F^r\times\F$ put
+\[
+ \key(x)=(Hx,\varepsilon(x)),\qquad
+ \lgc=(0,1),\qquad
+ \mu_d(s)=\min_{\key(x)=s}\wt x .
+\]
+The linear key map is onto since $H$ has full row rank and adding
+$\one_n$ changes only parity. By Lemmas~\ref{lem:parity}
+and~\ref{lem:code}(e), $\lgc$ identifies the zero-syndrome logical
+errors in either sector and $\mu_d(\lgc)=d$.
 \end{definition}
 
-By Lemma~\ref{lem:parity}, a residual data X error $x$ has zero syndrome and
-acts as a nontrivial logical exactly when $\key(x)=\lgc$; by
-Lemma~\ref{lem:code}(e), $\mu_d(\lgc)=d$.
+\subsection{Gadgets and rounds}
 
-\subsection{Gadgets, schedules and rounds}
-
-For a row $j$ of weight $w$ with listed support $(q_{j,0},\dots,q_{j,w-1})$,
-the \emph{local embedding} is $\iota_j:\F^w\to\F^n$,
-$\iota_j(E):=\sum_{i}E_i\,e_{q_{j,i}}$, and the \emph{local key} is
-$\key_j(E):=\key(\iota_j(E))$.  A vector $E\in\F^w$ is a \emph{local
-pattern}.
+Row $j$ of weight $w$ lists qubits $q_{j,0},\ldots,q_{j,w-1}$.
+Embed a local pattern $E\in\F^w$ by
+$\iota_j(E)=\sum_i E_i e_{q_{j,i}}$ and put
+$\key_j(E)=\key(\iota_j(E))$. A block index $b\in[B]$ denotes
+the $b$-th weight-eight row in row order.
 
 \begin{definition}[placements and schedules]\label{def:schedule}
-A \emph{labeled placement} is a string $P\in\{\mathtt D,\mathtt 1,\mathtt
-2\}^{12}$ with eight letters $\mathtt D$ and two letters each of $\mathtt 1$
-and $\mathtt 2$.  A \emph{schedule} is a pair $S=(\pi,P)$ with $\pi\in S_8$.
-The weight-8 gadget of block $b$ under $S$ has the twelve events
-$\epsilon_0,\dots,\epsilon_{11}$ (in time order): if $P_i$ is the $g$-th
-letter $\mathtt D$ of $P$ (counting from $g=0$), then $\epsilon_i$ is a CNOT
-from the syndrome ancilla $a$ to the data qubit $q_{b,\pi(g)}$; if
-$P_i\in\{\mathtt 1,\mathtt 2\}$, then $\epsilon_i$ is a CNOT from $a$ to the
-flag qubit $f_{P_i}$.  The weight-4 gadget of row $j$ has the six events
-$\mathtt D\,\mathtt F\,\mathtt D\,\mathtt D\,\mathtt F\,\mathtt D$: CNOTs from
-$a$ to $q_{j,0}$, to its single flag, to $q_{j,1}$, to $q_{j,2}$, to the flag,
-and to $q_{j,3}$.  The \emph{time pattern} of a local pattern $E\in\F^8$ is
-$T:=\Pi_\pi^{-1}E$, where $\Pi_\pi:\F^8\to\F^8$ is the linear map
-$e_g\mapsto e_{\pi(g)}$; thus $T_g=E_{\pi(g)}$.
+A schedule $S=(\pi,P)$ pairs $\pi\in S_8$ with a labeled placement
+$P$, a string of eight $\mathtt D$'s and two each of $\mathtt1,\mathtt2$.
+Index events $\epsilon_0,\ldots,\epsilon_{11}$ in time order. Each couples
+the syndrome ancilla by CNOT to one partner. The $g$-th $\mathtt D$
+selects $q_{b,\pi(g)}$ and $\mathtt1,\mathtt2$ select flags $f_1,f_2$.
+Thus the time pattern of $E$ is $T=\Pi_\pi^{-1}E$ with
+$\Pi_\pi e_g=e_{\pi(g)}$ and $T_g=E_{\pi(g)}$.
+A weight-four check uses $\mathtt{DFDDFD}$, taking data in listed
+order and $\mathtt F$ for its single flag.
 \end{definition}
 
 \begin{assumption}[uniform schedule and local labeling]\label{as:uniform}
-The same schedule $S=(\pi,P)$ is used on every weight-8 check, and local
-index $i$ of a check always refers to the $i$-th listed qubit of its support.
+Every block uses the same $S$, with local indices in listed order.
 \end{assumption}
 
-The listing convention is geometrically uniform, so ``the same schedule on
-every octagon'' is a translation-invariant prescription.  In every weight-8
-check of $D_5$, $D_7$ and $D_9$, every other check meets it in $0$ or $2$
-qubits; the pairs of local indices that occur are edges of the 8-cycle
-$0\text{-}1\text{-}3\text{-}5\text{-}7\text{-}6\text{-}4\text{-}2$ (the
-boundary of the octagon, traversed in one orientation); the edges
-$\{0,1\},\{2,4\},\{3,5\},\{6,7\}$ are shared only with weight-4 checks; and
-two overlapping weight-8 checks share an edge that is $\{4,6\}$ from one side
-and $\{1,3\}$ from the other, or $\{5,7\}$ from one side and $\{0,2\}$ from
-the other, as a translation of the lattice requires (machine check
-\mcfile{code_properties}).  The $D_5$ count does not depend on the listing at
-all (one block, and relabeling its support is a bijection of $S_8$); the
-$D_7$ and $D_9$ counts are relative to this uniform orientation.
+On $D_5,D_7,D_9$ every other row meeting a block shares one edge
+of its cycle
+$0$--$1$--$3$--$5$--$7$--$6$--$4$--$2$--$0$.
+Only weight-four rows share $\{0,1\},\{2,4\},\{3,5\},\{6,7\}$.
+Adjacent blocks label their common edge $\{4,6\}$ and $\{1,3\}$,
+or $\{5,7\}$ and $\{0,2\}$, as translation requires
+(\mcfile{code_properties}). The counts at seven and nine use this
+orientation. Relabeling the sole block at five just permutes $S_8$.
 
 \begin{assumption}[X-check gadget]\label{as:xgadget}
-For each row $j$, the X-check gadget prepares a fresh ancilla $a$ in $\lvert
-+\rangle$ and its fresh flags in $\lvert0\rangle$, applies the CNOTs of its
-events (control $a$) in event order, and then measures $a$ in the X basis and
-each flag in the Z basis.
+Prepare a fresh syndrome ancilla $a$ in $\lvert+\rangle$ and fresh flags
+in $\lvert0\rangle$. Apply the prescribed CNOTs with control $a$.
+Measure $a$ in X and the flags in Z.
 \end{assumption}
 
 \begin{assumption}[flags]\label{as:flags}
-Weight-4 checks use one flag with the fixed event order
-$\mathtt D\,\mathtt F\,\mathtt D\,\mathtt D\,\mathtt F\,\mathtt D$.  Weight-8
-checks use exactly two flags, each coupled by exactly two CNOTs, at the
-positions given by $P$.  Every gadget has its own syndrome ancilla and its
-own flags: no qubit other than a data qubit is shared between gadgets.
+Use the fixed one-flag word at weight four and exactly two flags
+at weight eight. Each flag couples twice. Only data qubits are shared.
 \end{assumption}
 
 \begin{assumption}[Z-check gadget]\label{as:zgadget}
-The Z-check gadget of row $j$ is the Hadamard dual of the X-check gadget with
-the same event order: ancilla in $\lvert0\rangle$, flags in $\lvert+\rangle$,
-CNOTs with \emph{target} $a$ (data $\to a$, flag $\to a$), then $a$ measured
-in the Z basis and the flags in the X basis.  (Proposition~\ref{prop:duality}
-also treats the variant with the reversed event order.)
+Take the Hadamard dual in the same event order. Prepare the ancilla
+in $\lvert0\rangle$ and flags in $\lvert+\rangle$. The ancilla is
+the CNOT target. Measure it in Z and flags in X.
+Proposition~\ref{prop:duality} also covers reversed events.
 \end{assumption}
 
 \begin{assumption}[rounds]\label{as:rounds}
-A round executes every X-check gadget and every Z-check gadget once.  The
-gadgets of a round may be interleaved in time, subject to each gadget's
-internal event order, to every qubit taking part in at most one gate at a
-time, and to the \emph{crossing condition}: for every X-check row $j$ and
-every Z-check row $k$, the number of qubits $q\in\supp h_j\cap\supp h_k$
-whose Z-check CNOT (of row $k$) precedes their X-check CNOT (of row $j$) is
-even.
+A round runs every X and Z check once. Interleaving must preserve
+each gadget's event order and use each qubit in at most one gate at a time.
+For every X row $j$ and Z row $k$, the crossing count $c(j,k)$ is the
+number of shared qubits where the Z CNOT precedes the X CNOT.
+The crossing condition requires each $c(j,k)$ to be even.
 \end{assumption}
 
-Since $\wt{\supp h_j\cap\supp h_k}$ is even (Lemma~\ref{lem:code}(a)), the
-crossing condition is equivalent to the same statement with ``precedes''
-replaced by ``follows''.  It holds whenever all X-check gadgets precede all
-Z-check gadgets or vice versa (Assumption~\ref{as:subrounds}), and whenever
-two gadgets with overlapping supports are never interleaved at the CNOT
-level (whole-gadget sequential orders such as alternating X and Z gadgets).
-It is needed only for the repeated-round statement T6: the one-round model
-(Proposition~\ref{prop:column}, Proposition~\ref{prop:sector}, Theorem~T7)
-uses only the residual error after the round and holds for every
-interleaving.  Without it the ancilla outcomes of a noiseless round can be
-random: on $D_3$, rows $0$ and $1$ share the qubits $0$ and $2$; running the
-Z-check CNOT of row~$1$ on qubit~$0$ before the X-check CNOT of row~$0$ on
-qubit~$0$, but the X-check CNOT on qubit~$2$ before the Z-check CNOT on
-qubit~$2$, gives crossing count $1$, and by Lemma~\ref{lem:noiseless} both
-ancilla outcomes are then uniformly random.  The machine check
-\mcfile{multiround_stim} corroborates this on Stim circuits: in every
-circuit it builds, a noiseless round has deterministic detectors exactly
-when the crossing condition holds.
+Counting the reverse order gives the same parity by Lemma~\ref{lem:code}(a).
+Keeping overlapping gadgets separate suffices, in particular under
+Assumption~\ref{as:subrounds}. Crossing controls the noisy check readings
+in T6. The aligned one-round results use only data errors and flags and
+allow every interleaving (Propositions~\ref{prop:column}
+and~\ref{prop:sector}, Theorem~T7).
 
 \begin{lemma}[noiseless round]\label{lem:noiseless}
-Without faults, the X-check gadget of row $j$ in isolation measures
-$X(h_j)$, all its flag outcomes are $0$, and it acts on the data exactly as
-the flag-free gadget with the same data order; dually for the Z-check gadget.
-In a whole round (Assumption~\ref{as:rounds}) the ancilla outcomes are
-distributed as those of a joint measurement of all $X(h_j)$ and $Z(h_k)$ on the
-input state (they are the eigenvalues if the input is an eigenstate), every flag outcome is $0$, and the stabilizers $X(h_j)$,
-$Z(h_k)$ and the logical operators $X(\one_n)$, $Z(\one_n)$ are preserved.
-Without the crossing condition the flag outcomes are still $0$ and the
-stabilizers and logical operators are still preserved, but an ancilla
-outcome whose crossing count is odd is uniformly random.
+An isolated gadget measures its check exactly as if the flags were absent.
+For any interleaving, all flags read zero and the data stabilizers and
+logical $X(\one_n),Z(\one_n)$ are preserved. Under crossing, the ancilla
+outcomes have the joint distribution of the commuting checks on the input.
+If $c(j,k)$ is odd, each of those two outcomes is uniform.
 \end{lemma}
 \begin{proof}
-Conjugation by $\mathrm{CNOT}(c\to t)$ maps $X_c\mapsto X_cX_t$, $Z_t\mapsto
-Z_cZ_t$ and fixes $Z_c$ and $X_t$.  \emph{Single gadget.}  Pulling the final
-observable $X_a$ back through the events gives
-$X_a\prod_iX_{t(\epsilon_i)}=X_aX(h_j)$, because each flag is a target
-exactly twice and each support qubit exactly once.  Since $a$ starts in
-$\lvert+\rangle$, the X-measurement of $a$ measures
-$X(h_j)$ on the input.  The observable $Z_f$ of a flag pulls back to $Z_fZ_a^2=Z_f$
-(every CNOT of the gadget has control $a$ and fixes $Z_a$), which is $+1$ on
-the initial $\lvert0\rangle$.  Finally, all CNOTs of the gadget share the
-control $a$, so they commute pairwise; moving the two CNOTs onto each flag
-next to each other shows that they cancel, so the gadget unitary equals that
-of the flag-free gadget with the same data order (and the flags are returned
-to $\lvert0\rangle$).  The Z gadget is the image under Hadamards on all
-qubits, which exchanges $X$ and $Z$, $\lvert0\rangle$ and $\lvert+\rangle$,
-and reverses CNOT directions.
+Defer measurements to the end. Each flag CNOT shares a control or target
+with all other gates of its gadget. Both wires are private, so it commutes
+past every other CNOT and cancels with its partner. An isolated gadget
+therefore gives the usual check measurement. Write $a_j,b_k$ for X and Z ancillas. A CNOT copies X
+from control to target and Z from target to control. Pulling the measured
+observables back to the input gives
+\[
+\begin{aligned}
+ X_{a_j}&\longmapsto X_{a_j}X(h_j)\prod_k X_{b_k}^{c(j,k)},\\
+ Z_{b_k}&\longmapsto Z_{b_k}Z(h_k)\prod_j Z_{a_j}^{c(j,k)} .
+\end{aligned}
+\]
+Each copy on a shared datum can reach an earlier opposite ancilla,
+where it stops. The two counts have equal parity.
+With even counts the remaining ancilla factors stabilize the input,
+so every product of outcome signs has the corresponding check expectation.
+An odd count makes each pullback anticommute with the other ancilla's
+initial stabilizer, giving mean zero.
 
-\emph{Whole round.}  Pull the observables back from the end of the round to
-its start (deferred measurement: every ancilla and flag is measured at the
-end of its gadget and touched by no later gate, so the measurements may be
-moved to the end of the round).  The X-check CNOTs have control $a_j$ (an
-X-check ancilla) and the Z-check CNOTs have target $b_k$ (a Z-check
-ancilla).  (1) Going backwards through the X-check gadget of row $j$,
-$X_{a_j}$ acquires a factor $X_q$ at the CNOT onto each
-$q\in\supp h_j$ (and $X_f^2=1$ on its flags).  Going further back, this
-$X_q$ is fixed by X-check CNOTs (where $q$ is a target) and acquires a
-factor $X_{b_k}$ at every Z-check CNOT from $q$ to $b_k$ that occurs earlier
-in time; $X_{b_k}$ is then fixed by every gate on $b_k$ (always a target),
-and $X_{a_j}$ by every gate on $a_j$ (always the control).  Hence $X_{a_j}$
-pulls back to $X_{a_j}X(h_j)\prod_kX_{b_k}^{c(j,k)}$, where $c(j,k)$ is the
-number of $q\in\supp h_j\cap\supp h_k$ whose Z-check CNOT precedes their
-X-check CNOT.  (2) Dually, $Z_{b_k}$ pulls back to
-$Z_{b_k}Z(h_k)\prod_jZ_{a_j}^{c'(j,k)}$, where $c'(j,k)$ is the number of
-shared qubits whose X-check CNOT precedes their Z-check CNOT; since the
-overlap is even, $c'(j,k)\equiv c(j,k)$.  (3) $Z_f$ of an X-check flag
-pulls back to $Z_f$ (its two CNOTs have control $a_j$, which fixes $Z_f$ up
-to $Z_{a_j}^2=1$, and no other gate touches $f$), which is $+1$ on
-$\lvert0\rangle$; dually $X$ of a Z-check flag pulls back to itself, $+1$ on
-$\lvert+\rangle$.  (4) The data operator $Z(h_k)$ at the end of the round
-pulls back to $Z(h_k)\prod_jZ_{a_j}^{\wt{\supp h_j\cap\supp h_k}}$ through the
-X-check CNOTs and is unchanged by the Z-check CNOTs (data are controls
-there); the overlaps are even, so $Z(h_k)$ pulls back to itself.  Dually for
-$X(h_j)$, and with $\one_n$ in place of $h_k$ (every row has even weight)
-for $Z(\one_n)$ and $X(\one_n)$.  This proves the claims about flags,
-stabilizers and logical operators for every interleaving.  If all $c(j,k)$
-are even, (1) and (2) show that the measured ancilla observables act on the initial
-state as the commuting operators $X(h_j)$ and $Z(h_k)$ on the data, because
-$Z_{b_k}$ and $X_{a_j}$ fix the initial states $\lvert0\rangle$ and
-$\lvert+\rangle$ of the ancillas; so the outcomes have the stated joint
-distribution.  If $c(j,k)$
-is odd, the pulled-back $X_{a_j}$ contains $X_{b_k}$, which anticommutes
-with the stabilizer $Z_{b_k}$ of the initial state, so the outcome is
-uniformly random; dually for $Z_{b_k}$.
+For $u\in\ker H$, pulling back $Z(u)$ adds only
+$Z_{a_j}^{(Hu)_j}=I$, and dually for $X(u)$. This covers all rows
+and $\one_n$ regardless of order.
 \end{proof}
 \mcc{gadget_noiseless}{multiround_stim}
 
-\subsection{Faults, detectors and decoders}
+For example, rows 0 and 1 of $D_3$ meet at qubits 0 and 2.
+Putting Z row 1 first at 0 and X row 0 first at 2 gives $c(0,1)=1$,
+so even a fault-free round has two individually random readings.
+
+\subsection{Faults and observations}
 
 \begin{assumption}[fault model]\label{as:faults}
-The fault \emph{locations} of a round are its preparations, its CNOTs and its
-measurements, and optionally every data qubit at the start of the round (no
-result below depends on this option).  A fault at a preparation or CNOT is a
-nontrivial Pauli on its qubits applied immediately after it; a fault at a
-measurement flips its outcome.  A set of faults at distinct locations has
-\emph{weight} equal to its number of locations.  Faults are adversarial;
-there is no leakage, no crosstalk and no other correlated multi-location
-fault.  All gates are Clifford, so the effect of faults is computed exactly
-by Pauli-frame propagation.  The \emph{effect} of a fault (residual Pauli
-error and measurement flips, relative to the fault-free execution with the
-same measurement outcomes) is linear: the effect of a fault set is the sum
-(mod~2) of the effects of its faults, and the effect of the product $PP'$ of
-two Paulis applied at one location is the sum of the effects of $P$ and
-$P'$ (phases are irrelevant).  The \emph{X-part} of a Pauli is its
-X-component ($X^{\alpha}Z^{\beta}\mapsto X^{\alpha}$, qubitwise) and its
-\emph{Z-part} the Z-component; the X-part of a flip of a Z-basis
-measurement is the flip itself and its Z-part the identity, and the reverse
-for a flip of an X-basis measurement.
+Weight counts faulty locations, even when one fault hits both CNOT wires.
+Allow any nonidentity Pauli immediately after a preparation or CNOT,
+an outcome flip at measurement, and optionally a Pauli on each datum
+at round start. Faults are adversarial, with distinct locations,
+no leakage, crosstalk or other correlated faults across locations.
+
+Track residual data errors and outcome flips relative to a fault-free
+execution by Pauli frames. Clifford propagation makes effects additive
+over $\F$, even for Pauli products at one location, ignoring phases.
+The X and Z parts of $X(x)Z(z)$ are $X(x)$ and $Z(z)$.
+Assign Z-basis flips to the X part and X-basis flips to the Z part.
 \end{assumption}
 
 \begin{assumption}[closure]\label{as:closure}
-At every location the allowed faults, together with the identity, form a
-group, and with every fault its X-part and its Z-part are allowed (or the
-identity).  This holds for ``all Paulis'' and is used to merge two faults at
-one location (Theorem~T7) and to split a fault into sectors
-(Proposition~\ref{prop:sector}).
+At each location the allowed faults with identity form a group closed
+under taking either part. The full Pauli model has both properties.
+We use them to merge faults in T7 and project to one sector in
+Proposition~\ref{prop:sector}.
 \end{assumption}
 
-\begin{remark}[idle and single-qubit-gate locations]\label{rem:idle}
-Adding idle locations (a Pauli on a qubit that waits while other gates act)
-or locations for single-qubit gates (for instance the Hadamards of a physical
-X-basis preparation or measurement) changes no result below.  An idle X on
-an X-check ancilla between events $k-1$ and $k$ of its gadget has the
-effect of an X right after event $k-1$ (the column $\sigma_{\gamma,k}$ of
-Definition~\ref{def:columns}), and before event $0$ that of the
-preparation fault; an idle X on a flag or on a data qubit is a flag column or
-a data column; an idle X on a Z-check ancilla or Z-check flag has X-sector
-effect $0$ or a data column, by Lemma~\ref{lem:fault}(v); idle Z-parts are
-handled dually.  A fault at a Hadamard adjacent to a preparation or a
-measurement equals a preparation fault or a measurement flip (or a Pauli on
-an idle qubit).  So the set of single-fault effects, and hence the column
-set and every distance below, is unchanged, and the realizations of
-Lemma~\ref{lem:realise1} remain available.  The Stim checks
-\mcfile{stim_columns} and \mcfile{multiround_stim} include idle noise.
+\begin{remark}[idles and basis changes]\label{rem:idle}
+Idle and basis-change faults leave the columns and distances unchanged.
+Move an idle Pauli to the previous gate output or preparation on its wire.
+If none exists, conjugate through its first CNOT to an allowed Pauli.
+Merge coincident faults by Assumption~\ref{as:closure}. A fault after
+a preparation basis change is a preparation fault. At measurement it
+either flips the outcome or does nothing. For example, an idle X before
+event $k$ on an X ancilla gives $\sigma_{\gamma,k}$
+(Definition~\ref{def:columns}), and on a Z ancilla it has zero aligned
+X effect (Lemma~\ref{lem:fault}(v)). Lemma~\ref{lem:realise1} still
+supplies every column. The checks \mcfile{stim_columns} and \mcfile{multiround_stim} include idles.
 \end{remark}
 
 \begin{assumption}[aligned syndromes]\label{as:aligned}
-The \emph{one-round model}: the input is an ideal code state; one noisy
-round is executed; afterwards the syndromes $(Hx,Hz)$ of the residual data
-errors $X(x)Z(z)$ (defined relative to the fault-free execution of the
-round) are revealed perfectly, for instance by a noiseless round.  Its
-X-sector observation is the pair $(Hx,\varphi)$, where $\varphi\in\F^{N_f}$
-is the vector of X-check flag flips, and its X-sector logical class is
-$\wt x\bmod 2$ (Lemma~\ref{lem:parity}).  The Z sector is dual
-($(Hz,\varphi')$ with the Z-check flag flips $\varphi'$, class $\wt z\bmod
-2$).  The ancilla outcomes of the noisy round are not used in this model;
-their role in repeated rounds is the subject of Theorem~T6.
+Start with an ideal code state. After one noisy round reveal the
+syndromes of the residual $X(x)Z(z)$ perfectly, for example by a
+noiseless split round. Keep the individual X- and Z-check flag flips
+$\varphi_X,\varphi_Z$ and discard the noisy syndrome readings.
+The X sector observes $(Hx,\varphi_X)$ with logical class
+$\varepsilon(x)$. The Z sector observes $(Hz,\varphi_Z)$ with
+class $\varepsilon(z)$ (Lemma~\ref{lem:parity}).
 \end{assumption}
 
 \begin{assumption}[decoder]\label{as:decoder}
-The decoder receives the full flag vector: every flag bit separately, not
-only whether a gadget flagged.
+The decoder receives each flag bit separately.
 \end{assumption}
 
 \begin{assumption}[memory experiment]\label{as:memory}
-The Z-memory experiment prepares the data in $\lvert0\rangle^{\otimes n}$,
-runs $R\ge1$ consecutive rounds (Assumption~\ref{as:rounds}) and reads every
-data qubit out in the Z basis, giving $r\in\F^n$.  Let $m_{t,j}$ be the
-outcome of the Z-check of row $j$ in round $t$ and $m_{0,j}:=0$.  The
-detectors are $D_{t,j}:=m_{t,j}+m_{t-1,j}$ ($1\le t\le R$), every X-check
-flag outcome of every round, and $D_{\mathrm{fin},j}:=(Hr)_j+m_{R,j}$; the observable
-is $O:=\wt r\bmod 2$.  Faults are as in Assumption~\ref{as:faults}, at all
-locations including the data preparations and the readout.  The X-memory
-experiment is the Hadamard dual.
+For Z memory prepare $\lvert0\rangle^{\otimes n}$, run $R\ge1$
+consecutive rounds satisfying Assumption~\ref{as:rounds}, then read
+the data in Z to obtain $u\in\F^n$. With $m_t\in\F^r$ the Z-check
+outcomes of round $t$ and $m_0=0$, use every X-check flag in every
+round and all bits of
+\[
+ D_t=m_t+m_{t-1}\quad(1\le t\le R),\qquad \Dfin=Hu+m_R
+\]
+as detectors. The observable is $O=\varepsilon(u)$.
+Assumption~\ref{as:faults} includes data preparation and readout here.
+X memory is the Hadamard dual.
 \end{assumption}
 
-\begin{assumption}[sub-rounds; used only for exactness]\label{as:subrounds}
-In every round, all X-check gadgets finish before any Z-check gadget starts,
-or all Z-check gadgets finish before any X-check gadget starts.
+\begin{assumption}[separate sub-rounds]\label{as:subrounds}
+For the equality case of T6, in each round all checks of one type
+finish before any of the other type begin. Either type may go first.
 \end{assumption}
 
 \begin{assumption}[scope of the counts]\label{as:scope}
-Counts refer to the schedule space $\cS:=\{(\pi,P):\pi\in S_8,\ P\in\cP\}$, where $\cP$ is the
-set of 954 canonical admissible placements (Definition~\ref{def:admissible});
-two schedules are counted as different whenever the pairs differ, even if
-they are fault-equivalent (Remark~\ref{rem:coarsest} after
-Theorem~T2 gives the numbers of distinct tables).  The weight-4 gadgets and
-the absence of shared ancillas and flags are fixed by
-Assumption~\ref{as:flags}.
+Count distinct pairs in $\cS=S_8\times\cP$, with $\cP$ the $954$
+canonical admissible placements (Definition~\ref{def:admissible}).
+Keep the fixed gadgets and private ancillas of Assumption~\ref{as:flags}.
+Fault-equivalent pairs count separately. Remark~\ref{rem:coarsest}
+after T2 counts distinct tables.
 \end{assumption}
 
-\subsection{The column model}
+\subsection{From faults to columns}
 
-Index the X-check flags by $[N_f]$, $N_f:=W+2B$: the flag of the $j$-th
-weight-4 row (in row order) has index $j$, and the two flags $\mathtt 1,\mathtt
-2$ of block $b\in[B]$ have indices $W+2b$ and $W+2b+1$.  To an event
-$\epsilon$ we associate the vector $\hat\epsilon\in\F^n\times\F^{N_f}$, equal
-to $(e_q,0)$ for a CNOT to data qubit $q$ and to $(0,e_f)$ for a CNOT to flag
-$f$.  For $v=(\delta,\varphi)\in\F^n\times\F^{N_f}$ write $\delta(v):=\delta$
-(data part), $\varphi(v):=\varphi$ (flag part) and
-$K(v):=(\key(\delta),\varphi)\in\cK\times\F^{N_f}$, the \emph{global
-key} of $v$ (a linear map).
+Index the $N_f=W+2B$ X-check flags from zero, first the weight-four flags
+in row order, then flags $\mathtt1,\mathtt2$ of block $b$ at
+$W+2b,W+2b+1$. For $v=(\delta,\varphi)\in\F^n\times\F^{N_f}$ write
+$\delta(v),\varphi(v)$ for its data and flag parts and
+$K(v)=(\key(\delta),\varphi)$ for its linear global key.
 
-\begin{definition}[columns, bad sets, validity]\label{def:columns}
-For an X-check gadget $\gamma$ with events $\epsilon_0,\dots,\epsilon_{m-1}$
-($m=m_\gamma=6$ or $12$) put
-$\sigma_{\gamma,k}:=\sum_{i=k}^{m-1}\hat\epsilon_i$ for $k\in[m]$ and
-$\sigma_{\gamma,m}:=0$.  The \emph{column set} $\cC(S)$ is the labeled family
-consisting of the \emph{data columns} $(e_q,0)$, $q\in[n]$; the \emph{flag
-columns} $(0,e_f)$, $f\in[N_f]$; and the \emph{location columns}
-$\sigma_{\gamma,k}$, for every X-check gadget $\gamma$ and $k\in[m_\gamma]$.
-Distinct labels are distinct elements of $\cC(S)$ even if their vectors
-coincide.  For $Y\subseteq\cC(S)$ let $\Sigma Y$ be the sum of its vectors.
-A \emph{bad set} is a $Y\subseteq\cC(S)$ with $K(\Sigma Y)=(\lgc,0)$, i.e.\
-zero syndrome, zero flags and odd data parity.  The \emph{minimum bad
-weight} is $\wst(S):=\min\{\wt Y: Y\text{ bad}\}$, and $S$ is
-\emph{$d$-valid} (preserves distance $d$) if $\wst(S)\ge d$.
+\begin{definition}[columns, bad sets and validity]\label{def:columns}
+For an X-check gadget $\gamma$ of $m_\gamma=6$ or $12$ events, let
+$\hat\epsilon_i$ be the unit vector of event $i$'s target. The labeled
+family $\cC(S)$ has one column per datum, flag and event, respectively,
+\[
+ (e_q,0),\qquad (0,e_f),\qquad
+ \sigma_{\gamma,k}=\sum_{i=k}^{m_\gamma-1}\hat\epsilon_i
+ \quad(k\in[m_\gamma]).
+\]
+Call the suffixes location columns and set $\sigma_{\gamma,m_\gamma}=0$.
+Distinct labels remain distinct even for equal vectors.
+A subset $Y$ with vector sum $\Sigma Y$ is bad if
+$K(\Sigma Y)=(\lgc,0)$, meaning zero syndrome and flags with odd parity.
+The minimum bad weight is $\wst(S)=\min_{Y\ \mathrm{bad}}\wt Y$.
+A schedule is $d$-valid if $\wst(S)\ge d$.
 \end{definition}
 
-The location column $\sigma_{\gamma,0}$ has data part $h_j$ (all of the
-gadget's support) and zero flag part, hence zero global key; it is never in
-a minimum bad set, but it is part of $\cC(S)$, and the local tables of
-Section~\ref{sec:reduction} include it.
-
-A minimum-weight odd vector of $\ker H$, taken as data columns, is a bad set
-of size $d$ (Lemma~\ref{lem:code}(e)), so $\wst(S)\le d$ and $S$ is
-$d$-valid iff $\wst(S)=d$.
+The full suffix $\sigma_{\gamma,0}=(h_j,0)$ has zero global key.
+It enters the local tables of Section~\ref{sec:reduction} but no
+minimum bad set. By Lemma~\ref{lem:code}(e), $d$ data columns suffice,
+so validity means equality.
 
 \begin{lemma}[single-fault mapping]\label{lem:fault}
-Every single fault of a round has an X-sector effect (residual data X error,
-X-check flag flips) that is $0$ or the vector of a column of $\cC(S)$.
-Precisely, for an X-check gadget $\gamma$ with ancilla $a$:
-\begin{enumerate}[label=(\roman*),nosep]
-\item $X_a$ after the preparation of $a$ has effect $\sigma_{\gamma,0}$;
-\item after event $k$ (a CNOT from $a$ to $t$), a Pauli with X-part
-$X_a^{\alpha}X_t^{\beta}$ has effect $\sigma_{\gamma,k+1}$ if $(\alpha,\beta)=(1,0)$,
-$\hat\epsilon_k$ if $(\alpha,\beta)=(0,1)$ and $\sigma_{\gamma,k}$ if
-$(\alpha,\beta)=(1,1)$;
-\item an X after the preparation of a flag $f$, or a flip of its
-measurement, has effect $(0,e_f)$;
-\item an X on data qubit $q$ at a data location has effect $(e_q,0)$;
-\item in a Z-check gadget, an X-part on a data qubit $q$ (a control) has
-effect $(e_q,0)$; every other X-part, and a flip of any measurement of the
-Z-check gadget, has effect $0$;
-\item Z-parts and flips of X-basis measurements have X-sector effect $0$.
+Under Assumption~\ref{as:aligned}, every single fault contributes zero
+or one column to $(x,\varphi_X)$. Write $a$ for the ancilla of an X gadget $\gamma$.
+\begin{enumerate}[label=(\roman*)]
+\item $X_a$ after preparation gives $\sigma_{\gamma,0}$.
+\item After event $k$ on target $t$, the part $X_a^\alpha X_t^\beta$
+gives $\alpha\sigma_{\gamma,k+1}+\beta\hat\epsilon_k$.
+For $\alpha=\beta=1$ this is $\sigma_{\gamma,k}$.
+\item X after flag preparation or a flag measurement flip gives $(0,e_f)$.
+\item X at a data location gives $(e_q,0)$.
+\item In a Z gadget only X on a data wire contributes, giving $(e_q,0)$.
+All other X parts and all its outcome flips give zero.
+\item Z parts and X-basis outcome flips give zero throughout.
 \end{enumerate}
 \end{lemma}
 \begin{proof}
-Propagate the fault to the end of the round with the conjugation rules of
-Lemma~\ref{lem:noiseless}.  (i),(ii): an $X_a$ present right before event
-$k'$ is copied onto the target of every event $k''\ge k'$; copies on data
-qubits are residual data errors, copies on flags flip their Z-basis
-measurements, and $X_a$ itself commutes with the X-basis measurement of $a$.
-This gives $\sigma_{\gamma,k'}$; an $X_a$ right after event $k$ is right before
-event $k+1$.  Since $\mathrm{CNOT}(a\to t)$ maps $X_a\mapsto X_aX_t$,
-$X_aX_t$ right after event $k$ equals $X_a$ right before event $k$.  An $X_t$
-on a target is never copied (all CNOTs touching $t$ in an X-check gadget have
-$t$ as target): on a data qubit it is a residual error, on a flag it flips
-the flag's Z measurement.  (iii) as for $X_t$ on a flag.  (iv) is immediate.
-(v): in a Z-check gadget data and flags are controls and the ancilla $b$ is
-the target; an X on a data control stays on the data qubit and is copied
-only onto Z-check ancillas, an X on a Z-check flag is copied only onto $b$,
-and an X on $b$ is never copied; outcomes of Z-check ancillas and of Z-check
-flags (flipped or not) are not part of the X-sector observation
-(Assumption~\ref{as:aligned}).
-(vi): Z-parts never produce X errors and never flip Z-basis measurements;
-X-basis measurement flips are Z-sector events.
+As in Lemma~\ref{lem:noiseless}, X copies only to targets.
+On data it persists and can reach only Z ancillas, where it stops.
+A Z gadget's flag can also reach only its own ancilla.
+These readings are discarded. An X-check flag records its X error.
+Thus $X_a$ copies to precisely the remaining targets and an X on the
+current target adds its unit vector. Z parts propagate independently.
 \end{proof}
-\mc{fault_mapping}
 
 \begin{lemma}[one-round realizability]\label{lem:realise1}
-For every column of $\cC(S)$ there is a single X-type fault, with zero
-Z-sector effect, whose X-sector effect is that column; the faults can be
-chosen at pairwise distinct locations for all columns simultaneously:
-location column $(\gamma,k)$: $X_a$ after the preparation of $a$ ($k=0$) or
-after event $k-1$ of $\gamma$ ($k\ge1$); flag column $f$: a flip of the
-measurement of $f$; data column $q$: an X on $q$ at its data location if data
-locations exist, and otherwise an X on $q$ right after the CNOT from $q$ of
-the first Z-check gadget whose support contains $q$.
+All columns can be realized simultaneously at distinct locations,
+one X-type fault per column and no Z-sector effect.
 \end{lemma}
 \begin{proof}
-The effects follow from Lemma~\ref{lem:fault}(i)--(v); such a Z-check gadget
-exists by Lemma~\ref{lem:code}(d).  The three families use disjoint kinds of
-locations (X-check ancilla preparations and X-check CNOTs; flag
-measurements; data locations or Z-check CNOTs).  Within the first family
-$(\gamma,k)\mapsto$ (preparation of $\gamma$ if $k=0$, CNOT $k-1$ of $\gamma$ if
-$k\ge1$) is injective; flag measurements are distinct for distinct flags;
-and distinct qubits give distinct data locations, or distinct CNOTs because
-every Z-check data CNOT involves exactly one data qubit.  X-type faults have
-no Z-part.
+For $\sigma_{\gamma,k}$ put $X_a$ just after event $k-1$, or after
+preparation if $k=0$. For flag $f$, flip its measurement. For datum $q$
+put $X_q$ at round start if allowed, otherwise just after its first
+Z-check CNOT, which exists by Lemma~\ref{lem:code}(d).
+The three families use disjoint locations, each identifying its column.
+Lemma~\ref{lem:fault}(i)--(v) gives their effects.
 \end{proof}
-\mc{fault_mapping}
+\noindent\mcfile{fault_mapping} checks both lemmas.
 
-\begin{proposition}[column model = one-round X-sector distance]\label{prop:column}
-Let $D_X(S)$ be the minimum weight of a fault set of one round whose X-sector
-observation is zero and whose X-sector logical class is~$1$.  Then
-$D_X(S)=\wst(S)$.
+\begin{samepage}
+\begin{proposition}[one-round X distance]\label{prop:column}
+The least weight $D_X(S)$ of one-round faults with zero X observation
+and X logical class one is $\wst(S)$.
 \end{proposition}
 \begin{proof}
-($\ge$) Let $F$ be such a fault set.  Replace each fault by its X-part
-(Assumption~\ref{as:faults}), dropping identities; the X-sector effect is
-unchanged, by Lemma~\ref{lem:fault}(vi) and linearity, and the weight does
-not increase.  (The X-parts need not be allowed faults for this direction:
-only their effects are used.)  By Lemma~\ref{lem:fault} each
-remaining fault has effect $0$ or a column vector; assign to every fault with
-nonzero effect the label of that column given by the case list (location
-column, data column or flag column).  The effect of $F$ is the sum of the
-effects (Assumption~\ref{as:faults}).  Reducing the multiset of labels
-modulo~2 yields a set $Y\subseteq\cC(S)$ with $\wt Y\le\wt F$ and
-$K(\Sigma Y)=(\key(x),\varphi)=(\lgc,0)$; hence $\wst(S)\le\wt F$.
-($\le$) If $Y$ is a bad set, Lemma~\ref{lem:realise1} gives $\wt Y$ faults
-at distinct locations with total X-sector effect $\Sigma Y$, which is
-undetected and logical, and zero Z-sector effect.
+Replace each fault of a witness $F$ by its column
+(Lemma~\ref{lem:fault}). Only the effect matters, even if the X part
+alone were disallowed. Drop zeros and cancel equal labels in pairs.
+By additivity (Assumption~\ref{as:faults}), the resulting $Y$ has
+$K(\Sigma Y)=(\key(x),\varphi_X)=(\lgc,0)$ and $\wt Y\le\wt F$.
+Conversely, Lemma~\ref{lem:realise1} realizes every bad set at its
+stated weight.
 \end{proof}
-\noindent The checks \mcfile{fault_mapping} and \mcfile{sector_reduction}
-use the Pauli-frame simulator of \fpath{proof/checks/lib/frames.py} with
-whole-gadget orders.  The check \mcfile{stim_columns} is independent of it:
-it builds the one-round circuits in Stim~\cite{Gidney2021Stim} directly from
-the assumptions (\fpath{proof/checks/stimlib.py} takes only the table of
-check supports from the helpers), with full depolarizing noise, both sectors
-(the Z sector also with reversed Z-check gadgets, the X sector also with
-flag-free Z-check gadgets), whole-gadget orders and random CNOT-level
-interleavings of all gadgets (most of which violate the crossing condition,
-which the one-round model does not need), idle noise and start-of-round
-data noise, and compares the exact $D_X$ and $D_Z$ of the detector error
-model with $\wst(S)$ on $D_3$, $D_5$ and $D_7$.  All three checks
-corroborate the proposition on the cases they run; its proof is the one
-above.
+\end{samepage}
 \mccc{sector_reduction}{fault_mapping}{stim_columns}
+
+The first two checks simulate whole-gadget orders in
+\fpath{proof/checks/lib/frames.py}. The third uses Stim~\cite{Gidney2021Stim}
+via \fpath{proof/checks/stimlib.py}, sharing only supports with the helpers.
+It compares exact detector-model distances $D_X,D_Z$ with $\wst(S)$
+on $D_3,D_5,D_7$ under full depolarizing
+noise including idles and round-start data faults. It covers whole gadgets,
+random CNOT interleavings (mostly violating crossing), reversed Z gadgets
+for $D_Z$ and flag-free Z gadgets for $D_X$. All tested cases agreed.

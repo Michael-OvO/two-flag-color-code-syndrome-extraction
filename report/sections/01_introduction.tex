@@ -135,18 +135,17 @@ measurements whose scripts are not in the repository), \emph{open},
 \emph{refuted} or \emph{superseded}.  In this report a result is stated as
 established only if it is proved, certified or verified there.  The
 supported claims we discuss are labelled as such where they occur: the
-novelty statement (C18), the description of the octagons by two universal
-types (C22), the symmetry groups and orbits of the valid sets (C23) and the
+novelty statement (C18), the symmetry groups and orbits of the valid sets (C23) and the
 flag-window property of the valid placements (C24), which have one
 implementation in the repository, the comparison with the baseline programs
 (C28), and one part of the audit of the Stim pipeline, the agreement of
 Stim's own search with brute force (C29).  The register
 records a status independently of Stim: where Stim circuits agree with a
 result it says ``corroborated by Stim'', and the status never depends on
-it.  The counts of Theorem~T5 and four further facts (the nesting
-$V_9\subseteq V_7$ via single-block sufficiency, per-block locality, the
+it.  Part~II now proves the two octagon types, nesting and per-block
+locality (Theorems~T9 and~T10).  The counts of Theorem~T5, the
 exact weight $8$ of the schedules in $V_7\setminus V_9$, and the exact
-weights $5$ and $6$ in $D_7$ of the schedules in $V_5\setminus V_7$) are
+weights $5$ and $6$ in $D_7$ of the schedules in $V_5\setminus V_7$ are
 computer-assisted, and we say each time what the computation is and what
 has to be trusted.  The trusted side is the C++ checker of the
 certificate; computations in Stim corroborate results and no certified
@@ -173,12 +172,12 @@ T6 & one-round criterion $\le$ circuit distance of $R$ rounds; equality under su
 T7 & criterion $\iff$ distinguishability of $F_t$ & proved (C16)\\
 T8 & boundary-kernel form of $\kappa_S$; $V_7,V_9\subseteq V_5$ & proved + finite check (nesting: C19)\\
 \midrule
-& $V_9\subseteq V_7$ & certified; also proved, computer-assisted (C19)\\
-& single-block sufficiency (locality) on $\cS$ & verified (C21)\\
+T9 & two octagon types with $d$-independent toll requirements & proved (Part~II)\\
+T10 & single-block sufficiency and $V_d=V_9\subseteq V_7$ for odd $d\ge9$ & proved (Part~II)\\
+T11 & independent choices from $V_d$ on each block and round for odd $d\ge7$ & proved (Part~II)\\
 & every schedule of $V_7\setminus V_9$ has $\wst_{D_9}=8$ & certified (C27, C19)\\
 & of the $777{,}216$ schedules of $V_5\setminus V_7$, $269{,}760$ have $\wst_{D_7}=5$ and $507{,}456$ have $\wst_{D_7}=6$ & certified (C30)\\
 & the block method of the checker is exact & proved (C26)\\
-& two universal octagon types with $d$-independent tolls & supported (C22)\\
 & no prior work shows that two flags suffice & supported (C18)\\
 & the legacy checker and Pato's search agree with the checker & supported, samples (C28)\\
 \bottomrule

@@ -10,17 +10,19 @@ The $t$-flag criterion is not necessary, however, because it does not take into 
 an error on the four qubits $\{1,3,4,5\}$ of an octagon and raise no flag: the ancilla fault of Fig.~\ref{fig:columns}(a) and a flipped measurement of flag~2.  At $d=5$ this error is not harmful, because
 completing it to a logical operator takes three data errors, and the distance is preserved.
 
-The alternative is to apply the circuit to the code and to search for bad sets.  At $d=9$ a schedule has up to $\val{cert.9.maxkeys}$ different columns, and to show that
-it is valid one must exclude about $\val{search.direct}$ sets of at most eight columns.  Efficient exact searches exist~\cite{ChengGuoPan2026Certifying}, but they have to be repeated
+The alternative is to apply the circuit to the code and search for bad sets.  At $d=9$ the certified valid schedules have up to $\val{cert.9.maxkeys}$ distinct nonzero column keys
+(syndrome, parity and flags).  A direct search would then test about $\val{search.direct}$ sets of at most eight keys.  Efficient exact searches exist~\cite{ChengGuoPan2026Certifying}, but they have to be repeated
 for each schedule and each distance.
 
 \subsection{Condition on a single octagon}\label{sec:prices}
 
-A data error on an octagon is described by its \emph{pattern} $E$, the subset of the eight qubits on which it acts.  A bad set that uses the gadget of a single octagon incurs two costs: the faults that leave an error $E$ on this octagon with no
-flag raised, and the data errors that complete $E$ to a logical operator.  The least number of such faults
-is the \emph{toll} $\kappa_S(E)$, which depends on the schedule but not on the code.  The least number of such data errors
-is the \emph{completion weight} $m_d^b(E)$ of $E$ on octagon $b$, which depends on the code but not on
-the schedule.  Together the two sets of faults form a bad set.  A valid schedule must therefore satisfy
+A \emph{pattern} $E$ is the subset of the eight qubits of an octagon on which a data error acts.
+Consider a bad set that uses just one octagon gadget, on octagon $b$.
+Its ancilla and flag columns leave a pattern $E$ and raise no flag.
+The fewest such columns needed to leave $E$ give its \emph{toll} $\kappa_S(E)$, which depends only on the schedule.
+The fewest additional data errors needed to complete $E$ to a logical operator give its \emph{completion weight}
+$m_d^b(E)$, which depends only on the code and the octagon.  Combining the two minima gives a bad set, so every valid schedule satisfies
+
 \begin{equation}\label{eq:single}
 \kappa_S(E)+m_d^b(E)\ge d
 \end{equation}
@@ -59,10 +61,10 @@ Let $E_b$ range over the patterns on octagon $b$.  Then
 by each octagon gadget, adds the corresponding tolls, and adds the number of data
 errors needed to complete the total to a logical operator.  If all patterns but one are zero, it gives condition~\eqref{eq:single}.
 
-\emph{Proof sketch} (for the proof, see Theorem~\smref{thm:T1})\emph{.}  Take any bad set and sort its faults by gadget.  A flag is affected only
-by the faults of its own gadget.  Since the whole set raises no flag, the faults of each
-gadget alone raise no flag, and gadget $b$ contains at least $\kappa_S(E_b)$ faults, where $E_b$ is
-the error that they leave.  The remaining faults must have the total key $\lgc+\sum_b\key_b(E_b)$, so there are at
+\emph{Proof sketch} (Theorem~\smref{thm:T1})\emph{.}  Replace the weight-4 contributions as above.
+Group the ancilla and flag columns of a bad set by octagon, keeping all data columns separate.
+Each group must cancel its own flags, so a group leaving $E_b$ uses at least
+$\kappa_S(E_b)$ columns.  The data columns must have total key $\lgc+\sum_b\key_b(E_b)$, so there are at
 least $\mu_d(\lgc+\sum_b\key_b(E_b))$ of them.  Conversely, minimal choices for the different gadgets and for
 the data errors have no fault in common, so together they form a bad set of exactly
 this size.

@@ -16,9 +16,8 @@ import shutil
 import subprocess
 import sys
 import tempfile
-import time
 from collections import Counter
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -139,23 +138,35 @@ def lean(exe, folder, path, *args):
     return r.returncode, r.stdout + r.stderr
 
 
-def build(exe, folder, names):
-    """Compile the modules, each after its imports."""
-    done, jobs = set(), {}
+def build(exe, folder, names, *, strict=(), replay_groups=()):
+    """Compile after imports. A complete group can be replayed immediately."""
+    def compile_one(m):
+        flags = ["-DwarningAsError=true"] if m in strict else []
+        code, text = lean(exe, folder, [folder], *flags, "-o", f"{m}.olean", f"{m}.lean")
+        if code or "declaration uses 'sorry'" in text:
+            sys.exit(f"{m}.lean does not compile:\n{text[:2000]}")
+
+    pending = {m: set(imports(m)) for m in sorted(names, key=lambda m: m not in SLOW)}
+    groups = list(replay_groups)
+    done, running, accepted = set(), {}, 0
     with ThreadPoolExecutor(JOBS) as pool:
-        def one(m):
-            code, text = lean(exe, folder, [folder], "-o", f"{m}.olean", f"{m}.lean")
-            if code or "declaration uses 'sorry'" in text:
-                sys.exit(f"{m}.lean does not compile:\n{text[:2000]}")
-            done.add(m)
-        while len(done) < len(names):
-            for m in sorted(names, key=lambda m: m not in SLOW):
-                if m not in jobs and all(x in done for x in imports(m)):
-                    jobs[m] = pool.submit(one, m)
-            for j in list(jobs.values()):
-                if j.done():
-                    j.result()
-            time.sleep(0.05)
+        while pending or groups or running:
+            for m in [m for m, deps in pending.items() if deps <= done]:
+                running[pool.submit(compile_one, m)] = m
+                del pending[m]
+            for group in [g for g in groups if set(g) <= done]:
+                running[pool.submit(replay, exe, folder, group)] = None
+                groups.remove(group)
+            if not running:
+                sys.exit(f"unresolved Lean dependencies: {pending}, {groups}")
+            for job in wait(running, return_when=FIRST_COMPLETED).done:
+                m = running.pop(job)
+                if m is None:
+                    accepted += job.result()
+                else:
+                    job.result()
+                    done.add(m)
+    return accepted
 
 
 def evaluate(exe, tmp, name, text, extra={}):
@@ -172,7 +183,7 @@ def evaluate(exe, tmp, name, text, extra={}):
 
 
 def standard_axioms(exe, tmp):
-    stated = re.findall(r"^theorem (\w+)", (HERE / "Theorems.lean").read_text(), re.M)
+    stated = re.findall(r"^theorem (\w+)", (tmp / "Theorems.lean").read_text(), re.M)
     found = dict(re.findall(r"Article\.(\w+): \[(.*)\]", "\n".join(evaluate(exe, tmp, "axioms", AXIOMS))))
     return len(stated), set(found) == set(stated) and all(set(a.split(", ")) <= STANDARD for a in found.values())
 

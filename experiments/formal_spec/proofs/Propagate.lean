@@ -22,35 +22,43 @@ def xors (l : List Bool) : Bool := l.foldr xor false
   | nil => simp
   | cons a l ih => simp [ih]
 
-theorem xors_perm {l m : List Bool} (h : l.Perm m) : xors l = xors m := by
-  induction h with
-  | nil => rfl
-  | cons _ _ ih => simp [ih]
-  | swap a b _ => simp only [xors_cons]; cases a <;> cases b <;> simp
-  | trans _ _ h1 h2 => exact h1.trans h2
+theorem xors_perm {l m : List Bool} (h : l.Perm m) : xors l = xors m :=
+  h.foldr_eq' (f := xor) (fun x _ y _ => Bool.xor_left_comm y x) false
 
 theorem xors_false {l : List Bool} (h : ∀ b ∈ l, b = false) : xors l = false := by
   induction l with
   | nil => rfl
   | cons a l ih => rw [xors_cons, h a (by simp), ih fun b hb => h b (List.mem_cons_of_mem _ hb)]; rfl
 
+/-- Parity is linear in the bit attached to each item. -/
+theorem xors_add {α : Type} (l : List α) (a b : α → Bool) :
+    xors (l.map fun i => a i ^^ b i) = (xors (l.map a) ^^ xors (l.map b)) := by
+  induction l with
+  | nil => rfl
+  | cons i l ih => simp [ih, Bool.xor_left_comm]
+
+theorem xors_and {α : Type} (l : List α) (b : Bool) (a : α → Bool) :
+    xors (l.map fun i => b && a i) = (b && xors (l.map a)) := by
+  cases b
+  · exact xors_false (by simp)
+  · simp
+
 theorem odd_succ (n : Nat) : odd (n+1) = !odd n := by
-  unfold odd
-  rcases Nat.mod_two_eq_zero_or_one n with h | h
-  · rw [h, show (n+1) % 2 = 1 by omega]; rfl
-  · rw [h, show (n+1) % 2 = 0 by omega]; rfl
+  apply Bool.eq_iff_iff.mpr
+  simp [odd]
+  omega
 
 theorem odd_add (m n : Nat) : odd (m+n) = (odd m ^^ odd n) := by
   induction m with
   | zero => simp [odd]
-  | succ m ih => rw [Nat.succ_add, odd_succ, odd_succ, ih]; cases odd m <;> cases odd n <;> rfl
+  | succ m ih => rw [Nat.succ_add, odd_succ, odd_succ, ih, Bool.not_xor]
 
 theorem odd_countP {α : Type} (p : α → Bool) (l : List α) : odd (l.countP p) = xors (l.map p) := by
   induction l with
   | nil => rfl
   | cons a l ih =>
     rw [List.countP_cons, odd_add, ih, List.map_cons, xors_cons]
-    cases p a <;> cases xors (l.map p) <;> rfl
+    cases p a <;> simp [odd]
 
 /-- The columns that can come from the circuit `c`. -/
 def Column.From (s : Bool) (c : List Op) : Column → Prop
@@ -84,14 +92,18 @@ def carry (s : Bool) (c : List Op) (f : Frame) (w : Wire) : Bool :=
     | .cnot g p => (g.isX == s) && decide (p.wire g = w) && (f (.ancilla g)).part s
     | .other _ => false)
 
-theorem carry_one (s : Bool) (c : List Op) (f : Frame) (h : ∀ g : Gadget, g.isX = s → (f (.ancilla g)).part s = false)
+theorem carry_clean (s : Bool) (c : List Op) (f : Frame)
+    (h : ∀ g p, .cnot g p ∈ c → g.isX = s → (f (.ancilla g)).part s = false)
     (w : Wire) : carry s c f w = false := by
   apply xors_false
   intro b hb
-  obtain ⟨o, _, rfl⟩ := List.mem_map.mp hb
+  obtain ⟨o, ho, rfl⟩ := List.mem_map.mp hb
   cases o with
   | other v => rfl
-  | cnot g p => by_cases e : g.isX = s <;> simp [e, h]
+  | cnot g p => by_cases e : g.isX = s <;> simp [e, h g p ho, Bool.beq_eq_decide_eq]
+
+theorem carry_one (s : Bool) (c : List Op) (f : Frame) (h : ∀ g : Gadget, g.isX = s → (f (.ancilla g)).part s = false)
+    (w : Wire) : carry s c f w = false := carry_clean s c f (fun g _ _ => h g) w
 
 theorem carry_add {s : Bool} (c : List Op) {f f' : Frame} (g : Gadget) (d : Bool)
     (h : ∀ k : Gadget, k.isX = s → (f' (.ancilla k)).part s = ((f (.ancilla k)).part s ^^ (decide (k = g) && d))) (w : Wire) :
@@ -105,23 +117,16 @@ theorem carry_add {s : Bool} (c : List Op) {f f' : Frame} (g : Gadget) (d : Bool
     cases o with
     | other v => simp [Op.of]
     | cnot k p =>
-      by_cases e : k = g
-      · subst e
-        simp only [Op.of, if_true, List.countP_cons, odd_add]
-        by_cases t : k.isX = s
-        · rw [h k t]
-          simp only [t, beq_self_eq_true, Bool.true_and, Bool.and_true, decide_true]
-          generalize xors _ = u
-          generalize odd _ = v
-          generalize (f (.ancilla k)).part s = a
-          cases decide (p.wire k = w) <;> cases u <;> cases v <;> cases a <;> cases d <;> rfl
-        · have t : (k.isX == s) = false := beq_eq_false_iff_ne.mpr t
-          simp [t]
-      · simp only [Op.of, e, if_false]
-        by_cases t : k.isX = s
-        · rw [h k t]; simp [e]
-        · have t : (k.isX == s) = false := beq_eq_false_iff_ne.mpr t
-          simp [t]
+      by_cases own : k.isX = s
+      · simp only [h k own]
+        by_cases same : k = g
+        · subst g
+          simp [Op.of, own, odd_countP, Bool.and_xor_distrib_left, Bool.and_comm,
+            Bool.xor_left_comm, Bool.xor_comm]
+        · simp [Op.of, same]
+      · by_cases same : k = g
+        · subst g; simp [Op.of, Bool.beq_eq_decide_eq, own]
+        · simp [Op.of, Bool.beq_eq_decide_eq, same, own]
 
 theorem hit_part (v w : Wire) (e : Pauli) (f : Frame) (s : Bool) :
     (hit v e f w).part s = ((decide (w = v) && e.part s) ^^ (f w).part s) := by
@@ -145,176 +150,163 @@ theorem cost_cons (e : Fault) (F : List Fault) :
     cost (e :: F) = cost F + if e ≠ (.one, .one) then 1 else 0 := by
   simp [cost, List.countP_cons]
 
-/-- **Faults are columns.** -/
-theorem columns (s : Bool) (c : List Op) : ∀ (F : List Fault) (f : Frame), F.length = c.length →
-    ∃ C : List Column, C.length ≤ cost F ∧ (∀ k ∈ C, k.From s c) ∧
+/-- A CNOT fault adds the partner error and the remaining ancilla suffix. -/
+theorem cnot_output (s : Bool) (c : List Op) (e : Fault) (f : Frame)
+    (g : Gadget) (p : Partner) (w : Wire) (hw : Seen s w) :
+    let next := Op.act e f (.cnot g p)
+    ((next w).part s ^^ carry s c next w) =
+      (((f w).part s ^^ carry s (.cnot g p :: c) f w) ^^
+        ((decide (w = p.wire g) && e.2.part s) ^^
+          (e.1.part s && (g.isX == s) && (Column.ancilla g (c.filterMap (Op.of g))).hits w))) := by
+  have ne : w ≠ .ancilla g := fun eq => by rw [eq] at hw; exact hw
+  have new := carry_add (s := s) (f := f) (f' := Op.act e f (.cnot g p)) c g (e.1.part s)
+    (fun k hk => by
+      rw [Op.act, hit_part, hit_part, copy_part _ _ _ _ _ (wire_ne g g p)]
+      by_cases eq : k = g
+      · subst g; simp [wire_ne, hk, Bool.xor_comm]
+      · simp [wire_ne, eq]) w
+  dsimp only
+  rw [new, Op.act, hit_part, hit_part, copy_part _ _ _ _ _ (wire_ne g g p)]
+  by_cases own : g.isX = s <;>
+    simp [carry, Bool.beq_eq_decide_eq, ne, own, Column.hits, eq_comm (a := w), Bool.xor_left_comm, Bool.xor_comm]
+
+/-- Track the originating CNOT as well as the suffix it contributes. -/
+def Column.Drawn : Column → Op → Prop
+  | .data q, .cnot _ p => p = .data q
+  | .flag h i, .cnot g p => g = h ∧ p = .flag i
+  | .ancilla h _, .cnot g _ => g = h
+  | _, .other _ => True
+
+/-- An observed wire gives one column. An unobserved wire gives none. -/
+private theorem point (s : Bool) (o : Op) (c : List Op) (v : Wire) (b : Bool)
+    (e : Fault) (pay : b = true → e ≠ (.one, .one))
+    (data : ∀ q, v = .data q → (Column.data q).From s (o :: c) ∧ (Column.data q).Drawn o)
+    (flag : ∀ g i, v = .flag g i → (Column.flag g i).Drawn o) :
+    ∃ D : List Column, D.length ≤ (if e ≠ (.one, .one) then 1 else 0) ∧
+      (∀ k ∈ D, k.From s (o :: c) ∧ k.Drawn o) ∧
+      ∀ w, Seen s w → xors (D.map (·.hits w)) = (decide (w = v) && b) := by
+  by_cases active : Seen s v ∧ b = true
+  · obtain ⟨seen, rfl⟩ := active
+    have ne := pay rfl
+    cases v with
+    | ancilla g => cases seen
+    | data q => exact ⟨[.data q], by simp [ne], by simpa using data q rfl, fun _ _ => by simp [Column.hits]⟩
+    | flag g i => exact ⟨[.flag g i], by simp [ne], by simpa using And.intro seen (flag g i rfl),
+        fun _ _ => by simp [Column.hits]⟩
+  · refine ⟨[], by simp, by simp, fun w hw => ?_⟩
+    by_cases eq : w = v
+    · subst v; simp [Bool.eq_false_iff.mpr fun hit => active ⟨hw, hit⟩]
+    · simp [eq]
+
+/-- Every gate contributes at most one column. The two simultaneous
+CNOT hits use the same ancilla suffix, starting one step earlier. -/
+private theorem step_columns (s : Bool) (o : Op) (c : List Op) (e : Fault) (f : Frame) :
+    ∃ D : List Column, D.length ≤ (if e ≠ (.one, .one) then 1 else 0) ∧
+      (∀ k ∈ D, k.From s (o :: c) ∧ k.Drawn o) ∧
+      ∀ w, Seen s w → ((o.act e f w).part s ^^ carry s c (o.act e f) w) =
+        (((f w).part s ^^ carry s (o :: c) f w) ^^ xors (D.map (·.hits w))) := by
+  have left (bit : e.1.part s = true) : e ≠ (.one, .one) := fun h => by simp [h, part_one] at bit
+  have right (bit : e.2.part s = true) : e ≠ (.one, .one) := fun h => by simp [h, part_one] at bit
+  cases o with
+  | other v =>
+    have act (w) : (Op.act e f (.other v) w).part s = ((decide (w = v) && e.1.part s) ^^ (f w).part s) :=
+      hit_part v w e.1 f s
+    by_cases own : ∃ g, v = .ancilla g ∧ g.isX = s ∧ e.1.part s = true
+    · obtain ⟨g, rfl, t, bit⟩ := own
+      have ne := left bit
+      refine ⟨[.ancilla g (c.filterMap (Op.of g))], by simp [ne], by simp [Column.From, Column.Drawn, t, Op.of],
+        fun w hw => ?_⟩
+      have new := carry_add (s := s) (f := f) (f' := Op.act e f (.other (.ancilla g))) c g true
+        (fun k _ => by rw [act, bit, Bool.xor_comm]; simp) w
+      have : w ≠ .ancilla g := fun h => by rw [h] at hw; exact hw
+      rw [act, new]
+      simp [carry, this, t, Column.hits]
+    · obtain ⟨D, d1, d2, effect⟩ := point s (.other v) c v (e.1.part s) e left
+        (fun q eq => by simp [Column.From, Column.Drawn, eq]) (fun _ _ _ => trivial)
+      refine ⟨D, d1, d2, fun w hw => ?_⟩
+      have stable (k : Gadget) (t : k.isX = s) : (Op.act e f (.other v) (.ancilla k)).part s =
+          (f (.ancilla k)).part s := by
+        rw [act]
+        by_cases h : v = .ancilla k
+        · simp [Bool.eq_false_iff.mpr fun hit => own ⟨k,h,t,hit⟩]
+        · simp [Ne.symm h]
+      have same : carry s c (Op.act e f (.other v)) w = carry s c f w := by
+        refine congrArg xors (List.map_congr_left fun o _ => ?_)
+        cases o with
+        | other _ => rfl
+        | cnot k p => by_cases t : k.isX = s <;> simp [Bool.beq_eq_decide_eq, t, stable]
+      rw [act, same, effect w hw]
+      simp [carry, Bool.xor_comm]
+  | cnot g p =>
+    by_cases own : e.1.part s = true ∧ g.isX = s
+    · obtain ⟨bit, t⟩ := own
+      have ne := left bit
+      let ps := c.filterMap (Op.of g)
+      let tail := if e.2.part s then p :: ps else ps
+      refine ⟨[.ancilla g tail], by simp [ne], ?_, fun w hw => ?_⟩
+      · simp only [List.forall_mem_singleton, Column.From, Column.Drawn, t, true_and, and_true, List.filterMap_cons,
+          Op.of, if_true]
+        unfold tail
+        split
+        · exact List.suffix_refl _
+        · exact List.suffix_cons _ _
+      · rw [cnot_output s c e f g p w hw]
+        cases hp : e.2.part s <;> simp [Column.hits, t, bit, tail, hp, odd_countP, ps, eq_comm (a := w)]
+    · obtain ⟨D, d1, d2, effect⟩ := point s (.cnot g p) c (p.wire g) (e.2.part s) e right
+        (fun q eq => by cases p <;> simp [Partner.wire] at eq; simp [Column.From, Column.Drawn, eq])
+        (fun h i eq => by cases p <;> simp [Partner.wire] at eq; simpa [Column.Drawn] using eq)
+      refine ⟨D, d1, d2, fun w hw => ?_⟩
+      have off : (e.1.part s && (g.isX == s)) = false := Bool.eq_false_iff.mpr (by simpa using own)
+      rw [cnot_output s c e f g p w hw, effect w hw, off]
+      simp
+
+/-- Each column has a paid location, even when several gadgets are interleaved. -/
+theorem sourced_columns (s : Bool) (c : List Op) : ∀ (F : List Fault) (f : Frame), F.length = c.length →
+    ∃ C : List Column, C.length ≤ cost F ∧
+      (∀ k ∈ C, k.From s c ∧ ∃ a ∈ c.zip F, a.2 ≠ (.one,.one) ∧ k.Drawn a.1) ∧
       ∀ w, Seen s w → (run c F f w).part s = (((f w).part s ^^ carry s c f w) ^^ xors (C.map (·.hits w))) := by
   induction c with
-  | nil =>
-    intro F f _
-    exact ⟨[], by simp, by simp, fun w _ => by cases F <;> simp [run, carry]⟩
+  | nil => exact fun F _ _ => ⟨[], by simp, by simp, fun w _ => by cases F <;> simp [run, carry]⟩
   | cons o c ih =>
     intro F f len
     cases F with
     | nil => simp at len
     | cons e F =>
-    obtain ⟨C, h1, h2, h3⟩ := ih F (o.act e f) (by simpa using len)
-    -- it is enough to find the column of the first fault
-    suffices ∃ D : List Column, D.length ≤ (if e ≠ (.one, .one) then 1 else 0) ∧ (∀ k ∈ D, k.From s (o :: c)) ∧
-        ∀ w, Seen s w → ((o.act e f w).part s ^^ carry s c (o.act e f) w) =
-          (((f w).part s ^^ carry s (o :: c) f w) ^^ xors (D.map (·.hits w))) by
-      obtain ⟨D, d1, d2, d3⟩ := this
+      obtain ⟨C, h1, h2, h3⟩ := ih F (o.act e f) (Nat.succ.inj len)
+      obtain ⟨D, d1, d2, d3⟩ := step_columns s o c e f
       refine ⟨D ++ C, ?_, ?_, fun w hw => ?_⟩
       · rw [List.length_append, cost_cons]; omega
       · intro k hk
         rcases List.mem_append.mp hk with hk | hk
-        · exact d2 k hk
-        · exact (h2 k hk).tail
+        · have ne : e ≠ (.one,.one) := by
+            have := List.length_pos_of_mem hk
+            split at d1 <;> first | assumption | omega
+          exact ⟨(d2 k hk).1, (o,e), by simp, ne, (d2 k hk).2⟩
+        · obtain ⟨ok, a, ha, ne, origin⟩ := h2 k hk
+          exact ⟨ok.tail, a, by simp [ha], ne, origin⟩
       · rw [run, h3 w hw, d3 w hw, List.map_append, xors_append, Bool.xor_assoc]
-    cases o with
-    | other v =>
-      have act (w : Wire) : (Op.act e f (.other v) w).part s = ((decide (w = v) && e.1.part s) ^^ (f w).part s) :=
-        hit_part v w e.1 f s
-      have rest (w : Wire) : carry s (.other v :: c) f w = carry s c f w := by simp [carry]
-      by_cases z : e.1.part s = false
-      · refine ⟨[], by simp, by simp, fun w _ => ?_⟩
-        have : carry s c (Op.act e f (.other v)) w = carry s c f w := by
-          have := carry_add (f := f) (f' := Op.act e f (.other v)) c ⟨0, s, .top 0⟩ false (fun k _ => by rw [act, z]; simp) w
-          simpa using this
-        rw [act, z, rest, this]; simp
-      · have z' : e.1.part s = true := by simpa using z
-        have ne : e ≠ (.one, .one) := fun h => z (by rw [h]; exact part_one s)
-        rw [if_pos ne]
-        cases v with
-        | data q =>
-          refine ⟨[.data q], by simp, by simp [Column.From], fun w _ => ?_⟩
-          have : carry s c (Op.act e f (.other (.data q))) w = carry s c f w := by
-            have := carry_add (f := f) (f' := Op.act e f (.other (.data q))) c ⟨0, s, .top 0⟩ false
-              (fun k _ => by rw [act]; simp) w
-            simpa using this
-          rw [act, z', rest, this]
-          simp only [List.map_cons, List.map_nil, xors_cons, xors_nil, Column.hits, Bool.and_true, Bool.xor_false]
-          cases decide (w = .data q) <;> cases (f w).part s <;> cases carry s c f w <;> rfl
-        | flag g i =>
-          have same : ∀ w, carry s c (Op.act e f (.other (.flag g i))) w = carry s c f w := by
-            intro w
-            have := carry_add (f := f) (f' := Op.act e f (.other (.flag g i))) c ⟨0, s, .top 0⟩ false
-              (fun k _ => by rw [act]; simp) w
-            simpa using this
-          by_cases t : g.isX = s
-          · refine ⟨[.flag g i], by simp, by simp [Column.From, t], fun w _ => ?_⟩
-            rw [act, z', rest, same]
-            simp only [List.map_cons, List.map_nil, xors_cons, xors_nil, Column.hits, Bool.and_true, Bool.xor_false]
-            cases decide (w = .flag g i) <;> cases (f w).part s <;> cases carry s c f w <;> rfl
-          · refine ⟨[], by simp, by simp, fun w hw => ?_⟩
-            have : w ≠ .flag g i := fun h => t (by rw [h] at hw; exact hw)
-            rw [act, rest, same]; simp [this]
-        | ancilla g =>
-          have new := carry_add (s := s) (f := f) (f' := Op.act e f (.other (.ancilla g))) c g true
-            (fun k _ => by rw [act, z', Bool.xor_comm]; simp)
-          by_cases t : g.isX = s
-          · refine ⟨[.ancilla g (c.filterMap (Op.of g))], by simp, ?_, fun w hw => ?_⟩
-            · intro k hk
-              obtain rfl := List.mem_singleton.mp hk
-              exact ⟨t, by simp [Op.of]⟩
-            · have : w ≠ .ancilla g := fun h => by rw [h] at hw; exact hw
-              rw [act, rest, new]
-              simp [this, t, Column.hits]
-          · refine ⟨[], by simp, by simp, fun w hw => ?_⟩
-            have : w ≠ .ancilla g := fun h => by rw [h] at hw; exact hw
-            have t : (g.isX == s) = false := beq_eq_false_iff_ne.mpr t
-            rw [act, rest, new]
-            simp [this, t]
-    | cnot g p =>
-      have act (w : Wire) : (Op.act e f (.cnot g p) w).part s =
-          ((decide (w = .ancilla g) && e.1.part s) ^^ (decide (w = p.wire g) && e.2.part s) ^^ (f w).part s ^^
-            (if g.isX = s then decide (w = p.wire g) && (f (.ancilla g)).part s
-             else decide (w = .ancilla g) && (f (p.wire g)).part s)) := by
-        rw [Op.act, hit_part, hit_part, copy_part _ _ _ _ _ (wire_ne g g p)]
-        simp only [Bool.xor_assoc]
-      have ps : (Op.cnot g p :: c).filterMap (Op.of g) = p :: c.filterMap (Op.of g) := by simp [Op.of]
-      by_cases t : g.isX = s
-      · have rest (w : Wire) : carry s (.cnot g p :: c) f w =
-            ((decide (p.wire g = w) && (f (.ancilla g)).part s) ^^ carry s c f w) := by simp [carry, t]
-        have new := carry_add (s := s) (f := f) (f' := Op.act e f (.cnot g p)) c g (e.1.part s)
-          (fun k _ => by rw [act]; simp [t, wire_ne]; cases (f (.ancilla k)).part s <;> simp)
-        have sym (w : Wire) : decide (w = p.wire g) = decide (p.wire g = w) := decide_eq_decide.mpr eq_comm
-        simp only [if_pos t] at act
-        rcases h1 : e.1.part s <;> rcases h2 : e.2.part s
-        · refine ⟨[], by simp, by simp, fun w hw => ?_⟩
-          rw [act, new, rest, h1, h2, sym]
-          simp
-        · have ne : e ≠ (.one, .one) := fun h => by rw [h, part_one] at h2; cases h2
-          rw [if_pos ne]
-          have w' : ∀ w, Seen s w → w ≠ .ancilla g := fun w hw h => by rw [h] at hw; exact hw
-          have go : ∀ w, Seen s w → ((Op.act e f (.cnot g p) w).part s ^^ carry s c (Op.act e f (.cnot g p)) w) =
-              (((f w).part s ^^ carry s (.cnot g p :: c) f w) ^^ decide (w = p.wire g)) := by
-            intro w hw
-            rw [act, new, rest, h1, h2, sym]
-            simp [w' w hw]
-            cases decide (p.wire g = w) <;> cases (f (.ancilla g)).part s <;> cases (f w).part s <;> cases carry s c f w <;> rfl
-          cases p with
-          | data q =>
-            exact ⟨[.data q], by simp, by simp [Column.From], fun w hw => by rw [go w hw]; simp [Column.hits, Partner.wire]⟩
-          | flag i =>
-            exact ⟨[.flag g i], by simp, by simp [Column.From, t], fun w hw => by rw [go w hw]; simp [Column.hits, Partner.wire]⟩
-        · have ne : e ≠ (.one, .one) := fun h => by rw [h, part_one] at h1; cases h1
-          rw [if_pos ne]
-          refine ⟨[.ancilla g (c.filterMap (Op.of g))], by simp, ?_, fun w hw => ?_⟩
-          · intro k hk
-            obtain rfl := List.mem_singleton.mp hk
-            exact ⟨t, by rw [ps]; exact List.suffix_cons _ _⟩
-          · have : w ≠ .ancilla g := fun h => by rw [h] at hw; exact hw
-            rw [act, new, rest, h1, h2, sym]
-            simp [this, t, Column.hits]
-        · have ne : e ≠ (.one, .one) := fun h => by rw [h, part_one] at h1; cases h1
-          rw [if_pos ne]
-          refine ⟨[.ancilla g (p :: c.filterMap (Op.of g))], by simp, ?_, fun w hw => ?_⟩
-          · intro k hk
-            obtain rfl := List.mem_singleton.mp hk
-            exact ⟨t, by rw [ps]; exact List.suffix_refl _⟩
-          · have : w ≠ .ancilla g := fun h => by rw [h] at hw; exact hw
-            rw [act, new, rest, h1, h2, sym]
-            simp only [this, t, Column.hits, List.map_cons, List.map_nil, xors_cons, xors_nil, List.countP_cons, odd_add]
-            cases decide (p.wire g = w) <;> cases (f (.ancilla g)).part s <;> cases (f w).part s <;> cases carry s c f w <;>
-              cases odd _ <;> simp [odd]
-      · have rest (w : Wire) : carry s (.cnot g p :: c) f w = carry s c f w := by
-          have t : (g.isX == s) = false := beq_eq_false_iff_ne.mpr t
-          simp [carry, t]
-        have new : ∀ w, carry s c (Op.act e f (.cnot g p)) w = carry s c f w := fun w => by
-          have := carry_add (s := s) (f := f) (f' := Op.act e f (.cnot g p)) c ⟨0, s, .top 0⟩ false
-            (fun k hk => by
-              have : k ≠ g := fun h => t (h ▸ hk)
-              rw [act]; simp [t, wire_ne, this]) w
-          simpa using this
-        simp only [if_neg t] at act
-        have w' : ∀ w, Seen s w → w ≠ .ancilla g := fun w hw h => by rw [h] at hw; exact hw
-        have go : ∀ w, Seen s w → ((Op.act e f (.cnot g p) w).part s ^^ carry s c (Op.act e f (.cnot g p)) w) =
-            (((f w).part s ^^ carry s (.cnot g p :: c) f w) ^^ (decide (w = p.wire g) && e.2.part s)) := by
-          intro w hw
-          rw [act, new, rest]
-          simp [w' w hw]
-          cases (decide (w = p.wire g) && e.2.part s) <;> cases (f w).part s <;> cases carry s c f w <;> rfl
-        rcases h2 : e.2.part s
-        · exact ⟨[], by simp, by simp, fun w hw => by rw [go w hw, h2]; simp⟩
-        · have ne : e ≠ (.one, .one) := fun h => by rw [h, part_one] at h2; cases h2
-          rw [if_pos ne]
-          cases p with
-          | data q =>
-            exact ⟨[.data q], by simp, by simp [Column.From],
-              fun w hw => by rw [go w hw, h2]; simp [Column.hits, Partner.wire]⟩
-          | flag i =>
-            refine ⟨[], by simp, by simp, fun w hw => ?_⟩
-            have : w ≠ .flag g i := fun h => t (by rw [h] at hw; exact hw)
-            rw [go w hw]; simp [Partner.wire, this]
+
+/-- **Faults are columns.** -/
+theorem columns (s : Bool) (c : List Op) : ∀ (F : List Fault) (f : Frame), F.length = c.length →
+    ∃ C : List Column, C.length ≤ cost F ∧ (∀ k ∈ C, k.From s c) ∧
+      ∀ w, Seen s w → (run c F f w).part s = (((f w).part s ^^ carry s c f w) ^^ xors (C.map (·.hits w))) := by
+  intro F f len
+  obtain ⟨C, cost, from', out⟩ := sourced_columns s c F f len
+  exact ⟨C, cost, fun k hk => (from' k hk).1, out⟩
+
+theorem final_sourced_columns (s : Bool) (c : List Op) (F : List Fault) (len : F.length = c.length) :
+    ∃ C : List Column, C.length ≤ cost F ∧ (∀ k ∈ C, k.From s c ∧ ∃ a ∈ c.zip F, a.2 ≠ (.one,.one) ∧ k.Drawn a.1) ∧
+      ∀ w, Seen s w → (final c F w).part s = xors (C.map (·.hits w)) := by
+  obtain ⟨C, h1, h2, h3⟩ := sourced_columns s c F (fun _ => .one) len
+  refine ⟨C, h1, h2, fun w hw => ?_⟩
+  rw [final, h3 w hw, carry_one s c _ (fun _ _ => part_one s), part_one]
+  simp
 
 /-- Faults in a circuit that starts without error. -/
 theorem final_columns (s : Bool) (c : List Op) (F : List Fault) (len : F.length = c.length) :
     ∃ C : List Column, C.length ≤ cost F ∧ (∀ k ∈ C, k.From s c) ∧
       ∀ w, Seen s w → (final c F w).part s = xors (C.map (·.hits w)) := by
-  obtain ⟨C, h1, h2, h3⟩ := columns s c F (fun _ => .one) len
-  refine ⟨C, h1, h2, fun w hw => ?_⟩
-  rw [final, h3 w hw, carry_one s c _ (fun _ _ => part_one s), part_one]
-  simp
+  obtain ⟨C, h1, h2, h3⟩ := final_sourced_columns s c F len
+  exact ⟨C, h1, fun k hk => (h2 k hk).1, h3⟩
 
 end Spec

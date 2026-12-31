@@ -28,16 +28,19 @@ condition~\eqref{eq:crossing}, the circuit distance is at least $\wst(S)$.
 For $S\in V_d$ it is exactly $d$.
 \end{theorem}
 
-\emph{Proof sketch} (for the proof, see Theorem~\smref{thm:T6} and Corollary~\smref{cor:roundsvalid})\emph{.}  Take a set of faults, distributed over all rounds, that flips the
-logical result and no detector.  Each check detector is the difference between two consecutive outcomes of a check.  In the sum of these detectors over all
-rounds the intermediate outcomes cancel, and only the value of the check on the total data error remains.
-Since no detector is flipped, the total data error violates no check.  Its weight is odd because the logical result is flipped.
-The flag outcomes also sum to zero, because the flags are reset in every round and none of them is raised.  The sum of the columns over all
-rounds is therefore a one-round bad set, with no more faults than the original set, and it has at least $\wst(S)$ columns.
+\emph{Proof sketch.}  Suppose the logical result flips and no detector does.
+For each check fixed by the preparation, add its detectors from preparation through readout.
+Every intermediate outcome occurs twice and cancels, including its measurement error.
+The total readout error therefore has zero syndrome.  Its weight is odd since the logical result flips.
+Each flag is checked in every round, so all flag changes vanish separately.
+Identify columns with the same one-round label and cancel repeated labels in pairs.
+The remaining columns form a bad set, with at least $\wst(S)$ elements and at most as many as the original faults.
 
-If the $X$- and $Z$-type gadgets run in separate
-halves of the round, the circuit distance equals $\wst(S)$ for invalid schedules
-too (Theorem~\smref{thm:T6}).
+Conversely, flipping the final readout bits on a weight-$d$ logical operator changes the logical result and preserves every detector.
+This proves equality for $S\in V_d$.
+When the two types of checks run in separate halves of a round, a minimum bad set can be realized in one half.
+The other checks see either no error or the complete logical operator, so equality with $\wst(S)$ holds even for invalid schedules.
+Theorem~\smref{thm:T6} and Corollary~\smref{cor:roundsvalid} give the proof.
 
 For $d\ge7$ the schedule does not have to be the same in every round or on every octagon.  If every gadget on an octagon uses some schedule of $V_d$ and every round satisfies condition~\eqref{eq:crossing}, the circuit distance is
 $d$ for any number of rounds (Theorem~\smref{thm:T11}).  This freedom may help to arrange the gates of neighboring checks in fewer time steps.  At $d=5$ this is not true.  In a circuit with two rounds that use two different schedules of $V_5$, three faults can cause an undetected

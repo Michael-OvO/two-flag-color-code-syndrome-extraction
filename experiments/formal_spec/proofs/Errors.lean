@@ -1,7 +1,6 @@
-import Columns
-import Census
+import Classify
 
-/-! The errors that one, two or three faults of a gadget may leave, for the two finite checks in `Cheap` and `Closure`. -/
+/-! Error masks for the one-fault exclusion in `Cheap` and the addition of rounds in `Closure`. -/
 set_option autoImplicit false
 namespace Spec
 
@@ -15,23 +14,20 @@ def pays (v : Mask) (n : Nat) (last : Bool) : Bool :=
     decide (-(n : Int) ≤ TwoFlag.Chain.score v m i ∧ TwoFlag.Chain.score v m i ≤ n)
 
 theorem pays_iff (v : Mask) (n : Nat) (last : Bool) : pays v n last = true ↔ Pays v n last := by
-  simp only [pays, Pays, List.all_eq_true, Bool.or_eq_true, Bool.and_eq_true, Bool.not_eq_true', decide_eq_true_eq]
-  constructor
-  · intro h m hm i
-    rcases h m (by cases m <;> simp) with ⟨a, b⟩ | h
-    · have := hm a; rw [b] at this; cases this
-    · exact h i (by cases i <;> simp)
-  · intro h m _
-    by_cases e : last = true ∧ m = false
-    · exact .inl e
-    · refine .inr fun i _ => h m (fun l => ?_) i
-      cases m
-      · exact absurd ⟨l, rfl⟩ e
-      · rfl
+  have bits (b : Bool) : b ∈ [true, false] := by cases b <;> simp
+  have slots (i : TwoFlag.Chain.Slot) :
+      i ∈ [TwoFlag.Chain.Slot.zero,.one,.two,.four,.last] := by cases i <;> simp
+  have skip : ∀ l b d : Bool, (l && !b || d) = true ↔ ((l = true → b = true) → d = true) := by decide
+  simp only [pays, Pays, List.all_eq_true, bits, slots, true_implies, skip, decide_eq_true_eq]
 
 /-- Errors that `n` faults of a gadget may leave: rows of both orientations, and `split` is excluded for one fault. -/
 def fine (last : Bool) (n : Nat) (v : Mask) : Bool :=
   pays v n false && pays v.swap n last && (decide (2 ≤ n) || !split v)
+
+theorem fine_iff (u : Mask) (n : Nat) (last : Bool) :
+    fine last n u = true ↔
+      (Pays u n false ∧ Pays u.swap n last) ∧ (2 ≤ n ∨ split u = false) := by
+  simp only [fine, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq, Bool.not_eq_true', pays_iff]
 
 def allMasks : List Mask :=
   let b := [false, true]

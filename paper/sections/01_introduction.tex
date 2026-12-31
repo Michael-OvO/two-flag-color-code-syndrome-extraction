@@ -1,6 +1,6 @@
 \section{Introduction}\label{sec:intro}
 
-The distance of a stabilizer code is realized only if the syndrome-extraction circuits do not spread faults.  The simplest circuit for a
+Faults that spread during syndrome extraction can reduce the circuit distance.  The simplest circuit for a
 check couples one ancilla qubit to all data qubits of the check by CNOTs.  A single fault on the ancilla then propagates to every data
 qubit that is coupled later.  Because of such \emph{hook} errors~\cite{Dennis2002TopologicalMemory}, fewer than $d$ faults can cause a logical error in a code of
 distance $d$.  In the surface code a suitable order of the CNOTs avoids this loss~\cite{TomitaSvore2014}.  Shor- and Steane-type ancilla states avoid it for general codes, but they

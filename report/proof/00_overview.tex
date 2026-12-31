@@ -1,157 +1,99 @@
 \section{Overview}\label{sec:overview}
 
-We study flagged syndrome extraction for the self-dual 4.8.8 color codes
-$D_3,D_5,D_7,D_9$ of distance $d\in\{3,5,7,9\}$, the code $D_{11}$
-(Section~\ref{sec:eleven}), and the triangular patches $D_d$ of every odd distance (Sections~\ref{sec:alldistances} and~\ref{sec:sufficiency}).  Every weight-4 check uses a
-fixed single-flag gadget; every weight-8 check uses one syndrome ancilla and
-two flag qubits, each flag coupled by exactly two CNOTs.  A \emph{schedule}
-$S=(\pi,P)$ fixes the order $\pi\in S_8$ of the eight data CNOTs and the
-placement $P$ of the four flag CNOTs among them; the same schedule is used on
-every weight-8 check.  The fault model is the circuit-level ``aligned
-syndromes'' model of Section~\ref{sec:model} (Assumptions
-\ref{as:code}--\ref{as:scope}).  The main results are:
+How many faulty locations can flip a logical bit without triggering
+a detector?  An octagon schedule $S=(\pi,P)$ orders its eight data
+CNOTs by $\pi$ and places two couplings to each of two flags by $P$.
+Weight-four checks use one flag.  Write $V_d$ for schedules that
+preserve distance $d$ when used throughout the patch.
 
-\begin{center}
-\small
-\begin{tabular}{@{}l >{\raggedright\arraybackslash}p{9.2cm} l@{}}
+\paragraph{The shortest route to the result.}
+Theorem~T1 separates the cost of making an error on a face from
+the cost of completing a logical operator.  T9 constructs the
+completions that force each local test.  T10 proves that passing
+every local test protects against faults on many faces at once.
+It uses only the geometry and definitions preceding T9, so it also
+supplies the lower bound in T9.  For noisy memory, read T6 for a fixed
+schedule and T11 for independent choices in each round.
+
+\begin{center}\small
+\begin{tabular}{@{}l >{\raggedright\arraybackslash}p{.87\linewidth}@{}}
 \toprule
-Label & Statement & Kind \\
+ & Results by theorem number \\
 \midrule
-T0 & $D_3$: the fixed weight-4 gadgets preserve distance 3 (bare ones do not). & proof \\
-T1 & Reduction: $\wst(S)=\min_{(E_b)}\sum_b\kappa_S(E_b)+\mu_d(\lgc+\sum_b\key_b(E_b))$. & proof \\
-T2 & Relabeling: $\kappa_{\pi,P}=\kappa_{\mathrm{id},P}\circ\Pi_\pi^{-1}$; the verdict depends only on the capped table. & proof \\
-T3 & Time reversal (at the level of key minima) and flag swap are symmetries. & proof \\
-T4 & The 954 placements are complete; empty-window flags (Lemmas~A,~B) add nothing. & proof + finite check \\
-T5 & Counts $794{,}880$ / $17{,}664$ / $14{,}592$ for $d=5,7,9$; at $d=11$ the valid schedules are the $14{,}592$ of $d=9$. & certified computation \\
-T6 & Multi-round memory: $\dcirc(R)\ge\wst(S)$ for every interleaving satisfying the crossing condition (Assumption~\ref{as:rounds}), with equality under sub-rounds. & proof \\
-T7 & $\wst(S)\ge d$ $\iff$ distinguishability of the one-round $F_t$ (Pato / Tansuwannont--Leung; also for several rounds, Remark~\ref{rem:TLmulti}). & proof \\
-T8 & Boundary-kernel structure of $\kappa$; $D_7$- and $D_9$-valid $\subseteq$ $D_5$-valid. & proof + finite check \\
-T9 & Single-block conditions of $D_d$ for every odd $d\ge5$, equivalent to conditions on at most $14$ critical patterns; one flag on any one block fails at every $d$. & proof + finite check \\
-T10 & These conditions are sufficient at every odd $d\ge5$, also for different gadgets on different blocks; the valid schedules are the same at every odd $d\ge9$ (also verified in Lean, Section~\ref{sec:lean}). & proof \\
-T11 & For odd $d\ge7$ the valid schedules can be mixed freely between blocks and rounds. & proof + finite check \\
+T0 & At $d=3$ the fixed weight-four gadgets preserve distance. Bare checks fail.\\
+T1 & $\wst(S)=\min_{(E_b)}\sum_b\kappa_S(E_b)+\mu_d(\lgc+\sum_b\key_b(E_b))$.\\
+T2 & Relabeling gives $\kappa_{\pi,P}=\kappa_{\mathrm{id},P}\circ\Pi_\pi^{-1}$. The capped table decides validity.\\
+T3 & Time reversal preserves key minima. Flag names are interchangeable.\\
+T4 & The $954$ placements are complete. The legacy list omits $240$.\\
+T5 & Certified counts at $d=5,7,9$ are $794{,}880$, $17{,}664$, $14{,}592$.
+The list at eleven equals the list at nine.\\
+T6 & $\dcirc(R)\ge\wst(S)$ under the crossing condition
+(Assumption~\ref{as:rounds}), with equality under separate sub-rounds.\\
+T7 & $\wst(S)\ge d$ is equivalent to distinguishability of the one-round $F_t$
+(Pato and Tansuwannont--Leung). See Remark~\ref{rem:TLmulti} for several rounds.\\
+T8 & The boundary kernel describes $\kappa$ and gives $V_7,V_9\subseteq V_5$.\\
+T9 & At every odd $d\ge5$ at most $14$ critical patterns suffice.
+One flag on even a single octagon fails.\\
+T10 & Local tests suffice even for different gadgets on different blocks.
+$V_d=V_9$ for all odd $d\ge9$.\\
+T11 & For odd $d\ge7$ schedules in $V_d$ can change freely between blocks and
+rounds. Two rounds can fail at five.\\
 \bottomrule
 \end{tabular}
 \end{center}
 
-\noindent The nesting $D_9\text{-valid}\subseteq D_7\text{-valid}$ is
-computer-assisted (Corollary~\ref{cor:nest97}): it combines an exhaustive
-lifting inequality with the computational fact that the single-block
-conditions are sufficient on $\cS$ (Fact~\ref{fact:singleblock}); it also
-follows from the certified lists and, without computation on schedules, from Theorems~T9 and~T10 (Corollary~\ref{cor:contain}).  The $3{,}072$ schedules that are $D_7$-
-but not $D_9$-valid have minimum bad weight exactly $8$ at $d=9$
-(Fact~\ref{fact:nest97}).  One step down this fails: of the $777{,}216$
-schedules that are $D_5$- but not $D_7$-valid, $507{,}456$ have minimum bad
-weight $6$ and $269{,}760$ have minimum bad weight $5$ at $d=7$
-(Fact~\ref{fact:nest75}).  Both statements are certified, and the
-certificate requires for each a run of both methods of the checker on every
-schedule of the list.
+Theorems~T9 and~T10 give $V_9\subseteq V_7\subseteq V_5$
+(Corollary~\ref{cor:contain}).  The lists and the lifting argument
+(Corollary~\ref{cor:nest97}) agree.  All $3{,}072$ schedules in
+$V_7\setminus V_9$ have minimum bad weight $8$ at nine.
+Of the $777{,}216$ in $V_5\setminus V_7$, exactly $507{,}456$
+have minimum bad weight $6$ and $269{,}760$ have weight $5$ at seven
+(Facts~\ref{fact:nest97} and~\ref{fact:nest75}).
 
-\paragraph{Kinds of statements.}  The table and the text distinguish the
-following.  \emph{Proof}: proved in the text.  \emph{Proof + finite check}:
-proved in the text, where a finite computation (for instance a $16$-entry
-table, or a statement about $256$ patterns) is delegated to an exhaustive
-machine check that the proof names.  \emph{Certified computation}: a verdict
-of the certification workflow, whose trusted side is the C++ checker
-\fpath{certify/certcheck.cpp} (Section~\ref{sec:certificate}); these are
-the first row of Theorem~T5 and Facts~\ref{fact:eleven}, \ref{fact:nest97}
-and~\ref{fact:nest75}, which are numbered as computational facts and marked
-``certified''.
-\emph{Computational fact}: the result of an exhaustive computation; unless
-it is marked ``certified'' it lies outside the recorded certificate, and it
-says which program produced it (Fact~\ref{fact:singleblock}).
-\emph{Corroboration}: sampled machine checks and every computation that
-involves Stim.  They test statements that are proved or certified by other
-means, and no proof and no certified number depends on them.
+\paragraph{Reading the evidence.}
+A proof derives the statement in the text. A computational fact names
+its exhaustive calculation. A certified result has also passed an
+independent checker. This covers the first row of T5 and
+Facts~\ref{fact:eleven}, \ref{fact:nest97} and~\ref{fact:nest75}.
+The counts in T4 use the lists in T5. Section~\ref{sec:lean}
+describes the Lean proofs and their scope.
 
-\paragraph{Machine checks.}  Every lemma, proposition, theorem, corollary
-and computational fact names what checks it by machine, in a line after the
-statement or its proof.  For all of them except the statements of
-Section~\ref{sec:twomethods} and Fact~\ref{fact:eleven} this is a line ``Machine check'' with one or
-more scripts \fpath{proof/checks/<name>.py}.  The statements of
-Section~\ref{sec:twomethods} are about the two methods of the checker and
-are not tested by a script of \fpath{proof/checks/}: like Fact~\ref{fact:eleven}, they carry a line
-``Tests'' that names the self-test of the checker and the tests in
-\fpath{certify/tests/}.  Lemmas~B1--B5 of that section are steps of the
-proof of Proposition~\ref{prop:block}; they are covered by their proofs,
-and the tests named after the proposition address its conclusion.
-\fpath{proof/INDEX.md} maps statements to scripts and tests and back.  The
-scripts
-take their helpers from \fpath{proof/checks/common.py}, which only
-re-exports the modules of \fpath{proof/checks/lib/} (numpy only; one module
-each for the codes, the placements, the columns and toll tables, the tables
-$\mu_d$ and $M_d$, the recursion of Lemma~\ref{lem:perkey}, a brute-force
-search over columns, explicit bad sets, and a Pauli-frame simulator), and,
-where noted, read the \texttt{twoflag} and \fpath{certify/} results
-read-only.  Each script tests its statement exhaustively on small cases or
-on large samples and prints PASS or FAIL.  \fpath{proof/run_all.py} runs
-all scripts and writes \fpath{proof/results/checks_summary.json}; the
-numbers of scripts and sub-checks of the accompanying run are recorded
-there.
+\paragraph{Machine checks.}
+\fpath{proof/INDEX.md} links statements to scripts and tests.
+\fpath{proof/run_all.py} runs \fpath{proof/checks/} and records
+\fpath{proof/results/checks_summary.json}. For Lemmas~B1--B5
+the tests cover Proposition~\ref{prop:block}. Section~\ref{sec:twomethods}
+and Fact~\ref{fact:eleven} refer to the checker self-test and
+\fpath{certify/tests/}.
 
-The helpers do not import the \texttt{twoflag} package, but several follow
-the same algorithm as their \texttt{twoflag} counterpart; they are a second
-copy, not an independent derivation.  The independent sides inside the
-checks are three.  (1) The brute-force column search
-(\fpath{proof/checks/lib/bruteforce.py}) rebuilds every column by explicit
-propagation and finds the minimum bad weight by an exhaustive
-meet-in-the-middle search (\nolinkurl{mitm_min_bad}), without the reduction
-theorem.  (2) The Pauli-frame simulator
-(\fpath{proof/checks/lib/frames.py}) propagates every single fault of an
-explicit circuit.  (3) Four scripts (\mcfile{stim_columns},
-\mcfile{multiround_stim}, \mcfile{reduction}, \mcfile{reduction_d9}) build
-physical circuits in Stim~\cite{Gidney2021Stim}; their builder
-\fpath{proof/checks/stimlib.py} constructs the circuits directly from the
-text of the assumptions and takes from the helpers only the table of check
-supports.  The least number of mechanisms of Stim's detector error model
-with empty symptom and odd observable parity is found by a search written
-in \fpath{stimlib.py} (\nolinkurl{min_weight}).  This is a separate routine
-from \nolinkurl{mitm_min_bad} (it keeps sorted tables of the sums of all
-sets of at most $a$ symptoms, where \nolinkurl{mitm_min_bad} keeps the
-distinct sums of exactly $s$ keys), but it rests on the same principle: a
-minimum set splits into two halves whose sums differ exactly in the logical
-bit.  So where a script compares a search over the detector error model
-with a search over the columns or with the reduction theorem
-(\mcfile{reduction}, \mcfile{reduction_d9}), the two sides are independent
-in how the keys are obtained and in the code of the search, but not in the
-idea of the search.  Both routines are compared with plain enumeration and
-with each other in \fpath{proof/tests/test_meet_in_the_middle.py}.
-\mcfile{gadget_noiseless} uses Stim tableaus.
+Several NumPy routines in \fpath{proof/checks/lib/} implement
+algorithms from \texttt{twoflag}. Three comparisons use different
+constructions. \fpath{lib/bruteforce.py} propagates faults and searches
+for a bad set without T1. \fpath{lib/frames.py} propagates each single
+fault through an explicit circuit. \fpath{stimlib.py} shares only
+the check supports with the other helpers.
 
-\paragraph{Certification.}  The counts of Theorem~T5 are certified by an
-independent workflow (\fpath{certify/}, Section~\ref{sec:certificate}): an
-untrusted generator proposes a verdict for every schedule, and the trusted
-checker verifies an explicit bad set for every invalid schedule and proves
-every valid schedule itself, by two exact methods (a plain
-meet-in-the-middle search and a block method) that must agree on every
-valid schedule.  The same workflow certifies the two statements about
-minimum weights, Facts~\ref{fact:nest97} and~\ref{fact:nest75}, again only
-if both methods were run on every schedule concerned and agree.  Numbers
-that this workflow produces are printed from
-\fpath{certify/results/certificate_summary.json} through the generated file
-\fpath{report/proof/certvalues.tex} (\fpath{proof/make_certvalues.py}); the
-machine check \mcfile{certificate_summary} re-checks the summary and the
-stage files of the two further statements, and fails if a printed value is
-stale.  Numbers verified by the machine checks are
-stated directly.
+\paragraph{Certification.}
+An untrusted generator in \fpath{certify/} proposes a verdict for
+each schedule (Section~\ref{sec:certificate}). The C++ checker verifies
+a bad set for each invalid schedule. Its two exact searches must agree
+on each valid schedule and each minimum weight in
+Facts~\ref{fact:nest97} and~\ref{fact:nest75}.
+\fpath{proof/make_certvalues.py} transfers numbers from
+\fpath{certify/results/certificate_summary.json} to
+\fpath{report/proof/certvalues.tex}. The check \mcfile{certificate_summary}
+verifies the summary, stage files and printed values.
 
-\paragraph{The role of Stim.}  Stim is used in two places, and in neither
-is it a premise.  First, the five machine checks named above build circuits
-or tableaus in Stim.  The statements they test (Lemma~\ref{lem:noiseless},
-Propositions~\ref{prop:column} and~\ref{prop:duality},
-Corollary~\ref{cor:Dws} and Theorems~T1, T6 and~T7) are proved in the text,
-and Fact~\ref{fact:nest97}, which \mcfile{reduction_d9} samples, is
-certified by the checker; the checks corroborate these statements on small
-codes and samples and guard against a mis-stated assumption.  Second, the
-package \texttt{twoflag\_stim} builds memory circuits with its own builder
-and computes their exact circuit distance for whole lists of schedules
-(Section~\ref{sec:whochecks}); these results corroborate the certified
-counts and the link between the column model and circuits, and no count
-and no value of $\wst$ stated in this document rests on them.  In both
-places Stim supplies the detector error model of a circuit (and, in
-\mcfile{gadget_noiseless}, Clifford tableaus); the minimum-weight search
-over that model is done by our own exhaustive routines, which are exact by
-a stated argument.  Stim's own search for undetectable logical errors is a
-heuristic by its documentation and is not relied on anywhere: it appears
-only in \texttt{twoflag\_stim}, with every truncation disabled, as one of
-two reference solvers against which that package's exact search is compared
-(Section~\ref{sec:whochecks}).
+\paragraph{Stim.}
+\mcfile{gadget_noiseless} uses Clifford tableaus.
+\mcfile{stim_columns}, \mcfile{multiround_stim},
+\mcfile{reduction} and \mcfile{reduction_d9} use detector error models
+from Stim~\cite{Gidney2021Stim}. We minimize the number of faults
+with zero syndrome and odd observable parity by exhaustive search.
+\nolinkurl{min_weight} and \nolinkurl{mitm_min_bad} use the same
+meet-in-the-middle argument with tables for at most a given number
+of symptoms or exactly a given number of keys, respectively.
+\fpath{proof/tests/test_meet_in_the_middle.py} compares both with direct
+enumeration. \texttt{twoflag\_stim} checks whole lists independently
+(Section~\ref{sec:whochecks}). Stim's heuristic search with truncations
+disabled is a reference there. No proof or certified number depends on Stim.
